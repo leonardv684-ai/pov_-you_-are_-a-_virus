@@ -16,6 +16,32 @@ status: zaczęty
 - Dwie pętle po cztery puste komory (prawe 1-4, lewe 1-4).
 - Lewa komora 1 = **test wiatru**: po 1 s podmuch unosi gracza, grawitacja mniejsza o 40%.
 
+## Stan w naszej grze
+**Wnętrze** płuc wygląda jak model anatomiczny ze zdjęcia (20.12.2026). Z zewnątrz są gołe bryły, bo gracz ich nie widzi.
+
+![[pluca-wnetrze.jpg]]
+
+Wszystko leży w `Workspace.Pluca`:
+
+| Element | Co to jest |
+| --- | --- |
+| `puco 1`, `puco 2` | puste bryły z [[Tekstura ciała\|teksturą ciała]], muszą mieć włączone `CanCollide` |
+| `puco 1 wnetrze`, `puco 2 wnetrze` | `siatka` na ścianach, `gabka` i `obwodka` na płaskiej ścianie przy wejściu (bez kolizji) |
+| `oskrzela`, `zyly`, `tetnice` | rury na ścianach, można po nich skakać |
+| `Kulka` | 7 [[Kulki\|kulek]] w każdym płucu |
+| `swiatlo` | 2 światła w każdym płucu |
+| `pierscienie w rurach` | pierścienie wewnątrz zjeżdżalni z gardła, bez kolizji |
+
+- Strefa `low 67 puca` z niską grawitacją: grawitacja 20 zamiast 196,2 i skok na 35 studów.
+- Stare płuca: `ServerStorage.Stare pluca (kopia)`. Można usunąć, gdy nowe się przyjmą.
+- Unie mają około 74 tys. trójkątów.
+
+### Do sprawdzenia w grze
+- [ ] Czy gracz stoi w obu płucach i nie wypada (kolizja włączona po ostatnim nieudanym teście)
+- [ ] Wejście z obu zjeżdżalni
+- [ ] Skakanie po naczyniach
+- [ ] Płynność na telefonie
+
 ## Nasze pomysły
 - _(dopisujemy tutaj)_
 
