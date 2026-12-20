@@ -1,0 +1,25 @@
+---
+tags: [pomysły]
+---
+# Bank pomysłów
+
+## Nasze
+- _(wpisujcie tutaj, choćby jednym zdaniem)_
+
+## Z planu AI
+- Test wiatru w płucach: wydech unosi gracza.
+- Cztery sale serca z otwierającymi się zastawkami.
+- Klawisz RUN na dłoni, który „uruchamia” nogi.
+- Winda w kręgosłupie prosto do mózgu.
+- Ścieżki po palcach, kręty kanał w nerkach, tor zwojów w jelitach.
+- Kapsuła do szybkiej podróży między organami.
+- Mapa ciała pod klawiszem B z szybką podróżą.
+
+## Propozycje Claude'a
+- **Ciało reaguje na gracza:** w nosie kichnięcie zdmuchuje wszystkich, w sercu podłoga pulsuje z biciem.
+- **Każdy region uczy jednej rzeczy:** usta narzędzi, nos walki, płuca skakania, krwiobieg ruchu z prądem.
+- **Odporność:** im dłużej siedzisz w regionie, tym więcej białych krwinek.
+- **Klasy wirusów:** szybki, wytrzymały, skaczący, leczący drużynę.
+- **Mutacje:** małe ulepszenie po każdym ukończonym organie.
+
+Nowy pomysł najpierw tutaj, a po decyzji do [[Plan działania]] i [[Dziennik decyzji]].

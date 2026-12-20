@@ -1,0 +1,25 @@
+---
+tags: [region]
+numer: 01
+id: Mouth
+typ: główna
+status: w budowie
+---
+# 01 Usta
+
+**Skąd:** start gry
+**Dokąd:** [[02 Nos]] (boczne przejście w górę), [[03 Płuca]] (zjazd gardłem)
+**Wysokość podłogi w planie AI:** Y = 868 (stopy = 0, czubek głowy ≈ 1000)
+
+## Co było w planie AI
+- Jama ustna z dwoma rzędami po 12 zębów i językiem, na który wchodzi się rampami.
+- Boczne przejście do nosa: krótka rampa w górę, potem mostek nad policzkiem.
+- **Deski** blokujące przejście do nosa, do rozbicia.
+
+## Stan w naszej grze
+Zbudowane i grywalne, dużo lepsze niż w planie: 18 zębów, ruchomy język, [[Kulki]] jako podłoże i sufit, deski, młotek. Szczegóły: [[Przebieg rozgrywki]], [[Język]].
+
+## Nasze pomysły
+- _(dopisujemy tutaj)_
+
+Powiązane: [[Mapa ciała]] · [[Ściana w nosie]] · [[Kulki]] · [[Tekstura ciała]]

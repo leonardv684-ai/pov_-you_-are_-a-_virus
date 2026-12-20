@@ -1,0 +1,21 @@
+---
+tags: [plan, aktualne]
+---
+# Aktualna praca
+
+**Budujemy z dwóch elementów: [[Ściana w nosie]] i [[Kulki]], z [[Tekstura ciała|teksturą ciała]].**
+
+## Stan na 20.12.2026
+- [x] Komora nosa otoczona ścianami (38 płatów)
+- [x] Podłoga w nosie
+- [x] Usta wypełnione kulkami (267 sztuk)
+- [x] Wirus lvl 2 w nosie
+- [x] Przejście do gardła zaczęte (10 elementów)
+
+## Propozycja najbliższych kroków
+- [ ] Zakryć szczeliny między ścianami w nosie
+- [ ] Dodać w nosie więcej kulek, żeby łączył się wyglądem z ustami
+- [ ] Przejść całą trasę usta → nos → gardło i spisać, gdzie gracz się blokuje
+- [ ] Zapisać gotowe elementy jako wzorce w jednym folderze
+
+Dalej: [[Plan działania]]

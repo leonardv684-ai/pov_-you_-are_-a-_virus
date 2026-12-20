@@ -1,0 +1,23 @@
+---
+tags: [system]
+---
+# Przegląd systemów
+
+Miejsce „ludzkie ciało”, stan z 20.12.2026.
+
+| Skrypt | Gdzie | Co robi |
+| --- | --- | --- |
+| `Hammerspawner` | ServerScriptService | losuje miejsce młotka ([[Narzędzia]]) |
+| `SwordService` | ServerScriptService | miecz: zamach, trafienia, obrażenia |
+| `VirusController` | ServerScriptService | ruch i atak wirusów z tagiem `Virus` ([[Wrogowie]]) |
+| `wirusdropneedle` | ServerScriptService | igła po śmierci wirusa lvl 2 |
+| `JezykSerwer`, `JezykKlient`, `JezykRuch` | serwer, klient, moduł | ruch języka ([[Język]]) |
+| `KrwinkaGuard` | ServerScriptService | trzyma krwinki w żyle ([[Krwinki]]) |
+| `leaderstats`, `zapisywanie` | ServerScriptService | licznik i zapis zębów ([[Zęby i sklep]]) |
+| `player collision` | ServerScriptService | gracze w grupie kolizji `players` |
+| `AdminPanel` | ServerScriptService | gotowy panel admina, klawisz F2 |
+| `low 67 puca` | Workspace | strefa niskiej grawitacji ([[03 Płuca]]) |
+| `IAV_Level04_*` | kilka miejsc | [[Poziom 04 Krwiobieg]] |
+
+`ServerStorage.BlockLuaScripts` to dane wtyczki do kodowania blokami. Nie ruszać ręcznie.
+W Workspace leży też darmowy model `Rainbow Star Periastron`.
