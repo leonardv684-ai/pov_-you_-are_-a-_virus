@@ -11,6 +11,7 @@ tags: [plan, aktualne]
 - [x] Usta wypełnione kulkami (267 sztuk)
 - [x] Wirus lvl 2 w nosie
 - [x] Przejście do gardła zaczęte (10 elementów)
+- [x] Naprawione błędy w skryptach: [[Błędy do naprawy]]
 
 ## Propozycja najbliższych kroków
 - [ ] Zakryć szczeliny między ścianami w nosie

@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 20.12.2026
+- Naprawione błędy w skryptach obu miejsc: [[Błędy do naprawy]].
 - Cały kontekst, pomysły i plan trzymamy w tym vaulcie, w repo.
 - Usuwamy z gry plan ciała wygenerowany przez AI. Kontekst zostaje tutaj: [[Plan ciała AI]].
 - Pracujemy na elementach [[Ściana w nosie]] i [[Kulki]] z teksturą ciała.

@@ -20,3 +20,8 @@ Każdy pakiet kosztuje około 2 Robux za ząb, więc duże pakiety nie dają zni
 
 ## Klasy za zęby
 Budka „I sell CLASSES for teeth” już stoi. Nie znaleźliśmy jednak skryptu ani listy klas. Zobacz [[Pytania otwarte]].
+
+## Zapis
+Całą logikę trzyma moduł `ServerStorage.TeethData`, **identyczny w lobby i w „ludzkim ciele”**. Kopia jest w repo: `skrypty/TeethData.lua`. Zmieniasz w jednym miejscu, zmień też w drugim.
+- Zęby nadal dodaje się zwyczajnie: `leaderstats.Teeth.Value += 1`.
+- Zakupy dodaje się przez `TeethData.grant(player, ile)`.

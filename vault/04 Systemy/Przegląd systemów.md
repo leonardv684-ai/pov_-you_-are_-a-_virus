@@ -13,7 +13,8 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `wirusdropneedle` | ServerScriptService | igła po śmierci wirusa lvl 2 |
 | `JezykSerwer`, `JezykKlient`, `JezykRuch` | serwer, klient, moduł | ruch języka ([[Język]]) |
 | `KrwinkaGuard` | ServerScriptService | trzyma krwinki w żyle ([[Krwinki]]) |
-| `leaderstats`, `zapisywanie` | ServerScriptService | licznik i zapis zębów ([[Zęby i sklep]]) |
+| `leaderstats`, `zapisywanie`, `TeethData` | serwer | licznik i zapis zębów ([[Zęby i sklep]]) |
+| `DeskaService`, `DeskaEfekty` | serwer, klient | rozbijanie desek i drzazgi ([[Narzędzia]]) |
 | `player collision` | ServerScriptService | gracze w grupie kolizji `players` |
 | `AdminPanel` | ServerScriptService | gotowy panel admina, klawisz F2 |
 | `low 67 puca` | Workspace | strefa niskiej grawitacji ([[03 Płuca]]) |

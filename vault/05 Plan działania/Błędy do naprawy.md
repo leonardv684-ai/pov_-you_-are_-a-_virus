@@ -3,21 +3,26 @@ tags: [plan, błędy]
 ---
 # Błędy do naprawy
 
-Znalezione podczas czytania skryptów 20.12.2026. Nic z tej listy nie zostało jeszcze zmienione ani sprawdzone w teście gry.
+## Do sprawdzenia przez Was
+- [ ] Kupno zębów w opublikowanej grze po zmianie zapisu
+- [ ] Podniesienie miecza promptem
+- [ ] Deski w 2 osoby: czy znikają u obu
+- [ ] Trudność wirusa lvl 2, bo bije teraz o połowę słabiej
 
-## Pilne
-- [ ] **Zęby mogą przepaść.** `zapisywanie` nie obsługuje błędów DataStore. Gdy odczyt się nie uda, gracz ma 0 i to 0 zapisze się przy wyjściu. Dotyczy też zębów kupionych za Robux, w obu miejscach.
-- [ ] **Deski znikają tylko u jednego gracza.** Skrypt `Hammer.destroy` działa po stronie gracza, więc reszta drużyny nadal widzi deskę.
-- [ ] **Wirus działa podwójnie.** `VirusController` uruchamia każdego wirusa dwa razy: podwójne obrażenia i szybszy ruch.
+## Otwarte
+- [ ] Darmowy model `Rainbow Star Periastron` w Workspace sypie błędami przy starcie gry. Do usunięcia, jeśli go nie używacie.
+- [ ] `Config.StudioIsOwner = true` w panelu admina: każdy testujący w Studio ma pełne prawa. Zostawione celowo, dotyczy tylko Studio.
 
-## Średnie
-- [ ] `krwinka.Script` zaczyna się od zbędnej litery `w` i się nie uruchamia, więc krwinki nie znikają po 45 s.
-- [ ] `Spawner` tworzy krwinkę w każdej klatce. Lepiej kilka na sekundę.
-- [ ] Młotek liczy uderzenia łącznie: po pierwszej rozbitej desce każda następna pęka od jednego ciosu.
-- [ ] Skrypt w `SwordToCollect` szuka `Weld`, którego miecz nie ma. Miecz działa dzięki `SwordService`, ale w konsoli jest błąd.
-- [ ] `player collision` działa tylko przy wejściu. Po śmierci gracz traci grupę kolizji.
+## Naprawione 20.12.2026
+- [x] **Zapis zębów.** Nowy moduł `ServerStorage.TeethData` w obu miejscach. Zapisuje różnicę zamiast całej liczby, ponawia próby, zapisuje co 90 s i przy zamykaniu serwera.
+- [x] **Zakup za Robux** jest zatwierdzany dopiero po udanym zapisie zębów.
+- [x] **Deski** rozbija serwer (`DeskaService`), więc znikają u wszystkich. Każda ma własne 3 uderzenia.
+- [x] **Wirus** ma jedną pętlę zamiast dwóch.
+- [x] `krwinka` znika po 45 s, a spawner tworzy około 8 krwinek na sekundę.
+- [x] Miecz: usunięte szukanie `Weld`, którego nie było.
+- [x] Grupa kolizji `players` działa też po odrodzeniu.
+- [x] Usunięte powtórzone pętle w skrypcie postaci i w animacji zęba.
+- [x] Wyłączony `LobbyMatchmaking` w lobby. I tak nigdy nikogo nie teleportował.
 
-## Drobne
-- [ ] Powtórzone te same pętle: skrypt postaci (3 razy), `ANNIMACJA` zęba (2 razy).
-- [ ] Włączone stare `LobbyMatchmaking` w lobby.
-- [ ] `Config.StudioIsOwner = true` w panelu admina: każdy testujący w Studio ma pełne prawa.
+## Uwaga na wtyczkę do bloków
+Część poprawionych skryptów powstała z bloków: `zapisywanie`, `Products`, `Spawner`, `player collision`, `ANNIMACJA`, skrypt postaci. **Zapisanie ich ponownie z edytora bloków może przywrócić starą wersję.**

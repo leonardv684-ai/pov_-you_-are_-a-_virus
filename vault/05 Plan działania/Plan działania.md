@@ -7,7 +7,7 @@ Kolejność to **propozycja**. Zmieniajcie śmiało.
 
 ## Etap 1: Usta i nos gotowe
 - [ ] Dokończyć wygląd: [[Aktualna praca]]
-- [ ] Naprawić pilne rzeczy z listy [[Błędy do naprawy]]
+- [x] Naprawić pilne rzeczy z listy [[Błędy do naprawy]]
 - [ ] Test z 2-4 graczami przez windę
 - **Gotowe, gdy:** nowy gracz sam przechodzi od startu do gardła.
 
