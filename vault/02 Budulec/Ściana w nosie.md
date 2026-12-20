@@ -24,7 +24,7 @@ Podstawowy element ścian. Wygięty pionowy płat; postawione obok siebie dają 
 - Cała komora nosa zajmuje mniej więcej X od -214 do -98, Z od 192 do 326.
 
 ## Rodzina elementów
-- `Zjezdzalnia zyly` (22 szt.): ten sam przekrój użyty jako rynna, zobacz [[Krwinki]].
+- `Zjezdzalnia zyly`: ten sam przekrój jako rynna (18 szt. w `Sciany`) i jako połówki rury naczynia w `Workspace.Krwiobieg`, zobacz [[04 Krwiobieg]].
 - `przejscie do gardla` (10 szt.)
 - `Podloga w nosie` (1 szt.)
 - `InnerBody` (77 szt.): proste płyty z tą samą teksturą, ściany w ustach.

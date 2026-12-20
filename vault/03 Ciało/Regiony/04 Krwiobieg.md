@@ -3,23 +3,34 @@ tags: [region]
 numer: 04
 id: Bloodstream
 typ: główna
-status: osobny poziom AI
+status: zbudowany, czeka na test
 ---
 # 04 Krwiobieg
 
-**Skąd:** [[03 Płuca]]
-**Dokąd:** [[05 Serce]], odnoga: [[20 Węzły chłonne]]
-**Wysokość podłogi w planie AI:** Y = 595 (stopy = 0, czubek głowy ≈ 1000)
+**Skąd:** [[01 Usta]] (za deskami) **Dokąd:** [[02 Nos]]
 
-## Co było w planie AI
-- Czerwone tętnice i niebieskie żyły biegnące przez całe ciało.
-- Skrzyżowanie: płuca / serce / węzły chłonne.
-- Wejście do osobnego poziomu 04.
+## Stan w naszej grze (20.12.2026)
+Naczynie prowadzi z ust do nosa. Wcześniej było krótką otwartą rynną (`Zjezdzalnia zyly`, ok. 330 studów). Teraz środek zastąpiło **zamknięte naczynie z pętlą na zachód**, a cała trasa ma ok. 1130 studów. Początek i koniec rynny zostały na miejscu.
 
-## Stan w naszej grze
-Istnieje osobny grywalny poziom wygenerowany przez AI: [[Poziom 04 Krwiobieg]].
+Gracz idzie **pod prąd**, więc mija części w kolejności odwrotnej do krwi:
 
-## Nasze pomysły
-- _(dopisujemy tutaj)_
+1. **Żyła** (ciemna, fioletowa): 3 zastawki z dwoma płatkami. Otwierają się i zamykają z biciem serca, przejście tylko przy otwartych.
+2. **Zatoka z osoczem**: szerokie naczynie, dno zalane bursztynowym osoczem. Przechodzi się po tratwach z wielkich krwinek. Kto wpadnie, tego osocze znosi na początek zatoki.
+3. **Skrzep**: stos zlepionych krwinek w sieci fibryny, trzeba się po nim wspiąć.
+4. **Kapilara**: wąska rurka, krwinki idą gęsiego i tu oddają tlen.
+5. **Tętnica** (jasna): biała krwinka patroluje tam i z powrotem. Dwie boczne odnogi (`wneka`) to kryjówki.
+
+## Zasady wyglądu
+- Ściany z naszego elementu `Zjezdzalnia zyly` (przekrój [[Ściana w nosie]]): dwie połówki = rura. Wnęki zamknięte [[Kulki|kulką]].
+- Tekstura ciała jako materiał `MaterialService."Sciana naczynia"`: jeden materiał zamiast 6 tekstur na kawałek. Kolor zależy od odcinka.
+- W naczyniu klient zmienia światło na ciepłe (bez niebieskiej mgły nieba) i lekko pulsuje z sercem. Po wyjściu wraca poprzednie.
+- Po dnie biegnie niewidzialna gładka ścieżka (`Krwiobieg.Sciezka`): bez progów, nachylenie do 29°. Podłogi mają dużą przyczepność, gracz się nie ślizga.
+- W kulkach i płycie `Floor` z ust wycięty tunel na rurę. Oryginały: `ServerStorage."Stary krwiobieg (kopia)"`.
+
+## Gdzie co jest
+`Workspace.Krwiobieg` (ściany, ścieżka, skrzep, światła, osocze), `ReplicatedStorage.KrwiobiegDane` (trasa, strefy, tętno, ustawienia), `KrwiobiegWzory`, `ServerScriptService.KrwiobiegSerwer`, `StarterPlayerScripts.KrwiobiegKlient`. Komórki: [[Krwinki]].
+
+## Osobny poziom AI
+Nadal istnieje [[Poziom 04 Krwiobieg]] (nieruszany).
 
 Powiązane: [[Mapa ciała]] · [[Ściana w nosie]] · [[Kulki]] · [[Tekstura ciała]]

@@ -6,6 +6,8 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 20.12.2026
+- Krwinki i naczynia mają wyglądać jak prawdziwe, a przejście naczyniem ma trwać dłużej i mieć ciekawe miejsca: [[04 Krwiobieg]].
+- Wszystkie białe komórki w krwi zabierają HP. Gracz nie może się ślizgać, a wspinanie ma być łatwe.
 - **Gra dzieje się w środku.** Wygląd z zewnątrz nas nie interesuje, ozdabiamy tylko wnętrza.
 - Wnętrze płuc ma wyglądać jak model anatomiczny ze zdjęcia. Zobacz [[03 Płuca]].
 - Grę testuje użytkownik, nie AI.

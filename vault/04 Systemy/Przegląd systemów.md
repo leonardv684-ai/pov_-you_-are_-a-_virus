@@ -12,7 +12,7 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `VirusController` | ServerScriptService | ruch i atak wirusów z tagiem `Virus` ([[Wrogowie]]) |
 | `wirusdropneedle` | ServerScriptService | igła po śmierci wirusa lvl 2 |
 | `JezykSerwer`, `JezykKlient`, `JezykRuch` | serwer, klient, moduł | ruch języka ([[Język]]) |
-| `KrwinkaGuard` | ServerScriptService | trzyma krwinki w żyle ([[Krwinki]]) |
+| `KrwiobiegSerwer`, `KrwiobiegKlient`, `KrwiobiegDane` | serwer, klient, moduł | naczynie, krwinki, zastawki, tratwy, białe krwinki ([[04 Krwiobieg]], [[Krwinki]]) |
 | `leaderstats`, `zapisywanie`, `TeethData` | serwer | licznik i zapis zębów ([[Zęby i sklep]]) |
 | `DeskaService`, `DeskaEfekty` | serwer, klient | rozbijanie desek i drzazgi ([[Narzędzia]]) |
 | `player collision` | ServerScriptService | gracze w grupie kolizji `players` |

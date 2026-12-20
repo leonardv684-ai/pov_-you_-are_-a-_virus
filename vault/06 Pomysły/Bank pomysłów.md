@@ -16,6 +16,9 @@ tags: [pomysły]
 - Mapa ciała pod klawiszem B z szybką podróżą.
 
 ## Propozycje Claude'a
+- **Krwiobieg w drugą stronę:** po zdobyciu igły zjazd z prądem z nosa do ust, szybki jak zjeżdżalnia.
+- **Dźwięk serca** w naczyniu, zgrany z biciem (zastawki, puls światła).
+- **Kryjówki w odnogach** naczynia z małą nagrodą (ząb) za zajrzenie.
 - **Ciało reaguje na gracza:** w nosie kichnięcie zdmuchuje wszystkich, w sercu podłoga pulsuje z biciem.
 - **Każdy region uczy jednej rzeczy:** usta narzędzi, nos walki, płuca skakania, krwiobieg ruchu z prądem.
 - **Odporność:** im dłużej siedzisz w regionie, tym więcej białych krwinek.
