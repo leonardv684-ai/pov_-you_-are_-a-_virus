@@ -12,7 +12,7 @@ tags: [plan, aktualne]
 - [x] Wirus lvl 2 w nosie
 - [x] Przejście do gardła zaczęte (10 elementów)
 - [x] Naprawione błędy w skryptach: [[Błędy do naprawy]]
-- [x] Płuca przerobione na wzór modelu anatomicznego: [[03 Płuca]]
+- [x] Wnętrze płuc przerobione na wzór modelu anatomicznego: [[03 Płuca]] (czeka na test)
 
 ## Propozycja najbliższych kroków
 - [ ] Zakryć szczeliny między ścianami w nosie

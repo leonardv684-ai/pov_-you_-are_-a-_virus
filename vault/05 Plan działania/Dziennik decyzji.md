@@ -6,7 +6,9 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 20.12.2026
-- Płuca mają wyglądać jak model anatomiczny ze zdjęcia: fioletowe, z jasną siatką i przekrojem. Zobacz [[03 Płuca]].
+- **Gra dzieje się w środku.** Wygląd z zewnątrz nas nie interesuje, ozdabiamy tylko wnętrza.
+- Wnętrze płuc ma wyglądać jak model anatomiczny ze zdjęcia. Zobacz [[03 Płuca]].
+- Grę testuje użytkownik, nie AI.
 - Naprawione błędy w skryptach obu miejsc: [[Błędy do naprawy]].
 - Cały kontekst, pomysły i plan trzymamy w tym vaulcie, w repo.
 - Usuwamy z gry plan ciała wygenerowany przez AI. Kontekst zostaje tutaj: [[Plan ciała AI]].
