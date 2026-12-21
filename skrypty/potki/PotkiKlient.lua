@@ -5,6 +5,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local PotkiAnimacja = require(script.Parent:WaitForChild("PotkiAnimacja"))
 local gracz = Players.LocalPlayer
 
 local OBROT = math.rad(110) -- na sekunde
@@ -76,14 +77,12 @@ RunService.RenderStepped:Connect(function()
 	for _, tool in CollectionService:GetTagged("PotkaWRece") do
 		local szklo = tool:IsDescendantOf(workspace) and tool:FindFirstChild("Szklo")
 		if szklo and (szklo.Position - kamera).Magnitude < ZASIEG then
-			local os_ = szklo.PivotOffset
-			local ruch = os_ * ruchIkony(t, 0, 0.55) * os_:Inverse()
-			for _, weld in szklo:GetChildren() do
-				local baza = weld.Name == "IkonaWeld" and weld:GetAttribute("Baza")
-				if baza then weld.C0 = ruch * baza end
-			end
+			local start = tool:GetAttribute("Pije") -- ustawia serwer w chwili klikniecia
+			local odKlikniecia = start and math.max(0, workspace:GetServerTimeNow() - start)
+			PotkiAnimacja.ustaw(tool, odKlikniecia, ruchIkony(t, 0, 0.55))
 		end
 	end
+	PotkiAnimacja.sprzataj()
 
 	local postac = gracz.Character
 	local teraz = workspace:GetServerTimeNow()

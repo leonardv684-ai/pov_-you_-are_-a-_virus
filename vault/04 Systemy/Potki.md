@@ -16,11 +16,12 @@ Słoiczek z ikonką mocy w środku. Ikonka kręci się i powoli unosi góra-dó�
 ## Jak działa
 - Stoją w ustach obok spawnu: `Workspace.Potki`. Podnosi się je promptem „Pick up” i trafiają do ekwipunku.
 - Klawisz 1 (albo 2, 3, zależnie od miejsca w ekwipunku) wyjmuje potkę, lewy przycisk myszy ją wypija. Na telefonie: dotknięcie.
+- Picie trwa 2,1 s: korek luzuje się i wyskakuje, słoik przechyla się do wirusa, a krople i ikonka są wsysane. Są dźwięki otwierania i siorbania (oficjalne Roblox).
 - Moc rusza dopiero po wypiciu. Schowanie potki w trakcie picia przerywa picie i potka zostaje. Po śmierci potki z ekwipunku przepadają.
 - Podniesiona potka znika z ziemi dla wszystkich i wraca po 15 s.
 - Ta sama potka wypita drugi raz odnawia czas, moc się nie sumuje. Różne potki działają razem.
 - W prawym dolnym rogu widać, ile sekund zostało (na telefonie nad przyciskiem skoku).
-- Skrypty: `PotkiSerwer` (podnoszenie, picie, moc), `PotkiKlient` (animacja i licznik). Kod: `skrypty/potki/`.
+- Skrypty: `PotkiSerwer` (podnoszenie, picie, moc), `PotkiKlient` (kręcenie ikonki i licznik), `PotkiAnimacja` (animacja picia). Kod: `skrypty/potki/`.
 - Strefa `low 67 puca` w płucach uwzględnia potkę skoku.
 
 ## Jak dodać następną

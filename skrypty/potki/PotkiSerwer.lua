@@ -4,13 +4,15 @@
 -- Moc ("Speed", "Jump", "Health"), Procent, Czas (s), Odnowienie (s).
 -- Ta sama moc nie sumuje sie: druga potka tylko odnawia czas.
 local CollectionService = game:GetService("CollectionService")
-local TweenService = game:GetService("TweenService")
 
 local SKALA = 0.55 -- potka w rece jest mniejsza niz ta na ziemi
 -- polozenie wzgledem gracza (wirus nie ma dloni, wiec potka trzyma sie HumanoidRootPart jak miecz)
 local W_RECE = CFrame.new(2.4, 0, -1)
-local PRZY_USTACH = CFrame.new(0, 0.9, -2.4) * CFrame.Angles(math.rad(70), 0, 0)
-local CZAS_PICIA = 0.35
+local CZAS_PICIA = 2.1 -- tyle trwa animacja w PotkiAnimacja
+local DZWIEKI = {
+	Otwieranie = "rbxassetid://10721950",
+	Siorbanie = "rbxassetid://10722059",
+}
 
 -- kazda funkcja wlacza moc i zwraca funkcje, ktora ja cofa
 local MOCE = {}
@@ -114,23 +116,37 @@ local function zrobPrzedmiot(potka, postac, root)
 	uchwyt.Part0 = root
 	uchwyt.Part1 = szklo
 	uchwyt.C0 = W_RECE * obrot
+	uchwyt:SetAttribute("Baza", uchwyt.C0)
 	uchwyt.Parent = szklo
+
+	for nazwa, id in DZWIEKI do
+		local dzwiek = Instance.new("Sound")
+		dzwiek.Name = nazwa
+		dzwiek.SoundId = id
+		dzwiek.RollOffMaxDistance = 60
+		dzwiek.Parent = szklo
+	end
 
 	local moc = potka:GetAttribute("Moc")
 	local procent = potka:GetAttribute("Procent") or 10
 	local czas = potka:GetAttribute("Czas") or 10
-	local pije = false
+
+	-- atrybut Pije (czas klikniecia) uruchamia animacje u wszystkich graczy
+	local proba = 0
+	tool.AncestryChanged:Connect(function()
+		if tool:GetAttribute("Pije") and tool.Parent ~= postac then -- schowana w trakcie picia: zostaje w ekwipunku
+			proba += 1
+			tool:SetAttribute("Pije", nil)
+		end
+	end)
 	tool.Activated:Connect(function()
 		local hum = postac:FindFirstChildOfClass("Humanoid")
-		if pije or tool.Parent ~= postac or not hum or hum.Health <= 0 then return end
-		pije = true
-		TweenService:Create(uchwyt, TweenInfo.new(CZAS_PICIA), { C0 = PRZY_USTACH * obrot }):Play()
-		task.wait(CZAS_PICIA + 0.15)
-		if tool.Parent ~= postac or hum.Health <= 0 then -- schowana w trakcie picia: zostaje w ekwipunku
-			uchwyt.C0 = W_RECE * obrot
-			pije = false
-			return
-		end
+		if tool:GetAttribute("Pije") or tool.Parent ~= postac or not hum or hum.Health <= 0 then return end
+		proba += 1
+		local tenRaz = proba
+		tool:SetAttribute("Pije", workspace:GetServerTimeNow())
+		task.wait(CZAS_PICIA)
+		if proba ~= tenRaz or tool.Parent ~= postac or hum.Health <= 0 then return end
 		tool:Destroy()
 		wypij(postac, hum, moc, procent, czas)
 	end)

@@ -15,7 +15,7 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `KrwiobiegSerwer`, `KrwiobiegKlient`, `KrwiobiegDane` | serwer, klient, moduł | naczynie, krwinki, zastawki, tratwy, białe krwinki ([[04 Krwiobieg]], [[Krwinki]]) |
 | `leaderstats`, `zapisywanie`, `TeethData` | serwer | licznik i zapis zębów ([[Zęby i sklep]]) |
 | `DeskaService`, `DeskaEfekty` | serwer, klient | rozbijanie desek i drzazgi ([[Narzędzia]]) |
-| `PotkiSerwer`, `PotkiKlient` | serwer, klient | moce potek, animacja ikonki i licznik ([[Potki]]) |
+| `PotkiSerwer`, `PotkiKlient`, `PotkiAnimacja` | serwer, klient, moduł klienta | podnoszenie i moce potek, animacja picia, licznik ([[Potki]]) |
 | `player collision` | ServerScriptService | gracze w grupie kolizji `players` |
 | `AdminPanel` | ServerScriptService | gotowy panel admina, klawisz F2 |
 | `low 67 puca` | Workspace | strefa niskiej grawitacji ([[03 Płuca]]) |
