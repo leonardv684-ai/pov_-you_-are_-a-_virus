@@ -25,8 +25,8 @@ Gracz idzie **pod prąd**, więc mija części w kolejności odwrotnej do krwi:
 - Tekstura ciała jako materiał `MaterialService."Sciana naczynia"`: jeden materiał zamiast 6 tekstur na kawałek. Kolor zależy od odcinka.
 - W naczyniu klient zmienia światło na ciepłe (bez niebieskiej mgły nieba) i lekko pulsuje z sercem. Po wyjściu wraca poprzednie.
 - Podłoga (`Krwiobieg.Podloga`) jest płaska: szerokie, poziome stopnie po ok. 0,4 studa w kolorze naczynia. Gracz nigdy nie stoi na pochyłym. Duża przyczepność.
-- Skrót po dachu rury jest zamknięty: `Krwiobieg.Zapory` to niewidzialne ściany przy wejściu (z = 107) i wyjściu (z = 172), z otworem tylko na naczynie. Przy zmianie trasy trzeba je przesunąć.
-- Serwer pilnuje drogi (`KrwiobiegSerwer`): gracz musi zaliczyć po kolei 4 punkty w rurze (s = 250, 480, 650, 850). Kto dojdzie do nosa pieszo bez nich, wraca na początek rury. Po śmierci liczy się od nowa. Teleport z panelu admina lub mapy przechodzi.
+- Nos jest zamknięty w niewidzialnym pudle (`Krwiobieg.Zapory`: boki, góra i dół), jedyny otwór to koniec rury. Druga ściana stoi przy wejściu (z = 107). Przy zmianie trasy albo rozbudowie nosa trzeba je przesunąć.
+- Serwer pilnuje drogi (`KrwiobiegSerwer`): gracz musi zaliczyć po kolei 4 punkty w rurze (s = 250, 480, 650, 850). Kto znajdzie się w nosie bez nich, wraca na początek rury, także po teleporcie. Po śmierci liczy się od nowa. Do testów można to wyłączyć atrybutem `NosBezRury` = true na Workspace.
 - W kulkach i płycie `Floor` z ust wycięty tunel na rurę. Oryginały: `ServerStorage."Stary krwiobieg (kopia)"`.
 
 ## Gdzie co jest
