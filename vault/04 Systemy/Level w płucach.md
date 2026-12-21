@@ -28,7 +28,8 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - Kto zginie, wraca do pokoju, w którym zginął. Postęp zostaje.
 - Płuco zdrowieje 20 s po tym, jak wyjdzie z niego ostatni gracz (tylko ukończone).
 - Oddech nigdy nie jest silniejszy niż grawitacja, a wszystkie podmuchy pchają w bok, więc nic nie wyrzuca gracza w górę.
-- Śluz i błony blokują powrót na górę, dopóki płuco nie jest ukończone.
+- **Wyjście w każdej chwili:** w holu pod rurą jest smuga wiatru z napisem „WAY OUT, Jump here!”. Skok w niej niesie gracza rurą aż do ust (ok. 6 s), także przy zamkniętym języku. Z pokoju 2 do holu i z 4 do 3 wracają takie same smugi („BACK UP”), z 3 do 2 i z 5 do 4 idzie się drzwiami.
+- Wiatr ma stałą prędkość i prowadzi po punktach, więc nie wystrzeliwuje. Rusza dopiero po skoku, żeby nie blokować wejścia. Na czas lotu gracz przenika ściany, żeby się nie zaklinować. Kto zjechał do rury z płuc, może też skoczyć w samej rurze.
 
 ## Gdzie to jest
 - Wszystkie liczby: `ReplicatedStorage.PlucaDane`. Długość levelu zmienia głównie `ZAKAZANIE` (sekundy trzymania przycisku) i liczba komórek.
@@ -39,6 +40,7 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 ## Do sprawdzenia w grze
 - [ ] Ile naprawdę trwa całość, solo i we dwóch
 - [ ] Czy zakażanie działa w każdym pokoju (naprawione: komórki były za wysoko, a trzymanie trwało 3 s)
+- [ ] Wiatr: czy z obu płuc wynosi do ust i czy nie zawraca przy wchodzeniu
 - [ ] Komórki wysoko (niebieskie kropki): czy w skoku starcza czasu na 1 s trzymania
 - [ ] Włoski i fala: czy zabierają HP i czy nie za dużo
 - [ ] Bakterie: czy przeszkadzają, ale nie blokują zakażania

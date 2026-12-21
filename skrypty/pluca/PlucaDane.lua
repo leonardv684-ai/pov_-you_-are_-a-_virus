@@ -148,4 +148,25 @@ Dane.WYJSCIE_KIERUNEK = Vector3.new(-0.6, -0.05, -0.8) -- do srodka pokoju
 Dane.WYJSCIE_R = 5
 Dane.RESET = 20 -- tyle sekund po wyjsciu ostatniego gracza pluco zdrowieje
 
+----------------------------------------------------------------- wiatr w gore: droga powrotna z pluc
+-- Gracz staje w smudze wiatru i skacze, a wiatr niesie go po punktach. Pierwszy punkt to srodek smugi.
+Dane.WIATR_PREDKOSC = 38
+Dane.WIATR_R = 5
+local function p(x, y, z) return Vector3.new(x, y, z) end
+local GARDLO = { p(-130, 10, 90), p(-130, 27, 90), p(-116, 27, 110), p(-116, 17, 110) } -- nad jezyk i na podloge ust
+Dane.RURY = { -- z holu przez rure do ust
+	{ p(-130, -119, 133), p(-130, -115, 126), p(-130, -104.9, 116.8), p(-130, -87.3, 105.7), p(-130, -68.2, 96.1), p(-130, -61, 92.5) },
+	{ p(-130, -107, 42), p(-130, -104, 47), p(-130, -94, 56), p(-130, -81.7, 67.5), p(-130, -66.2, 77.6), p(-130, -53, 87) },
+}
+for _, rura in Dane.RURY do table.move(GARDLO, 1, #GARDLO, #rura + 1, rura) end
+-- smugi w kazdym plucu: pokoj, podloga, blona (musi byc otwarta), punkty
+Dane.SMUGI = { {}, {} }
+for nr, smugi in Dane.SMUGI do
+	table.insert(smugi, { pokoj = 1, dol = -141, napis = "WAY OUT\nJump here!", punkty = Dane.RURY[nr] })
+	table.insert(smugi, { pokoj = 2, dol = -174, blona = 1, napis = "BACK UP\nJump here!",
+		punkty = { Dane.lustro(nr, p(-156.8, -137, 32.6)), Dane.lustro(nr, p(-144, -137, 33)) } })
+	table.insert(smugi, { pokoj = 4, dol = -198, blona = 3, napis = "BACK UP\nJump here!",
+		punkty = { Dane.lustro(nr, p(-126.8, -169, 12.6)), Dane.lustro(nr, p(-133, -169, 25)) } })
+end
+
 return Dane

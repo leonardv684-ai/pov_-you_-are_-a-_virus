@@ -43,3 +43,5 @@ Rozwija „Make them cough” z [[03 Płuca]]. Cel: zakazić płuco i uciec prze
 5. **Pęcherzyki: finał.** Zakażamy 10 kulek, a płuco broni się coraz mocniej. Na końcu wielki kaszel: trzeba się czegoś trzymać. Pęka ścianka pęcherzyka i otwiera się wyjście.
 - **Wyjście:** pęcherzyk → naczynie włosowate → żyła płucna → [[05 Serce]]. Tak płynie prawdziwa krew.
 - **Dodatki:** drugie płuco jako trudniejsze płuco palacza, nagroda „podwójny skok”.
+
+- [ ] Pomysł użytkownika (21.12.2026), odłożony: w płucach trzeba coś zrobić, wtedy coś wypada i otwiera się przejście do brzucha ([[06 Żołądek]], jeszcze nie zbudowany). Do tego wydłużyć level do 15 minut.

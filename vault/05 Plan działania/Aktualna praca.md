@@ -29,6 +29,7 @@ tags: [plan, aktualne]
 - [x] Napisy przy wejściu do ust, krwiobiegu, nosa i płuc: [[Napisy obszarów]] (czeka na test)
 - [x] Level w płucach na ok. 15 minut: dwa płuca po 5 pokoi, kaszel i wyjście: [[Level w płucach]] (czeka na test)
 - [x] Płuca: zakażanie 1 s, komórki na skok, włoski i fala zabierają HP, dobre bakterie poziomu 2: [[Level w płucach]] (czeka na test)
+- [x] Wyjście z płuc: wiatr niesie w górę rurą do ust: [[Level w płucach]] (czeka na test)
 - [x] Dźwięk machania tylko na młotku trzymanym w ręce: [[Narzędzia]] (czeka na test)
 - [x] Bakterie z nosa przeszkadzają w szukaniu młotka w ustach: [[Bakterie w ustach]] (czeka na test)
 - [x] Panel „Teleport to levels” z pomijaniem leveli, tylko dla twórcy gry: [[Teleport do leveli]] (czeka na test)

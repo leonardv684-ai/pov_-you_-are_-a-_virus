@@ -1,5 +1,5 @@
 -- StarterPlayer.StarterPlayerScripts.PlucaKlient (LocalScript)
--- Level w plucach, strona gracza: oddech, sluz, skurcz tunelu, kaszel, wyglad wrogow, napisy, podwojny skok.
+-- Level w plucach, strona gracza: wiatr w gore (droga powrotna), oddech, sluz, skurcz tunelu, kaszel, wyglad wrogow, napisy, podwojny skok.
 -- Obrazenia i postep liczy PlucaSerwer. Liczby: ReplicatedStorage.PlucaDane.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -504,6 +504,162 @@ local function rysujWrogow(dt, czas)
 	end
 end
 
+----------------------------------------------------------------- wiatr w gore: droga powrotna do ust
+
+-- Lot ma stala predkosc i prowadzi po punktach. Na czas lotu gracz przenika sciany i jezyk,
+-- wiec nie moze sie zaklinowac, a po dotarciu na miejsce wszystko wraca do normy.
+local jazda -- { postac, root, hum, punkty, i, doKiedy, kolizje }
+local uzbrojony = false -- kto dopiero wpadl przez otwor, tego skok nie zabiera od razu z powrotem
+local wracaZPluc = false -- zjezdzajacego pierwszy raz do pluc wiatr w rurze nie zawraca
+
+local function koniecLotu()
+	local j = jazda
+	jazda = nil
+	for c, bylo in j.kolizje do c.CanCollide = bylo end
+	if j.root.Parent then
+		j.root.AssemblyLinearVelocity = Vector3.zero
+		j.root.AssemblyAngularVelocity = Vector3.zero
+	end
+	j.hum.PlatformStand = false
+end
+
+local function lec(root, hum, punkty, i)
+	local kolizje = {}
+	for _, c in root.Parent:GetDescendants() do
+		if c:IsA("BasePart") then kolizje[c] = c.CanCollide end
+	end
+	local droga, od = 0, root.Position
+	for k = i, #punkty do
+		droga += (punkty[k] - od).Magnitude
+		od = punkty[k]
+	end
+	jazda = {
+		postac = root.Parent, root = root, hum = hum, punkty = punkty, i = i, kolizje = kolizje,
+		doKiedy = os.clock() + droga / Dane.WIATR_PREDKOSC + 3,
+	}
+	pchajDo = 0
+	hum.PlatformStand = true
+	dzwPowietrze(0.6, 1.3)
+end
+
+local function krokLotu(dt)
+	local j = jazda
+	if not j.root.Parent or j.hum.Health <= 0 then return koniecLotu() end
+	if os.clock() > j.doKiedy then -- cos go zatrzymalo: stawiamy na koncu drogi
+		j.postac:PivotTo(CFrame.new(j.punkty[#j.punkty]) * j.postac:GetPivot().Rotation)
+		return koniecLotu()
+	end
+	local d = j.punkty[j.i] - j.root.Position
+	while d.Magnitude < Dane.WIATR_PREDKOSC * dt + 0.5 do
+		j.i += 1
+		if j.i > #j.punkty then return koniecLotu() end
+		d = j.punkty[j.i] - j.root.Position
+	end
+	for c in j.kolizje do c.CanCollide = false end
+	j.root.AssemblyLinearVelocity = d.Unit * Dane.WIATR_PREDKOSC
+	j.root.AssemblyAngularVelocity = Vector3.zero
+end
+
+local function smugaOtwarta(nr, s)
+	if not s.blona then return true end
+	local b = level:FindFirstChild("blona " .. nr .. " " .. s.blona)
+	return b ~= nil and not b.CanCollide
+end
+
+-- smuga, w ktorej stoi gracz
+local function mojaSmuga(p, nr, pokoj)
+	for _, s in Dane.SMUGI[nr] do
+		if s.pokoj == pokoj and ((p - s.punkty[1]) * PLASKO).Magnitude < Dane.WIATR_R and smugaOtwarta(nr, s) then return s end
+	end
+	return nil
+end
+
+local ostatniNr, ostatniPokoj
+local function pilnujWiatru(root, hum, nr, pokoj)
+	if nr then
+		wracaZPluc = true
+	elseif root.Position.Y > 13 then
+		wracaZPluc = false
+	end
+	if nr ~= ostatniNr or pokoj ~= ostatniPokoj then
+		ostatniNr, ostatniPokoj = nr, pokoj
+		uzbrojony = false
+	end
+	if nr and not uzbrojony and hum.FloorMaterial ~= Enum.Material.Air and not mojaSmuga(root.Position, nr, pokoj) then
+		uzbrojony = true
+	end
+end
+
+UserInputService.JumpRequest:Connect(function()
+	local root, hum = mojaPostac()
+	if not root or jazda then return end
+	local p = root.Position
+	local nr, pokoj = Dane.gdzie(p)
+	if nr then
+		local s = uzbrojony and hum.FloorMaterial ~= Enum.Material.Air and mojaSmuga(p, nr, pokoj)
+		if s then lec(root, hum, s.punkty, 1) end
+	elseif wracaZPluc and p.Y < 10 and p.Y > -100 and math.abs(p.X + 130) < 12 and p.Z > 40 and p.Z < 125 then
+		-- juz w rurze: wiatr zabiera od miejsca, w ktorym gracz jest
+		local punkty = Dane.RURY[if p.Z > 91 then 1 else 2]
+		for i, punkt in punkty do
+			if punkt.Y > p.Y + 2 then return lec(root, hum, punkty, i) end
+		end
+	end
+end)
+
+local smugi = {} -- wyglad: { nr, smuga, czesc, emiter, napis }
+for nr, lista in Dane.SMUGI do
+	for _, s in lista do
+		local wys = s.punkty[1].Y - s.dol
+		local c = czesc(Vector3.new(Dane.WIATR_R * 1.7, 1, Dane.WIATR_R * 1.7), Color3.new(1, 1, 1), Enum.PartType.Block)
+		c.Transparency = 1
+		c.Position = Vector3.new(s.punkty[1].X, s.dol + 0.5, s.punkty[1].Z)
+		local e = Instance.new("ParticleEmitter")
+		e.Color = ColorSequence.new(Color3.fromRGB(190, 240, 255))
+		e.LightEmission = 0.6
+		e.Size = NumberSequence.new(0.45)
+		e.Squash = NumberSequence.new(2.2)
+		e.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.25), NumberSequenceKeypoint.new(1, 1),
+		})
+		e.EmissionDirection = Enum.NormalId.Top
+		e.SpreadAngle = Vector2.zero
+		e.Speed = NumberRange.new(20)
+		e.Lifetime = NumberRange.new(wys / 20)
+		e.Rate = 40
+		e.Enabled = false
+		e.Parent = c
+		local g = Instance.new("BillboardGui")
+		g.Size = UDim2.fromScale(8, 3)
+		g.StudsOffsetWorldSpace = Vector3.new(0, 6, 0)
+		g.LightInfluence = 0
+		g.ResetOnSpawn = false
+		g.Adornee = c
+		g.Enabled = false
+		local l = Instance.new("TextLabel")
+		l.Size = UDim2.fromScale(1, 1)
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.FredokaOne
+		l.TextColor3 = Color3.fromRGB(190, 240, 255)
+		l.TextScaled = true
+		l.Text = s.napis
+		l.Parent = g
+		local obrys = Instance.new("UIStroke")
+		obrys.Thickness = 2
+		obrys.Color = Color3.fromRGB(20, 40, 70)
+		obrys.Parent = l
+		g.Parent = gracz.PlayerGui
+		table.insert(smugi, { nr = nr, smuga = s, emiter = e, napis = g })
+	end
+end
+local function odswiezSmugi(nr, pokoj)
+	for _, w in smugi do
+		local widac = w.nr == nr and w.smuga.pokoj == pokoj and smugaOtwarta(nr, w.smuga)
+		w.emiter.Enabled = widac
+		w.napis.Enabled = widac
+	end
+end
+
 ----------------------------------------------------------------- podwojny skok (nagroda za oba pluca)
 
 local ostatniaProsba, wPowietrzuOd, uzyty = 0, nil, false
@@ -522,7 +678,14 @@ end)
 
 ----------------------------------------------------------------- petla
 
-RunService.PreSimulation:Connect(function()
+RunService.PreSimulation:Connect(function(dt)
+	if jazda then
+		krokLotu(dt)
+		if jazda then
+			ustawSile(jazda.root, 0)
+			return
+		end
+	end
 	local root, hum = mojaPostac()
 	if not root then return end
 	if hum.FloorMaterial == Enum.Material.Air then
@@ -531,6 +694,7 @@ RunService.PreSimulation:Connect(function()
 		wPowietrzuOd, uzyty = nil, false
 	end
 	local nr, pokoj = Dane.gdzie(root.Position)
+	pilnujWiatru(root, hum, nr, pokoj)
 	local czas = workspace:GetServerTimeNow()
 	ustawSile(root, if nr then Dane.silaOddechu(nr, stany[nr]:GetAttribute("Z5") or 0, czas) else 0)
 	if not nr then return end
@@ -564,6 +728,7 @@ RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1,
 			pchajDo = 0
 			odswiezNapisy(nil)
 			odswiezZnaczniki(nil)
+			odswiezSmugi(nil)
 			tunel(nil, nil, czas)
 		end
 	end
@@ -574,6 +739,7 @@ RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1,
 		zbierzSwiatla(nr)
 		odswiezNapisy(nr, pokoj, f)
 		odswiezZnaczniki(nr, pokoj)
+		odswiezSmugi(nr, pokoj)
 	end
 	swiecenie(nr, f)
 	kurzCzesc.Position = root.Position

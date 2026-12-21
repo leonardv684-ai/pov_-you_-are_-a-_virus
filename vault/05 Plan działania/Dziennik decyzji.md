@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Z płuc musi dać się wyjść: wiatr niesie gracza w górę rurą: [[Level w płucach]].
 - Bakterie z hełmami i pięściami odrzucone jako głupie. Mają być podobne do prawdziwych dobrych bakterii: [[Walka w nosie]].
 - Dobre bakterie mają wyglądać groźnie, gotowe do walki w obronie ciała, a nie słodko: [[Walka w nosie]].
 - Brązowy wirus (poziom 2) ma mieć dużo lepszą grafikę: [[Postać wirusa]].
