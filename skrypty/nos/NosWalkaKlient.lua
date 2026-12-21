@@ -1,5 +1,5 @@
 -- StarterPlayer.StarterPlayerScripts.NosWalkaKlient (LocalScript)
--- Walka w nosie u gracza: przycisk ATTACK i plucie, wyglad wirusow, napisy faz, pasek bossa.
+-- Przycisk ATTACK i plucie w calej grze oraz walka w nosie: wyglad wirusow, napisy faz, znaczniki potek.
 -- Obrazenia liczy serwer (NosWalkaSerwer).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -16,7 +16,6 @@ local gracz = Players.LocalPlayer
 
 local BAZA = 8 -- srednica modeli w NosWzory
 local ZIELONY = Color3.fromRGB(110, 235, 60)
-local CZERWONY = Color3.fromRGB(255, 60, 60)
 
 local efekty = Instance.new("Folder")
 efekty.Name = "NosEfekty"
@@ -26,6 +25,26 @@ local sciany = RaycastParams.new()
 sciany.FilterType = Enum.RaycastFilterType.Include
 sciany.FilterDescendantsInstances = { workspace:WaitForChild("Nos") }
 sciany.RespectCanCollide = true
+
+local function wNosie() return gracz:GetAttribute("WNosie") == true end
+
+-- w nosie zaslaniaja tylko jego sciany, gdzie indziej wszystko, co twarde (tak samo liczy serwer)
+local function przeszkody(model)
+	if wNosie() then return sciany end
+	local pomijane = { efekty }
+	if model then table.insert(pomijane, model) end
+	for _, p in Players:GetPlayers() do
+		if p.Character then table.insert(pomijane, p.Character) end
+	end
+	local krwiobieg = workspace:FindFirstChild("Krwiobieg")
+	local zapory = krwiobieg and krwiobieg:FindFirstChild("Zapory") -- niewidzialne
+	if zapory then table.insert(pomijane, zapory) end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = pomijane
+	params.RespectCanCollide = true
+	return params
+end
 
 local function kula(srednica, kolor, pozycja)
 	local p = Instance.new("Part")
@@ -101,30 +120,27 @@ local function dodajWirusa(model)
 
 	local w = {
 		root = root, wyglad = wyglad, poz = root.Position, rozmiar = root.Size.X, faza = math.random() * 6,
-		patrzy = Vector3.zAxis, kolor = wyglad.PrimaryPart.Color, boss = model:GetAttribute("Rodzaj") == "Boss",
+		patrzy = Vector3.zAxis, 
 	}
 
-	-- pasek HP nad malym wirusem, widoczny od pierwszego trafienia (boss ma duzy pasek u gory ekranu)
-	local pasek, pelny
-	if not w.boss then
-		pasek = Instance.new("BillboardGui")
-		pasek.Size = UDim2.fromScale(root.Size.X * 1.1, 0.5)
-		pasek.StudsOffsetWorldSpace = Vector3.new(0, root.Size.X * 0.75 + 0.5, 0)
-		pasek.MaxDistance = 90
-		pasek.Adornee = wyglad.PrimaryPart
-		pasek.Enabled = false
-		local tlo = Instance.new("Frame")
-		tlo.Size = UDim2.fromScale(1, 1)
-		tlo.BackgroundColor3 = Color3.fromRGB(35, 10, 15)
-		tlo.BorderSizePixel = 0
-		tlo.Parent = pasek
-		pelny = Instance.new("Frame")
-		pelny.Size = UDim2.fromScale(1, 1)
-		pelny.BackgroundColor3 = ZIELONY
-		pelny.BorderSizePixel = 0
-		pelny.Parent = tlo
-		pasek.Parent = wyglad
-	end
+	-- pasek HP nad malym wirusem, widoczny od pierwszego trafienia
+	local pasek = Instance.new("BillboardGui")
+	pasek.Size = UDim2.fromScale(root.Size.X * 1.1, 0.5)
+	pasek.StudsOffsetWorldSpace = Vector3.new(0, root.Size.X * 0.75 + 0.5, 0)
+	pasek.MaxDistance = 90
+	pasek.Adornee = wyglad.PrimaryPart
+	pasek.Enabled = false
+	local tlo = Instance.new("Frame")
+	tlo.Size = UDim2.fromScale(1, 1)
+	tlo.BackgroundColor3 = Color3.fromRGB(35, 10, 15)
+	tlo.BorderSizePixel = 0
+	tlo.Parent = pasek
+	local pelny = Instance.new("Frame")
+	pelny.Size = UDim2.fromScale(1, 1)
+	pelny.BackgroundColor3 = ZIELONY
+	pelny.BorderSizePixel = 0
+	pelny.Parent = tlo
+	pasek.Parent = wyglad
 
 	local hp = hum.Health
 	hum.HealthChanged:Connect(function(nowe)
@@ -133,10 +149,8 @@ local function dodajWirusa(model)
 			task.delay(0.12, function() blysk.Enabled = false end)
 		end
 		hp = nowe
-		if pasek then
-			pasek.Enabled = nowe > 0 and nowe < hum.MaxHealth
-			pelny.Size = UDim2.fromScale(math.clamp(nowe / hum.MaxHealth, 0, 1), 1)
-		end
+		pasek.Enabled = nowe > 0 and nowe < hum.MaxHealth
+		pelny.Size = UDim2.fromScale(math.clamp(nowe / hum.MaxHealth, 0, 1), 1)
 	end)
 	wirusy[model] = w
 end
@@ -146,11 +160,9 @@ local function usunWirusa(model)
 	if not w then return end
 	wirusy[model] = nil
 	if model:GetAttribute("Martwy") then
-		local kolor = if w.boss then CZERWONY else ZIELONY
-		rozprysk(w.poz, kolor, if w.boss then 40 else 9, w.rozmiar * 0.9, w.rozmiar * 0.18)
-		dzwiek("rbxasset://sounds/splat.wav", w.poz, if w.boss then 1.5 else 0.7, if w.boss then 0.5 else 1.1)
+		rozprysk(w.poz, ZIELONY, 9, w.rozmiar * 0.9, w.rozmiar * 0.18)
+		dzwiek("rbxasset://sounds/splat.wav", w.poz, 0.7, 1.1)
 	end
-	if w.kolo then w.kolo:Destroy() end
 	w.wyglad:Destroy()
 end
 
@@ -168,63 +180,14 @@ local function najblizszaPostac(pozycja)
 	return cel
 end
 
--- kamera trzesie sie, gdy boss laduje blisko
-local wstrzasDo = 0
-local function wstrzas()
-	local hum = gracz.Character and gracz.Character:FindFirstChildOfClass("Humanoid")
-	if not hum then return end
-	local zostalo = wstrzasDo - os.clock()
-	if zostalo > 0 then
-		local sila = zostalo * 1.6
-		hum.CameraOffset = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * sila
-	elseif wstrzasDo > 0 then
-		wstrzasDo = 0
-		hum.CameraOffset = Vector3.zero
-	end
-end
-
--- czerwony slup pokazuje, gdzie boss zaraz uderzy
-local function koloBossa(model, w, teraz)
-	local koniec = model:GetAttribute("Uderzenie")
-	local zostalo = koniec and koniec - teraz or -1
-	if zostalo > 0 then
-		if not w.kolo then
-			w.kolo = kula(1, CZERWONY, w.poz)
-			w.kolo.Shape = Enum.PartType.Cylinder
-			w.kolo.Material = Enum.Material.Neon
-		end
-		local gdzie = model:GetAttribute("UderzenieGdzie") or w.poz
-		local d = Dane.BOSS.UderzeniePromien * 2
-		w.kolo.Size = Vector3.new(16, d, d)
-		w.kolo.CFrame = CFrame.new(gdzie) * CFrame.Angles(0, 0, math.pi / 2)
-		w.kolo.Transparency = 0.6 + 0.25 * math.abs(math.sin(zostalo * 9))
-	elseif w.kolo then
-		w.kolo:Destroy()
-		w.kolo = nil
-		rozprysk(w.poz - Vector3.new(0, w.rozmiar / 2 - 1, 0), CZERWONY, 24, 16, 1.4)
-		dzwiek("rbxasset://sounds/bass.wav", w.poz, 1.2, 0.8)
-		local root = mojRoot()
-		if root and (root.Position - w.poz).Magnitude < 70 then wstrzasDo = os.clock() + 0.5 end
-	end
-end
-
 local function rysujWirusy(dt)
 	local t = os.clock()
 	local teraz = workspace:GetServerTimeNow()
 	for model, w in wirusy do
-		if math.abs(w.root.Size.X - w.rozmiar) > 0.05 then
-			w.rozmiar = w.root.Size.X
-			w.wyglad:ScaleTo(w.rozmiar / BAZA)
-		end
-		local stara = w.poz
 		w.poz = w.poz:Lerp(w.root.Position, 1 - math.exp(-14 * dt))
 		local cel = najblizszaPostac(w.poz)
 		if cel then
 			local d = (cel.Position - w.poz) * Vector3.new(1, 0, 1)
-			-- boss patrzy na gracza tylko wtedy, gdy atakuje, a tak to przed siebie
-			if w.boss and teraz > (model:GetAttribute("Uderzenie") or 0) and teraz > (model:GetAttribute("Celuje") or 0) + 0.8 then
-				d = (w.poz - stara) / math.max(dt, 0.001) * Vector3.new(1, 0, 1)
-			end
 			if d.Magnitude > 0.5 then w.patrzy = w.patrzy:Lerp(d.Unit, 1 - math.exp(-8 * dt)) end
 		end
 		-- przed ugryzieniem cofa sie, potem skacze do przodu
@@ -242,7 +205,6 @@ local function rysujWirusy(dt)
 			CFrame.lookAlong(w.poz + kierunek * skok + Vector3.new(0, hustanie * 0.05 * w.rozmiar, 0), kierunek)
 				* CFrame.Angles(0, 0, math.sin(t * 3 + w.faza) * 0.12)
 		)
-		if w.boss then koloBossa(model, w, teraz) end
 	end
 end
 
@@ -307,15 +269,40 @@ for _, potka in CollectionService:GetTagged("Potka") do task.spawn(dodajZnacznik
 
 ----------------------------------------------------------------- pociski (sam wyglad)
 
+-- wrogowie spoza nosa: kazdy model z Humanoidem, ktory nie jest graczem
+local inni = {} -- [model] = { root, hum, poz, rozmiar }
+local function dodajInnego(hum)
+	if not hum:IsA("Humanoid") then return end
+	task.wait() -- model moze jeszcze nie miec wszystkich czesci
+	local model = hum.Parent
+	if not (model and model:IsA("Model")) or CollectionService:HasTag(model, "NosWirus") or Players:GetPlayerFromCharacter(model) then return end
+	inni[model] = { hum = hum, poz = model:GetPivot().Position, rozmiar = 4 }
+end
+workspace.DescendantAdded:Connect(dodajInnego)
+for _, d in workspace:GetDescendants() do
+	if d:IsA("Humanoid") then task.spawn(dodajInnego, d) end
+end
+
+local function sledzInnych()
+	for model, w in inni do
+		local root = model.PrimaryPart
+		if not model:IsDescendantOf(workspace) or Players:GetPlayerFromCharacter(model) then
+			inni[model] = nil
+		elseif root then
+			w.poz, w.rozmiar = root.Position, root.Size.X
+		end
+	end
+end
+
 local pociski = {}
 
 local function wypluj(od, kierunek, model)
 	local zasieg = Dane.PLUCIE.Zasieg
-	local sciana = workspace:Raycast(od, kierunek * zasieg, sciany)
+	local sciana = workspace:Raycast(od, kierunek * zasieg, przeszkody(model))
 	table.insert(pociski, {
-		czesc = kula(1.1, ZIELONY, od + kierunek * 2), kolor = ZIELONY,
+		czesc = kula(1.1, ZIELONY, od + kierunek * 2),
 		v = kierunek * Dane.PLUCIE.Predkosc, zostalo = (if sciana then sciana.Distance else zasieg) - 2,
-		cel = model and wirusy[model],
+		cel = model and (wirusy[model] or inni[model]),
 	})
 	dzwiek("rbxasset://sounds/splat.wav", od, 0.35, 1.8)
 end
@@ -330,7 +317,7 @@ local function ruszajPociski(dt)
 			if d.Magnitude > 0.1 then p.v = d.Unit * p.v.Magnitude end
 		end
 		if droga >= p.zostalo then
-			rozprysk(p.czesc.Position + p.v.Unit * math.max(p.zostalo, 0), p.kolor, 5, 2.2, 0.45)
+			rozprysk(p.czesc.Position + p.v.Unit * math.max(p.zostalo, 0), ZIELONY, 5, 2.2, 0.45)
 			p.czesc:Destroy()
 			table.remove(pociski, i)
 		else
@@ -340,15 +327,7 @@ local function ruszajPociski(dt)
 	end
 end
 
-plucie.OnClientEvent:Connect(function(kto, od, v, dodatek)
-	if kto == "Boss" then
-		local czesc = kula(Dane.BOSS.KulaPromien * 2, CZERWONY, od)
-		czesc.Material = Enum.Material.Neon
-		table.insert(pociski, { czesc = czesc, kolor = CZERWONY, v = v, zostalo = v.Magnitude * dodatek })
-	else
-		wypluj(od, v, dodatek)
-	end
-end)
+plucie.OnClientEvent:Connect(wypluj)
 
 ----------------------------------------------------------------- ekran
 
@@ -385,23 +364,11 @@ local tytul, tytulObrys = napis("Tytul", UDim2.fromScale(0.8, 0.13), UDim2.fromS
 local podtytul, podtytulObrys = napis("Podtytul", UDim2.fromScale(0.8, 0.06), UDim2.fromScale(0.5, 0.335), 36)
 tytul.TextColor3 = Color3.fromRGB(255, 225, 90)
 
-local pasekBossa = Instance.new("Frame")
-pasekBossa.Name = "PasekBossa"
-pasekBossa.AnchorPoint = Vector2.new(0.5, 0)
-pasekBossa.Position = UDim2.fromScale(0.5, 0.075)
-pasekBossa.Size = UDim2.fromScale(0.45, 0.035)
-pasekBossa.BackgroundColor3 = Color3.fromRGB(40, 5, 15)
-pasekBossa.Visible = false
-pasekBossa.Parent = gui
-local wypelnienie = Instance.new("Frame")
-wypelnienie.Size = UDim2.fromScale(1, 1)
-wypelnienie.BackgroundColor3 = Color3.fromRGB(225, 40, 60)
-wypelnienie.Parent = pasekBossa
-for _, ramka in { pasekBossa, wypelnienie } do
-	local rog = Instance.new("UICorner")
-	rog.CornerRadius = UDim.new(0.5, 0)
-	rog.Parent = ramka
-end
+-- przycisk ma osobny ekran, bo widac go w calej grze, a napisy walki tylko w nosie
+local guiAtaku = Instance.new("ScreenGui")
+guiAtaku.Name = "AttackGui"
+guiAtaku.ResetOnSpawn = false
+guiAtaku.Parent = gracz.PlayerGui
 
 local przycisk = Instance.new("TextButton")
 przycisk.Name = "Attack"
@@ -411,7 +378,7 @@ przycisk.BackgroundColor3 = Color3.fromRGB(60, 170, 35)
 przycisk.Font = Enum.Font.FredokaOne
 przycisk.TextColor3 = Color3.new(1, 1, 1)
 przycisk.TextSize = 22
-przycisk.Parent = gui
+przycisk.Parent = guiAtaku
 local kolko = Instance.new("UICorner")
 kolko.CornerRadius = UDim.new(0.5, 0)
 kolko.Parent = przycisk
@@ -438,17 +405,10 @@ UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(ustawPrzycis
 
 local function odswiez()
 	local walka = stan:GetAttribute("Walka") == true
-	local wNosie = gracz:GetAttribute("WNosie") == true
-	gui.Enabled = wNosie
-	przycisk.Visible = walka
+	gui.Enabled = wNosie()
 	local faza = stan:GetAttribute("Faza") or 0
 	local zostalo = stan:GetAttribute("Zostalo")
-	local hp, maks = stan:GetAttribute("BossHP"), stan:GetAttribute("BossMax")
-	pasekBossa.Visible = hp ~= nil
-	if hp and maks then
-		wypelnienie.Size = UDim2.fromScale(math.clamp(hp / maks, 0, 1), 1)
-		licznik.Text = "GIANT VIRUS"
-	elseif walka and faza > 0 and zostalo then
+	if walka and faza > 0 and zostalo then
 		licznik.Text = ("Phase %d/%d   Viruses left: %d"):format(faza, #Dane.FAZY, zostalo)
 	else
 		licznik.Text = if walka then "Get ready..." else ""
@@ -486,7 +446,6 @@ end)
 
 local kontekst = Instance.new("InputContext")
 kontekst.Name = "NosWalka"
-kontekst.Enabled = false
 local function akcja(nazwa, klawisze, guzik)
 	local a = Instance.new("InputAction")
 	a.Name = nazwa
@@ -508,20 +467,21 @@ local atak = akcja("Attack", { Enum.KeyCode.F, Enum.KeyCode.ButtonR2 }, przycisk
 local klik = akcja("AttackClick", { Enum.KeyCode.MouseLeftButton })
 kontekst.Parent = ReplicatedStorage
 
-local function wlaczAtak()
-	kontekst.Enabled = stan:GetAttribute("Walka") == true and gracz:GetAttribute("WNosie") == true
-end
-stan:GetAttributeChangedSignal("Walka"):Connect(wlaczAtak)
-gracz:GetAttributeChangedSignal("WNosie"):Connect(function()
-	odswiez()
-	wlaczAtak()
-end)
+gracz:GetAttributeChangedSignal("WNosie"):Connect(odswiez)
 odswiez()
-wlaczAtak()
 
 local function myszNaPrzycisku(m)
 	local p, r = przycisk.AbsolutePosition, przycisk.AbsoluteSize
 	return m.X >= p.X and m.Y >= p.Y and m.X <= p.X + r.X and m.Y <= p.Y + r.Y
+end
+
+-- klikanie w inne przyciski na ekranie nie strzela
+local function klikaEkran()
+	local m = gracz:GetMouse()
+	for _, obiekt in gracz.PlayerGui:GetGuiObjectsAtPosition(m.X, m.Y) do
+		if obiekt:IsA("GuiButton") and obiekt ~= przycisk then return true end
+	end
+	return false
 end
 
 -- Mysz: wirus najblizej kursora. Telefon, pad i klikniety przycisk: najblizszy wirus przed kamera.
@@ -535,19 +495,26 @@ local function wybierzCel(root)
 		if zMyszy then gdzie = kamera:ScreenPointToRay(m.X, m.Y).Direction end
 	end
 	local najlepszy, wynik = nil, math.huge
-	for model, w in wirusy do
+	local najlepszyCel = nil
+	local function sprawdz(model, w)
 		local d = w.poz - root.Position
 		local dystans = d.Magnitude - w.rozmiar / 2
-		if dystans < Dane.PLUCIE.Zasieg and not model:GetAttribute("Martwy") then
+		if dystans < Dane.PLUCIE.Zasieg then
 			local kat = (w.poz - kamera.CFrame.Position):Angle(gdzie)
 			local ocena = if zMyszy then kat else dystans
 			if kat < math.rad(if zMyszy then 22 else 60) and ocena < wynik then
-				local sciana = workspace:Raycast(root.Position, d, sciany)
-				if not sciana or sciana.Distance >= dystans - 1 then najlepszy, wynik = model, ocena end
+				local sciana = workspace:Raycast(root.Position, d, przeszkody(model))
+				if not sciana or sciana.Distance >= dystans - 1 then najlepszy, najlepszyCel, wynik = model, w, ocena end
 			end
 		end
 	end
-	if najlepszy then return (wirusy[najlepszy].poz - root.Position).Unit, najlepszy end
+	for model, w in wirusy do
+		if not model:GetAttribute("Martwy") then sprawdz(model, w) end
+	end
+	for model, w in inni do
+		if w.hum.Health > 0 then sprawdz(model, w) end
+	end
+	if najlepszy then return (najlepszyCel.poz - root.Position).Unit, najlepszy end
 	return gdzie, nil
 end
 
@@ -556,12 +523,12 @@ local chceDo = 0 -- krotkie stukniecie tez strzela, nawet tuz przed koncem przer
 atak.Pressed:Connect(function() chceDo = os.clock() + Dane.PLUCIE.Przerwa end)
 
 local function sprobujAtak()
-	if not kontekst.Enabled or os.clock() < nastepny then return end
+	if os.clock() < nastepny then return end
 	local root = mojRoot()
 	if not root then return end
 	-- z mieczem albo potka w rece lewy przycisk myszy nalezy do narzedzia
 	local narzedzie = gracz.Character:FindFirstChildOfClass("Tool")
-	if not (os.clock() < chceDo or atak:GetState() or (klik:GetState() and not narzedzie)) then return end
+	if not (os.clock() < chceDo or atak:GetState() or (klik:GetState() and not narzedzie and not klikaEkran())) then return end
 	chceDo = 0
 	nastepny = os.clock() + Dane.PLUCIE.Przerwa
 	local kierunek, model = wybierzCel(root)
@@ -574,7 +541,7 @@ end
 RunService.RenderStepped:Connect(function(dt)
 	rysujWirusy(dt)
 	odpychaj()
-	wstrzas()
+	sledzInnych()
 	sprobujAtak()
 	ruszajPociski(dt)
 end)

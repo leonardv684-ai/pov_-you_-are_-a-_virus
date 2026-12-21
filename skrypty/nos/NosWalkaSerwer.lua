@@ -1,5 +1,6 @@
 -- ServerScriptService.NosWalkaSerwer (Script)
--- Level w nosie: 4 fazy wirusow z komor (iglo), potki, boss i nagrody.
+-- Level w nosie: 5 faz wirusow z komor (iglo), potki i wykalaczka na koniec.
+-- Liczy tez trafienia plucia graczy (przycisk ATTACK) w calej grze.
 -- Liczby: ReplicatedStorage.NosWalkaDane. Wyglad wirusow i napisy: NosWalkaKlient.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -28,7 +29,6 @@ sciany.FilterDescendantsInstances = { nos }
 sciany.RespectCanCollide = true
 
 local wrogowie = {} -- [model] = dane wirusa
-local kule = {} -- lecace kule bossa
 local walka = false
 local wNosie = {} -- [gracz] = true
 
@@ -107,10 +107,10 @@ Players.PlayerRemoving:Connect(function(gracz) wNosie[gracz] = nil end)
 -- Na serwerze wirus to niewidzialna kula z HP. Model dorysowuje klient, dlatego ruch jest plynny.
 local function stworz(rodzaj, cfg, hp, numerKomory)
 	local srednica = cfg.Srednica
-	local poz = cfg.Start or komory[numerKomory].srodek + Vector3.new(0, srednica / 2 + 0.6, 0)
+	local poz = komory[numerKomory].srodek + Vector3.new(0, srednica / 2 + 0.6, 0)
 
 	local model = Instance.new("Model")
-	model.Name = if rodzaj == "Boss" then "Giant virus" else "Nose virus " .. rodzaj
+	model.Name = "Nose virus " .. rodzaj
 	model:SetAttribute("Rodzaj", rodzaj)
 	local root = Instance.new("Part")
 	root.Name = "HumanoidRootPart"
@@ -135,10 +135,9 @@ local function stworz(rodzaj, cfg, hp, numerKomory)
 
 	local w = {
 		model = model, root = root, hum = hum, cfg = cfg, poz = poz, r = srednica / 2,
-		komora = numerKomory, nastepny = os.clock() + 1, boss = rodzaj == "Boss",
+		komora = numerKomory, nastepny = os.clock() + 1,
 	}
 	hum.HealthChanged:Connect(function(zdrowie)
-		if w.boss then stan:SetAttribute("BossHP", math.max(zdrowie, 0)) end
 		if zdrowie > 0 or w.martwy then return end
 		w.martwy = true
 		wrogowie[model] = nil
@@ -151,7 +150,7 @@ local function stworz(rodzaj, cfg, hp, numerKomory)
 	return w
 end
 
-local function ruszajMalego(w, dt, teraz)
+local function ruszajWirusa(w, dt, teraz)
 	local cfg = w.cfg
 	local cel, celHum, dystans = najblizszy(w.poz)
 
@@ -191,7 +190,7 @@ local function ruszajMalego(w, dt, teraz)
 	-- wirusy nie wchodza w siebie
 	if not w.komora then
 		for _, inny in wrogowie do
-			if inny ~= w and not inny.boss then
+			if inny ~= w then
 				local od = (nowa - inny.poz) * PLASKO
 				local brak = w.r + inny.r + 0.5 - od.Magnitude
 				if brak > 0 and od.Magnitude > 0.01 then nowa += od.Unit * math.min(brak, 6 * dt) end
@@ -206,152 +205,60 @@ local function ruszajMalego(w, dt, teraz)
 	w.root.Position = nowa
 end
 
------------------------------------------------------------------ boss
-
-local function kuleBossa(w, cel)
-	local cfg = w.cfg
-	local ile = if w.hum.Health < w.hum.MaxHealth / 2 then cfg.KuleWsciekly else cfg.Kule
-	local prosto = (cel.Position - w.poz).Unit
-	for i = 1, ile do
-		local kat = math.rad(16) * (i - (ile + 1) / 2)
-		local kierunek = CFrame.Angles(0, kat, 0):VectorToWorldSpace(prosto)
-		local od = w.poz + kierunek * w.r * 0.8
-		local sciana = workspace:Raycast(od, kierunek * 120, sciany)
-		local kula = {
-			od = od, v = kierunek * cfg.KulaPredkosc, start = os.clock(),
-			czas = (if sciana then sciana.Distance else 120) / cfg.KulaPredkosc, trafieni = {},
-		}
-		table.insert(kule, kula)
-		plucie:FireAllClients("Boss", od, kula.v, kula.czas)
-	end
-end
-
-local function ruszajKule(teraz)
-	local zasieg = Dane.BOSS.KulaPromien + 1.8
-	for i = #kule, 1, -1 do
-		local kula = kule[i]
-		local t = teraz - kula.start
-		local poz = kula.od + kula.v * t
-		for gracz in wNosie do
-			local root, hum = zywy(gracz)
-			if root and not kula.trafieni[gracz] and (root.Position - poz).Magnitude < zasieg then
-				kula.trafieni[gracz] = true
-				hum:TakeDamage(Dane.BOSS.KulaObrazenia)
-			end
-		end
-		if t > kula.czas then table.remove(kule, i) end
-	end
-end
-
-local function wPolu(cfg, p)
-	return Vector3.new(math.clamp(p.X, cfg.Min.X, cfg.Max.X), 0, math.clamp(p.Z, cfg.Min.Y, cfg.Max.Y))
-end
-
--- punkt, w ktorym boss stoi na podlodze
-local function stanie(w, p)
-	local ziemia = workspace:Raycast(Vector3.new(p.X, 42, p.Z), Vector3.new(0, -40, 0), sciany)
-	local y = if ziemia then math.min(ziemia.Position.Y, 29) else 24.43
-	return Vector3.new(p.X, y + w.r + 0.3, p.Z)
-end
-
--- klient rysuje czerwone kolo do chwili uderzenia
-local function skocz(w, cel, czekaj, lot, teraz, wysokosc)
-	w.skok = { od = w.poz, cel = cel, start = teraz + czekaj, czas = lot, wys = wysokosc }
-	w.model:SetAttribute("UderzenieGdzie", cel - Vector3.new(0, w.r, 0))
-	w.model:SetAttribute("Uderzenie", workspace:GetServerTimeNow() + czekaj + lot)
-end
-
-local function ladowanie(w)
-	local cfg = w.cfg
-	for gracz in wNosie do
-		local root, hum = zywy(gracz)
-		if root then
-			local d = root.Position - w.poz
-			if (d * PLASKO).Magnitude < cfg.UderzeniePromien and math.abs(d.Y) < 14 then
-				hum:TakeDamage(cfg.UderzenieObrazenia)
-			end
-		end
-	end
-end
-
-local function ruszajBossa(w, dt, teraz)
-	local cfg = w.cfg
-	if not w.gotowy then -- wejscie: wisi pod sufitem i spada na srodek
-		w.gotowy = true
-		skocz(w, stanie(w, cfg.Start), cfg.CzasWejscia, 0.7, teraz, 0)
-		w.uderzenieOd = teraz + cfg.CzasWejscia + 4
-		w.kuleOd = teraz + cfg.CzasWejscia + 2
-		w.pomocOd = teraz + cfg.CzasWejscia + cfg.PomocnikCo
-	end
-
-	local skok = w.skok
-	if skok then
-		local a = (teraz - skok.start) / skok.czas
-		if a >= 1 then
-			w.poz = skok.cel
-			w.skok = nil
-			ladowanie(w)
-		elseif a > 0 then
-			w.poz = skok.od:Lerp(skok.cel, a) + Vector3.new(0, math.sin(a * math.pi) * skok.wys, 0)
-		end
-		w.root.Position = w.poz
-		return
-	end
-
-	local tempo = if w.hum.Health < w.hum.MaxHealth / 2 then cfg.Wsciekly else 1
-	local cel = najblizszy(w.poz)
-	if cel then
-		if teraz >= w.uderzenieOd then
-			w.uderzenieOd = teraz + cfg.UderzeniePrzerwa * tempo
-			w.spacer = nil
-			skocz(w, stanie(w, wPolu(cfg, cel.Position)), cfg.UderzenieOstrzezenie, cfg.CzasSkoku, teraz, cfg.WysokoscSkoku)
-			return
-		end
-		if teraz >= w.kuleOd then
-			w.kuleOd = teraz + cfg.KulaPrzerwa * tempo
-			w.model:SetAttribute("Celuje", workspace:GetServerTimeNow())
-			kuleBossa(w, cel)
-		end
-	end
-	-- miedzy atakami chodzi po nosie, zamiast stac i patrzec
-	if not w.spacer or ((w.spacer - w.poz) * PLASKO).Magnitude < 1 then
-		w.spacer = Vector3.new(los:NextNumber(cfg.Min.X, cfg.Max.X), 0, los:NextNumber(cfg.Min.Y, cfg.Max.Y))
-	end
-	local droga = (w.spacer - w.poz) * PLASKO
-	if droga.Magnitude > 0.05 then w.poz += droga.Unit * math.min(cfg.Predkosc * dt, droga.Magnitude) end
-	local y = stanie(w, w.poz).Y
-	w.poz += Vector3.new(0, math.clamp(y - w.poz.Y, -10 * dt, 10 * dt), 0)
-	w.root.Position = w.poz
-end
-
 ----------------------------------------------------------------- plucie graczy
+
+-- wrog spoza nosa: dowolny model z Humanoidem, ktory nie jest graczem
+local function innyWrog(model)
+	if not (typeof(model) == "Instance" and model:IsA("Model") and model:IsDescendantOf(workspace)) then return nil end
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	local root = model.PrimaryPart
+	if not (hum and root and hum.Health > 0) or Players:GetPlayerFromCharacter(model) then return nil end
+	return { hum = hum, poz = root.Position, r = root.Size.X / 2 }
+end
+
+-- w nosie zaslaniaja tylko jego sciany, gdzie indziej wszystko, co twarde
+local function przeszkody(gracz, model)
+	if wNosie[gracz] then return sciany end
+	local pomijane = { model, folder }
+	for _, inny in Players:GetPlayers() do
+		if inny.Character then table.insert(pomijane, inny.Character) end
+	end
+	local krwiobieg = workspace:FindFirstChild("Krwiobieg")
+	local zapory = krwiobieg and krwiobieg:FindFirstChild("Zapory") -- niewidzialne
+	if zapory then table.insert(pomijane, zapory) end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = pomijane
+	params.RespectCanCollide = true
+	return params
+end
 
 local ostatnie = {}
 Players.PlayerRemoving:Connect(function(gracz) ostatnie[gracz] = nil end)
 
 plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel)
 	local root = zywy(gracz)
-	if not (root and wNosie[gracz]) or typeof(kierunek) ~= "Vector3" or not (kierunek.Magnitude > 0.5 and kierunek.Magnitude < 2) then return end
+	if not root or typeof(kierunek) ~= "Vector3" or not (kierunek.Magnitude > 0.5 and kierunek.Magnitude < 2) then return end
 	local cfg = Dane.PLUCIE
 	local teraz = os.clock()
 	if teraz - (ostatnie[gracz] or 0) < cfg.Przerwa * 0.85 then return end -- zapas na opoznienie sieci
 	ostatnie[gracz] = teraz
 
-	local w = typeof(celModel) == "Instance" and wrogowie[celModel]
+	local w = typeof(celModel) == "Instance" and (wrogowie[celModel] or innyWrog(celModel))
 	if w then
 		local droga = w.poz - root.Position
 		local dystans = math.max(droga.Magnitude - w.r, 0)
-		local sciana = workspace:Raycast(root.Position, droga, sciany)
+		local sciana = workspace:Raycast(root.Position, droga, przeszkody(gracz, celModel))
 		if dystans > cfg.Zasieg or (sciana and sciana.Distance < dystans - 1) then
 			w = nil
 		else
 			task.delay(dystans / cfg.Predkosc, function()
-				if not w.martwy then w.hum:TakeDamage(cfg.Obrazenia) end
+				if w.hum.Health > 0 then w.hum:TakeDamage(cfg.Obrazenia) end
 			end)
 		end
 	end
 	for _, inny in Players:GetPlayers() do
-		if inny ~= gracz then plucie:FireClient(inny, "Gracz", root.Position, kierunek.Unit, w and celModel or nil) end
+		if inny ~= gracz then plucie:FireClient(inny, root.Position, kierunek.Unit, w and celModel or nil) end
 	end
 end)
 
@@ -398,16 +305,13 @@ RunService.Heartbeat:Connect(function(dt)
 	local krok = math.min(zapas, 0.1)
 	zapas = 0
 	for _, w in wrogowie do
-		if w.boss then ruszajBossa(w, krok, teraz) else ruszajMalego(w, krok, teraz) end
+		ruszajWirusa(w, krok, teraz)
 	end
-	ruszajKule(teraz)
 end)
 
-local function iluZyje(tylkoMale)
+local function iluZyje()
 	local n = 0
-	for _, w in wrogowie do
-		if not (tylkoMale and w.boss) then n += 1 end
-	end
+	for _ in wrogowie do n += 1 end
 	return n
 end
 
@@ -443,24 +347,6 @@ local function fazaWirusow(faza)
 	until wypuszczone >= ile and iluZyje() == 0
 end
 
-local function fazaBossa()
-	local cfg = Dane.BOSS
-	local hp = cfg.HP * (1 + Dane.NA_GRACZA * (iluWalczy() - 1))
-	stan:SetAttribute("BossMax", hp)
-	stan:SetAttribute("BossHP", hp)
-	local boss = stworz("Boss", cfg, hp)
-	repeat
-		if boss.pomocOd and os.clock() >= boss.pomocOd and najblizszy(boss.poz) then
-			boss.pomocOd = os.clock() + cfg.PomocnikCo
-			if iluZyje(true) < cfg.PomocnikNaraz then wypusc(cfg.Pomocnik) end
-		end
-		task.wait(0.2)
-	until boss.martwy
-	stan:SetAttribute("BossHP", nil)
-	for _, w in wrogowie do w.hum.Health = 0 end -- pomocnicy gina razem z bossem
-	table.clear(kule)
-end
-
 local function oglos(tytul, napis)
 	stan:SetAttribute("Tytul", tytul)
 	stan:SetAttribute("Napis", napis)
@@ -480,11 +366,10 @@ for numer, faza in ipairs(Dane.FAZY) do
 	stan:SetAttribute("Faza", numer)
 	oglos("PHASE " .. numer, faza.Napis)
 	task.wait(3)
-	if faza.Boss then fazaBossa() else fazaWirusow(faza) end
+	fazaWirusow(faza)
 end
 
 walka = false
 stan:SetAttribute("Walka", false)
-oglos("NOSE CLEARED!", "Take the armor and the toothpick")
-nagroda:Fire("Light armor", Dane.NAGRODA_ZBROJA)
+oglos("NOSE CLEARED!", "Pick up the toothpick")
 nagroda:Fire("Toothpick", Dane.NAGRODA_WYKALACZKA)

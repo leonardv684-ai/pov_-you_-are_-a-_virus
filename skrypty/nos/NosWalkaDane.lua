@@ -2,7 +2,7 @@
 -- Wszystkie liczby walki w nosie. Trudnosc zmienia sie tylko tutaj.
 local Dane = {}
 
--- Plucie gracza (przycisk ATTACK)
+-- Plucie gracza (przycisk ATTACK), dziala w calej grze
 Dane.PLUCIE = {
 	Obrazenia = 10,
 	Przerwa = 0.4, -- sekundy miedzy strzalami
@@ -17,6 +17,7 @@ Dane.WIRUSY = {
 	["2"] = { HP = 40, Obrazenia = 7, Predkosc = 12.5, Srednica = 3.6, Zasieg = 5, Przerwa = 1.2 },
 	["3"] = { HP = 60, Obrazenia = 8, Predkosc = 13, Srednica = 4.4, Zasieg = 5.5, Przerwa = 1.4 },
 	["4"] = { HP = 80, Obrazenia = 10, Predkosc = 13.5, Srednica = 5.4, Zasieg = 6.1, Przerwa = 1.6 },
+	["5"] = { HP = 110, Obrazenia = 11, Predkosc = 14, Srednica = 6.2, Zasieg = 6.6, Przerwa = 1.6 },
 }
 Dane.ZAMACH = 0.35 -- tyle przed ugryzieniem wirus sie cofa, wtedy mozna odskoczyc
 
@@ -26,41 +27,10 @@ Dane.FAZY = {
 	{ Wirus = "2", Ile = 22, Naraz = 6, Co = 1.1, Napis = "They are getting stronger" },
 	{ Wirus = "3", Ile = 24, Naraz = 5, Co = 1.5, Napis = "Watch their teeth" },
 	{ Wirus = "4", Ile = 24, Naraz = 4, Co = 2, Napis = "The last guards" },
-	{ Boss = true, Napis = "GIANT VIRUS" },
+	{ Wirus = "5", Ile = 10, Naraz = 4, Co = 2, Napis = "The final ten" },
 }
 Dane.PRZERWA_FAZ = 5 -- sekundy odpoczynku przed faza
-Dane.NA_GRACZA = 0.5 -- kazdy nastepny gracz: +50% wirusow i HP bossa
-
-Dane.BOSS = {
-	HP = 2200,
-	Predkosc = 9,
-	Srednica = 22,
-	-- wejscie: czerwone kolo na podlodze, potem spada z gory
-	Start = Vector3.new(-176, 96, 303),
-	CzasWejscia = 2.6,
-	-- skok: czerwone kolo pokazuje, gdzie spadnie
-	UderzenieObrazenia = 22,
-	UderzeniePromien = 18,
-	UderzenieOstrzezenie = 1.1, -- celuje, stojac
-	CzasSkoku = 0.8,
-	WysokoscSkoku = 16,
-	UderzeniePrzerwa = 5,
-	-- wolne czerwone kule, ktore mozna ominac
-	KulaObrazenia = 10,
-	KulaPredkosc = 32,
-	KulaPromien = 1.6,
-	KulaPrzerwa = 3.5,
-	Kule = 3,
-	KuleWsciekly = 5, -- ponizej polowy HP
-	Wsciekly = 0.7, -- ponizej polowy HP przerwy miedzy atakami sa krotsze
-	-- pomocnicy
-	Pomocnik = "2",
-	PomocnikCo = 10,
-	PomocnikNaraz = 4,
-	-- prostokat, w ktorym porusza sie srodek bossa
-	Min = Vector2.new(-208, 283),
-	Max = Vector2.new(-142, 322),
-}
+Dane.NA_GRACZA = 0.5 -- kazdy nastepny gracz: +50% wirusow
 
 -- Potki z ust pojawiaja sie w tych miejscach na podlodze nosa
 Dane.POTKA_CO = 15 -- co tyle sekund pojawia sie nastepna
@@ -76,9 +46,7 @@ Dane.POTKA_MIEJSCA = {
 }
 
 Dane.ODRODZENIE = Vector3.new(-177, 54.5, 264) -- podest przy wylocie rury
-Dane.NAGRODA_ZBROJA = Vector3.new(-133, 24.43, 284)
 Dane.NAGRODA_WYKALACZKA = Vector3.new(-133, 24.43, 322)
-Dane.ZBROJA_HP = 25
 
 local PLASKO = Vector3.new(1, 0, 1)
 

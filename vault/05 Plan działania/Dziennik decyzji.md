@@ -6,6 +6,9 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Po teście: faza 5 w nosie była niemożliwa, więc zamiast ogromnego bossa jest 10 mniejszych wirusów, trochę trudniejszych niż w fazie 4: [[Walka w nosie]].
+- Po walce w nosie wypada tylko wykałaczka, już bez zbroi.
+- Strzał (przycisk ATTACK) gracz ma przez całą grę, od pierwszej części.
 - Przy wejściu do płuc nic nie może wyrzucać gracza w górę jak armata: [[03 Płuca]].
 - Na starcie jest napis „You start here” z nazwą „The Mouth”, a przy wejściu do krwiobiegu, nosa i płuc „New area unlocked” z nazwą miejsca: [[Napisy obszarów]].
 - Z zielonego wirusa w nosie wypada wykałaczka. Podnosi się nią język, żeby dostać się do płuc, i można go też zamknąć: [[Narzędzia]], [[Język]].
