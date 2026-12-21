@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Płuca mają mieć w środku sensowne, równe pomieszczenia w stylu zdjęcia: [[03 Płuca]].
 - Nos ma być zrobiony od nowa tak, jak na obrazku anatomicznym, i to od środka: [[02 Nos]].
 - Model wirusa ma być taki, żeby gracz się nie ślizgał: [[Postać wirusa]].
 - Podłoga w naczyniu ma być gładka, bez schodków, a gracz ma się na niej nie ślizgać.

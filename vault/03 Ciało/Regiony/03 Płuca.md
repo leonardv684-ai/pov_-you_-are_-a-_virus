@@ -28,8 +28,8 @@ Wszystko leży w `Workspace.Pluca`:
 | `puco 1`, `puco 2` | puste bryły z [[Tekstura ciała\|teksturą ciała]], muszą mieć włączone `CanCollide` |
 | `puco 1 wnetrze`, `puco 2 wnetrze` | `siatka` na ścianach, `gabka` i `obwodka` na płaskiej ścianie przy wejściu (bez kolizji) |
 | `oskrzela`, `zyly`, `tetnice` | rury na ścianach, można po nich skakać |
-| `Kulka` | 7 [[Kulki\|kulek]] w każdym płucu |
-| `swiatlo` | 2 światła w każdym płucu |
+| `Kulka` | 14 [[Kulki\|kulek]] w każdym płucu, w modelach `pokoje` |
+| `swiatlo` | 5 świateł w każdym płucu, po jednym na pokój |
 | `pierscienie w rurach` | pierścienie wewnątrz zjeżdżalni z gardła, bez kolizji |
 
 - Strefa `low 67 puca` z niską grawitacją: grawitacja 20 zamiast 196,2 i skok na 35 studów.
@@ -42,6 +42,7 @@ Wszystko leży w `Workspace.Pluca`:
 - [ ] Czy gracz stoi w obu płucach i nie wypada (kolizja włączona po ostatnim nieudanym teście)
 - [ ] Wejście z obu zjeżdżalni
 - [ ] Skakanie po naczyniach
+- [ ] Przejście przez wszystkie 5 pokoi i skok z dołu z powrotem na górę
 - [ ] Płynność na telefonie
 
 ## Nasze pomysły
