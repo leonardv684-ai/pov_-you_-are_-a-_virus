@@ -33,3 +33,13 @@ Nowy pomysł najpierw tutaj, a po decyzji do [[Plan działania]] i [[Dziennik de
 - W części komór klucz albo ząb, w części wrogowie, jedna to pułapka. Gracz musi zajrzeć do wielu, żeby otworzyć drogę dalej.
 - Kolor wieńca podpowiada, co jest w środku.
 - Boss na dużej platformie pod kością nosową.
+
+## Płuca: level na 5 pokoi (propozycja Claude'a, 21.12.2026, czeka na decyzję)
+Rozwija „Make them cough” z [[03 Płuca]]. Cel: zakazić płuco i uciec przez pęcherzyk.
+1. **Hol: oddech.** Wdech ciągnie w głąb, wydech unosi. Rytm widać po świetle i kurzu.
+2. **Tętnice: rzęski i śluz.** Fala rzęsek spycha śluz z graczem do góry, idzie się między falami.
+3. **Żyły: makrofag.** Powolny olbrzym, nie do zabicia. Słyszy ruch, chowamy się za naczyniami.
+4. **Oskrzeliki: skurcz.** Rury zwężają się w rytm oddechu, trzeba przebiec, gdy są szerokie.
+5. **Pęcherzyki: finał.** Zakażamy 10 kulek, a płuco broni się coraz mocniej. Na końcu wielki kaszel: trzeba się czegoś trzymać. Pęka ścianka pęcherzyka i otwiera się wyjście.
+- **Wyjście:** pęcherzyk → naczynie włosowate → żyła płucna → [[05 Serce]]. Tak płynie prawdziwa krew.
+- **Dodatki:** drugie płuco jako trudniejsze płuco palacza, nagroda „podwójny skok”.
