@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Grafika w całej grze ma być dużo lepsza, na poziomie najlepszych gier na Robloksie: [[Grafika]].
 - Wylot z płuc ma mieć sens: język się podnosi i gracz wylatuje pod nim, a nie przez niego: [[Level w płucach]].
 - Komórek w płucach nie zakaża się przez ścianę: [[Level w płucach]].
 - Wejście do nowego pokoju w płucach daje trochę HP, nie do pełna, i tylko raz za każdy pokój: [[Level w płucach]].
