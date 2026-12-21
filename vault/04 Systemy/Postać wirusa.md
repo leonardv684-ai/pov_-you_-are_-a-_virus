@@ -1,0 +1,22 @@
+---
+tags: [system, aktualne]
+---
+# Postać wirusa
+
+Model gracza: `StarterPlayer.StarterCharacter`. Wygląda jak wcześniej, ale od 21.12.2026 ma osobno wygląd i kolizję.
+
+| Część | Do czego |
+| --- | --- |
+| `Cialo` | to, co widać. „Oddycha” (wysokość 3–4), nie ma kolizji ani masy |
+| `UpperTorso` | niewidzialna bryła kolizji, **stały rozmiar** 3,4 × 3 × 3,4 |
+| `HumanoidRootPart` | środek postaci, `HipHeight` = 1, więc bryła nie szoruje po podłodze |
+
+## Dlaczego gracz się ślizgał
+1. Skrypt oddychania co klatkę zmieniał rozmiar tułowia, który dotykał podłogi. To spychało postać po zboczu, nawet gdy gracz stał.
+2. Strefa `low 67 puca` sięgała do początku naczynia. Teraz kończy się na wysokości -25 (płuca kończą się na -60).
+3. Ściany w nosie są z materiału Ice. Wygląd został, ale mają dużą przyczepność.
+4. Dno naczynia niosło gracza z prądem. Zobacz [[04 Krwiobieg]].
+
+**Zasada:** nie zmieniać w pętli rozmiaru części, która ma kolizję.
+
+Kopia starego modelu: `ServerStorage."Stary wirus (kopia)"`. Kod: `skrypty/wirus/Oddychanie.lua`.

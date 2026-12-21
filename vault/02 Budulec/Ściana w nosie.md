@@ -14,7 +14,7 @@ Podstawowy element ścian. Wygięty pionowy płat; postawione obok siebie dają 
 | Typ | UnionOperation |
 | Liczba | 38 |
 | Typowy rozmiar | 11,77 × 6,53 × 44,01 (Z bywa od 18,5 do 65,9) |
-| Materiał | Ice, kolor RGB 163, 162, 165 |
+| Materiał | Ice, kolor RGB 163, 162, 165; przyczepność podniesiona ręcznie (2), bo sam Ice jest śliski |
 | Tekstura | [[Tekstura ciała]] na 6 stronach |
 | Fizyka | zakotwiczona, koliduje |
 

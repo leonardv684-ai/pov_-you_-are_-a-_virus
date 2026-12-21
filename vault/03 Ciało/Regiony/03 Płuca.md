@@ -33,6 +33,7 @@ Wszystko leży w `Workspace.Pluca`:
 | `pierscienie w rurach` | pierścienie wewnątrz zjeżdżalni z gardła, bez kolizji |
 
 - Strefa `low 67 puca` z niską grawitacją: grawitacja 20 zamiast 196,2 i skok na 35 studów.
+- Strefa kończy się od góry na wysokości -25, żeby nie obejmowała początku naczynia ([[Postać wirusa]]).
 - Stare płuca: `ServerStorage.Stare pluca (kopia)`. Można usunąć, gdy nowe się przyjmą.
 - Unie mają około 74 tys. trójkątów.
 

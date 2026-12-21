@@ -9,6 +9,8 @@ tags: [plan, błędy]
 - [ ] Deski w 2 osoby: czy znikają u obu
 - [ ] Trudność wirusa lvl 2, bo bije teraz o połowę słabiej
 
+- [ ] Ślizganie: czy wirus stoi w miejscu na zboczach w naczyniu i w nosie ([[Postać wirusa]])
+
 ## Otwarte
 - [ ] Darmowy model `Rainbow Star Periastron` w Workspace sypie błędami przy starcie gry. Do usunięcia, jeśli go nie używacie.
 - [ ] `Config.StudioIsOwner = true` w panelu admina: każdy testujący w Studio ma pełne prawa. Zostawione celowo, dotyczy tylko Studio.

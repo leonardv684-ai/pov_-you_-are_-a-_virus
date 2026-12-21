@@ -18,6 +18,7 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `player collision` | ServerScriptService | gracze w grupie kolizji `players` |
 | `AdminPanel` | ServerScriptService | gotowy panel admina, klawisz F2 |
 | `low 67 puca` | Workspace | strefa niskiej grawitacji ([[03 Płuca]]) |
+| `StarterCharacter` | StarterPlayer | model gracza ([[Postać wirusa]]) |
 | `IAV_Level04_*` | kilka miejsc | [[Poziom 04 Krwiobieg]] |
 
 `ServerStorage.BlockLuaScripts` to dane wtyczki do kodowania blokami. Nie ruszać ręcznie.
