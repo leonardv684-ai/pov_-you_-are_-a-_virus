@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Dźwięk machania ma tylko młotek, żaden inny przedmiot: [[Narzędzia]].
 - W nosie gracz walczy z dobrymi bakteriami, więc licznik pokazuje „good bacteria left” zamiast „viruses left”: [[Walka w nosie]].
 - Strzał ma zadawać o 10 HP więcej (na razie po przejściu nosa, moment do potwierdzenia).
 - Level w płucach „Make them cough” ma powstać w całości według propozycji Claude'a, a zespół oceni go po teście: [[Level w płucach]].

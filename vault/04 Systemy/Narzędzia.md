@@ -16,5 +16,10 @@ tags: [system]
 - Trafia do ekwipunku i od razu do ręki.
 - Kopia starej igły: `ServerStorage.Stara igla (kopia)`.
 
+## Dźwięk machania
+- Ma go tylko młotek, i tylko gdy gracz trzyma go w ręce (21.12.2026).
+- Wcześniej skrypt młotka reagował na każde kliknięcie, także gdy młotek był schowany w ekwipunku, więc dźwięk było słychać przy każdym przedmiocie.
+- Z miecza ten dźwięk usunięty. Został mu dźwięk uderzenia (`hit`).
+
 ## Pozostałe
 Narzędzia podnosi się promptem „pick up”. W grze są też modele `strzykawka` i `powerjuice` oraz dwa modele mikstur (`PotkaNaJumpa`, `potkanahp`). To szkice bez działania. Działające potki: [[Potki]].
