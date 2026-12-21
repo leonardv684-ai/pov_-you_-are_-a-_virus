@@ -12,12 +12,35 @@ local params = RaycastParams.new()
 params.FilterDescendantsInstances = { postac }
 params.RespectCanCollide = true
 
+-- wirus nie przewraca sie: lezac zjezdzalby ze zbocza
+hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+
+-- Tuz przy ziemi Humanoid potrafi co chwile zglaszac Freefall, choc gracz nie skacze.
+-- Dlatego o tym, czy stoi, decyduje odleglosc od podlogi, a nie sam stan.
+local skokDo = 0
+hum.StateChanged:Connect(function(_, nowy)
+	if nowy == Enum.HumanoidStateType.Jumping then skokDo = os.clock() + 0.3 end
+end)
+local NA_ZIEMI = {
+	[Enum.HumanoidStateType.Running] = true,
+	[Enum.HumanoidStateType.Landed] = true,
+	[Enum.HumanoidStateType.Freefall] = true,
+}
+
 local ostatnia = nil -- predkosc ustawiona w poprzedniej klatce
 local wolneDo = 0
 local podloga, punkt = nil, nil -- miejsce postoju, liczone wzgledem podlogi
 
 RunService.PreSimulation:Connect(function()
 	local stan = hum:GetState()
+	local hit = NA_ZIEMI[stan] and os.clock() > skokDo and not hum.Sit and not root.Anchored
+		and workspace:Spherecast(root.Position + Vector3.new(0, 0.5, 0), 1, Vector3.new(0, -4, 0), params)
+	-- hit.Distance: droga kuli; na plaskiej podlodze ok. 1,4
+	if hit and stan == Enum.HumanoidStateType.Freefall
+		and (hit.Distance > 2.2 or math.abs(root.AssemblyLinearVelocity.Y) > 12) then
+		hit = nil
+	end
 	if not hit or hit.Normal.Y < 0.35 or hit.Instance.AssemblyLinearVelocity.Magnitude > 0.1 then
 		ostatnia, podloga = nil, nil
 		return
