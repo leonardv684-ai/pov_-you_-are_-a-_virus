@@ -14,15 +14,17 @@ Słoiczek z ikonką mocy w środku. Ikonka kręci się i powoli unosi góra-dó�
 ![[potki.jpg]]
 
 ## Jak działa
-- Stoją w ustach obok spawnu: `Workspace.Potki`. Pije się promptem „Drink”.
-- Po wypiciu potka znika dla wszystkich i wraca po 15 s.
+- Stoją w ustach obok spawnu: `Workspace.Potki`. Podnosi się je promptem „Pick up” i trafiają do ekwipunku.
+- Klawisz 1 (albo 2, 3, zależnie od miejsca w ekwipunku) wyjmuje potkę, lewy przycisk myszy ją wypija. Na telefonie: dotknięcie.
+- Moc rusza dopiero po wypiciu. Schowanie potki w trakcie picia przerywa picie i potka zostaje. Po śmierci potki z ekwipunku przepadają.
+- Podniesiona potka znika z ziemi dla wszystkich i wraca po 15 s.
 - Ta sama potka wypita drugi raz odnawia czas, moc się nie sumuje. Różne potki działają razem.
-- Na dole ekranu widać, ile sekund zostało.
-- Skrypty: `PotkiSerwer` (moc), `PotkiKlient` (animacja i licznik). Kod: `skrypty/potki/`.
+- W prawym dolnym rogu widać, ile sekund zostało (na telefonie nad przyciskiem skoku).
+- Skrypty: `PotkiSerwer` (podnoszenie, picie, moc), `PotkiKlient` (animacja i licznik). Kod: `skrypty/potki/`.
 - Strefa `low 67 puca` w płucach uwzględnia potkę skoku.
 
 ## Jak dodać następną
 Skopiuj model z `Workspace.Potki` i postaw gdziekolwiek. Tag `Potka` kopiuje się sam. Atrybuty modelu: `Moc`, `Poziom`, `Procent`, `Czas`, `Odnowienie`. `Poziom` to tylko oznaczenie, siłę ustawia `Procent`.
 
 ## Do potwierdzenia (wybrał Claude)
-- Które trzy moce, 15 s do powrotu, miejsce przy spawnie, brak sumowania.
+- Które trzy moce, 15 s do powrotu, miejsce przy spawnie, brak sumowania, brak limitu potek w ekwipunku.

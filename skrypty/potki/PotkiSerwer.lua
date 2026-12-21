@@ -1,9 +1,16 @@
 -- ServerScriptService.PotkiSerwer (Script)
+-- Potke podnosi sie promptem do ekwipunku, wyjmuje klawiszem (1, 2, 3...) i pije kliknieciem.
 -- Dziala na kazdym modelu z tagiem "Potka". Ustawienia sa w atrybutach modelu:
 -- Moc ("Speed", "Jump", "Health"), Procent, Czas (s), Odnowienie (s).
 -- Ta sama moc nie sumuje sie: druga potka tylko odnawia czas.
 local CollectionService = game:GetService("CollectionService")
-local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local SKALA = 0.55 -- potka w rece jest mniejsza niz ta na ziemi
+-- polozenie wzgledem gracza (wirus nie ma dloni, wiec potka trzyma sie HumanoidRootPart jak miecz)
+local W_RECE = CFrame.new(2.4, 0, -1)
+local PRZY_USTACH = CFrame.new(0, 0.9, -2.4) * CFrame.Angles(math.rad(70), 0, 0)
+local CZAS_PICIA = 0.35
 
 -- kazda funkcja wlacza moc i zwraca funkcje, ktora ja cofa
 local MOCE = {}
@@ -32,7 +39,7 @@ function MOCE.Health(hum, mnoznik)
 	local baza = hum.MaxHealth
 	hum.MaxHealth = baza * mnoznik
 	local nasze = hum.MaxHealth
-	hum.Health += nasze - baza
+	hum.Health += baza * (mnoznik - 1)
 	return function()
 		if hum.MaxHealth ~= nasze then return end
 		hum.Health = math.min(hum.Health, baza)
@@ -63,6 +70,75 @@ local function wypij(postac, hum, moc, procent, czas)
 	end)
 end
 
+local function spawaj(szklo, czesc, nazwa)
+	local weld = Instance.new("Weld")
+	weld.Name = nazwa
+	weld.Part0 = szklo
+	weld.Part1 = czesc
+	weld.C0 = szklo.CFrame:ToObjectSpace(czesc.CFrame)
+	weld:SetAttribute("Baza", weld.C0) -- od tego polozenia PotkiKlient kreci ikonka
+	weld.Parent = szklo
+end
+
+-- robi z potki stojacej na ziemi przedmiot do ekwipunku
+local function zrobPrzedmiot(potka, postac, root)
+	local model = potka:Clone()
+	model:ScaleTo(SKALA)
+	local szklo = model.PrimaryPart
+	local prompt = szklo:FindFirstChildWhichIsA("ProximityPrompt")
+	local ikona = model:FindFirstChild("Ikona")
+
+	local tool = Instance.new("Tool")
+	tool.Name = prompt.ObjectText
+	tool.ToolTip = "Click to drink"
+	tool.RequiresHandle = false
+	tool.CanBeDropped = false
+	prompt:Destroy()
+
+	for _, czesc in model:GetDescendants() do
+		if czesc:IsA("BasePart") then
+			czesc.Massless = true
+			czesc.RootPriority = -10
+			if czesc ~= szklo then
+				spawaj(szklo, czesc, ikona and czesc:IsDescendantOf(ikona) and "IkonaWeld" or "Weld")
+			end
+			czesc.Anchored = false
+		end
+	end
+	for _, dziecko in model:GetChildren() do dziecko.Parent = tool end
+	model:Destroy()
+
+	local obrot = szklo.PivotOffset:Inverse()
+	local uchwyt = Instance.new("Weld")
+	uchwyt.Name = "Uchwyt"
+	uchwyt.Part0 = root
+	uchwyt.Part1 = szklo
+	uchwyt.C0 = W_RECE * obrot
+	uchwyt.Parent = szklo
+
+	local moc = potka:GetAttribute("Moc")
+	local procent = potka:GetAttribute("Procent") or 10
+	local czas = potka:GetAttribute("Czas") or 10
+	local pije = false
+	tool.Activated:Connect(function()
+		local hum = postac:FindFirstChildOfClass("Humanoid")
+		if pije or tool.Parent ~= postac or not hum or hum.Health <= 0 then return end
+		pije = true
+		TweenService:Create(uchwyt, TweenInfo.new(CZAS_PICIA), { C0 = PRZY_USTACH * obrot }):Play()
+		task.wait(CZAS_PICIA + 0.15)
+		if tool.Parent ~= postac or hum.Health <= 0 then -- schowana w trakcie picia: zostaje w ekwipunku
+			uchwyt.C0 = W_RECE * obrot
+			pije = false
+			return
+		end
+		tool:Destroy()
+		wypij(postac, hum, moc, procent, czas)
+	end)
+
+	CollectionService:AddTag(tool, "PotkaWRece")
+	return tool
+end
+
 local podlaczone = {}
 
 local function podlacz(potka)
@@ -80,10 +156,12 @@ local function podlacz(potka)
 	prompt.Triggered:Connect(function(gracz)
 		local postac = gracz.Character
 		local hum = postac and postac:FindFirstChildOfClass("Humanoid")
-		if not (wolna and hum and hum.Health > 0 and Players:GetPlayerFromCharacter(postac)) then return end
+		local root = postac and postac:FindFirstChild("HumanoidRootPart")
+		local plecak = gracz:FindFirstChildOfClass("Backpack")
+		if not (wolna and hum and hum.Health > 0 and root and plecak) then return end
 		wolna = false
+		zrobPrzedmiot(potka, postac, root).Parent = plecak
 		potka.Parent = nil
-		wypij(postac, hum, moc, potka:GetAttribute("Procent") or 10, potka:GetAttribute("Czas") or 10)
 		task.wait(potka:GetAttribute("Odnowienie") or 15)
 		potka.Parent = rodzic
 		wolna = true

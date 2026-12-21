@@ -1,8 +1,10 @@
 -- StarterPlayer.StarterPlayerScripts.PotkiKlient (LocalScript)
--- Kreci ikonka w srodku potki i unosi ja gora-dol. Pokazuje tez, ile zostalo mocy.
+-- Kreci ikonka w srodku potki (na ziemi i w rece) i unosi ja gora-dol.
+-- W prawym dolnym rogu pokazuje, ile zostalo mocy.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local gracz = Players.LocalPlayer
 
 local OBROT = math.rad(110) -- na sekunde
@@ -22,10 +24,16 @@ gui.ResetOnSpawn = false
 gui.Parent = gracz:WaitForChild("PlayerGui")
 local lista = Instance.new("Frame")
 lista.BackgroundTransparency = 1
-lista.AnchorPoint = Vector2.new(0.5, 1)
-lista.Position = UDim2.new(0.5, 0, 1, -90)
+lista.AnchorPoint = Vector2.new(1, 1)
 lista.Size = UDim2.fromOffset(220, 110)
 lista.Parent = gui
+-- na telefonie w tym rogu jest przycisk skoku, wiec licznik stoi nad nim
+local function ustawRog()
+	local dotyk = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	lista.Position = UDim2.new(1, -20, 1, dotyk and -190 or -20)
+end
+ustawRog()
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(ustawRog)
 local uklad = Instance.new("UIListLayout")
 uklad.VerticalAlignment = Enum.VerticalAlignment.Bottom
 uklad.Padding = UDim.new(0, 4)
@@ -39,6 +47,7 @@ for moc, kolor in KOLORY do
 	napis.BackgroundTransparency = 1
 	napis.Font = Enum.Font.FredokaOne
 	napis.TextSize = 24
+	napis.TextXAlignment = Enum.TextXAlignment.Right
 	napis.TextColor3 = kolor
 	napis.Visible = false
 	local obrys = Instance.new("UIStroke")
@@ -46,6 +55,11 @@ for moc, kolor in KOLORY do
 	obrys.Parent = napis
 	napis.Parent = lista
 	napisy[moc] = napis
+end
+
+local function ruchIkony(t, faza, skala)
+	local y = math.sin(t * 2 * math.pi / OKRES + faza) * WYSOKOSC * skala
+	return CFrame.new(0, y, 0) * CFrame.Angles(0, t * OBROT + faza, 0)
 end
 
 RunService.RenderStepped:Connect(function()
@@ -56,9 +70,18 @@ RunService.RenderStepped:Connect(function()
 		local ikona = potka:FindFirstChild("Ikona")
 		if szklo and ikona and potka:IsDescendantOf(workspace) and (szklo.Position - kamera).Magnitude < ZASIEG then
 			local srodek = potka:GetPivot()
-			local faza = srodek.X -- sasiednie potki nie ruszaja sie identycznie
-			local y = math.sin(t * 2 * math.pi / OKRES + faza) * WYSOKOSC
-			ikona:PivotTo(srodek * CFrame.new(0, y, 0) * CFrame.Angles(0, t * OBROT + faza, 0))
+			ikona:PivotTo(srodek * ruchIkony(t, srodek.X, 1)) -- X: sasiednie potki nie ruszaja sie identycznie
+		end
+	end
+	for _, tool in CollectionService:GetTagged("PotkaWRece") do
+		local szklo = tool:IsDescendantOf(workspace) and tool:FindFirstChild("Szklo")
+		if szklo and (szklo.Position - kamera).Magnitude < ZASIEG then
+			local os_ = szklo.PivotOffset
+			local ruch = os_ * ruchIkony(t, 0, 0.55) * os_:Inverse()
+			for _, weld in szklo:GetChildren() do
+				local baza = weld.Name == "IkonaWeld" and weld:GetAttribute("Baza")
+				if baza then weld.C0 = ruch * baza end
+			end
 		end
 	end
 
