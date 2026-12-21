@@ -35,6 +35,8 @@ tags: [plan, aktualne]
 - [x] Bakterie z nosa przeszkadzają w szukaniu młotka w ustach: [[Bakterie w ustach]] (czeka na test)
 - [x] Panel „Teleport to levels” z pomijaniem leveli, tylko dla twórcy gry: [[Teleport do leveli]] (czeka na test)
 
+- [x] Makrofag w płucach osłabiony (25 → 10 HP, u palacza 35 → 15): [[Level w płucach]] (czeka na test)
+
 ## Propozycja najbliższych kroków
 - [ ] Przejść level w płucach i ocenić, co zostaje: [[Level w płucach]]
 - [ ] Przejść całą trasę usta → nos → gardło i spisać, gdzie gracz się blokuje

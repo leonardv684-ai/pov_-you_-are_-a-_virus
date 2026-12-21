@@ -7,7 +7,7 @@ local ZWYKLE = {
 	Tytul = "MAKE THEM COUGH", Napis = "Infect every room of this lung",
 	Oddech = 1, -- mnoznik sily oddechu
 	FalaPredkosc = 7, FalaObrazenia = 10, WloskiObrazenia = 4,
-	MakrofagObrazenia = 25, MakrofagSpacer = 6, MakrofagPogon = 12,
+	MakrofagObrazenia = 10, MakrofagSpacer = 6, MakrofagPogon = 12,
 	SkurczObrazenia = 8,
 	ObroncyIle = 3, ObroncyHP = 40, ObroncyObrazenia = 5, ObroncyPredkosc = 10,
 }
@@ -16,7 +16,7 @@ local PALACZ = {
 	Palacz = true,
 	Oddech = 1.3,
 	FalaPredkosc = 8.5, FalaObrazenia = 15, WloskiObrazenia = 6,
-	MakrofagObrazenia = 35, MakrofagSpacer = 7, MakrofagPogon = 14,
+	MakrofagObrazenia = 15, MakrofagSpacer = 7, MakrofagPogon = 14,
 	SkurczObrazenia = 12,
 	ObroncyIle = 4, ObroncyHP = 50, ObroncyObrazenia = 6, ObroncyPredkosc = 11.5,
 }
@@ -123,7 +123,7 @@ Dane.MAKROFAG = {
 	Slyszy = 45, -- slyszy ruch z tej odleglosci
 	Czuje = 7.5, -- z tak bliska znajdzie tez stojacego gracza
 	Halas = 3, -- predkosc gracza, od ktorej go slychac
-	Przerwa = 2.5, -- odpoczynek po trafieniu
+	Przerwa = 4, -- odpoczynek po trafieniu
 	Trasa = { -- krazy przy otworze do pokoju 4
 		Vector3.new(-134, -169.3, 12), Vector3.new(-128, -169.3, 20), Vector3.new(-118, -169.3, 20),
 		Vector3.new(-114, -169.3, 30), Vector3.new(-126, -169.3, 28),

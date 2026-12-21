@@ -13,7 +13,7 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 | --- | --- | --- |
 | 1. Hol | 5 komórek nisko i 3 wysoko (trzeba podskoczyć) | **Oddech:** wdech ciągnie w dół, na wydechu skacze się wyżej |
 | 2. Tętnice | 6 komórek | **Śluz:** niskie skoki i fale, które spychają od drzwi i zabierają HP (10, u palacza 15). **Czerwone włoski** w kępkach kłują (4 HP na sekundę, u palacza 6), można je ominąć albo przeskoczyć |
-| 3. Żyły | 5 komórek i 1 wysoko (trzeba podskoczyć) | **Makrofag:** nie do zabicia, słyszy ruch. Stanąć albo schować się za naczyniem |
+| 3. Żyły | 5 komórek i 1 wysoko (trzeba podskoczyć) | **Makrofag:** nie do zabicia, słyszy ruch. Zabiera 10 HP (u palacza 15), po trafieniu odpoczywa 4 s. Stanąć albo schować się za naczyniem |
 | 4. Oskrzeliki | 4 komórki | **Skurcz:** tunel z 3 zwieraczami, otwarty na wydechu |
 | 5. Pęcherzyki | 10 pęcherzyków | **Obrońcy:** białe krwinki po 2., 4., 6. i 8. pęcherzyku, bije się je przyciskiem ATTACK |
 
@@ -49,7 +49,7 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - [ ] Włoski i fala: czy zabierają HP i czy nie za dużo
 - [ ] Bakterie: czy przeszkadzają, ale nie blokują zakażania
 - [ ] Śluz: czy fale da się przeskoczyć i czy skok nie jest za niski
-- [ ] Makrofag: czy da się przed nim schować i czy nie blokuje się na naczyniach
+- [ ] Makrofag po osłabieniu: czy nie zabija za szybko, czy da się przed nim schować i czy nie blokuje się na naczyniach
 - [ ] Tunel: czy zwieracze nie wyrzucają gracza i czy widać, kiedy biec
 - [ ] Obrońcy: czy ATTACK ich trafia i czy nie jest za trudno
 - [ ] Kaszel, wejście do czerwonego naczynia, drugie płuco i powrót do ust
