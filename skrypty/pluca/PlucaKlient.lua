@@ -135,12 +135,14 @@ zdarzenie.OnClientEvent:Connect(function(co, a, b)
 	elseif co == "Pchnij" then
 		pchnij(a, 0.45)
 		dzwPlusk(0.7, 0.7)
+	elseif co == "Wloski" then
+		dzwPlusk(0.4, 1.7)
 	end
 end)
 
 local WSKAZOWKI = {
-	"Go to the yellow dots and hold INFECT",
-	"Sticky mucus makes jumps low. Hop over the waves",
+	"Hold INFECT at the yellow dots. Blue dots: jump up and hold it in the air",
+	"Jump over the mucus waves and keep off the red hairs. Both hurt!",
 	"The macrophage hears movement. Stand still or hide behind a vessel",
 	"Look for the cells around the pipes",
 	"Infect the air sacs. White blood cells will come",
@@ -186,7 +188,8 @@ local function znacznik(c, widac)
 		g.Adornee = c
 		local kropka = Instance.new("Frame")
 		kropka.Size = UDim2.fromScale(1, 1)
-		kropka.BackgroundColor3 = Color3.fromRGB(255, 220, 90)
+		-- niebieska: trzeba do niej podskoczyc
+		kropka.BackgroundColor3 = if c:GetAttribute("Skok") then Color3.fromRGB(90, 200, 255) else Color3.fromRGB(255, 220, 90)
 		kropka.Parent = g
 		local okragla = Instance.new("UICorner")
 		okragla.CornerRadius = UDim.new(0.5, 0)
@@ -338,6 +341,7 @@ local function sluz(root, nr, u)
 		falaOd = os.clock() + 0.5
 		pchnij(-Dane.os(nr) * Dane.FALA_PCHA, 0.4)
 		dzwPlusk(0.5, 1)
+		zdarzenie:FireServer("Fala")
 	end
 end
 

@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- W płucach zakażanie trwa 1 sekundę, a do części komórek trzeba podskoczyć. Włoski i lecąca fala zabierają HP, a dobre bakterie poziomu 2 przeszkadzają: [[Level w płucach]].
 - Twórca gry ma panel „Teleport to levels”: przenosi się do leveli i może je pomijać. Żaden inny gracz go nie ma: [[Teleport do leveli]].
 - Po wygranej w nosie znikają wszystkie potki, także te leżące na podłodze: [[Walka w nosie]].
 - Brązowy wirus po nosie ma lepszą grafikę i mniejsze oczy, a gracz dostaje +10% HP: [[Postać wirusa]].

@@ -1,11 +1,15 @@
 -- ServerScriptService.PlucaSerwer (Script)
--- Level w plucach: zakazanie pokoi, blony miedzy pokojami, makrofag, obroncy, kaszel, wyjscie, nagroda.
+-- Level w plucach: zakazanie pokoi, blony miedzy pokojami, dobre bakterie, wloski, makrofag, obroncy, kaszel, wyjscie, nagroda.
 -- Liczby: ReplicatedStorage.PlucaDane. Oddech, sluz, skurcz i wyglad: PlucaKlient.
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local Dane = require(ReplicatedStorage:WaitForChild("PlucaDane"))
+local Nos = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
+local Ruch = require(ServerScriptService:WaitForChild("BakterieRuch"))
 local stanAll = ReplicatedStorage:WaitForChild("PlucaStan") -- foldery "1" i "2" z atrybutami dla klienta
 local zdarzenie = ReplicatedStorage:WaitForChild("PlucaZdarzenie")
 local pluca = workspace:WaitForChild("Pluca")
@@ -17,6 +21,9 @@ local los = Random.new()
 local folder = Instance.new("Folder")
 folder.Name = "PlucaWrogowie"
 folder.Parent = workspace
+local folderBakterii = Instance.new("Folder") -- osobno: ich wyglad rysuje NosWalkaKlient
+folderBakterii.Name = "PlucaBakterie"
+folderBakterii.Parent = workspace
 
 local sciany = RaycastParams.new()
 sciany.FilterType = Enum.RaycastFilterType.Include
@@ -350,18 +357,184 @@ local function ruszajObroncow(s, dt, teraz)
 	end
 end
 
------------------------------------------------------------------ skurcz w tunelu
+----------------------------------------------------------------- dobre bakterie (poziom 2 z nosa)
 
--- Klient zglasza, ze scisnal go zwieracz. Serwer sprawdza miejsce i sam liczy obrazenia.
-local ostatniSkurcz = {}
+local BAK = Dane.BAKTERIE
+local BAK_CFG = Nos.WIRUSY[BAK.Rodzaj]
+local WYJSCIE = 0.8 -- tyle sekund bakteria wychodzi z podlogi
+local bakterie = {} -- [model] = dane bakterii
+local wypuszczanie = {} -- [nr * 10 + pokoj] = od kiedy moze wyjsc nastepna
+
+local function peknij(model)
+	bakterie[model] = nil
+	model:SetAttribute("Martwy", true) -- klient pokazuje pekniecie
+	task.delay(0.3, model.Destroy, model)
+end
+
+local function stworzBakterie(nr, pokoj, ziemia, teraz)
+	local r = BAK_CFG.Srednica / 2
+	local model = Instance.new("Model")
+	model.Name = "Lung bacteria " .. BAK.Rodzaj
+	model:SetAttribute("Rodzaj", BAK.Rodzaj)
+	local root = Instance.new("Part")
+	root.Name = "HumanoidRootPart"
+	root.Shape = Enum.PartType.Ball
+	root.Size = Vector3.one * r * 2
+	root.Position = ziemia - Vector3.new(0, r, 0)
+	root.Transparency = 1
+	root.Anchored = true
+	root.CanCollide = false
+	root.CanTouch = false
+	root.Parent = model
+	model.PrimaryPart = root
+	local hum = Instance.new("Humanoid")
+	hum.EvaluateStateMachine = false
+	hum.RequiresNeck = false
+	hum.BreakJointsOnDeath = false
+	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	hum.MaxHealth = BAK_CFG.HP
+	hum.Health = BAK_CFG.HP
+	hum.Parent = model
+	hum.HealthChanged:Connect(function(hp)
+		if hp <= 0 and bakterie[model] then peknij(model) end
+	end)
+	bakterie[model] = {
+		model = model, root = root, cfg = BAK_CFG, r = r, nr = nr, pokoj = pokoj,
+		poz = root.Position, zPoz = root.Position, naPoz = ziemia + Vector3.new(0, r + 0.2, 0),
+		strona = if los:NextNumber() < 0.5 then 1 else -1,
+		start = teraz, nastepny = teraz + WYJSCIE + 0.5, widzial = teraz,
+	}
+	CollectionService:AddTag(model, "NosWirus")
+	model.Parent = folderBakterii
+end
+
+-- pokoj, w ktorym jest jeszcze co zakazac
+local function doZakazenia(s, pokoj)
+	return s.stan:GetAttribute("Faza") == "gra" and s.zakazone[pokoj] < #s.komorki[pokoj]
+end
+
+local function wypuszczajBakterie(s, teraz)
+	for pokoj, naraz in BAK.Naraz do
+		if naraz == 0 then continue end
+		local klucz = s.nr * 10 + pokoj
+		local cele = wPokoju(s.nr, pokoj)
+		if #cele == 0 or not doZakazenia(s, pokoj) then
+			wypuszczanie[klucz] = teraz + BAK.Spokoj
+			continue
+		end
+		if teraz < (wypuszczanie[klucz] or 0) then continue end
+		local ile = 0
+		for _, w in bakterie do
+			if w.nr == s.nr and w.pokoj == pokoj then ile += 1 end
+		end
+		if ile >= naraz + #cele - 1 then
+			wypuszczanie[klucz] = teraz + BAK.Co -- po zabiciu chwila oddechu
+			continue
+		end
+		local cel = cele[los:NextInteger(1, #cele)]
+		local ziemia = Ruch.miejsce(cel.root.Position, BAK_CFG.Srednica, BAK.Od, BAK.Do, sciany, los, function(p)
+			local nr, tu = Dane.gdzie(p + Vector3.new(0, 2, 0))
+			return nr == s.nr and tu == pokoj
+		end)
+		if ziemia then
+			stworzBakterie(s.nr, pokoj, ziemia, teraz)
+			wypuszczanie[klucz] = teraz + BAK.Co
+		end
+	end
+end
+
+local function ruszajBakterie(w, dt, teraz)
+	local cel, dystans = nil, math.huge
+	if doZakazenia(stany[w.nr], w.pokoj) then
+		for _, g in wPokoju(w.nr, w.pokoj) do
+			local d = (g.root.Position - w.poz).Magnitude
+			if d < dystans then cel, dystans = g, d end
+		end
+	end
+	if not cel then -- pokoj zakazony albo pusty
+		if teraz - w.widzial > 1 then peknij(w.model) end
+		return
+	end
+	w.widzial = teraz
+
+	local wyszla = (teraz - w.start) / WYJSCIE
+	if wyszla < 1 then
+		w.poz = w.zPoz:Lerp(w.naPoz, wyszla)
+		w.root.Position = w.poz
+		return
+	end
+	if w.zamachDo then
+		if teraz < w.zamachDo then return end
+		w.zamachDo = nil
+		w.nastepny = teraz + w.cfg.Przerwa
+		if dystans <= w.cfg.Zasieg + 1 then cel.hum:TakeDamage(w.cfg.Obrazenia) end
+		return
+	end
+	local celPoz = cel.root.Position
+	if dystans <= w.cfg.Zasieg and not workspace:Raycast(w.poz, celPoz - w.poz, sciany) then
+		if teraz >= w.nastepny then
+			w.zamachDo = teraz + Nos.ZAMACH
+			w.model:SetAttribute("Zamach", workspace:GetServerTimeNow())
+			return
+		end
+		if dystans <= w.cfg.Zasieg * 0.8 then return end
+	end
+	Ruch.krok(w, celPoz + Vector3.new(0, w.r - 1.5, 0), dt, teraz, sciany)
+	for _, inna in bakterie do -- nie wchodza w siebie
+		local od = (w.poz - inna.poz) * PLASKO
+		local brak = w.r + inna.r + 0.5 - od.Magnitude
+		if inna ~= w and brak > 0 and od.Magnitude > 0.01 and not workspace:Raycast(w.poz, od.Unit * (w.r + 0.5), sciany) then
+			w.poz += od.Unit * math.min(brak, 6 * dt)
+		end
+	end
+	w.root.Position = w.poz
+end
+
+----------------------------------------------------------------- wloski w pokoju 2
+
+local kepki = { {}, {} } -- [nr] = srodki kepek
+for nr, lista in kepki do
+	for _, r in level:WaitForChild("rzeski " .. nr):GetChildren() do
+		if r:GetAttribute("Kepka") then table.insert(lista, r:GetAttribute("Stoi")) end
+	end
+end
+local ostatnieKlucie = {}
+
+local function kluj(nr, teraz)
+	for _, g in wPokoju(nr, 2) do
+		if teraz - (ostatnieKlucie[g.gracz] or 0) < Dane.WLOSKI_PRZERWA then continue end
+		local p = g.root.Position
+		if p.Y - 1.7 > Dane.CHODZENIE + Dane.WLOSKI_WYSOKOSC then continue end -- przeskakuje
+		for _, k in kepki[nr] do
+			if ((p - k) * PLASKO).Magnitude < Dane.WLOSKI_R then
+				ostatnieKlucie[g.gracz] = teraz
+				g.hum:TakeDamage(Dane.PLUCA[nr].WloskiObrazenia)
+				zdarzenie:FireClient(g.gracz, "Wloski")
+				break
+			end
+		end
+	end
+end
+
+----------------------------------------------------------------- skurcz w tunelu i fala sluzu
+
+-- Klient zglasza, ze trafil go zwieracz albo fala. Serwer sprawdza miejsce i sam liczy obrazenia.
+local ostatnieTrafienie = {}
 zdarzenie.OnServerEvent:Connect(function(gracz, co)
-	if co ~= "Skurcz" then return end
+	if co ~= "Skurcz" and co ~= "Fala" then return end
 	local root, hum = zywy(gracz)
-	local nr = root and Dane.gdzie(root.Position)
-	if not nr or os.clock() - (ostatniSkurcz[gracz] or 0) < 0.8 then return end
-	if (root.Position - Dane.lustro(nr, Dane.TUNEL)).Magnitude > 35 then return end
-	ostatniSkurcz[gracz] = os.clock()
-	hum:TakeDamage(Dane.PLUCA[nr].SkurczObrazenia)
+	if not root or os.clock() - (ostatnieTrafienie[gracz] or 0) < 0.8 then return end
+	local nr, pokoj = Dane.gdzie(root.Position)
+	if not nr then return end
+	if co == "Fala" then
+		if pokoj ~= 2 or stany[nr].stan:GetAttribute("Faza") == "wyjscie" then return end
+	elseif (root.Position - Dane.lustro(nr, Dane.TUNEL)).Magnitude > 35 then
+		return
+	end
+	ostatnieTrafienie[gracz] = os.clock()
+	local cfg = Dane.PLUCA[nr]
+	hum:TakeDamage(if co == "Fala" then cfg.FalaObrazenia else cfg.SkurczObrazenia)
 end)
 
 ----------------------------------------------------------------- wejscie, wyjscie, odrodzenie
@@ -441,7 +614,8 @@ Players.PlayerAdded:Connect(dodajGracza)
 for _, gracz in Players:GetPlayers() do dodajGracza(gracz) end
 Players.PlayerRemoving:Connect(function(gracz)
 	gracze[gracz] = nil
-	ostatniSkurcz[gracz] = nil
+	ostatnieTrafienie[gracz] = nil
+	ostatnieKlucie[gracz] = nil
 end)
 
 local zapas, sprawdzOd = 0, 0
@@ -450,6 +624,10 @@ RunService.Heartbeat:Connect(function(dt)
 	if teraz >= sprawdzOd then
 		sprawdzOd = teraz + 0.15
 		sprawdzGraczy(teraz)
+		for nr, s in stany do
+			wypuszczajBakterie(s, teraz)
+			kluj(nr, teraz)
+		end
 	end
 	zapas += dt
 	if zapas < 1 / 30 then return end
@@ -461,4 +639,5 @@ RunService.Heartbeat:Connect(function(dt)
 			ruszajObroncow(s, krok, teraz)
 		end
 	end
+	for _, w in bakterie do ruszajBakterie(w, krok, teraz) end
 end)

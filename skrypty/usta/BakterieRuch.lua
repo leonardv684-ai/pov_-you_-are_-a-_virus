@@ -1,5 +1,5 @@
 -- ServerScriptService.BakterieRuch (ModuleScript)
--- Gdzie bakteria moze wyjsc z podlogi ust i jak leci do gracza, omijajac kulki, zeby i sciany.
+-- Gdzie bakteria moze wyjsc z podlogi (usta, pluca) i jak leci do gracza, omijajac kulki, zeby i sciany.
 local Ruch = {}
 
 local PLASKO = Vector3.new(1, 0, 1)
@@ -10,7 +10,9 @@ function Ruch.wUstach(p)
 end
 
 -- Punkt na podlodze, z ktorego widac gracza, albo nil. od, dalej: najblizsza i najdalsza odleglosc.
-function Ruch.miejsce(gracz, srednica, od, dalej, params, los)
+-- wolno(punkt): czy tam moze wyjsc, bez tego tylko w ustach.
+function Ruch.miejsce(gracz, srednica, od, dalej, params, los, wolno)
+	wolno = wolno or Ruch.wUstach
 	local oczy = gracz + Vector3.new(0, 3, 0)
 	for _ = 1, 16 do
 		local kat = los:NextNumber(0, 2 * math.pi)
@@ -18,7 +20,7 @@ function Ruch.miejsce(gracz, srednica, od, dalej, params, los)
 		local sciana = workspace:Raycast(oczy, bok, params)
 		if not sciana then
 			local ziemia = workspace:Raycast(oczy + bok, Vector3.new(0, -20, 0), params)
-			if ziemia and ziemia.Normal.Y > 0.5 and Ruch.wUstach(ziemia.Position) then
+			if ziemia and ziemia.Normal.Y > 0.5 and wolno(ziemia.Position) then
 				local sufit = workspace:Raycast(ziemia.Position + Vector3.new(0, 0.2, 0), Vector3.new(0, srednica + 1.5, 0), params)
 				if not sufit then return ziemia.Position end
 			end

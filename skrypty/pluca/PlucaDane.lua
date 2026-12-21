@@ -6,7 +6,7 @@ local Dane = {}
 local ZWYKLE = {
 	Tytul = "MAKE THEM COUGH", Napis = "Infect every room of this lung",
 	Oddech = 1, -- mnoznik sily oddechu
-	FalaPredkosc = 7,
+	FalaPredkosc = 7, FalaObrazenia = 10, WloskiObrazenia = 4,
 	MakrofagObrazenia = 25, MakrofagSpacer = 6, MakrofagPogon = 12,
 	SkurczObrazenia = 8,
 	ObroncyIle = 3, ObroncyHP = 40, ObroncyObrazenia = 5, ObroncyPredkosc = 10,
@@ -15,7 +15,7 @@ local PALACZ = {
 	Tytul = "SMOKER'S LUNG", Napis = "Harder: dark, smoky and full of tar",
 	Palacz = true,
 	Oddech = 1.3,
-	FalaPredkosc = 8.5,
+	FalaPredkosc = 8.5, FalaObrazenia = 15, WloskiObrazenia = 6,
 	MakrofagObrazenia = 35, MakrofagSpacer = 7, MakrofagPogon = 14,
 	SkurczObrazenia = 12,
 	ObroncyIle = 4, ObroncyHP = 50, ObroncyObrazenia = 6, ObroncyPredkosc = 11.5,
@@ -25,12 +25,22 @@ Dane.PLUCA = { ZWYKLE, PALACZ }
 ----------------------------------------------------------------- zakazanie (glowne pokretlo dlugosci levelu)
 -- Ile sekund trzyma sie przycisk przy jednej komorce w pokojach 1-5.
 -- Liczba komorek w pokojach 1-4 to liczba modeli w Workspace.Pluca.level, w pokoju 5 to 10 pecherzykow.
-Dane.ZAKAZANIE = { 0.4, 0.4, 0.4, 0.4, 0.4 }
+-- Komorki z atrybutem Skok wisza wysoko: trzeba podskoczyc i trzymac przycisk w locie.
+Dane.ZAKAZANIE = { 1, 1, 1, 1, 1 }
 Dane.ZASIEG_KOMORKI = 14
 Dane.ZASIEG_PECHERZYKA = 24
 Dane.OBRONA = { [2] = true, [4] = true, [6] = true, [8] = true } -- przy tylu pecherzykach wychodza obroncy
 Dane.OBRONCA_R = 1.8
 Dane.OBRONCA_PRZERWA = 1.6
+
+-- Dobre bakterie z nosa przeszkadzaja w zakazaniu. HP, obrazenia i wyglad: NosWalkaDane.WIRUSY.
+Dane.BAKTERIE = {
+	Rodzaj = "2",
+	Naraz = { 2, 2, 1, 2, 0 }, -- najwyzej tyle naraz w pokojach 1-5 (w 5 sa obroncy), +1 na kazdego nastepnego gracza
+	Co = 7, -- co tyle sekund wychodzi nastepna
+	Spokoj = 5, -- sekundy spokoju po wejsciu do pokoju
+	Od = 12, Do = 32, -- jak daleko od gracza wychodza z podlogi
+}
 
 ----------------------------------------------------------------- oddech
 Dane.OKRES = 8 -- wdech i wydech razem, w sekundach
@@ -98,6 +108,9 @@ Dane.FALA_OD, Dane.FALA_DO = -3, -31 -- droga fali, liczona od sciany
 Dane.FALA_WYSOKOSC = 3
 Dane.FALA_PCHA = 30
 Dane.SLUZ_SKOK = 16 -- najwieksza predkosc skoku w sluzie (ok. 6 studow wysokosci)
+Dane.WLOSKI_R = 2.4 -- tak blisko srodka kepki wloski kluja
+Dane.WLOSKI_WYSOKOSC = 2.6 -- wyzej mozna je przeskoczyc
+Dane.WLOSKI_PRZERWA = 1
 function Dane.fala(nr, czas)
 	local droga = Dane.FALA_OD - Dane.FALA_DO
 	return Dane.FALA_OD - (czas * Dane.PLUCA[nr].FalaPredkosc) % droga
