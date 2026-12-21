@@ -58,4 +58,4 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - [ ] Dźwięki i płynność na telefonie
 
 ## Do potwierdzenia (wybrał Claude)
-HP za nowy pokój zamiast pełnego HP po zakażeniu pokoju. Obrażenia fali i włosków, układ kępek, liczba bakterii i ich brak w pokoju 5. Liczby, wygląd wrogów, napisy, powrót do ust po drugim płucu, pełne HP po każdym pokoju, podwójny skok jako nagroda.
+HP za nowy pokój zamiast pełnego HP po zakażeniu pokoju. Obrażenia fali i włosków, układ kępek, liczba bakterii i ich brak w pokoju 5. Liczby, wygląd wrogów, napisy, powrót do ust po drugim płucu, podwójny skok jako nagroda.
