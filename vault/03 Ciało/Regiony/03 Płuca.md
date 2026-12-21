@@ -38,6 +38,24 @@ Wszystko leży w `Workspace.Pluca`:
 - Stare płuca: `ServerStorage.Stare pluca (kopia)`. Można usunąć, gdy nowe się przyjmą.
 - Unie mają około 74 tys. trójkątów.
 
+### Pokoje (21.12.2026)
+Każde płuco jest podzielone na 5 połączonych pomieszczeń. Drugie płuco to lustro pierwszego.
+
+![[pluca-pokoje.jpg]]
+
+| Pokój | Co w nim jest | Dokąd dalej |
+| --- | --- | --- |
+| 1. Góra: hol | wlot z gardła, białe oskrzela | otwór w podłodze do 2 |
+| 2. Środek, lewy: tętnice | czerwone słupy i pozioma rura | okrągłe drzwi do 3, otwór w dół do 5 |
+| 3. Środek, prawy: żyły | niebieskie słupy i pozioma rura | otwór w dół do 4 |
+| 4. Dół, prawy: oskrzeliki | białe rury z pierścieniami | okrągłe drzwi do 5 |
+| 5. Dół, lewy: pęcherzyki | grono 10 [[Kulki\|kulek]] | otwór w suficie, skok z powrotem do 2 |
+
+- Leży w `Workspace.Pluca`, w `puco 1 pokoje` i `puco 2 pokoje`. `podloga ...` i `sciana ...` to sam wygląd, chodzi się po częściach `kolizja` schowanych w środku.
+- Otwory mają średnicę 13–17 studów. Sprawdzone promieniami w Studio: wszystkie wolne, podłogi bez dziur.
+- W płucu jest teraz 14 kulek zamiast 7 i 5 świateł zamiast 2.
+- Wersja bez pokoi: `ServerStorage."Pluca bez pokoi (kopia)"`.
+
 ### Do sprawdzenia w grze
 - [ ] Czy gracz stoi w obu płucach i nie wypada (kolizja włączona po ostatnim nieudanym teście)
 - [ ] Wejście z obu zjeżdżalni
