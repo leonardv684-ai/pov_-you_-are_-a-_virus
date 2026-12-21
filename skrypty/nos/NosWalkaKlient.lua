@@ -294,40 +294,119 @@ local function sledzInnych()
 	end
 end
 
-local pociski = {}
+-- Plucie to strumien zielonej wody: wiele wydluzonych kropel leci jedna za druga.
+-- Pierwsza kropla leci z predkoscia z NosWalkaDane, wiec dolatuje wtedy, gdy serwer zadaje obrazenia.
+local STRUMIEN = { Krople = 12, Odstep = 0.016, Dlugosc = 2.5, Gruby = 0.8, Cienki = 0.35 }
+local JASNY = ZIELONY:Lerp(Color3.new(1, 1, 1), 0.35)
 
-local function wypluj(od, kierunek, model)
-	local zasieg = Dane.PLUCIE.Zasieg
-	local sciana = workspace:Raycast(od, kierunek * zasieg, przeszkody(model))
-	table.insert(pociski, {
-		czesc = kula(1.1, ZIELONY, od + kierunek * 2),
-		v = kierunek * Dane.PLUCIE.Predkosc, zostalo = (if sciana then sciana.Distance else zasieg) - 2,
-		cel = model and (wirusy[model] or inni[model]),
-	})
+local pociski = {} -- krople strumienia
+local krople = {} -- luzne kropelki, spadaja w dol
+
+local function woda(grubosc, dlugosc, pozycja)
+	local p = kula(1, if math.random() < 0.3 then JASNY else ZIELONY, pozycja)
+	p.Shape = Enum.PartType.Block -- kulisty ksztalt daje siatka, dzieki niej kropla moze byc dluga
+	p.Size = Vector3.new(grubosc, grubosc, dlugosc)
+	p.Transparency = 0.2
+	p.Reflectance = 0.12
+	local siatka = Instance.new("SpecialMesh")
+	siatka.MeshType = Enum.MeshType.Sphere
+	siatka.Parent = p
+	return p
+end
+
+local function kropelki(pozycja, ped, ile, rozrzut)
+	for _ = 1, ile do
+		local r = 0.16 + math.random() * 0.22
+		table.insert(krople, {
+			czesc = woda(r, r * 1.5, pozycja),
+			v = ped + Vector3.new(math.random() - 0.5, math.random() * 0.8, math.random() - 0.5) * rozrzut,
+			zycie = 0.35 + math.random() * 0.25,
+		})
+	end
+end
+
+-- strzelec: czesc, z ktorej leci woda, zeby strumien szedl z ust takze w biegu
+local function wypluj(od, kierunek, model, strzelec)
+	local cel = model and (wirusy[model] or inni[model])
+	if not cel then
+		local zasieg = Dane.PLUCIE.Zasieg
+		local sciana = workspace:Raycast(od, kierunek * zasieg, przeszkody(model))
+		cel = { poz = od + kierunek * (if sciana then sciana.Distance else zasieg), rozmiar = 0 }
+	end
+	for i = 1, STRUMIEN.Krople do
+		table.insert(pociski, {
+			nr = i, czekaj = (i - 1) * STRUMIEN.Odstep,
+			od = od, strzelec = strzelec, przesuniecie = strzelec and od - strzelec.Position,
+			cel = cel, przebyte = 0,
+			grubosc = STRUMIEN.Gruby + (STRUMIEN.Cienki - STRUMIEN.Gruby) * (i - 1) / (STRUMIEN.Krople - 1),
+			drganie = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 0.35,
+		})
+	end
 	dzwiek("rbxasset://sounds/splat.wav", od, 0.35, 1.8)
+end
+
+-- kropla wychodzi z ust; zwraca false, gdy nie ma juz dokad leciec
+local function wypuscKrople(p)
+	local od = if p.strzelec and p.strzelec.Parent then p.strzelec.Position + p.przesuniecie else p.od
+	local d = p.cel.poz - od
+	if d.Magnitude < 0.1 then return false end
+	p.poz = od + d.Unit * math.min(2, d.Magnitude)
+	p.czesc = woda(p.grubosc, STRUMIEN.Dlugosc, p.poz)
+	if p.nr % 4 == 1 then kropelki(p.poz, d.Unit * 14, 1, 7) end
+	return true
 end
 
 local function ruszajPociski(dt)
 	for i = #pociski, 1, -1 do
 		local p = pociski[i]
-		local droga = p.v.Magnitude * dt
-		if p.cel then
-			local d = p.cel.poz - p.czesc.Position
-			p.zostalo = d.Magnitude - p.cel.rozmiar * 0.4
-			if d.Magnitude > 0.1 then p.v = d.Unit * p.v.Magnitude end
+		p.czekaj -= dt
+		if p.czekaj <= 0 then
+			if not p.czesc and not wypuscKrople(p) then
+				table.remove(pociski, i)
+				continue
+			end
+			local d = p.cel.poz - p.poz
+			local kierunek = if d.Magnitude > 0.01 then d.Unit else Vector3.yAxis
+			local zostalo = d.Magnitude - p.cel.rozmiar * 0.4
+			local droga = Dane.PLUCIE.Predkosc * math.min(dt, -p.czekaj)
+			if droga >= zostalo then
+				-- pierwsza kropla robi duzy plusk, reszta strumienia tylko dolewa
+				local ile = if p.nr == 1 then 7 elseif p.nr % 3 == 0 then 2 else 0
+				kropelki(p.poz + kierunek * math.max(zostalo, 0), kierunek * -4, ile, 16)
+				p.czesc:Destroy()
+				table.remove(pociski, i)
+			else
+				p.poz += kierunek * droga
+				p.przebyte += droga
+				-- lekki luk, jak prawdziwa woda; na koncu trafia prosto w cel
+				local calosc = p.przebyte + zostalo - droga
+				local a = p.przebyte / calosc
+				local luk = math.min(calosc * 0.05, 1.5)
+				local widac = p.poz + Vector3.new(0, luk * math.sin(a * math.pi), 0) + p.drganie * a
+				local pochylenie = Vector3.new(0, luk * math.pi / calosc * math.cos(a * math.pi), 0)
+				p.czesc.CFrame = CFrame.lookAlong(widac, kierunek + pochylenie)
+			end
 		end
-		if droga >= p.zostalo then
-			rozprysk(p.czesc.Position + p.v.Unit * math.max(p.zostalo, 0), ZIELONY, 5, 2.2, 0.45)
-			p.czesc:Destroy()
-			table.remove(pociski, i)
+	end
+	for i = #krople, 1, -1 do
+		local k = krople[i]
+		k.zycie -= dt
+		if k.zycie <= 0 then
+			k.czesc:Destroy()
+			table.remove(krople, i)
 		else
-			p.zostalo -= droga
-			p.czesc.Position += p.v * dt
+			k.v -= Vector3.new(0, 45 * dt, 0)
+			local poz = k.czesc.Position + k.v * dt
+			k.czesc.CFrame = if k.v.Magnitude > 0.1 then CFrame.lookAlong(poz, k.v) else CFrame.new(poz)
 		end
 	end
 end
 
-plucie.OnClientEvent:Connect(wypluj)
+plucie.OnClientEvent:Connect(function(od, kierunek, model)
+	local strzelec = najblizszaPostac(od)
+	if strzelec and (strzelec.Position - od).Magnitude > 8 then strzelec = nil end
+	wypluj(od, kierunek, model, strzelec)
+end)
 
 ----------------------------------------------------------------- ekran
 
@@ -532,7 +611,7 @@ local function sprobujAtak()
 	chceDo = 0
 	nastepny = os.clock() + Dane.PLUCIE.Przerwa
 	local kierunek, model = wybierzCel(root)
-	wypluj(root.Position, kierunek, model)
+	wypluj(root.Position, kierunek, model, root)
 	plucie:FireServer(kierunek, model)
 	skalaPrzycisku.Scale = 0.85
 	TweenService:Create(skalaPrzycisku, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()

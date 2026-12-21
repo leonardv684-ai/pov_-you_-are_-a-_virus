@@ -15,7 +15,7 @@ Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wyl
 
 ## Atak gracza
 - Zielony przycisk **ATTACK** na ekranie. Na komputerze też klawisz F albo lewy przycisk myszy, gdy nic nie jest w ręce. Na padzie R2.
-- Wirus pluje zieloną kulką: 10 obrażeń, co 0,4 s. Sama celuje w wirusa blisko kursora, a na telefonie w najbliższego przed kamerą.
+- Wirus pluje strumieniem zielonej wody: 10 obrażeń, co 0,4 s. Strumień sam celuje w wirusa blisko kursora, a na telefonie w najbliższego przed kamerą.
 - Działa w całej grze, od samego początku. Poza nosem trafia każdego wroga z HP, na przykład zielonego wirusa i komórki w krwiobiegu.
 
 ## Żeby dało się przejść
@@ -31,12 +31,14 @@ Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wyl
 
 ## Gdzie to jest
 - Wszystkie liczby: `ReplicatedStorage.NosWalkaDane`. Trudność zmienia się tylko tam.
+- Wygląd strumienia (liczba kropel, grubość): tabela `STRUMIEN` w `NosWalkaKlient`. Nie zmienia obrażeń.
 - Skrypty: `NosWalkaSerwer`, `NosWalkaKlient`, zmieniony `WykalaczkaSerwer`. Kopie: `skrypty/nos/`, `skrypty/wykalaczka/`.
 - Modele: `ReplicatedStorage.NosWzory` (1–5). Nieużywany model zbroi leży w `ServerStorage."Lekka zbroja (kopia)"`.
 
 ## Do sprawdzenia w grze
 - [ ] Cała walka od fazy 1 do 5, sam i we dwóch
 - [ ] Przycisk ATTACK na komputerze i telefonie, też w ustach i krwiobiegu
+- [ ] Wygląd plucia: strumień zielonej wody, plusk przy trafieniu, plucie w biegu
 - [ ] Powrót na podest po śmierci
 - [ ] Wykałaczka przy języku
 
