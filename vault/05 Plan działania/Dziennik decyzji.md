@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Przy wejściu do płuc nic nie może wyrzucać gracza w górę jak armata: [[03 Płuca]].
 - Na starcie jest napis „You start here” z nazwą „The Mouth”, a przy wejściu do krwiobiegu, nosa i płuc „New area unlocked” z nazwą miejsca: [[Napisy obszarów]].
 - Z zielonego wirusa w nosie wypada wykałaczka. Podnosi się nią język, żeby dostać się do płuc, i można go też zamknąć: [[Narzędzia]], [[Język]].
 - Potki to słoiczki z kręcącą się ikonką mocy w środku. Poziom 1 daje +10%, a szybkość i skok działają 10 sekund: [[Potki]].

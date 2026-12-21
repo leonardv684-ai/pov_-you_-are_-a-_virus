@@ -33,7 +33,8 @@ Wszystko leży w `Workspace.Pluca`:
 | `pierscienie w rurach` | pierścienie wewnątrz zjeżdżalni z gardła, bez kolizji |
 
 - Strefa `low 67 puca` z niską grawitacją: grawitacja 20 zamiast 196,2 i skok na 35 studów.
-- Strefa kończy się od góry na wysokości -25, żeby nie obejmowała początku naczynia ([[Postać wirusa]]).
+- Strefa kończy się od góry na wysokości -86, czyli na szczycie płuc (21.12.2026, wcześniej -25). Rury z gardła mają zwykłą grawitację i zwykły skok.
+- Siła strefy dopasowuje się na bieżąco do masy gracza. Wcześniej liczyła się raz, razem z młotkiem, i po jego schowaniu lub zużyciu wystrzeliwała gracza w górę jak armata.
 - Strefa łapie gracza dopiero, gdy jego środek jest w niej przez ok. 0,4 s. Wcześniej łapała go tuż po odrodzeniu i pierwszy skok miał do 35 studów.
 - Stare płuca: `ServerStorage.Stare pluca (kopia)`. Można usunąć, gdy nowe się przyjmą.
 - Unie mają około 74 tys. trójkątów.
@@ -57,6 +58,8 @@ Każde płuco jest podzielone na 5 połączonych pomieszczeń. Drugie płuco to 
 - Wersja bez pokoi: `ServerStorage."Pluca bez pokoi (kopia)"`.
 
 ### Do sprawdzenia w grze
+- [ ] Wejście do rur i płuc z młotkiem i schowanie go: gracz nie może lecieć w górę
+- [ ] Czy da się wrócić z płuc rurą do ust, skoro w rurze jest teraz zwykły skok
 - [ ] Czy gracz stoi w obu płucach i nie wypada (kolizja włączona po ostatnim nieudanym teście)
 - [ ] Wejście z obu zjeżdżalni
 - [ ] Skakanie po naczyniach
