@@ -25,4 +25,4 @@ Kule z [[Tekstura ciała|teksturą ciała]]. Nachodzą na siebie i tworzą mięk
 - Zatapiamy je w sobie i w ścianach, żeby nie było widać pełnej kuli.
 
 ## Na co uważać
-- Od 21.12.2026 kulki w ustach mają jeden materiał `Sciana naczynia` zamiast 6 tekstur: [[Grafika]].
+- Każda kulka ma 6 tekstur, razem około 1600. Przy całym ciele trzeba pilnować wydajności, zwłaszcza na telefonach.
