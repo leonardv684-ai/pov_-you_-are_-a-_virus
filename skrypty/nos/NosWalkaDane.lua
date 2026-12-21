@@ -13,53 +13,58 @@ Dane.PLUCIE = {
 -- Wirusy. Kazdy ma model o tej samej nazwie w ReplicatedStorage.NosWzory.
 -- Zasieg to odleglosc srodka wirusa od gracza, przy ktorej gryzie.
 Dane.WIRUSY = {
-	["1"] = { HP = 10, Obrazenia = 2, Predkosc = 9, Srednica = 2.6, Zasieg = 4.2, Przerwa = 1.6 },
-	["2"] = { HP = 20, Obrazenia = 4, Predkosc = 11, Srednica = 3.4, Zasieg = 4.7, Przerwa = 1.5 },
-	["3"] = { HP = 30, Obrazenia = 6, Predkosc = 12.5, Srednica = 4.2, Zasieg = 5.2, Przerwa = 1.4 },
-	["4"] = { HP = 40, Obrazenia = 8, Predkosc = 14, Srednica = 5.2, Zasieg = 5.8, Przerwa = 1.4 },
+	["1"] = { HP = 20, Obrazenia = 4, Predkosc = 11, Srednica = 2.8, Zasieg = 4.6, Przerwa = 1.2 },
+	["2"] = { HP = 40, Obrazenia = 7, Predkosc = 12.5, Srednica = 3.6, Zasieg = 5, Przerwa = 1.2 },
+	["3"] = { HP = 60, Obrazenia = 8, Predkosc = 13, Srednica = 4.4, Zasieg = 5.5, Przerwa = 1.4 },
+	["4"] = { HP = 80, Obrazenia = 10, Predkosc = 13.5, Srednica = 5.4, Zasieg = 6.1, Przerwa = 1.6 },
 }
-Dane.ZAMACH = 0.45 -- tyle przed ugryzieniem wirus sie cofa, wtedy mozna odskoczyc
+Dane.ZAMACH = 0.35 -- tyle przed ugryzieniem wirus sie cofa, wtedy mozna odskoczyc
 
 -- Fazy: ile wirusow, ile naraz na mapie, co ile sekund wychodzi nastepny
 Dane.FAZY = {
-	{ Wirus = "1", Ile = 10, Naraz = 5, Co = 0.9, Napis = "Tiny viruses" },
-	{ Wirus = "2", Ile = 10, Naraz = 5, Co = 1.1, Napis = "They are getting stronger" },
-	{ Wirus = "3", Ile = 10, Naraz = 5, Co = 1.3, Napis = "Watch their teeth" },
-	{ Wirus = "4", Ile = 10, Naraz = 5, Co = 1.6, Napis = "The last guards" },
+	{ Wirus = "1", Ile = 20, Naraz = 6, Co = 0.9, Napis = "Tiny viruses" },
+	{ Wirus = "2", Ile = 22, Naraz = 6, Co = 1.1, Napis = "They are getting stronger" },
+	{ Wirus = "3", Ile = 24, Naraz = 5, Co = 1.5, Napis = "Watch their teeth" },
+	{ Wirus = "4", Ile = 24, Naraz = 4, Co = 2, Napis = "The last guards" },
 	{ Boss = true, Napis = "GIANT VIRUS" },
 }
 Dane.PRZERWA_FAZ = 5 -- sekundy odpoczynku przed faza
 Dane.NA_GRACZA = 0.5 -- kazdy nastepny gracz: +50% wirusow i HP bossa
 
 Dane.BOSS = {
-	HP = 600,
-	Predkosc = 7,
-	SrednicaStart = 7, -- taki wychodzi z iglo, potem rosnie
+	HP = 2200,
+	Predkosc = 9,
 	Srednica = 22,
-	CzasWzrostu = 2.5,
-	Komora = 5,
-	-- uderzenie z bliska: najpierw czerwone kolo, potem cios
-	UderzenieObrazenia = 15,
-	UderzeniePromien = 19,
-	UderzenieOstrzezenie = 1.4,
+	-- wejscie: czerwone kolo na podlodze, potem spada z gory
+	Start = Vector3.new(-176, 96, 303),
+	CzasWejscia = 2.6,
+	-- skok: czerwone kolo pokazuje, gdzie spadnie
+	UderzenieObrazenia = 22,
+	UderzeniePromien = 18,
+	UderzenieOstrzezenie = 1.1, -- celuje, stojac
+	CzasSkoku = 0.8,
+	WysokoscSkoku = 16,
 	UderzeniePrzerwa = 5,
 	-- wolne czerwone kule, ktore mozna ominac
-	KulaObrazenia = 8,
-	KulaPredkosc = 30,
+	KulaObrazenia = 10,
+	KulaPredkosc = 32,
 	KulaPromien = 1.6,
 	KulaPrzerwa = 3.5,
 	Kule = 3,
 	KuleWsciekly = 5, -- ponizej polowy HP
+	Wsciekly = 0.7, -- ponizej polowy HP przerwy miedzy atakami sa krotsze
 	-- pomocnicy
-	PomocnikCo = 12,
-	PomocnikNaraz = 3,
+	Pomocnik = "2",
+	PomocnikCo = 10,
+	PomocnikNaraz = 4,
 	-- prostokat, w ktorym porusza sie srodek bossa
 	Min = Vector2.new(-208, 283),
 	Max = Vector2.new(-142, 322),
 }
 
 -- Potki z ust pojawiaja sie w tych miejscach na podlodze nosa
-Dane.POTKA_CO = 25 -- sekundy od zabrania poprzedniej
+Dane.POTKA_CO = 15 -- co tyle sekund pojawia sie nastepna
+Dane.POTKA_NARAZ = 2 -- tyle najwyzej lezy na raz
 Dane.POTKI = { "PotkaHealth1", "PotkaHealth1", "PotkaSpeed1", "PotkaJump1" } -- leczenie wypada 2x czesciej
 Dane.POTKA_MIEJSCA = {
 	Vector3.new(-140, 24.43, 272),

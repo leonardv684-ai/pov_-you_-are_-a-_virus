@@ -106,8 +106,8 @@ Players.PlayerRemoving:Connect(function(gracz) wNosie[gracz] = nil end)
 
 -- Na serwerze wirus to niewidzialna kula z HP. Model dorysowuje klient, dlatego ruch jest plynny.
 local function stworz(rodzaj, cfg, hp, numerKomory)
-	local srednica = cfg.SrednicaStart or cfg.Srednica
-	local poz = komory[numerKomory].srodek + Vector3.new(0, srednica / 2 + 0.6, 0)
+	local srednica = cfg.Srednica
+	local poz = cfg.Start or komory[numerKomory].srodek + Vector3.new(0, srednica / 2 + 0.6, 0)
 
 	local model = Instance.new("Model")
 	model.Name = if rodzaj == "Boss" then "Giant virus" else "Nose virus " .. rodzaj
@@ -243,71 +243,83 @@ local function ruszajKule(teraz)
 	end
 end
 
+local function wPolu(cfg, p)
+	return Vector3.new(math.clamp(p.X, cfg.Min.X, cfg.Max.X), 0, math.clamp(p.Z, cfg.Min.Y, cfg.Max.Y))
+end
+
+-- punkt, w ktorym boss stoi na podlodze
+local function stanie(w, p)
+	local ziemia = workspace:Raycast(Vector3.new(p.X, 42, p.Z), Vector3.new(0, -40, 0), sciany)
+	local y = if ziemia then math.min(ziemia.Position.Y, 29) else 24.43
+	return Vector3.new(p.X, y + w.r + 0.3, p.Z)
+end
+
+-- klient rysuje czerwone kolo do chwili uderzenia
+local function skocz(w, cel, czekaj, lot, teraz, wysokosc)
+	w.skok = { od = w.poz, cel = cel, start = teraz + czekaj, czas = lot, wys = wysokosc }
+	w.model:SetAttribute("UderzenieGdzie", cel - Vector3.new(0, w.r, 0))
+	w.model:SetAttribute("Uderzenie", workspace:GetServerTimeNow() + czekaj + lot)
+end
+
+local function ladowanie(w)
+	local cfg = w.cfg
+	for gracz in wNosie do
+		local root, hum = zywy(gracz)
+		if root then
+			local d = root.Position - w.poz
+			if (d * PLASKO).Magnitude < cfg.UderzeniePromien and math.abs(d.Y) < 14 then
+				hum:TakeDamage(cfg.UderzenieObrazenia)
+			end
+		end
+	end
+end
+
 local function ruszajBossa(w, dt, teraz)
 	local cfg = w.cfg
-	if w.komora then -- wychodzi z iglo
-		local wyjscie = komory[w.komora].wejscie + Vector3.new(0, w.r + 0.6, 0)
-		local droga = wyjscie - w.poz
-		if droga.Magnitude < 1 then
-			w.komora = nil
-			w.rosnie = teraz
-		else
-			w.poz += droga.Unit * math.min(12 * dt, droga.Magnitude)
+	if not w.gotowy then -- wejscie: wisi pod sufitem i spada na srodek
+		w.gotowy = true
+		skocz(w, stanie(w, cfg.Start), cfg.CzasWejscia, 0.7, teraz, 0)
+		w.uderzenieOd = teraz + cfg.CzasWejscia + 4
+		w.kuleOd = teraz + cfg.CzasWejscia + 2
+		w.pomocOd = teraz + cfg.CzasWejscia + cfg.PomocnikCo
+	end
+
+	local skok = w.skok
+	if skok then
+		local a = (teraz - skok.start) / skok.czas
+		if a >= 1 then
+			w.poz = skok.cel
+			w.skok = nil
+			ladowanie(w)
+		elseif a > 0 then
+			w.poz = skok.od:Lerp(skok.cel, a) + Vector3.new(0, math.sin(a * math.pi) * skok.wys, 0)
 		end
 		w.root.Position = w.poz
 		return
 	end
-	if w.rosnie then
-		local a = math.min((teraz - w.rosnie) / cfg.CzasWzrostu, 1)
-		w.r = (cfg.SrednicaStart + (cfg.Srednica - cfg.SrednicaStart) * a) / 2
-		w.root.Size = Vector3.one * w.r * 2
-		if a == 1 then
-			w.rosnie = nil
-			w.uderzenieOd = teraz + 3
-			w.kuleOd = teraz + 1.5
-			w.pomocOd = teraz + cfg.PomocnikCo
-		end
-	end
 
-	if w.zamachDo then
-		if teraz < w.zamachDo then return end
-		w.zamachDo = nil
-		w.uderzenieOd = teraz + cfg.UderzeniePrzerwa
-		for gracz in wNosie do
-			local root, hum = zywy(gracz)
-			if root then
-				local d = root.Position - w.poz
-				if (d * PLASKO).Magnitude < cfg.UderzeniePromien and math.abs(d.Y) < 14 then
-					hum:TakeDamage(cfg.UderzenieObrazenia)
-				end
-			end
-		end
-		return
-	end
-
+	local tempo = if w.hum.Health < w.hum.MaxHealth / 2 then cfg.Wsciekly else 1
 	local cel = najblizszy(w.poz)
-	local goal = w.poz
 	if cel then
-		local d = (cel.Position - w.poz) * PLASKO
-		if not w.rosnie then
-			if teraz >= w.uderzenieOd and d.Magnitude < cfg.UderzeniePromien - 1 and math.abs(cel.Position.Y - w.poz.Y) < 14 then
-				w.zamachDo = teraz + cfg.UderzenieOstrzezenie
-				w.model:SetAttribute("Uderzenie", workspace:GetServerTimeNow() + cfg.UderzenieOstrzezenie)
-				return
-			end
-			if teraz >= w.kuleOd then
-				w.kuleOd = teraz + cfg.KulaPrzerwa
-				kuleBossa(w, cel)
-			end
+		if teraz >= w.uderzenieOd then
+			w.uderzenieOd = teraz + cfg.UderzeniePrzerwa * tempo
+			w.spacer = nil
+			skocz(w, stanie(w, wPolu(cfg, cel.Position)), cfg.UderzenieOstrzezenie, cfg.CzasSkoku, teraz, cfg.WysokoscSkoku)
+			return
 		end
-		if d.Magnitude > cfg.UderzeniePromien - 5 then goal += d end
+		if teraz >= w.kuleOd then
+			w.kuleOd = teraz + cfg.KulaPrzerwa * tempo
+			w.model:SetAttribute("Celuje", workspace:GetServerTimeNow())
+			kuleBossa(w, cel)
+		end
 	end
-	goal = Vector3.new(math.clamp(goal.X, cfg.Min.X, cfg.Max.X), w.poz.Y, math.clamp(goal.Z, cfg.Min.Y, cfg.Max.Y))
-	local droga = goal - w.poz
+	-- miedzy atakami chodzi po nosie, zamiast stac i patrzec
+	if not w.spacer or ((w.spacer - w.poz) * PLASKO).Magnitude < 1 then
+		w.spacer = Vector3.new(los:NextNumber(cfg.Min.X, cfg.Max.X), 0, los:NextNumber(cfg.Min.Y, cfg.Max.Y))
+	end
+	local droga = (w.spacer - w.poz) * PLASKO
 	if droga.Magnitude > 0.05 then w.poz += droga.Unit * math.min(cfg.Predkosc * dt, droga.Magnitude) end
-
-	local ziemia = workspace:Raycast(Vector3.new(w.poz.X, 42, w.poz.Z), Vector3.new(0, -40, 0), sciany)
-	local y = (if ziemia then math.min(ziemia.Position.Y, 29) else 24.43) + w.r + 0.3
+	local y = stanie(w, w.poz).Y
 	w.poz += Vector3.new(0, math.clamp(y - w.poz.Y, -10 * dt, 10 * dt), 0)
 	w.root.Position = w.poz
 end
@@ -350,22 +362,25 @@ for _, potka in workspace:WaitForChild("Potki"):GetChildren() do
 	wzoryPotek[potka.Name] = potka:Clone()
 end
 
-local potka = nil
+local potki = {} -- [miejsce] = potka
 local potkaOd = 0
 local function pilnujPotki(teraz)
-	if potka then
-		if potka.Parent then return end
-		potka = nil -- ktos ja wzial
-		potkaOd = teraz + Dane.POTKA_CO
+	local lezy, wolne = 0, {}
+	for numer in Dane.POTKA_MIEJSCA do
+		if potki[numer] and not potki[numer].Parent then potki[numer] = nil end -- ktos ja wzial
+		if potki[numer] then lezy += 1 else table.insert(wolne, numer) end
 	end
+	if lezy >= Dane.POTKA_NARAZ then potkaOd = math.max(potkaOd, teraz + Dane.POTKA_CO / 2) end
 	if teraz < potkaOd then return end
+	potkaOd = teraz + Dane.POTKA_CO
 	local wzor = wzoryPotek[Dane.POTKI[los:NextInteger(1, #Dane.POTKI)]]
 	if not wzor then return end
-	potka = wzor:Clone()
+	local miejsce = wolne[los:NextInteger(1, #wolne)]
+	local potka = wzor:Clone()
 	potka:SetAttribute("Odnowienie", 1e9) -- jednorazowa: ta nie wraca, zamiast niej pojawi sie nowa
-	local miejsce = Dane.POTKA_MIEJSCA[los:NextInteger(1, #Dane.POTKA_MIEJSCA)]
-	potka:PivotTo(CFrame.new(miejsce + Vector3.new(0, 1.6, 0)) * wzor:GetPivot().Rotation)
+	potka:PivotTo(CFrame.new(Dane.POTKA_MIEJSCA[miejsce] + Vector3.new(0, 1.6, 0)) * wzor:GetPivot().Rotation)
 	potka.Parent = folder
+	potki[miejsce] = potka
 end
 
 ----------------------------------------------------------------- petla i fazy
@@ -433,11 +448,11 @@ local function fazaBossa()
 	local hp = cfg.HP * (1 + Dane.NA_GRACZA * (iluWalczy() - 1))
 	stan:SetAttribute("BossMax", hp)
 	stan:SetAttribute("BossHP", hp)
-	local boss = stworz("Boss", cfg, hp, cfg.Komora)
+	local boss = stworz("Boss", cfg, hp)
 	repeat
 		if boss.pomocOd and os.clock() >= boss.pomocOd and najblizszy(boss.poz) then
 			boss.pomocOd = os.clock() + cfg.PomocnikCo
-			if iluZyje(true) < cfg.PomocnikNaraz then wypusc("1") end
+			if iluZyje(true) < cfg.PomocnikNaraz then wypusc(cfg.Pomocnik) end
 		end
 		task.wait(0.2)
 	until boss.martwy

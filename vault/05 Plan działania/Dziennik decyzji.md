@@ -18,6 +18,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - W nosie ma być wiele wejść do różnych miejsc, przy częściach z obrazka: [[02 Nos]].
 - Level w nosie: z „iglo” wychodzą coraz mocniejsze wiruski (fazy 1–4), w fazie 5 ogromny boss. Czasem pojawia się jedna z naszych potek. Całość musi dać się przejść: [[Walka w nosie]].
 - W tej walce gracz nie bije mieczem, tylko pluje zieloną kulką na przycisk ATTACK.
+- Wirusy w nosie mają być mocniejsze, a cała walka o wiele dłuższa. Ogromny wirus pojawia się dopiero na końcu i nie gapi się cały czas na gracza.
 - Po bossie wypada lekka zbroja, którą się zakłada, i wykałaczka do języka.
 - Model wirusa ma być taki, żeby gracz się nie ślizgał: [[Postać wirusa]].
 - Podłoga w naczyniu ma być gładka, bez schodków, a gracz ma się na niej nie ślizgać.

@@ -168,6 +168,21 @@ local function najblizszaPostac(pozycja)
 	return cel
 end
 
+-- kamera trzesie sie, gdy boss laduje blisko
+local wstrzasDo = 0
+local function wstrzas()
+	local hum = gracz.Character and gracz.Character:FindFirstChildOfClass("Humanoid")
+	if not hum then return end
+	local zostalo = wstrzasDo - os.clock()
+	if zostalo > 0 then
+		local sila = zostalo * 1.6
+		hum.CameraOffset = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * sila
+	elseif wstrzasDo > 0 then
+		wstrzasDo = 0
+		hum.CameraOffset = Vector3.zero
+	end
+end
+
 -- czerwony slup pokazuje, gdzie boss zaraz uderzy
 local function koloBossa(model, w, teraz)
 	local koniec = model:GetAttribute("Uderzenie")
@@ -178,15 +193,18 @@ local function koloBossa(model, w, teraz)
 			w.kolo.Shape = Enum.PartType.Cylinder
 			w.kolo.Material = Enum.Material.Neon
 		end
+		local gdzie = model:GetAttribute("UderzenieGdzie") or w.poz
 		local d = Dane.BOSS.UderzeniePromien * 2
 		w.kolo.Size = Vector3.new(16, d, d)
-		w.kolo.CFrame = CFrame.new(w.poz.X, w.poz.Y - w.rozmiar / 2, w.poz.Z) * CFrame.Angles(0, 0, math.pi / 2)
+		w.kolo.CFrame = CFrame.new(gdzie) * CFrame.Angles(0, 0, math.pi / 2)
 		w.kolo.Transparency = 0.6 + 0.25 * math.abs(math.sin(zostalo * 9))
 	elseif w.kolo then
 		w.kolo:Destroy()
 		w.kolo = nil
 		rozprysk(w.poz - Vector3.new(0, w.rozmiar / 2 - 1, 0), CZERWONY, 24, 16, 1.4)
 		dzwiek("rbxasset://sounds/bass.wav", w.poz, 1.2, 0.8)
+		local root = mojRoot()
+		if root and (root.Position - w.poz).Magnitude < 70 then wstrzasDo = os.clock() + 0.5 end
 	end
 end
 
@@ -198,10 +216,15 @@ local function rysujWirusy(dt)
 			w.rozmiar = w.root.Size.X
 			w.wyglad:ScaleTo(w.rozmiar / BAZA)
 		end
+		local stara = w.poz
 		w.poz = w.poz:Lerp(w.root.Position, 1 - math.exp(-14 * dt))
 		local cel = najblizszaPostac(w.poz)
 		if cel then
 			local d = (cel.Position - w.poz) * Vector3.new(1, 0, 1)
+			-- boss patrzy na gracza tylko wtedy, gdy atakuje, a tak to przed siebie
+			if w.boss and teraz > (model:GetAttribute("Uderzenie") or 0) and teraz > (model:GetAttribute("Celuje") or 0) + 0.8 then
+				d = (w.poz - stara) / math.max(dt, 0.001) * Vector3.new(1, 0, 1)
+			end
 			if d.Magnitude > 0.5 then w.patrzy = w.patrzy:Lerp(d.Unit, 1 - math.exp(-8 * dt)) end
 		end
 		-- przed ugryzieniem cofa sie, potem skacze do przodu
@@ -222,6 +245,65 @@ local function rysujWirusy(dt)
 		if w.boss then koloBossa(model, w, teraz) end
 	end
 end
+
+-- Wirusy sa twarde: gracz nie przejdzie przez nie, tylko zostaje odepchniety.
+local function odpychaj()
+	local root = mojRoot()
+	if not root or root.Anchored then return end
+	local ruch = Vector3.zero
+	for model, w in wirusy do
+		if not model:GetAttribute("Martwy") then
+			local d = root.Position - w.poz
+			local promien = w.rozmiar / 2 + 1.5
+			if math.abs(d.Y) < promien then
+				local bok = Vector3.new(d.X, 0, d.Z)
+				local brak = math.sqrt(promien * promien - d.Y * d.Y) - bok.Magnitude
+				if brak > 0 then
+					ruch += (if bok.Magnitude > 0.05 then bok.Unit else Vector3.xAxis) * brak
+				end
+			end
+		end
+	end
+	if ruch.Magnitude < 0.01 then return end
+	ruch = ruch.Unit * math.min(ruch.Magnitude, 0.7)
+	if workspace:Raycast(root.Position, ruch.Unit * (ruch.Magnitude + 1.9), sciany) then return end -- nie w sciane
+	root.CFrame += ruch
+end
+
+----------------------------------------------------------------- znacznik nad potka
+
+local znaczniki = {}
+local function dodajZnacznik(potka)
+	if not (potka.Parent and potka.Parent.Name == "NosWirusy") or znaczniki[potka] then return end
+	local szklo = potka:WaitForChild("Szklo", 10)
+	if not szklo then return end
+	local g = Instance.new("BillboardGui")
+	g.Size = UDim2.fromOffset(110, 30)
+	g.StudsOffsetWorldSpace = Vector3.new(0, 3, 0)
+	g.AlwaysOnTop = true
+	g.MaxDistance = 160
+	g.ResetOnSpawn = false
+	g.Adornee = szklo
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.FredokaOne
+	l.TextSize = 22
+	l.TextColor3 = Color3.fromRGB(255, 240, 130)
+	l.Text = "POTION"
+	local obrys = Instance.new("UIStroke")
+	obrys.Thickness = 2
+	obrys.Parent = l
+	l.Parent = g
+	g.Parent = gracz:WaitForChild("PlayerGui")
+	znaczniki[potka] = g
+end
+CollectionService:GetInstanceAddedSignal("Potka"):Connect(dodajZnacznik)
+CollectionService:GetInstanceRemovedSignal("Potka"):Connect(function(potka)
+	if znaczniki[potka] then znaczniki[potka]:Destroy() end
+	znaczniki[potka] = nil
+end)
+for _, potka in CollectionService:GetTagged("Potka") do task.spawn(dodajZnacznik, potka) end
 
 ----------------------------------------------------------------- pociski (sam wyglad)
 
@@ -491,6 +573,8 @@ end
 
 RunService.RenderStepped:Connect(function(dt)
 	rysujWirusy(dt)
+	odpychaj()
+	wstrzas()
 	sprobujAtak()
 	ruszajPociski(dt)
 end)
