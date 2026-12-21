@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Po teście: w płucach nie dało się nic zakazić. Zakażanie ma być bardzo szybkie: [[Level w płucach]].
 - Podczas szukania młotka w ustach przeszkadzają dobre bakterie z nosa: zwykle niebieskie, od czasu do czasu z drugiego poziomu: [[Bakterie w ustach]].
 - Dźwięk machania ma tylko młotek, żaden inny przedmiot: [[Narzędzia]].
 - W nosie gracz walczy z dobrymi bakteriami, więc licznik pokazuje „good bacteria left” zamiast „viruses left”: [[Walka w nosie]].

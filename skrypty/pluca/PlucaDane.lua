@@ -25,9 +25,9 @@ Dane.PLUCA = { ZWYKLE, PALACZ }
 ----------------------------------------------------------------- zakazanie (glowne pokretlo dlugosci levelu)
 -- Ile sekund trzyma sie przycisk przy jednej komorce w pokojach 1-5.
 -- Liczba komorek w pokojach 1-4 to liczba modeli w Workspace.Pluca.level, w pokoju 5 to 10 pecherzykow.
-Dane.ZAKAZANIE = { 3, 3, 4, 3, 3 }
-Dane.ZASIEG_KOMORKI = 9
-Dane.ZASIEG_PECHERZYKA = 13
+Dane.ZAKAZANIE = { 0.4, 0.4, 0.4, 0.4, 0.4 }
+Dane.ZASIEG_KOMORKI = 14
+Dane.ZASIEG_PECHERZYKA = 24
 Dane.OBRONA = { [2] = true, [4] = true, [6] = true, [8] = true } -- przy tylu pecherzykach wychodza obroncy
 Dane.OBRONCA_R = 1.8
 Dane.OBRONCA_PRZERWA = 1.6

@@ -3,13 +3,13 @@ tags: [system, aktualne]
 ---
 # Level w płucach: Make them cough
 
-Level w [[03 Płuca|płucach]], obliczony na **około 15 minut** solo: dwa płuca po 5 pokoi, około 7–8 minut na płuco. Czas jest oszacowany, nie zmierzony w grze.
+Level w [[03 Płuca|płucach]], cel to **około 15 minut** solo: dwa płuca po 5 pokoi. Po przyspieszeniu zakażania (21.12.2026) level będzie krótszy. Trzeba zmierzyć czas w grze i ewentualnie dodać komórek.
 
-W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect**). Gdy zakazi wszystkie, otwiera się błona do następnego pokoju, a HP wraca do pełna.
+W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 0,4 s, zasięg 14 studów, przy pęcherzykach 24). Gdy zakazi wszystkie, otwiera się błona do następnego pokoju, a HP wraca do pełna.
 
 | Pokój | Do zakażenia | Co przeszkadza |
 | --- | --- | --- |
-| 1. Hol | 5 komórek wysoko na ścianach | **Oddech:** wdech ciągnie w dół, na wydechu skacze się wyżej |
+| 1. Hol | 5 komórek nisko przy ścianach | **Oddech:** wdech ciągnie w dół, na wydechu skacze się wyżej |
 | 2. Tętnice | 6 komórek | **Śluz:** niskie skoki i fale, które spychają od drzwi |
 | 3. Żyły | 5 komórek | **Makrofag:** nie do zabicia, słyszy ruch. Stanąć albo schować się za naczyniem |
 | 4. Oskrzeliki | 4 komórki | **Skurcz:** tunel z 3 zwieraczami, otwarty na wydechu |
@@ -34,7 +34,7 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect**). Gdy zakazi
 
 ## Do sprawdzenia w grze
 - [ ] Ile naprawdę trwa całość, solo i we dwóch
-- [ ] Czy da się dosięgnąć wszystkich komórek w holu
+- [ ] Czy zakażanie działa w każdym pokoju (naprawione: komórki były za wysoko, a trzymanie trwało 3 s)
 - [ ] Śluz: czy fale da się przeskoczyć i czy skok nie jest za niski
 - [ ] Makrofag: czy da się przed nim schować i czy nie blokuje się na naczyniach
 - [ ] Tunel: czy zwieracze nie wyrzucają gracza i czy widać, kiedy biec

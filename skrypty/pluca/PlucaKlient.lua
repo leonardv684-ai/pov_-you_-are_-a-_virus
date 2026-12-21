@@ -139,7 +139,7 @@ zdarzenie.OnClientEvent:Connect(function(co, a, b)
 end)
 
 local WSKAZOWKI = {
-	"The cells are high on the walls. Jump when the lung breathes out",
+	"Go to the yellow dots and hold INFECT",
 	"Sticky mucus makes jumps low. Hop over the waves",
 	"The macrophage hears movement. Stand still or hide behind a vessel",
 	"Look for the cells around the pipes",
