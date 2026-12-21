@@ -7,9 +7,9 @@
 local CollectionService = game:GetService("CollectionService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local SKALA = 0.55 -- potka w rece jest mniejsza niz ta na ziemi
+local SKALA = 0.275 -- potka w rece jest mniejsza niz ta na ziemi
 -- polozenie wzgledem gracza (wirus nie ma dloni, wiec potka trzyma sie HumanoidRootPart jak miecz)
-local W_RECE = CFrame.new(2.4, 0, -1)
+local W_RECE = CFrame.new(2.15, 0, -1)
 local CZAS_PICIA = 2.1 -- tyle trwa animacja w PotkiAnimacja
 local DZWIEKI = {
 	Otwieranie = "rbxassetid://10721950",

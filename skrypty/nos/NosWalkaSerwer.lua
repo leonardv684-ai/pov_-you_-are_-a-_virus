@@ -286,7 +286,7 @@ local function pilnujPotki(teraz)
 	local miejsce = wolne[los:NextInteger(1, #wolne)]
 	local potka = wzor:Clone()
 	potka:SetAttribute("Odnowienie", 1e9) -- jednorazowa: ta nie wraca, zamiast niej pojawi sie nowa
-	potka:PivotTo(CFrame.new(Dane.POTKA_MIEJSCA[miejsce] + Vector3.new(0, 1.6, 0)) * wzor:GetPivot().Rotation)
+	potka:PivotTo(CFrame.new(Dane.POTKA_MIEJSCA[miejsce] + Vector3.new(0, 0.34 + 1.26 * wzor:GetScale(), 0)) * wzor:GetPivot().Rotation)
 	potka.Parent = folder
 	potki[miejsce] = potka
 end

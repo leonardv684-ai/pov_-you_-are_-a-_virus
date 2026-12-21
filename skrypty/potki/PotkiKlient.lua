@@ -89,7 +89,7 @@ RunService.RenderStepped:Connect(function()
 		if szklo and (szklo.Position - kamera).Magnitude < ZASIEG then
 			local start = tool:GetAttribute("Pije") -- ustawia serwer w chwili klikniecia
 			local odKlikniecia = start and math.max(0, workspace:GetServerTimeNow() - start)
-			PotkiAnimacja.ustaw(tool, odKlikniecia, ruchIkony(t, 0, 0.55))
+			PotkiAnimacja.ustaw(tool, odKlikniecia, ruchIkony(t, 0, szklo.Size.X / 2.2))
 		end
 	end
 	PotkiAnimacja.sprzataj()
