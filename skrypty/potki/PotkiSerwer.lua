@@ -2,7 +2,8 @@
 -- Potke podnosi sie promptem do ekwipunku, wyjmuje klawiszem (1, 2, 3...) i pije kliknieciem.
 -- Dziala na kazdym modelu z tagiem "Potka". Ustawienia sa w atrybutach modelu:
 -- Moc ("Speed", "Jump", "Health"), Procent, Czas (s), Odnowienie (s).
--- Ta sama moc nie sumuje sie: druga potka tylko odnawia czas.
+-- Ta sama moc nie sumuje sie: druga taka sama potka tylko odnawia czas, mocniejsza zastepuje slabsza,
+-- a slabszej nie da sie wypic, dopoki dziala mocniejsza.
 local CollectionService = game:GetService("CollectionService")
 
 local SKALA = 0.55 -- potka w rece jest mniejsza niz ta na ziemi
@@ -45,7 +46,7 @@ function NATYCHMIAST.Health(hum, procent)
 	hum.Health = math.min(hum.MaxHealth, hum.Health + hum.MaxHealth * procent / 100)
 end
 
-local aktywne = setmetatable({}, { __mode = "k" }) -- [humanoid][moc] = { cofnij, numer }
+local aktywne = setmetatable({}, { __mode = "k" }) -- [humanoid][moc] = { cofnij, numer, procent }
 
 local function wypij(postac, hum, moc, procent, czas)
 	if NATYCHMIAST[moc] then
@@ -54,8 +55,13 @@ local function wypij(postac, hum, moc, procent, czas)
 	end
 	aktywne[hum] = aktywne[hum] or {}
 	local stan = aktywne[hum][moc]
+	if stan and stan.procent ~= procent then
+		stan.numer += 1 -- uniewaznia koniec poprzedniej potki
+		stan.cofnij()
+		stan = nil
+	end
 	if not stan then
-		stan = { cofnij = MOCE[moc](hum, 1 + procent / 100), numer = 0 }
+		stan = { cofnij = MOCE[moc](hum, 1 + procent / 100), numer = 0, procent = procent }
 		aktywne[hum][moc] = stan
 	end
 	stan.numer += 1
@@ -70,6 +76,15 @@ local function wypij(postac, hum, moc, procent, czas)
 		postac:SetAttribute("Potka" .. moc, nil)
 		if hum.Parent and hum.Health > 0 then stan.cofnij() end
 	end)
+end
+
+-- dlaczego tej potki nie da sie teraz wypic (napis dla gracza) albo nil
+local function odmowa(hum, moc, procent)
+	if moc == "Health" then
+		return hum.Health >= hum.MaxHealth - 0.5 and "HP is full" or nil
+	end
+	local stan = aktywne[hum] and aktywne[hum][moc]
+	return stan and stan.procent > procent and "Stronger potion active" or nil
 end
 
 local function spawaj(szklo, czesc, nazwa)
@@ -142,8 +157,10 @@ local function zrobPrzedmiot(potka, postac, root)
 	tool.Activated:Connect(function()
 		local hum = postac:FindFirstChildOfClass("Humanoid")
 		if tool:GetAttribute("Pije") or tool.Parent ~= postac or not hum or hum.Health <= 0 then return end
-		if moc == "Health" and hum.Health >= hum.MaxHealth - 0.5 then -- pelne HP: potka zostaje
-			postac:SetAttribute("PotkaPelneHP", workspace:GetServerTimeNow()) -- napis u gracza
+		local powod = odmowa(hum, moc, procent)
+		if powod then -- potka zostaje w ekwipunku, gracz widzi napis
+			postac:SetAttribute("PotkaOdmowa", powod)
+			postac:SetAttribute("PotkaOdmowaCzas", workspace:GetServerTimeNow())
 			return
 		end
 		proba += 1

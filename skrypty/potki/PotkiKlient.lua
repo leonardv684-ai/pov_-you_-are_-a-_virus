@@ -25,7 +25,7 @@ gui.Parent = gracz:WaitForChild("PlayerGui")
 local lista = Instance.new("Frame")
 lista.BackgroundTransparency = 1
 lista.AnchorPoint = Vector2.new(1, 1)
-lista.Size = UDim2.fromOffset(220, 110)
+lista.Size = UDim2.fromOffset(300, 110)
 lista.Parent = gui
 -- na telefonie w tym rogu jest przycisk skoku, wiec licznik stoi nad nim
 local function ustawRog()
@@ -58,8 +58,7 @@ end
 
 local napisy = {}
 for moc, kolor in KOLORY do napisy[moc] = nowyNapis(moc, kolor) end
-local pelneHP = nowyNapis("PelneHP", Color3.fromRGB(255, 45, 60))
-pelneHP.Text = "HP is full"
+local napisOdmowy = nowyNapis("Odmowa", Color3.fromRGB(255, 45, 60))
 
 local function ruchIkony(t, faza, skala)
 	local y = math.sin(t * 2 * math.pi / OKRES + faza) * WYSOKOSC * skala
@@ -74,10 +73,11 @@ RunService.RenderStepped:Connect(function()
 		local ikona = potka:FindFirstChild("Ikona")
 		if szklo and ikona and potka:IsDescendantOf(workspace) and (szklo.Position - kamera).Magnitude < ZASIEG then
 			local srodek = potka:GetPivot()
-			ikona:PivotTo(srodek * ruchIkony(t, srodek.X, 1)) -- X: sasiednie potki nie ruszaja sie identycznie
+			local skala = potka:GetScale() -- potki wyzszego poziomu sa wieksze
+			ikona:PivotTo(srodek * ruchIkony(t, srodek.X, skala)) -- X: sasiednie potki nie ruszaja sie identycznie
 			for _, czesc in potka:GetChildren() do
 				if czesc.Name == "Babelek" then
-					czesc.CFrame = srodek * PotkiAnimacja.babelek(czesc:GetAttribute("Nr"), t + srodek.X, 1)
+					czesc.CFrame = srodek * PotkiAnimacja.babelek(czesc:GetAttribute("Nr"), t + srodek.X, skala)
 				end
 			end
 		end
@@ -94,8 +94,9 @@ RunService.RenderStepped:Connect(function()
 
 	local postac = gracz.Character
 	local teraz = workspace:GetServerTimeNow()
-	local odmowa = postac and postac:GetAttribute("PotkaPelneHP") -- serwer: proba picia przy pelnym HP
-	pelneHP.Visible = odmowa ~= nil and teraz - odmowa < 1.5
+	local odmowa = postac and postac:GetAttribute("PotkaOdmowaCzas") -- serwer: tej potki nie da sie teraz wypic
+	napisOdmowy.Visible = odmowa ~= nil and teraz - odmowa < 1.5
+	if napisOdmowy.Visible then napisOdmowy.Text = postac:GetAttribute("PotkaOdmowa") or "" end
 	for moc, napis in napisy do
 		local koniec = postac and postac:GetAttribute("Potka" .. moc)
 		local zostalo = koniec and koniec - teraz or 0
