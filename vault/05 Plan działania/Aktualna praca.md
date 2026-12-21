@@ -15,7 +15,7 @@ tags: [plan, aktualne]
 - [x] Wnętrze płuc przerobione na wzór modelu anatomicznego: [[03 Płuca]] (czeka na test)
 - [x] Krwinki i naczynia jak prawdziwe, przejście ok. 3,5× dłuższe: [[04 Krwiobieg]], [[Krwinki]] (czeka na test)
 - [x] Ślizganie: poprawiony model wirusa, grawitacja i podłogi: [[Postać wirusa]] (czeka na test)
-- [x] Płaska podłoga w naczyniu i zamknięty skrót po dachu rury (czeka na test)
+- [x] Gładka podłoga w naczyniu, ściana z teksturą ciała wokół rury, naprawiony pierwszy skok (cała trasa czeka na test)
 
 ## Propozycja najbliższych kroków
 - [ ] Zakryć szczeliny między ścianami w nosie

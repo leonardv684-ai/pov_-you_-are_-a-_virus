@@ -7,7 +7,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
 - Model wirusa ma być taki, żeby gracz się nie ślizgał: [[Postać wirusa]].
-- Podłoga w naczyniu ma być prosta, nie pochylona.
+- Podłoga w naczyniu ma być gładka, bez schodków, a gracz ma się na niej nie ślizgać.
 - Do nosa można dojść tylko przez całą rurę: [[04 Krwiobieg]]. Pilnuje tego prawdziwa ściana z teksturą ciała, a nie cofanie gracza.
 
 ## 20.12.2026

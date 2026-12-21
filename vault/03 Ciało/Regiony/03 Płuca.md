@@ -34,6 +34,7 @@ Wszystko leży w `Workspace.Pluca`:
 
 - Strefa `low 67 puca` z niską grawitacją: grawitacja 20 zamiast 196,2 i skok na 35 studów.
 - Strefa kończy się od góry na wysokości -25, żeby nie obejmowała początku naczynia ([[Postać wirusa]]).
+- Strefa łapie gracza dopiero, gdy jego środek jest w niej przez ok. 0,4 s. Wcześniej łapała go tuż po odrodzeniu i pierwszy skok miał do 35 studów.
 - Stare płuca: `ServerStorage.Stare pluca (kopia)`. Można usunąć, gdy nowe się przyjmą.
 - Unie mają około 74 tys. trójkątów.
 

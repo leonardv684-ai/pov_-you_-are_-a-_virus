@@ -24,7 +24,7 @@ Gracz idzie **pod prąd**, więc mija części w kolejności odwrotnej do krwi:
 - Ściany z naszego elementu `Zjezdzalnia zyly` (przekrój [[Ściana w nosie]]): dwie połówki = rura. Wnęki zamknięte [[Kulki|kulką]].
 - Tekstura ciała jako materiał `MaterialService."Sciana naczynia"`: jeden materiał zamiast 6 tekstur na kawałek. Kolor zależy od odcinka.
 - W naczyniu klient zmienia światło na ciepłe (bez niebieskiej mgły nieba) i lekko pulsuje z sercem. Po wyjściu wraca poprzednie.
-- Podłoga (`Krwiobieg.Podloga`) jest płaska: szerokie, poziome stopnie po ok. 0,4 studa w kolorze naczynia. Gracz nigdy nie stoi na pochyłym. Duża przyczepność.
+- Podłoga jest gładka, bez schodków (decyzja użytkownika: schodki były brzydkie i szarpały przy chodzeniu). `Krwiobieg.Podloga` to niewidzialna kolizja, `Krwiobieg."Podloga wyglad"` to sklejony wygląd bez kolizji. Przed ślizganiem chroni hamulec w wirusie: [[Postać wirusa]].
 - Do nosa prowadzi tylko rura. Resztę zamykają widoczne ściany z teksturą ciała (`Krwiobieg."Sciany z ciala"`: wejście, nos, bok, zachód) z okrągłym otworem na rurę. Wygląd nie ma kolizji, zatrzymują niewidzialne bloki w `Krwiobieg.Zapory`, które zamykają nos także od góry i od dołu. Przy zmianie trasy trzeba przesunąć jedno i drugie.
 - Gracza nigdy nie cofamy na początek rury: decyzja użytkownika, blokuje tylko ściana.
 - W kulkach i płycie `Floor` z ust wycięty tunel na rurę. Oryginały: `ServerStorage."Stary krwiobieg (kopia)"`.
