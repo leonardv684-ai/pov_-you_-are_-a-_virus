@@ -228,7 +228,7 @@ local function odpychaj()
 	end
 	if ruch.Magnitude < 0.01 then return end
 	ruch = ruch.Unit * math.min(ruch.Magnitude, 0.7)
-	if workspace:Raycast(root.Position, ruch.Unit * (ruch.Magnitude + 1.9), sciany) then return end -- nie w sciane
+	if workspace:Raycast(root.Position, ruch.Unit * (ruch.Magnitude + 1.9), przeszkody()) then return end -- nie w sciane
 	root.CFrame += ruch
 end
 

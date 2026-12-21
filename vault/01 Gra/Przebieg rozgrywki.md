@@ -18,7 +18,7 @@ flowchart TD
   G --> P[Płuca: niska grawitacja]
 ```
 
-1. **Młotek** pojawia się losowo w jednym z 11 punktów (`PozycjeMlotka`).
+1. **Młotek** pojawia się losowo w jednym z 11 punktów (`PozycjeMlotka`). Szukanie utrudniają bakterie: [[Bakterie w ustach]].
 2. **Deski** (`deska`, 3 sztuki) rozbija się młotkiem.
 3. **Miecz** (`SwordToCollect`) zadaje 25 obrażeń.
 4. W nosie jest **5 faz walki**: [[Walka w nosie]]. Zieloną kulką (przycisk ATTACK) gracz pluje w całej grze, od początku.

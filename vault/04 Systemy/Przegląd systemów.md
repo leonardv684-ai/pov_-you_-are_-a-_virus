@@ -12,6 +12,7 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `VirusController` | ServerScriptService | ruch i atak wirusów z tagiem `Virus` ([[Wrogowie]]) |
 | `WykalaczkaSerwer` | ServerScriptService | wykałaczka po walce w nosie i po wirusie lvl 2 ([[Narzędzia]]) |
 | `NosWalkaSerwer`, `NosWalkaKlient`, `NosWalkaDane` | serwer, klient, moduł | fazy w nosie i plucie w całej grze ([[Walka w nosie]]) |
+| `MlotekBakterieSerwer`, `BakterieRuch` | ServerScriptService | bakterie przeszkadzające w szukaniu młotka ([[Bakterie w ustach]]) |
 | `JezykSerwer`, `JezykKlient`, `JezykRuch` | serwer, klient, moduł | ruch języka ([[Język]]) |
 | `KrwiobiegSerwer`, `KrwiobiegKlient`, `KrwiobiegDane` | serwer, klient, moduł | naczynie, krwinki, zastawki, tratwy, białe krwinki ([[04 Krwiobieg]], [[Krwinki]]) |
 | `leaderstats`, `zapisywanie`, `TeethData` | serwer | licznik i zapis zębów ([[Zęby i sklep]]) |

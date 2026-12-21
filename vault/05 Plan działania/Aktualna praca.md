@@ -28,6 +28,7 @@ tags: [plan, aktualne]
 - [x] Napisy przy wejściu do ust, krwiobiegu, nosa i płuc: [[Napisy obszarów]] (czeka na test)
 - [x] Level w płucach na ok. 15 minut: dwa płuca po 5 pokoi, kaszel i wyjście: [[Level w płucach]] (czeka na test)
 - [x] Dźwięk machania tylko na młotku trzymanym w ręce: [[Narzędzia]] (czeka na test)
+- [x] Bakterie z nosa przeszkadzają w szukaniu młotka w ustach: [[Bakterie w ustach]] (czeka na test)
 
 ## Propozycja najbliższych kroków
 - [ ] Przejść level w płucach i ocenić, co zostaje: [[Level w płucach]]

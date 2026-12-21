@@ -14,7 +14,7 @@ tags: [start]
 | Gra | [[Wizja gry]], [[Przebieg rozgrywki]], [[Lobby i windy]] |
 | Budulec | [[Ściana w nosie]], [[Kulki]], [[Tekstura ciała]] |
 | Ciało | [[Mapa ciała]] i 20 regionów |
-| Systemy | [[Przegląd systemów]], [[Język]], [[Narzędzia]], [[Potki]], [[Wrogowie]], [[Krwinki]], [[Zęby i sklep]], [[Napisy obszarów]], [[Level w płucach]], [[Poziom 04 Krwiobieg]] |
+| Systemy | [[Przegląd systemów]], [[Język]], [[Narzędzia]], [[Potki]], [[Wrogowie]], [[Bakterie w ustach]], [[Krwinki]], [[Zęby i sklep]], [[Napisy obszarów]], [[Level w płucach]], [[Poziom 04 Krwiobieg]] |
 | Plan | [[Aktualna praca]], [[Plan działania]], [[Błędy do naprawy]], [[Dziennik decyzji]] |
 | Pomysły | [[Bank pomysłów]], [[Pytania otwarte]] |
 | Archiwum | [[Plan ciała AI]] |

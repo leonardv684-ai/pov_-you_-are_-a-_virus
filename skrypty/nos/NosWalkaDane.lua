@@ -33,6 +33,18 @@ Dane.FAZY = {
 Dane.PRZERWA_FAZ = 5 -- sekundy odpoczynku przed faza
 Dane.NA_GRACZA = 0.5 -- kazdy nastepny gracz: +50% wirusow
 
+-- Usta: te same bakterie przeszkadzaja w szukaniu mlotka (MlotekBakterieSerwer)
+Dane.MLOTEK = {
+	Naraz = 4, -- tyle najwyzej naraz przy jednym graczu
+	Co = 4, -- co tyle sekund wychodzi nastepna
+	ZoltaCo = { Min = 4, Max = 6 }, -- co ktora bakteria jest z drugiego poziomu
+	ZolteNaraz = 1,
+	Od = 18, -- jak daleko od gracza wychodza z podlogi
+	Do = 38,
+	Zgubiona = 75, -- dalej od gracza znika
+	Spokoj = 6, -- sekundy spokoju po starcie i po odrodzeniu
+}
+
 -- Potki z ust pojawiaja sie w tych miejscach na podlodze nosa
 Dane.POTKA_CO = 15 -- co tyle sekund pojawia sie nastepna
 Dane.POTKA_NARAZ = 2 -- tyle najwyzej lezy na raz
