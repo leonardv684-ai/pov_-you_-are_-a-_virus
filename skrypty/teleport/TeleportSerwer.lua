@@ -1,0 +1,148 @@
+-- ServerScriptService.TeleportSerwer (Script)
+-- Panel "TELEPORT TO LEVELS" do testowania: przenosi do leveli i pomija je.
+-- Panel (dziecko TeleportGui) dostaja tylko konta z listy WLASCICIELE. Inni gracze nie maja ani okna, ani zdarzenia.
+-- Pominiecie dotyczy tylko tego gracza: dostaje nagrody i idzie dalej, a level dla innych trwa bez zmian.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local WLASCICIELE = {
+	[8499878493] = true, -- tworca gry
+}
+
+local Krew = require(ReplicatedStorage:WaitForChild("KrwiobiegDane"))
+local Nos = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
+local Pluca = require(ReplicatedStorage:WaitForChild("PlucaDane"))
+local wymienPotki = ServerStorage:WaitForChild("WymienPotki") -- slucha PotkiSerwer
+local wzorGui = script:WaitForChild("TeleportGui")
+local los = Random.new()
+
+-- kopie od razu na starcie, bo potki z podlogi znikaja po podniesieniu
+local wzoryPotek = {}
+for _, potka in workspace:WaitForChild("Potki"):GetChildren() do
+	wzoryPotek[potka.Name] = potka:Clone()
+end
+
+local function zywy(gracz)
+	local postac = gracz.Character
+	local hum = postac and postac:FindFirstChildOfClass("Humanoid")
+	local root = postac and postac:FindFirstChild("HumanoidRootPart")
+	if hum and root and hum.Health > 0 then return postac, root end
+	return nil
+end
+
+----------------------------------------------------------------- nagrody za pominiety level
+
+-- wirus nie ma dloni, wiec narzedzie trzyma sie HumanoidRootPart
+local function dajNarzedzie(gracz, nazwa)
+	local postac, root = zywy(gracz)
+	local plecak = gracz:FindFirstChildOfClass("Backpack")
+	if not (postac and plecak) or postac:FindFirstChild(nazwa) or plecak:FindFirstChild(nazwa) then return end
+	local tool = ReplicatedStorage[nazwa]:Clone()
+	tool.Handle.Weld.Part1 = root
+	tool.Parent = plecak
+end
+
+local function poUstach(gracz)
+	gracz:SetAttribute("ZnalazlMlotek", true) -- bakterie w ustach daja spokoj
+	dajNarzedzie(gracz, "Hammer")
+end
+
+local function poNosie(gracz)
+	dajNarzedzie(gracz, "Toothpick")
+	if gracz:GetAttribute("PrzeszedlNos") then return end -- reszta tylko raz
+	gracz:SetAttribute("PrzeszedlNos", true) -- brazowy wirus, +10% HP, mocniejszy strzal
+	local nazwy, nowe = table.clone(Nos.POTKI_NAGRODA), {}
+	los:Shuffle(nazwy)
+	for i = 1, Nos.POTKI_PO_WALCE do table.insert(nowe, wzoryPotek[nazwy[i]]) end
+	wymienPotki:Fire(gracz, nowe)
+end
+
+local function poPlucach(gracz)
+	gracz:SetAttribute("BylWPlucach", true)
+	gracz:SetAttribute("PodwojnySkok", true)
+end
+
+----------------------------------------------------------------- levele
+
+-- cel: gdzie postawic gracza, nastepny: dokad idzie po pominieciu, nagroda: co wtedy dostaje.
+-- Nowy level: dopisac go tutaj, w funkcji gdzie() i na liscie w TeleportKlient.
+local LEVELE = {
+	usta = {
+		cel = function()
+			return CFrame.new(workspace:FindFirstChildWhichIsA("SpawnLocation", true).Position + Vector3.new(0, 5, 0))
+		end,
+		nastepny = "krwiobieg", nagroda = poUstach,
+	},
+	krwiobieg = {
+		cel = function() -- kawalek za wejsciem do naczynia, przodem pod prad
+			local rama = Krew.Rama(Krew.Znacznik.start + 12)
+			return CFrame.lookAlong(rama.Position, rama.LookVector * Vector3.new(1, 0, 1))
+		end,
+		nastepny = "nos",
+	},
+	nos = {
+		cel = function() return CFrame.lookAlong(Nos.ODRODZENIE, Vector3.zAxis) end,
+		nastepny = "pluco1", nagroda = poNosie,
+	},
+	pluco1 = {
+		cel = function() return CFrame.new(Pluca.lustro(1, Pluca.ODRODZENIA[1])) end,
+		nastepny = "pluco2",
+	},
+	pluco2 = {
+		cel = function() return CFrame.new(Pluca.lustro(2, Pluca.ODRODZENIA[1])) end,
+		nastepny = "usta", nagroda = poPlucach, -- jak w grze: po obu plucach wraca sie do ust
+	},
+}
+
+local function gdzie(gracz, p)
+	if gracz:GetAttribute("WNosie") then return "nos" end -- ustawia NosWalkaSerwer
+	local nr = Pluca.gdzie(p)
+	if nr then return "pluco" .. nr end
+	local s, odl = Krew.Najblizszy(p)
+	if s >= Krew.Znacznik.start and odl < Krew.Promien(s) + 1 then return "krwiobieg" end
+	return "usta"
+end
+
+local function przenies(gracz, nazwa)
+	local cel = LEVELE[nazwa].cel()
+	pcall(function() gracz:RequestStreamAroundAsync(cel.Position, 5) end)
+	local postac, root = zywy(gracz) -- mogl zginac w czasie wczytywania
+	if not postac then return end
+	postac:PivotTo(cel)
+	root.AssemblyLinearVelocity = Vector3.zero
+end
+
+----------------------------------------------------------------- panel
+
+local zajety = {}
+
+local function obsluz(gracz, co, nazwa)
+	local _, root = zywy(gracz)
+	if not root then return end
+	if co == "Idz" then
+		if type(nazwa) == "string" and LEVELE[nazwa] then przenies(gracz, nazwa) end
+	elseif co == "Pomin" then
+		local level = LEVELE[gdzie(gracz, root.Position)]
+		if level.nagroda then level.nagroda(gracz) end
+		przenies(gracz, level.nastepny)
+	end
+end
+
+local function dodaj(gracz)
+	if not WLASCICIELE[gracz.UserId] then return end
+	local gui = wzorGui:Clone()
+	local zdarzenie = Instance.new("RemoteEvent")
+	zdarzenie.Name = "Teleport"
+	zdarzenie.Parent = gui
+	zdarzenie.OnServerEvent:Connect(function(kto, co, nazwa)
+		if kto ~= gracz or zajety[gracz] then return end
+		zajety[gracz] = true
+		local ok, blad = pcall(obsluz, gracz, co, nazwa)
+		zajety[gracz] = nil
+		if not ok then warn("TeleportSerwer: " .. tostring(blad)) end
+	end)
+	gui.Parent = gracz:WaitForChild("PlayerGui")
+end
+Players.PlayerAdded:Connect(dodaj)
+for _, gracz in Players:GetPlayers() do task.spawn(dodaj, gracz) end

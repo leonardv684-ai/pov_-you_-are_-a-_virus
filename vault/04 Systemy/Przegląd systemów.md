@@ -20,6 +20,7 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `PotkiSerwer`, `PotkiKlient`, `PotkiAnimacja` | serwer, klient, moduł klienta | podnoszenie i moce potek, animacja picia, licznik ([[Potki]]) |
 | `PlucaSerwer`, `PlucaKlient`, `PlucaDane` | serwer, klient, moduł | level w płucach ([[Level w płucach]]) |
 | `ObszaryKlient` | StarterPlayerScripts | napisy przy wejściu do nowego obszaru ([[Napisy obszarów]]) |
+| `TeleportSerwer`, `TeleportKlient` | ServerScriptService | teleport i pomijanie leveli, tylko dla twórcy gry ([[Teleport do leveli]]) |
 | `player collision` | ServerScriptService | gracze w grupie kolizji `players` |
 | `AdminPanel` | ServerScriptService | gotowy panel admina, klawisz F2 |
 | `low 67 puca` | Workspace | strefa niskiej grawitacji ([[03 Płuca]]) |
