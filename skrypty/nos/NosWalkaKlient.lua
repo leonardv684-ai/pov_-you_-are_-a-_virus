@@ -488,7 +488,7 @@ local function odswiez()
 	local faza = stan:GetAttribute("Faza") or 0
 	local zostalo = stan:GetAttribute("Zostalo")
 	if walka and faza > 0 and zostalo then
-		licznik.Text = ("Phase %d/%d   Viruses left: %d"):format(faza, #Dane.FAZY, zostalo)
+		licznik.Text = ("Phase %d/%d   %d good bacteria left"):format(faza, #Dane.FAZY, zostalo)
 	else
 		licznik.Text = if walka then "Get ready..." else ""
 	end

@@ -3,7 +3,7 @@ tags: [system, aktualne]
 ---
 # Walka w nosie
 
-Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wylocie rury. Wrogowie wychodzą z 14 komór („iglo”).
+Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wylocie rury. Wrogowie wychodzą z 14 komór („iglo”). W historii gry to **dobre bakterie**, które bronią ciała, dlatego licznik pokazuje „5 good bacteria left”.
 
 | Faza | Wróg | HP | Obrażenia | Ile |
 | --- | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wyl
 
 ## Atak gracza
 - Zielony przycisk **ATTACK** na ekranie. Na komputerze też klawisz F albo lewy przycisk myszy, gdy nic nie jest w ręce. Na padzie R2.
-- Wirus pluje strumieniem zielonej wody: 10 obrażeń, co 0,4 s. Strumień sam celuje w wirusa blisko kursora, a na telefonie w najbliższego przed kamerą.
+- Wirus pluje strumieniem zielonej wody: 10 obrażeń, co 0,4 s. Po przejściu nosa (brązowy wirus) 20 obrażeń. Strumień sam celuje w wirusa blisko kursora, a na telefonie w najbliższego przed kamerą.
 - Działa w całej grze, od samego początku. Poza nosem trafia każdego wroga z HP, na przykład zielonego wirusa i komórki w krwiobiegu.
 
 ## Żeby dało się przejść

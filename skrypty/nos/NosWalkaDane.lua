@@ -5,6 +5,7 @@ local Dane = {}
 -- Plucie gracza (przycisk ATTACK), dziala w calej grze
 Dane.PLUCIE = {
 	Obrazenia = 10,
+	PoNosie = 10, -- o tyle wiecej zadaje brazowy wirus, czyli po przejsciu nosa
 	Przerwa = 0.4, -- sekundy miedzy strzalami
 	Zasieg = 95,
 	Predkosc = 95,
@@ -23,7 +24,7 @@ Dane.ZAMACH = 0.35 -- tyle przed ugryzieniem wirus sie cofa, wtedy mozna odskocz
 
 -- Fazy: ile wirusow, ile naraz na mapie, co ile sekund wychodzi nastepny
 Dane.FAZY = {
-	{ Wirus = "1", Ile = 20, Naraz = 6, Co = 0.9, Napis = "Tiny viruses" },
+	{ Wirus = "1", Ile = 20, Naraz = 6, Co = 0.9, Napis = "Tiny good bacteria" },
 	{ Wirus = "2", Ile = 22, Naraz = 6, Co = 1.1, Napis = "They are getting stronger" },
 	{ Wirus = "3", Ile = 24, Naraz = 5, Co = 1.5, Napis = "Watch their teeth" },
 	{ Wirus = "4", Ile = 24, Naraz = 4, Co = 2, Napis = "The last guards" },

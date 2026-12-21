@@ -245,6 +245,7 @@ plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel)
 	if teraz - (ostatnie[gracz] or 0) < cfg.Przerwa * 0.85 then return end -- zapas na opoznienie sieci
 	ostatnie[gracz] = teraz
 
+	local obrazenia = cfg.Obrazenia + (if gracz:GetAttribute("PrzeszedlNos") then cfg.PoNosie else 0)
 	local w = typeof(celModel) == "Instance" and (wrogowie[celModel] or innyWrog(celModel))
 	if w then
 		local droga = w.poz - root.Position
@@ -254,7 +255,7 @@ plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel)
 			w = nil
 		else
 			task.delay(dystans / cfg.Predkosc, function()
-				if w.hum.Health > 0 then w.hum:TakeDamage(cfg.Obrazenia) end
+				if w.hum.Health > 0 then w.hum:TakeDamage(obrazenia) end
 			end)
 		end
 	end

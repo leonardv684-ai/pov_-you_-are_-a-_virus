@@ -6,6 +6,8 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- W nosie gracz walczy z dobrymi bakteriami, więc licznik pokazuje „good bacteria left” zamiast „viruses left”: [[Walka w nosie]].
+- Strzał ma zadawać o 10 HP więcej (na razie po przejściu nosa, moment do potwierdzenia).
 - Level w płucach „Make them cough” ma powstać w całości według propozycji Claude'a, a zespół oceni go po teście: [[Level w płucach]].
 - Level w płucach ma trwać około 15 minut: [[Level w płucach]].
 - Po pokonaniu fazy 5 w nosie wirus gracza zmienia się w brązowego z oczami: [[Postać wirusa]].
