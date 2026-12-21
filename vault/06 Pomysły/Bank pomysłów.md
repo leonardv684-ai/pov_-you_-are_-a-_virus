@@ -28,3 +28,8 @@ tags: [pomysły]
 - **Mutacje:** małe ulepszenie po każdym ukończonym organie.
 
 Nowy pomysł najpierw tutaj, a po decyzji do [[Plan działania]] i [[Dziennik decyzji]].
+
+## Nos: level z 14 komorami (propozycja Claude'a, 21.12.2026)
+- W części komór klucz albo ząb, w części wrogowie, jedna to pułapka. Gracz musi zajrzeć do wielu, żeby otworzyć drogę dalej.
+- Kolor wieńca podpowiada, co jest w środku.
+- Boss na dużej platformie pod kością nosową.

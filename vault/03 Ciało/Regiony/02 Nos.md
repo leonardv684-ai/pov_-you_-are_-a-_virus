@@ -38,6 +38,7 @@ Komora ma ok. 190 studów wysokości (powiększona o 30% 21.12.2026): szeroka na
 | `naczynie wylot` | dach nad końcem rury i kołnierz wokół wylotu |
 | `swiatlo` | 6 świateł |
 | `przejscia` | równe drogi pod przyszły level, opis niżej |
+| `wejscia` | 14 wejść do komór, opis niżej |
 
 - Kształt (profile i obrysy w pikselach obrazka) jest w `ServerStorage.NosKsztalt`. Służy tylko do budowania.
 - Stary nos: `ServerStorage."Stary nos (kopia)"` (45 części, atrybut `StaryRodzic` mówi, skąd są). Można usunąć, gdy nowy się przyjmie.
@@ -52,14 +53,29 @@ Użytkownik chce zrobić z nosa level, więc drogi są równe i bez schodków:
 - **`droga na dol`**: jeden zjazd z podestu na podłogę przy czubku nosa.
 - Na podłodze w słupku nosa jest przerwa na przejście między stronami.
 
-Drogi są szerokie na ok. 11 studów. Buduje je `ServerStorage.NosPrzejscia`: tam zmienia się szerokość i wysokość mety. Niewidzialne zapory nosa (`Krwiobieg.Zapory`) są przesunięte: północ Z = 372, góra Y = 226.
+Drogi są szerokie na ok. 11 studów. Buduje je `ServerStorage.NosPrzejscia`: tam zmienia się szerokość i wysokość mety. Niewidzialne zapory nosa (`Krwiobieg.Zapory`) są przesunięte: północ Z = 406, góra Y = 226, w zachodniej jest okno na komorę czubka.
+
+### Wejścia do komór
+Użytkownik chce wielu wejść, żeby zrobić z nosa level. Jest ich 14, każde przy innej części z obrazka. Wejście to okrągły otwór z wieńcem z [[Kulki|kulek]], krótka rurka i pusta okrągła komora z płaską podłogą (ok. 27 studów szerokości).
+
+| Gdzie | Wejścia |
+| --- | --- |
+| Podłoga nosa | 1 tył południe, 2 kolec nosowy, 3 chrząstka dodatkowa dolna, 4 tkanka tylna, 5 tkanka środkowa, 6 tkanka przednia (przy brzegu nozdrza) |
+| Droga na górę | 7 tył nosa, 8 chrząstka skrzydłowa, 9 czubek nosa, 10 chrząstka górna południe, 11 trzeszczki |
+| Meta (Y = 112) | 12 chrząstka górna północ, 13 grzbiet północ, 14 grzbiet południe |
+
+- Wszystko leży w `Workspace.Nos.wejscia`, po jednym modelu na wejście. Atrybuty `Srodek` (środek podłogi komory) i `Wejscie` (punkt przed otworem) przydadzą się w skryptach levelu.
+- Komory są na razie puste. Co w nich będzie, decyduje zespół.
+- Nos sprzed wycięcia otworów: `ServerStorage."Nos przed wejsciami (kopia)"`.
+- **Uwaga:** ponowne uruchomienie `NosPrzejscia` buduje tylko drogi, wejść nie rusza.
 
 ### Do sprawdzenia w grze
 - [ ] Wyjście z rury na podest i obie drogi: na górę i na dół
 - [ ] Czy da się wyjść z nozdrzy
 - [ ] Walka z wirusem lvl 2 nad nozdrzem
 - [ ] Światło po wyjściu z naczynia
-- [ ] Płynność na telefonie (ok. 158 tys. trójkątów)
+- [ ] Wejście do każdej z 14 komór i powrót
+- [ ] Płynność na telefonie (ok. 246 tys. trójkątów razem z komorami)
 
 ## Nasze pomysły
 - _(dopisujemy tutaj)_

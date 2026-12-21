@@ -10,6 +10,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - Płuca mają mieć w środku sensowne, równe pomieszczenia w stylu zdjęcia: [[03 Płuca]].
 - Nos ma być zrobiony od nowa tak, jak na obrazku anatomicznym, i to od środka: [[02 Nos]].
 - Nos ma być trochę większy i mieć równe przejścia, bo potem powstanie z niego level: [[02 Nos]].
+- W nosie ma być wiele wejść do różnych miejsc, przy częściach z obrazka: [[02 Nos]].
 - Model wirusa ma być taki, żeby gracz się nie ślizgał: [[Postać wirusa]].
 - Podłoga w naczyniu ma być gładka, bez schodków, a gracz ma się na niej nie ślizgać.
 - Do nosa można dojść tylko przez całą rurę: [[04 Krwiobieg]]. Pilnuje tego prawdziwa ściana z teksturą ciała, a nie cofanie gracza.
