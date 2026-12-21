@@ -7,13 +7,13 @@ Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wyl
 
 | Faza | Wróg | HP | Obrażenia | Ile |
 | --- | --- | --- | --- | --- |
-| 1 | turkusowe z czerwoną opaską wojownika | 20 | 4 | 20 |
-| 2 | żółte w hełmie | 40 | 7 | 22 |
-| 3 | pomarańczowe w hełmie z rogami | 60 | 8 | 24 |
-| 4 | fioletowe w pancerzu z kolcami | 80 | 10 | 24 |
-| 5 | dziesięć najmocniejszych, czerwonych w ciemnej zbroi ze złotymi kolcami | 110 | 11 | 10 |
+| 1 | turkusowe pałeczki | 20 | 4 | 20 |
+| 2 | żółte dwoinki (dwie kulki) | 40 | 7 | 22 |
+| 3 | pomarańczowe, zgięte, z wiciami | 60 | 8 | 24 |
+| 4 | fioletowe w kształcie Y (jak bifidobakterie) | 80 | 10 | 24 |
+| 5 | dziesięć najmocniejszych: grube czerwone pałeczki z wieloma wiciami | 110 | 11 | 10 |
 
-To groźni strażnicy ciała: kształt bakterii, wściekła mina, zaciśnięte zęby, pięści w gardzie i coraz więcej pancerza. Buduje je `ServerStorage.BudowaWirusow`. Poprzednie modele: `ServerStorage."Stare bakterie (kopia)"`.
+Wyglądają jak prawdziwe bakterie pod mikroskopem: przezroczysta błona, w środku DNA i ziarenka, na zewnątrz rzęski i wici. Z twarzy mają tylko wąskie, świecące, groźne oczy. Bez hełmów, pięści i min (ta wersja odrzucona). Buduje je `ServerStorage.BudowaWirusow`. Poprzednie modele: `ServerStorage."Stare bakterie (kopia)"`.
 
 ## Atak gracza
 - Zielony przycisk **ATTACK** na ekranie. Na komputerze też klawisz F albo lewy przycisk myszy, gdy nic nie jest w ręce. Na padzie R2.

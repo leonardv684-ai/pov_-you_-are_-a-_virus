@@ -1,5 +1,5 @@
 -- ServerStorage.BudowaWirusow (ModuleScript)
--- Buduje modele: wirus gracza po nosie i 5 dobrych bakterii (straznikow ciala). Gra go nie uzywa.
+-- Buduje modele: wirus gracza po nosie i 5 dobrych bakterii (ksztalty jak u prawdziwych bakterii). Gra go nie uzywa.
 -- Zmiana wygladu: popraw liczby i w Edit uruchom require(...:Clone()).zbuduj("wirus") albo zbuduj(1..5).
 -- Srodek modelu to (0,0,0), przod to -Z. Bakterie maja srednice ok. 8, wirus ok. 3,6.
 local rgb = Color3.fromRGB
@@ -122,109 +122,117 @@ local function wirus()
 	return g
 end
 
-local STAL, CSTAL, ZLOTO = rgb(150, 160, 175), rgb(70, 77, 94), rgb(245, 190, 60)
-local KOLORY = { -- cialo, ciemny, jasny
-	{ rgb(35, 165, 160), rgb(18, 100, 105), rgb(120, 230, 220) },
-	{ rgb(235, 170, 30), rgb(150, 95, 15), rgb(255, 215, 110) },
-	{ rgb(230, 95, 30), rgb(140, 45, 15), rgb(255, 160, 90) },
-	{ rgb(120, 65, 205), rgb(65, 30, 125), rgb(175, 130, 250) },
-	{ rgb(200, 30, 55), rgb(105, 12, 30), rgb(255, 105, 115) },
+local KOLORY = { -- blona, wnetrze, rzeski
+	{ rgb(70, 165, 150), rgb(20, 85, 85), rgb(120, 195, 175) },
+	{ rgb(205, 165, 75), rgb(125, 80, 25), rgb(225, 195, 125) },
+	{ rgb(205, 105, 65), rgb(120, 40, 25), rgb(225, 150, 110) },
+	{ rgb(130, 85, 175), rgb(60, 25, 100), rgb(170, 130, 205) },
+	{ rgb(170, 45, 70), rgb(80, 10, 30), rgb(215, 100, 115) },
 }
 
-local function bakteria(k)
-	local g = grupy({ "Cialo", "Buzia", "Sprzet" })
-	local m, f, u = g.Cialo, g.Buzia, g.Sprzet
-	local a, b, c = table.unpack(KOLORY[k])
-	local R, h = 2.2, 1.35
-	pret(m, R * 2, V(0, -h, 0), V(0, h, 0), a)
-	ball(m, R * 2, V(0, h, 0), a)
-	ball(m, R * 2, V(0, -h, 0), a)
-	for _, t in { { 0.7, 0.2, 1 }, { 2.3, -0.4, 1.2 }, { 1.4, -1.2, 0.9 }, { 2.9, 0.6, 0.8 }, { 0.1, -1, 0.8 } } do
-		local r = R - t[3] * 0.33
-		ball(m, t[3], V(math.cos(t[1]) * r, t[2], math.sin(t[1]) * r), b)
-	end
-	-- ostre kolce na bokach i plecach
-	local n = 8 + k * 2
-	for i = 0, n - 1 do
-		local q = i * 2.39996
-		local y = -1.7 + 2.6 * (i + 0.5) / n
-		local d = V(math.cos(q), 0, math.sin(q))
-		if d.Z > -0.1 then rog(m, V(0, y, 0) + d * (R - 0.15), V(0, y + 0.25, 0) + d * (R + 0.95), 0.5, c, 0, 3) end
-	end
-	-- piesci w gardzie
-	for s = -1, 1, 2 do
-		local bark, lokiec, dlon = V(s * 1.9, -0.9, -0.5), V(s * 2.75, -1.5, -1.3), V(s * 2.1, -0.95, -2.4)
-		pret(m, 0.75, bark, lokiec, b)
-		ball(m, 0.75, lokiec, b)
-		pret(m, 0.75, lokiec, dlon, b)
-		ball(u, 1.35, dlon, if k >= 4 then STAL else c)
-		for j = -1, 1 do ball(u, 0.45, dlon + V(j * 0.36, 0.1, -0.6), if k >= 4 then CSTAL else b) end
-	end
-	-- twarz: zmruzone oczy, grube brwi, zacisniete zeby
-	local function p(x, y, e) return V(x, y, -math.sqrt((R + e) ^ 2 - x * x)) end
-	local BIEL, BREW = rgb(255, 250, 240), rgb(40, 22, 30)
-	for s = -1, 1, 2 do
-		ball(f, 1.2, p(s * 0.82, 0.38, -0.36), b)
-		ball(f, 1.05, p(s * 0.82, 0.33, -0.2), BIEL)
-		ball(f, 0.62, p(s * 0.74, 0.28, 0.08), if k == 5 then rgb(255, 170, 20) else a:Lerp(rgb(20, 20, 20), 0.35))
-		ball(f, 0.36, p(s * 0.72, 0.27, 0.24), rgb(15, 10, 15))
-		ball(f, 0.15, p(s * 0.72 + 0.12, 0.4, 0.38), rgb(255, 255, 255))
-		local x1, x2 = p(s * 0.2, 0.42, 0.38), p(s * 1.45, 1, 0.2)
-		pret(f, 0.42, x1, x2, BREW)
-		ball(f, 0.42, x1, BREW)
-		ball(f, 0.42, x2, BREW)
-	end
-	for i = -4, 4 do
-		local t = i / 4
-		ball(f, 0.72, p(t * 0.85, -0.92 - 0.22 * t * t, -0.12), rgb(45, 10, 18))
-	end
-	for i = -2, 2 do
-		local x = i * 0.36
-		local q = p(x, -0.92 - 0.05 * i * i, 0.2)
-		for z = -1, 1, 2 do
-			part(f, Enum.PartType.Block, V(0.31, 0.25, 0.2), CFrame.lookAlong(q + V(0, z * 0.14, 0), V(x, 0, q.Z)), BIEL)
-		end
-	end
-	for s = -1, 1, 2 do rog(f, p(s * 0.72, -1.28, 0.2), p(s * 0.72, -0.66, 0.34), 0.28, BIEL, 0, 3) end
+-- ksztalt: lista odcinkow { od, do, promien } blony, zbudowany pionowo; caly model jest potem pochylony do przodu
+local KSZTALTY = {
+	{ { V(0, -1.7, 0), V(0, 1.7, 0), 1.85 } }, -- paleczka
+	{ { V(0, 1.6, 0), V(0, 1.6, 0), 2 }, { V(0.25, -1.6, 0.2), V(0.25, -1.6, 0.2), 1.9 } }, -- dwoinka
+	{ { V(0, -2.4, 1), V(0, -0.9, 0.25), 1.55 }, { V(0, -0.9, 0.25), V(0, 0.8, 0.1), 1.6 }, { V(0, 0.8, 0.1), V(0, 2.2, 0), 1.65 } }, -- zgieta
+	{ { V(0, -2.5, 0), V(0, 0.4, 0), 1.35 }, { V(0, 0.4, 0), V(-1.75, 2.1, 0), 1.3 }, { V(0, 0.4, 0), V(1.75, 2.1, 0), 1.3 } }, -- bifidobakteria, ksztalt Y
+	{ { V(0, -1.9, 0), V(0, 1.8, 0), 2.1 } }, -- gruba paleczka
+}
+local OCZY = { V(0, 1.7, 0), V(0, 1.6, 0), V(0, 2.2, 0), V(0, 0.6, 0), V(0, 1.8, 0) } -- srodek kuli, na ktorej sa oczy
+local WICI = { 0, 0, 3, 2, 5 }
+local POCHYLENIE = math.rad(38)
 
-	-- wyposazenie: kazda faza ma wiecej pancerza
-	local function helm(k1, k2)
-		ball(u, R * 2 + 0.35, V(0, h + 0.3, 0), k1)
-		pret(u, R * 2 + 0.5, V(0, h - 0.45, 0), V(0, h - 0.1, 0), k2)
+local function bakteria(k)
+	local g = grupy({ "Cialo", "Wnetrze", "Rzeski", "Blask" })
+	local a, b, c = table.unpack(KOLORY[k])
+	local los = Random.new(k * 7)
+	local odcinki = KSZTALTY[k]
+	local function wSrodku(p, zapas) -- czy punkt jest w blonie
+		for _, o in odcinki do
+			local d = o[2] - o[1]
+			local t = if d.Magnitude > 0 then math.clamp((p - o[1]):Dot(d) / d:Dot(d), 0, 1) else 0
+			if (p - (o[1] + d * t)).Magnitude < o[3] - zapas then return true end
+		end
+		return false
 	end
-	local function barki(k1, k2, kolce)
-		for s = -1, 1, 2 do
-			ball(u, 1.9, V(s * 2.1, 0.1, 0.2), k1)
-			for i = 0, kolce - 1 do rog(u, V(s * 2.8, 0.5 - i * 0.5, 0.2), V(s * 3.75, 1.3 - i * 1.2, 0.2), 0.6, k2) end
+	for i, o in odcinki do
+		ball(g.Cialo, o[3] * 2, o[1], a)
+		if (o[2] - o[1]).Magnitude > 0 then
+			pret(g.Cialo, o[3] * 2, o[1], o[2], a)
+			ball(g.Cialo, o[3] * 2, o[2], a)
 		end
-		pret(u, R * 2 + 0.3, V(0, -h - 0.65, 0), V(0, -h - 0.1, 0), CSTAL)
+		-- skrecona nic DNA
+		local os = if (o[2] - o[1]).Magnitude > 0 then o[2] - o[1] else V(0, 1.6, 0)
+		local start = (o[1] + o[2]) / 2 - os / 2
+		local prev
+		for j = 0, 12 do
+			local q = start + os * (j / 12) + V(math.sin(j * 1.1 + i), 0, math.cos(j * 1.1 + i)) * o[3] * 0.45
+			ball(g.Wnetrze, 0.3, q, b)
+			if prev then pret(g.Wnetrze, 0.3, prev, q, b) end
+			prev = q
+		end
 	end
-	if k == 1 then -- opaska wojownika
-		local CZERW = rgb(205, 40, 45)
-		pret(u, R * 2 + 0.16, V(0, h - 0.25, 0), V(0, h + 0.3, 0), CZERW)
-		rog(u, V(0.3, h, R), V(1.1, h - 0.9, R + 0.9), 0.5, CZERW)
-		rog(u, V(-0.1, h, R), V(-0.5, h - 1.1, R + 0.9), 0.5, CZERW)
-	elseif k == 2 then
-		helm(STAL, CSTAL)
-		for i = -1, 1 do
-			local y = h - 0.5 * math.abs(i)
-			rog(u, V(0, y + 2.2, i * 1.1), V(0, y + 3.1, i * 1.5), 0.6, CSTAL)
+	-- ziarenka w srodku
+	local ile = 0
+	while ile < 16 do
+		local p = V(los:NextNumber(-3, 3), los:NextNumber(-4, 4), los:NextNumber(-2.5, 2.5))
+		if wSrodku(p, 0.4) then
+			ile += 1
+			ball(g.Wnetrze, los:NextNumber(0.25, 0.5), p, if ile % 3 == 0 then c else b)
 		end
-	elseif k == 3 then
-		helm(CSTAL, STAL)
-		for s = -1, 1, 2 do rog(u, V(s * 1.8, h + 1, 0), V(s * 3.2, h + 1.5, -0.3), 0.95, BIEL, 1, 5) end
-	elseif k == 4 then
-		helm(STAL, CSTAL)
-		barki(STAL, CSTAL, 1)
-		for s = -1, 1, 2 do rog(u, V(s * 1.3, h + 1.7, 0), V(s * 1.9, h + 2.4, 0.1), 0.75, CSTAL, 0.5) end
-	else
-		helm(CSTAL, ZLOTO)
-		barki(CSTAL, ZLOTO, 2)
-		for i = 0, 6 do
-			local q = i / 7 * math.pi * 2 - math.pi / 2
-			rog(u, V(math.cos(q) * 1.8, h + 1.1, math.sin(q) * 1.8), V(math.cos(q) * 2.3, h + 2.6, math.sin(q) * 2.3), 0.7, ZLOTO)
+	end
+	-- rzeski: cienkie wloski na calej blonie
+	local srodekOczu = OCZY[k]
+	local przod = V(0, math.sin(POCHYLENIE), -math.cos(POCHYLENIE))
+	local rzeski = if k == 5 then 44 else 38
+	for n = 1, rzeski do
+		local o = odcinki[(n - 1) % #odcinki + 1]
+		local kier = los:NextUnitVector()
+		local start = o[1]:Lerp(o[2], los:NextNumber())
+		local p = start + kier * o[3]
+		local przyOczach = (p - (srodekOczu + przod * o[3])).Magnitude < 1.7
+		if not przyOczach and not wSrodku(start + kier * (o[3] + 0.5), 0) then
+			local dl = los:NextNumber(0.55, 0.95)
+			local zgiecie = los:NextUnitVector() * 0.3
+			local gr = if k == 5 then 0.2 else 0.13
+			local p2, p3 = p + kier * dl * 0.5, p + kier * dl + zgiecie
+			pret(g.Rzeski, gr, p - kier * 0.2, p2, c)
+			pret(g.Rzeski, gr * 0.75, p2, p3, c)
 		end
-		ball(u, 0.9, V(0, -h - 0.4, -R), ZLOTO)
+	end
+	-- wici: dlugie falujace ogony z tylu
+	local dol = odcinki[1][1]
+	for n = 1, WICI[k] do
+		local kat = n / WICI[k] * math.pi * 2
+		local bok = V(math.cos(kat) * 0.8, 0, math.sin(kat) * 0.8)
+		local start = dol + bok + V(0, -odcinki[1][3] * 0.85, 0)
+		local prev = start
+		for j = 1, 10 do
+			local t = j / 10
+			local q = start + bok * t * 1.2 + V(math.sin(t * 9 + n) * 0.4 * t, -2.4 * t, 1.6 * t + math.cos(t * 9 + n) * 0.3 * t)
+			pret(g.Rzeski, 0.3 - 0.18 * t, prev, q, c)
+			ball(g.Rzeski, 0.3 - 0.18 * t, q, c)
+			prev = q
+		end
+	end
+	-- waskie oczy
+	local r = if k == 4 then 1.6 else odcinki[#odcinki][3]
+	if k == 2 then r = 2 end
+	for s = -1, 1, 2 do
+		local function p(x, y, e) return srodekOczu + (przod * math.sqrt(r * r - x * x - y * y) + V(x, 0, 0) + V(0, math.cos(POCHYLENIE), math.sin(POCHYLENIE)) * y).Unit * (r + e) end
+		local w, z = p(s * 0.28, -0.02, -0.06), p(s * 0.8, 0.27, -0.06)
+		pret(g.Wnetrze, 0.38, w, z, rgb(25, 10, 18))
+		ball(g.Wnetrze, 0.38, w, rgb(25, 10, 18))
+		ball(g.Wnetrze, 0.38, z, rgb(25, 10, 18))
+		w, z = p(s * 0.32, 0, 0.08), p(s * 0.76, 0.23, 0.08)
+		local oko = rgb(255, 205, 110)
+		pret(g.Blask, 0.16, w, z, oko)
+		ball(g.Blask, 0.16, w, oko)
+		ball(g.Blask, 0.16, z, oko)
+	end
+	local obrot = CFrame.Angles(-POCHYLENIE, 0, 0)
+	for _, grupa in g do
+		for _, czesc in grupa:GetChildren() do czesc.CFrame = obrot * czesc.CFrame end
 	end
 	return g
 end
@@ -251,6 +259,7 @@ function M.zbuduj(ktory)
 		unia.SmoothingAngle = 40
 		unia.Material = if nazwa == "Blask" then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		unia.Anchored = true
+		if ktory ~= "wirus" and nazwa == "Cialo" then unia.Transparency = 0.4 end -- blona
 		unia.CanCollide = false
 		unia.CanQuery = false
 		unia.CanTouch = false

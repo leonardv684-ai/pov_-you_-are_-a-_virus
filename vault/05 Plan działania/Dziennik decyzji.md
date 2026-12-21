@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Bakterie z hełmami i pięściami odrzucone jako głupie. Mają być podobne do prawdziwych dobrych bakterii: [[Walka w nosie]].
 - Dobre bakterie mają wyglądać groźnie, gotowe do walki w obronie ciała, a nie słodko: [[Walka w nosie]].
 - Brązowy wirus (poziom 2) ma mieć dużo lepszą grafikę: [[Postać wirusa]].
 - W płucach zakażanie trwa 1 sekundę, a do części komórek trzeba podskoczyć. Włoski i lecąca fala zabierają HP, a dobre bakterie poziomu 2 przeszkadzają: [[Level w płucach]].
