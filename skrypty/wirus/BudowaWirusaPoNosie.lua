@@ -1,3 +1,0 @@
--- Jednorazowa budowa modelu ServerStorage."Wirus po nosie" (uruchamiana w Edit przez execute_luau, nie w grze).
--- buduj() zwraca grupy czesci. Kazda grupa jest potem laczona w jedna unie: Cialo, Korony, Blask, Buzia.
--- Srodek wirusa to (0,0,0), przod to -Z.

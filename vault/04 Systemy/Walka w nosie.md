@@ -7,13 +7,13 @@ Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wyl
 
 | Faza | Wróg | HP | Obrażenia | Ile |
 | --- | --- | --- | --- | --- |
-| 1 | malutkie turkusowe pałeczki | 20 | 4 | 20 |
-| 2 | żółte, z dwóch kulek | 40 | 7 | 22 |
-| 3 | pomarańczowe z czułkami | 60 | 8 | 24 |
-| 4 | fioletowe z wiciami z tyłu | 80 | 10 | 24 |
-| 5 | dziesięć najmocniejszych, różowych z aureolą | 110 | 11 | 10 |
+| 1 | turkusowe z czerwoną opaską wojownika | 20 | 4 | 20 |
+| 2 | żółte w hełmie | 40 | 7 | 22 |
+| 3 | pomarańczowe w hełmie z rogami | 60 | 8 | 24 |
+| 4 | fioletowe w pancerzu z kolcami | 80 | 10 | 24 |
+| 5 | dziesięć najmocniejszych, czerwonych w ciemnej zbroi ze złotymi kolcami | 110 | 11 | 10 |
 
-Wszystkie mają kształt bakterii, pastelowe kolory i uśmiechniętą buzię, żeby było widać, że są dobre. Poprzednie modele: `ServerStorage."Stare bakterie (kopia)"`.
+To groźni strażnicy ciała: kształt bakterii, wściekła mina, zaciśnięte zęby, pięści w gardzie i coraz więcej pancerza. Buduje je `ServerStorage.BudowaWirusow`. Poprzednie modele: `ServerStorage."Stare bakterie (kopia)"`.
 
 ## Atak gracza
 - Zielony przycisk **ATTACK** na ekranie. Na komputerze też klawisz F albo lewy przycisk myszy, gdy nic nie jest w ręce. Na padzie R2.

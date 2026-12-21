@@ -22,8 +22,8 @@ Model gracza: `StarterPlayer.StarterCharacter`. Wygląda jak wcześniej, ale od 
 **Zasada:** nie zmieniać w pętli rozmiaru części, która ma kolizję.
 
 ## Po przejściu nosa
-Po fazie 5 w [[Walka w nosie|nosie]] wirus zmienia się w brązowego: okrągłe ciało, wypustki z pomarańczowymi kulkami, plamki i mała zadziorna buzia z ząbkami. Dostaje też **+10% HP** (100 → 110). Wygląd zostaje po śmierci, ale nie zapisuje się po wyjściu z gry.
+Po fazie 5 w [[Walka w nosie|nosie]] wirus zmienia się w brązowego: okrągłe ciało, wypustki z koronami i żarzącymi się końcówkami, świecące pęcherzyki i zadziorna buzia z kłami. Dostaje też **+10% HP** (100 → 110). Wygląd zostaje po śmierci, ale nie zapisuje się po wyjściu z gry.
 - Skrypt: `ServerScriptService.WirusPoNosie` (kod: `skrypty/wirus/WirusPoNosie.lua`), rusza od atrybutu gracza `PrzeszedlNos`.
-- Model: `ServerStorage."Wirus po nosie"` (`Cialo` i `Buzia`), przód to -Z. Zwykłe `Cialo` jest wtedy niewidoczne.
+- Model: `ServerStorage."Wirus po nosie"` (`Cialo`, `Korony`, `Blask`, `Buzia`), przód to -Z. Kod, który buduje model: `ServerStorage.BudowaWirusow` (`skrypty/wirus/BudowaWirusow.lua`). Zwykłe `Cialo` jest wtedy niewidoczne.
 
 Kopia starego modelu: `ServerStorage."Stary wirus (kopia)"`. Kod: `skrypty/wirus/Oddychanie.lua`.
