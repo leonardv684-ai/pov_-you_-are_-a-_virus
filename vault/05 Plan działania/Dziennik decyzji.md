@@ -8,7 +8,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 ## 21.12.2026
 - Model wirusa ma być taki, żeby gracz się nie ślizgał: [[Postać wirusa]].
 - Podłoga w naczyniu ma być prosta, nie pochylona.
-- Do nosa można dojść tylko przez całą rurę, nie ma innego wyjścia: [[04 Krwiobieg]].
+- Do nosa można dojść tylko przez całą rurę: [[04 Krwiobieg]]. Pilnuje tego prawdziwa ściana z teksturą ciała, a nie cofanie gracza.
 
 ## 20.12.2026
 - Krwinki i naczynia mają wyglądać jak prawdziwe, a przejście naczyniem ma trwać dłużej i mieć ciekawe miejsca: [[04 Krwiobieg]].
