@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Na starcie jest napis „You start here” z nazwą „The Mouth”, a przy wejściu do krwiobiegu, nosa i płuc „New area unlocked” z nazwą miejsca: [[Napisy obszarów]].
 - Z zielonego wirusa w nosie wypada wykałaczka. Podnosi się nią język, żeby dostać się do płuc, i można go też zamknąć: [[Narzędzia]], [[Język]].
 - Potki to słoiczki z kręcącą się ikonką mocy w środku. Poziom 1 daje +10%, a szybkość i skok działają 10 sekund: [[Potki]].
 - Potkę podnosi się do ekwipunku, wyjmuje klawiszem 1 i pije lewym przyciskiem myszy. Licznik mocy jest w rogu ekranu: [[Potki]].

@@ -21,6 +21,7 @@ tags: [plan, aktualne]
 - [x] Gładka podłoga w naczyniu, ściana z teksturą ciała wokół rury, naprawiony pierwszy skok (cała trasa czeka na test)
 - [x] Trzy potki poziomu 1 obok spawnu w ustach, zbierane do ekwipunku: [[Potki]] (czeka na test)
 - [x] Wykałaczka z zielonego wirusa zamiast igły, podnosi i zamyka język: [[Narzędzia]], [[Język]] (czeka na test)
+- [x] Napisy przy wejściu do ust, krwiobiegu, nosa i płuc: [[Napisy obszarów]] (czeka na test)
 
 ## Propozycja najbliższych kroków
 - [ ] Wybrać, co dzieje się w płucach (propozycje czekają): [[03 Płuca]]
