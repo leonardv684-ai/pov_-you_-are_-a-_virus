@@ -177,6 +177,7 @@ function D.BialaKrwinka(t)
 	local rama = D.Rama(s)
 	local bok = math.sin(t * 0.9) * (r - b.promien - 1)
 	local y = -math.sqrt(math.max((r - b.promien) ^ 2 - bok ^ 2, 0))
+	y = math.max(y, b.promien - 0.3 - 0.74 * r) -- toczy sie po plaskiej podlodze
 	return rama * CFrame.new(bok, y, 0), s
 end
 

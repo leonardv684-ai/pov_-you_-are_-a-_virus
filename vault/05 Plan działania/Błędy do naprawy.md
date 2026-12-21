@@ -10,6 +10,7 @@ tags: [plan, błędy]
 - [ ] Trudność wirusa lvl 2, bo bije teraz o połowę słabiej
 
 - [ ] Ślizganie: czy wirus stoi w miejscu na zboczach w naczyniu i w nosie ([[Postać wirusa]])
+- [ ] Czy da się jeszcze ominąć naczynie górą ([[04 Krwiobieg]])
 
 ## Otwarte
 - [ ] Darmowy model `Rainbow Star Periastron` w Workspace sypie błędami przy starcie gry. Do usunięcia, jeśli go nie używacie.

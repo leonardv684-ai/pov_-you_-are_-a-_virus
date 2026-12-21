@@ -120,6 +120,7 @@ local function ruszKrwinki(dt, t, sGracz, kam, root)
 			local zasieg = math.max(r - k.polowa - 0.4, 0) * k.ro
 			local x, y = math.cos(k.kat) * zasieg, math.sin(k.kat) * zasieg
 			if strefa == "rynna" then y = math.min(y, 1.5) end
+			if r < 12 then y = math.max(y, k.polowa - 0.7 * r) end -- nad plaska podloga
 			local p = D.Rama(s) * Vector3.new(x, y, 0)
 			if r > 12 and p.Y > D.OSOCZE_Y - 1.2 then
 				p = Vector3.new(p.X, D.OSOCZE_Y - 1 - k.los * 4, p.Z)

@@ -24,11 +24,12 @@ Gracz idzie **pod prąd**, więc mija części w kolejności odwrotnej do krwi:
 - Ściany z naszego elementu `Zjezdzalnia zyly` (przekrój [[Ściana w nosie]]): dwie połówki = rura. Wnęki zamknięte [[Kulki|kulką]].
 - Tekstura ciała jako materiał `MaterialService."Sciana naczynia"`: jeden materiał zamiast 6 tekstur na kawałek. Kolor zależy od odcinka.
 - W naczyniu klient zmienia światło na ciepłe (bez niebieskiej mgły nieba) i lekko pulsuje z sercem. Po wyjściu wraca poprzednie.
-- Po dnie biegnie niewidzialna gładka ścieżka (`Krwiobieg.Sciezka`): bez progów, nachylenie do 29°. Podłogi mają dużą przyczepność, gracz się nie ślizga.
+- Podłoga (`Krwiobieg.Podloga`) jest płaska: szerokie, poziome stopnie po ok. 0,4 studa w kolorze naczynia. Gracz nigdy nie stoi na pochyłym. Duża przyczepność.
+- Skrót po dachu rury jest zamknięty: `Krwiobieg.Zapory` to niewidzialne ściany przy wejściu (z = 107) i wyjściu (z = 172), z otworem tylko na naczynie. Przy zmianie trasy trzeba je przesunąć.
 - W kulkach i płycie `Floor` z ust wycięty tunel na rurę. Oryginały: `ServerStorage."Stary krwiobieg (kopia)"`.
 
 ## Gdzie co jest
-`Workspace.Krwiobieg` (ściany, ścieżka, skrzep, światła, osocze), `ReplicatedStorage.KrwiobiegDane` (trasa, strefy, tętno, ustawienia), `KrwiobiegWzory`, `ServerScriptService.KrwiobiegSerwer`, `StarterPlayerScripts.KrwiobiegKlient`. Komórki: [[Krwinki]].
+`Workspace.Krwiobieg` (ściany, podłoga, zapory, skrzep, światła, osocze), `ReplicatedStorage.KrwiobiegDane` (trasa, strefy, tętno, ustawienia), `KrwiobiegWzory`, `ServerScriptService.KrwiobiegSerwer`, `StarterPlayerScripts.KrwiobiegKlient`. Komórki: [[Krwinki]].
 
 ## Osobny poziom AI
 Nadal istnieje [[Poziom 04 Krwiobieg]] (nieruszany).
