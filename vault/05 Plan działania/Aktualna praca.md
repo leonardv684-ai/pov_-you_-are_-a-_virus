@@ -8,6 +8,7 @@ tags: [plan, aktualne]
 ## Stan na 21.12.2026
 - [x] Usta wypełnione kulkami (267 sztuk)
 - [x] Wirus lvl 2 w nosie
+- [x] Nos zbudowany od nowa według obrazka anatomicznego: [[02 Nos]] (czeka na test)
 - [x] Przejście do gardła zaczęte (10 elementów)
 - [x] Naprawione błędy w skryptach: [[Błędy do naprawy]]
 - [x] Wnętrze płuc przerobione na wzór modelu anatomicznego: [[03 Płuca]] (czeka na test)
