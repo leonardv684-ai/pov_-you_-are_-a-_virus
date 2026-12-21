@@ -6,6 +6,9 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Po wygranej w nosie znikają wszystkie potki, także te leżące na podłodze: [[Walka w nosie]].
+- Brązowy wirus po nosie ma lepszą grafikę i mniejsze oczy, a gracz dostaje +10% HP: [[Postać wirusa]].
+- Bakterie w nosie mają wyglądać jak dobre bakterie, a nie jak wirusy: [[Walka w nosie]].
 - Po teście: w płucach nie dało się nic zakazić. Zakażanie ma być bardzo szybkie: [[Level w płucach]].
 - Podczas szukania młotka w ustach przeszkadzają dobre bakterie z nosa: zwykle niebieskie, od czasu do czasu z drugiego poziomu: [[Bakterie w ustach]].
 - Dźwięk machania ma tylko młotek, żaden inny przedmiot: [[Narzędzia]].

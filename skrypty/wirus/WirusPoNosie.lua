@@ -1,38 +1,45 @@
 -- ServerScriptService.WirusPoNosie (Script)
--- Kto przeszedl nos (atrybut gracza PrzeszedlNos, ustawia go NosWalkaSerwer), ma brazowego wirusa z oczami.
--- Oczy: ServerStorage."Oczy wirusa", srodek modelu to srodek wirusa, a przod to -Z.
+-- Kto przeszedl nos (atrybut gracza PrzeszedlNos, ustawia go NosWalkaSerwer), ma brazowego wirusa z buzia i +10% HP.
+-- Model: ServerStorage."Wirus po nosie" (Cialo i Buzia), punkt obrotu to srodek wirusa, a przod to -Z.
+-- Zwykle Cialo postaci robi sie niewidoczne, a "oddychanie" przejmuje nowe (LocalScript w postaci).
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
 
-local wzorOczu = ServerStorage:WaitForChild("Oczy wirusa")
-local BRAZOWY = Color3.fromRGB(115, 70, 38)
+local wzor = ServerStorage:WaitForChild("Wirus po nosie")
+local WIECEJ_HP = 1.1 -- 100 -> 110
 local WYSKOK = TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 
 local function zmien(postac, zEfektem)
 	local cialo = postac:WaitForChild("Cialo", 10)
 	local root = postac:WaitForChild("HumanoidRootPart", 10)
-	if not (cialo and root) or postac:FindFirstChild("Oczy") then return end
+	local hum = postac:WaitForChild("Humanoid", 10)
+	if not (cialo and root and hum) or postac:FindFirstChild("NowyWyglad") then return end
 
-	cialo.TextureID = "" -- zielona tekstura zakrywa kolor
-	cialo.Color = BRAZOWY
+	if hum.Health > 0 then
+		local dodatek = hum.MaxHealth * (WIECEJ_HP - 1)
+		hum.MaxHealth += dodatek
+		hum.Health += dodatek
+	end
 
-	local oczy = wzorOczu:Clone()
-	oczy.Name = "Oczy"
-	for _, czesc in oczy:GetChildren() do
+	cialo.Transparency = 1
+	local wyglad = wzor:Clone()
+	wyglad.Name = "NowyWyglad"
+	for _, czesc in wyglad:GetChildren() do
 		local spaw = Instance.new("Weld")
 		spaw.Part0 = root
 		spaw.Part1 = czesc
-		spaw.C0 = wzorOczu:GetPivot():ToObjectSpace(czesc.CFrame)
+		spaw.C0 = wzor:GetPivot():ToObjectSpace(czesc.CFrame)
 		spaw.Parent = czesc
 		czesc.Anchored = false
-		if zEfektem then
+		czesc.Massless = true
+		if zEfektem and czesc.Name == "Buzia" then
 			local rozmiar = czesc.Size
 			czesc.Size = Vector3.one * 0.05
 			TweenService:Create(czesc, WYSKOK, { Size = rozmiar }):Play()
 		end
 	end
-	oczy.Parent = postac
+	wyglad.Parent = postac
 
 	if zEfektem then
 		local blysk = Instance.new("Highlight")

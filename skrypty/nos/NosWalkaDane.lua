@@ -26,7 +26,7 @@ Dane.ZAMACH = 0.35 -- tyle przed ugryzieniem wirus sie cofa, wtedy mozna odskocz
 Dane.FAZY = {
 	{ Wirus = "1", Ile = 20, Naraz = 6, Co = 0.9, Napis = "Tiny good bacteria" },
 	{ Wirus = "2", Ile = 22, Naraz = 6, Co = 1.1, Napis = "They are getting stronger" },
-	{ Wirus = "3", Ile = 24, Naraz = 5, Co = 1.5, Napis = "Watch their teeth" },
+	{ Wirus = "3", Ile = 24, Naraz = 5, Co = 1.5, Napis = "They bite harder" },
 	{ Wirus = "4", Ile = 24, Naraz = 4, Co = 2, Napis = "The last guards" },
 	{ Wirus = "5", Ile = 10, Naraz = 4, Co = 2, Napis = "The final ten" },
 }

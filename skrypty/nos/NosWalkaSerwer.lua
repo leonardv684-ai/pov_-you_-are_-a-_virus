@@ -376,11 +376,15 @@ stan:SetAttribute("Walka", false)
 oglos("NOSE CLEARED!", "Pick up the toothpick")
 nagroda:Fire("Toothpick", Dane.NAGRODA_WYKALACZKA)
 
+-- potki, ktorych nikt nie podniosl, znikaja z podlogi
+for _, potka in potki do potka:Destroy() end
+table.clear(potki)
+
 -- kazdy, kto walczyl, oddaje stare potki i dostaje losowe nowe
 for gracz in wNosie do
 	local nazwy, nowe = table.clone(Dane.POTKI_NAGRODA), {}
 	los:Shuffle(nazwy)
 	for i = 1, Dane.POTKI_PO_WALCE do table.insert(nowe, wzoryPotek[nazwy[i]]) end
 	wymienPotki:Fire(gracz, nowe)
-	gracz:SetAttribute("PrzeszedlNos", true) -- wirus robi sie brazowy i dostaje oczy (WirusPoNosie)
+	gracz:SetAttribute("PrzeszedlNos", true) -- brazowy wirus i +10% HP (WirusPoNosie)
 end

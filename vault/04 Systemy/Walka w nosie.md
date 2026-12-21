@@ -7,11 +7,13 @@ Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wyl
 
 | Faza | Wróg | HP | Obrażenia | Ile |
 | --- | --- | --- | --- | --- |
-| 1 | malutkie turkusowe wiruski | 20 | 4 | 20 |
-| 2 | żółte | 40 | 7 | 22 |
-| 3 | pomarańczowe z zębami | 60 | 8 | 24 |
-| 4 | fioletowe z rogami i pancerzem | 80 | 10 | 24 |
-| 5 | dziesięć najmocniejszych, ciemnoczerwonych | 110 | 11 | 10 |
+| 1 | malutkie turkusowe pałeczki | 20 | 4 | 20 |
+| 2 | żółte, z dwóch kulek | 40 | 7 | 22 |
+| 3 | pomarańczowe z czułkami | 60 | 8 | 24 |
+| 4 | fioletowe z wiciami z tyłu | 80 | 10 | 24 |
+| 5 | dziesięć najmocniejszych, różowych z aureolą | 110 | 11 | 10 |
+
+Wszystkie mają kształt bakterii, pastelowe kolory i uśmiechniętą buzię, żeby było widać, że są dobre. Poprzednie modele: `ServerStorage."Stare bakterie (kopia)"`.
 
 ## Atak gracza
 - Zielony przycisk **ATTACK** na ekranie. Na komputerze też klawisz F albo lewy przycisk myszy, gdy nic nie jest w ręce. Na padzie R2.
@@ -26,8 +28,8 @@ Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wyl
 - Przez wirusy nie da się przejść: odpychają gracza.
 
 ## Nagroda
-- **Nowy wygląd:** wirus gracza robi się brązowy i pojawiają mu się oczy: [[Postać wirusa]].
-- **Potki:** po wygranej wszystkie potki z ekwipunku znikają, a każdy walczący dostaje 2 losowe, różne z trzech potek poziomu 1. Kto akurat nie żyje, dostaje je po odrodzeniu.
+- **Nowy wygląd:** wirus gracza robi się brązowy, ma buzię i +10% HP: [[Postać wirusa]].
+- **Potki:** po wygranej wszystkie potki znikają (z ekwipunku i z podłogi nosa), a każdy walczący dostaje 2 losowe, różne z trzech potek poziomu 1. Kto akurat nie żyje, dostaje je po odrodzeniu.
 - **Toothpick:** podnosi i zamyka język, droga do płuc: [[Narzędzia]], [[Język]].
 - Zostaje na miejscu, każdy gracz bierze swoją. Po wygranej walka nie zaczyna się drugi raz na tym samym serwerze.
 
@@ -43,7 +45,8 @@ Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wyl
 - [ ] Wygląd plucia: strumień zielonej wody, plusk przy trafieniu, plucie w biegu
 - [ ] Powrót na podest po śmierci
 - [ ] Wykałaczka przy języku
-- [ ] Wymiana potek po wygranej
+- [ ] Wymiana potek po wygranej, podłoga nosa bez potek
+- [ ] Nowe bakterie i +10% HP po wygranej
 - [ ] Brązowy wirus z oczami po wygranej i po śmierci
 
 ## Do potwierdzenia (wybrał Claude)

@@ -12,6 +12,7 @@ tags: [plan, aktualne]
 - [x] Nos powiększony o 30%, równe przejścia pod przyszły level (czeka na test)
 - [x] 14 wejść do komór w nosie (czeka na test)
 - [x] Level w nosie: 5 faz, na koniec wykałaczka, 2 losowe potki i brązowy wirus z oczami, plucie na przycisk ATTACK w całej grze: [[Walka w nosie]] (po teście: faza 5 ułatwiona, czeka na ponowny test)
+- [x] Nowy wygląd dobrych bakterii i brązowego wirusa, +10% HP, potki znikają z podłogi po walce: [[Walka w nosie]] (czeka na test)
 - [x] Plucie wygląda jak strumień zielonej wody zamiast kulki: [[Walka w nosie]] (czeka na test)
 - [x] Przejście do gardła zaczęte (10 elementów)
 - [x] Naprawione błędy w skryptach: [[Błędy do naprawy]]
