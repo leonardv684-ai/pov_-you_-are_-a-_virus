@@ -29,6 +29,7 @@ Dane.PLUCA = { ZWYKLE, PALACZ }
 Dane.ZAKAZANIE = { 1, 1, 1, 1, 1 }
 Dane.ZASIEG_KOMORKI = 14
 Dane.ZASIEG_PECHERZYKA = 24
+Dane.HP_ZA_POKOJ = 25 -- tyle HP dostaje gracz, gdy pierwszy raz wejdzie do pokoju 2-5 danego pluca
 Dane.OBRONA = { [2] = true, [4] = true, [6] = true, [8] = true } -- przy tylu pecherzykach wychodza obroncy
 Dane.OBRONCA_R = 1.8
 Dane.OBRONCA_PRZERWA = 1.6
@@ -153,7 +154,11 @@ Dane.RESET = 20 -- tyle sekund po wyjsciu ostatniego gracza pluco zdrowieje
 Dane.WIATR_PREDKOSC = 38
 Dane.WIATR_R = 5
 local function p(x, y, z) return Vector3.new(x, y, z) end
-local GARDLO = { p(-130, 10, 90), p(-130, 27, 90), p(-116, 27, 110), p(-116, 17, 110) } -- nad jezyk i na podloge ust
+-- Pod jezykiem wiatr czeka, az jezyk sie podniesie (PlucaSerwer go podnosi), i wylatuje pod jego lukiem na bok.
+Dane.POD_JEZYKIEM = p(-130, 10, 90)
+Dane.JEZYK_MAKS_CZEKANIE = 6
+Dane.PRZENIKA_PONIZEJ = 5 -- nizej, w rurze, gracz w locie przenika sciany; wyzej juz nie
+local GARDLO = { Dane.POD_JEZYKIEM, p(-130, 16.5, 90), p(-112, 16.5, 90), p(-112, 16.5, 107) }
 Dane.RURY = { -- z holu przez rure do ust
 	{ p(-130, -119, 133), p(-130, -115, 126), p(-130, -104.9, 116.8), p(-130, -87.3, 105.7), p(-130, -68.2, 96.1), p(-130, -61, 92.5) },
 	{ p(-130, -107, 42), p(-130, -104, 47), p(-130, -94, 56), p(-130, -81.7, 67.5), p(-130, -66.2, 77.6), p(-130, -53, 87) },

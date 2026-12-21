@@ -5,7 +5,9 @@ tags: [system, aktualne]
 
 Level w [[03 Płuca|płucach]], cel to **około 15 minut** solo: dwa płuca po 5 pokoi. Czas trzeba zmierzyć w grze i ewentualnie dodać komórek.
 
-W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, zasięg 14 studów, przy pęcherzykach 24). Gdy zakazi wszystkie, otwiera się błona do następnego pokoju, a HP wraca do pełna.
+W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, zasięg 14 studów, przy pęcherzykach 24). Przycisk działa tylko dla komórek z pokoju, w którym gracz stoi, więc nic nie da się zakazić przez ścianę. Gdy zakazi wszystkie, otwiera się błona do następnego pokoju.
+
+**HP za nowy pokój:** pierwsze wejście do pokoju 2–5 każdego płuca daje +25 HP (do maksimum). Każdy pokój tylko raz na wejście do gry, więc chodzenie tam i z powrotem nic nie daje.
 
 | Pokój | Do zakażenia | Co przeszkadza |
 | --- | --- | --- |
@@ -28,8 +30,8 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - Kto zginie, wraca do pokoju, w którym zginął. Postęp zostaje.
 - Płuco zdrowieje 20 s po tym, jak wyjdzie z niego ostatni gracz (tylko ukończone).
 - Oddech nigdy nie jest silniejszy niż grawitacja, a wszystkie podmuchy pchają w bok, więc nic nie wyrzuca gracza w górę.
-- **Wyjście w każdej chwili:** w holu pod rurą jest smuga wiatru z napisem „WAY OUT, Jump here!”. Skok w niej niesie gracza rurą aż do ust (ok. 6 s), także przy zamkniętym języku. Z pokoju 2 do holu i z 4 do 3 wracają takie same smugi („BACK UP”), z 3 do 2 i z 5 do 4 idzie się drzwiami.
-- Wiatr ma stałą prędkość i prowadzi po punktach, więc nie wystrzeliwuje. Rusza dopiero po skoku, żeby nie blokować wejścia. Na czas lotu gracz przenika ściany, żeby się nie zaklinować. Kto zjechał do rury z płuc, może też skoczyć w samej rurze.
+- **Wyjście w każdej chwili:** w holu pod rurą jest smuga wiatru z napisem „WAY OUT, Jump here!”. Skok w niej niesie gracza rurą aż do ust (ok. 6 s). Pod językiem wiatr czeka, aż język się podniesie, gracz wylatuje pod jego łukiem na bok, a gdy nikogo pod nim nie ma, język opada z powrotem. Język opuszcza się tylko wtedy, gdy to wiatr go podniósł (nie przeszkadza wykałaczce). Z pokoju 2 do holu i z 4 do 3 wracają takie same smugi („BACK UP”), z 3 do 2 i z 5 do 4 idzie się drzwiami.
+- Wiatr ma stałą prędkość i prowadzi po punktach, więc nie wystrzeliwuje. Rusza dopiero po skoku, żeby nie blokować wejścia. W rurze gracz przenika ściany, żeby się nie zaklinować, ale przez język już nie. Kto zjechał do rury z płuc, może też skoczyć w samej rurze.
 
 ## Gdzie to jest
 - Wszystkie liczby: `ReplicatedStorage.PlucaDane`. Długość levelu zmienia głównie `ZAKAZANIE` (sekundy trzymania przycisku) i liczba komórek.
@@ -41,6 +43,8 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - [ ] Ile naprawdę trwa całość, solo i we dwóch
 - [ ] Czy zakażanie działa w każdym pokoju (naprawione: komórki były za wysoko, a trzymanie trwało 3 s)
 - [ ] Wiatr: czy z obu płuc wynosi do ust i czy nie zawraca przy wchodzeniu
+- [ ] Język: czy podnosi się przy wylocie i opada, gdy nikogo pod nim nie ma
+- [ ] HP +25 przy pierwszym wejściu do pokoju, drugi raz nic
 - [ ] Komórki wysoko (niebieskie kropki): czy w skoku starcza czasu na 1 s trzymania
 - [ ] Włoski i fala: czy zabierają HP i czy nie za dużo
 - [ ] Bakterie: czy przeszkadzają, ale nie blokują zakażania
@@ -54,4 +58,4 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - [ ] Dźwięki i płynność na telefonie
 
 ## Do potwierdzenia (wybrał Claude)
-Obrażenia fali i włosków, układ kępek, liczba bakterii i ich brak w pokoju 5. Liczby, wygląd wrogów, napisy, powrót do ust po drugim płucu, pełne HP po każdym pokoju, podwójny skok jako nagroda.
+HP za nowy pokój zamiast pełnego HP po zakażeniu pokoju. Obrażenia fali i włosków, układ kępek, liczba bakterii i ich brak w pokoju 5. Liczby, wygląd wrogów, napisy, powrót do ust po drugim płucu, pełne HP po każdym pokoju, podwójny skok jako nagroda.

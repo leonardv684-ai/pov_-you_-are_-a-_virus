@@ -113,6 +113,21 @@ local oddechNapis = napis("Oddech", UDim2.fromScale(0.4, 0.04), UDim2.fromScale(
 local tytul, tytulObrys = napis("Tytul", UDim2.fromScale(0.8, 0.12), UDim2.fromScale(0.5, 0.2), 80)
 local podtytul, podtytulObrys = napis("Podtytul", UDim2.fromScale(0.8, 0.06), UDim2.fromScale(0.5, 0.325), 34)
 tytul.TextColor3 = Color3.fromRGB(130, 215, 255)
+local leczenie, leczenieObrys = napis("Leczenie", UDim2.fromScale(0.3, 0.05), UDim2.fromScale(0.5, 0.15), 32)
+leczenie.TextColor3 = Color3.fromRGB(120, 255, 120)
+
+local numerLeczenia = 0
+local function pokazLeczenie(ile)
+	numerLeczenia += 1
+	local moj = numerLeczenia
+	leczenie.Text = if ile > 0 then ("NEW ROOM: +%d HP"):format(ile) else "NEW ROOM!"
+	leczenie.TextTransparency, leczenieObrys.Transparency = 0, 0
+	task.wait(2.5)
+	if moj ~= numerLeczenia then return end
+	local info = TweenInfo.new(0.5)
+	TweenService:Create(leczenie, info, { TextTransparency = 1 }):Play()
+	TweenService:Create(leczenieObrys, info, { Transparency = 1 }):Play()
+end
 
 local numerNapisu = 0
 local function ogloszenie(a, b)
@@ -135,6 +150,8 @@ zdarzenie.OnClientEvent:Connect(function(co, a, b)
 	elseif co == "Pchnij" then
 		pchnij(a, 0.45)
 		dzwPlusk(0.7, 0.7)
+	elseif co == "Leczenie" then
+		task.spawn(pokazLeczenie, a)
 	elseif co == "Wloski" then
 		dzwPlusk(0.4, 1.7)
 	end
@@ -213,12 +230,20 @@ local function odswiezZnaczniki(nr, pokoj)
 			g.Enabled = false
 		end
 	end
-	if not nr or stany[nr]:GetAttribute("Faza") ~= "gra" then return end
-	local zrodlo = if pokoj == 5 then pluca:FindFirstChild("puco " .. nr .. " pokoje") else level:FindFirstChild("komorki " .. nr)
-	if not zrodlo then return end
-	for _, c in zrodlo:GetChildren() do
-		local moja = if pokoj == 5 then c.Name == "Kulka" and c.Position.Y < -180 else c:GetAttribute("Pokoj") == pokoj
-		if moja then znacznik(c, not c:GetAttribute("Zakazona")) end
+	for numer = 1, 2 do
+		local gra = numer == nr and stany[numer]:GetAttribute("Faza") == "gra"
+		for _, zrodlo in { pluca:FindFirstChild("puco " .. numer .. " pokoje"), level:FindFirstChild("komorki " .. numer) } do
+			for _, c in zrodlo:GetChildren() do
+				local prompt = c:FindFirstChildOfClass("ProximityPrompt")
+				if prompt then
+					local jego = if c.Name == "Kulka" then 5 else c:GetAttribute("Pokoj")
+					local moja = gra and jego == pokoj and not c:GetAttribute("Zakazona")
+					-- przycisk tylko w moim pokoju, zeby nic nie bylo widac przez sciane
+					prompt.Enabled = moja
+					if moja then znacznik(c, true) end
+				end
+			end
+		end
 	end
 end
 
@@ -506,8 +531,8 @@ end
 
 ----------------------------------------------------------------- wiatr w gore: droga powrotna do ust
 
--- Lot ma stala predkosc i prowadzi po punktach. Na czas lotu gracz przenika sciany i jezyk,
--- wiec nie moze sie zaklinowac, a po dotarciu na miejsce wszystko wraca do normy.
+-- Lot ma stala predkosc i prowadzi po punktach. W rurze gracz przenika sciany, wiec nie moze sie zaklinowac.
+-- Pod jezykiem wiatr czeka, az serwer podniesie jezyk, i wylatuje pod nim do ust.
 local jazda -- { postac, root, hum, punkty, i, doKiedy, kolizje }
 local uzbrojony = false -- kto dopiero wpadl przez otwor, tego skok nie zabiera od razu z powrotem
 local wracaZPluc = false -- zjezdzajacego pierwszy raz do pluc wiatr w rurze nie zawraca
@@ -540,6 +565,15 @@ local function lec(root, hum, punkty, i)
 	pchajDo = 0
 	hum.PlatformStand = true
 	dzwPowietrze(0.6, 1.3)
+	if table.find(punkty, Dane.POD_JEZYKIEM) then
+		jazda.doKiedy += Dane.JEZYK_MAKS_CZEKANIE
+		zdarzenie:FireServer("Jezyk")
+	end
+end
+
+local function jezykOtwarty()
+	local od = stanAll:GetAttribute("JezykOtwartyOd")
+	return od ~= nil and workspace:GetServerTimeNow() >= od
 end
 
 local function krokLotu(dt)
@@ -551,12 +585,14 @@ local function krokLotu(dt)
 	end
 	local d = j.punkty[j.i] - j.root.Position
 	while d.Magnitude < Dane.WIATR_PREDKOSC * dt + 0.5 do
+		if j.punkty[j.i] == Dane.POD_JEZYKIEM and not jezykOtwarty() then break end -- unosi sie pod jezykiem
 		j.i += 1
 		if j.i > #j.punkty then return koniecLotu() end
 		d = j.punkty[j.i] - j.root.Position
 	end
-	for c in j.kolizje do c.CanCollide = false end
-	j.root.AssemblyLinearVelocity = d.Unit * Dane.WIATR_PREDKOSC
+	local przenika = j.root.Position.Y < Dane.PRZENIKA_PONIZEJ
+	for c, bylo in j.kolizje do c.CanCollide = bylo and not przenika end
+	j.root.AssemblyLinearVelocity = if d.Magnitude > 0.01 then d.Unit * math.min(Dane.WIATR_PREDKOSC, d.Magnitude / dt) else Vector3.zero
 	j.root.AssemblyAngularVelocity = Vector3.zero
 end
 

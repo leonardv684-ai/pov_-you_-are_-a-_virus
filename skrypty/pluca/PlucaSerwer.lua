@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Dane = require(ReplicatedStorage:WaitForChild("PlucaDane"))
 local Nos = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
@@ -178,7 +179,8 @@ local POKOJ_GOTOWY = {
 
 local function zakaz(s, pokoj, k, gracz)
 	local g = gracze[gracz]
-	if k.zakazona or s.stan:GetAttribute("Faza") ~= "gra" or not zywy(gracz) or not g or g.nr ~= s.nr then return end
+	-- tylko z tego samego pokoju: przez sciane z innego sie nie da
+	if k.zakazona or s.stan:GetAttribute("Faza") ~= "gra" or not zywy(gracz) or not g or g.nr ~= s.nr or g.pokoj ~= pokoj then return end
 	k.zakazona = true
 	k.prompt.Enabled = false
 	pomaluj(k.czesc, true)
@@ -198,10 +200,6 @@ local function zakaz(s, pokoj, k, gracz)
 	end
 	ustawBlone(s, pokoj, false)
 	oglos(s.nr, POKOJ_GOTOWY[pokoj][1], POKOJ_GOTOWY[pokoj][2])
-	for inny, i in gracze do -- caly pokoj zakazony: pelne HP
-		local _, hum = zywy(inny)
-		if hum and i.nr == s.nr then hum.Health = hum.MaxHealth end
-	end
 end
 
 for nr, cfg in Dane.PLUCA do
@@ -517,11 +515,71 @@ local function kluj(nr, teraz)
 	end
 end
 
+----------------------------------------------------------------- jezyk otwiera droge wiatrowi z pluc
+
+local JezykRuch = require(ReplicatedStorage:WaitForChild("JezykRuch"))
+local jezyk = workspace:WaitForChild("język")
+local podnosJezyk = ServerStorage:WaitForChild("PodnoszenieJezyka") -- slucha JezykSerwer
+local wylatuja = {} -- [gracz] = do kiedy czekamy, az wyleci
+local podnieslismy = false -- opuszczamy tylko jezyk, ktory sami podnieslismy
+local pustoPodJezykiem = 0
+
+-- klient wie, od kiedy jezyk jest calkiem podniesiony
+local function ogloszJezyk()
+	local start = jezyk:GetAttribute("Start")
+	local otwarty = jezyk:GetAttribute("Cel") == 1
+	stanAll:SetAttribute("JezykOtwartyOd", if otwarty then (if typeof(start) == "number" then start + JezykRuch.CZAS else 0) else nil)
+	if not otwarty then podnieslismy = false end -- ktos go opuscil wykalaczka
+end
+jezyk:GetAttributeChangedSignal("Cel"):Connect(ogloszJezyk)
+jezyk:GetAttributeChangedSignal("Start"):Connect(ogloszJezyk)
+ogloszJezyk()
+
+local function wylot(gracz, root)
+	local p = root.Position
+	-- tylko z pluc albo z rury pod jezykiem
+	if not Dane.gdzie(p) and not (p.Y < 12 and p.Y > -125 and math.abs(p.X + 130) < 15) then return end
+	wylatuja[gracz] = os.clock() + 15
+	if jezyk:GetAttribute("Cel") ~= 1 then
+		podnieslismy = true
+		podnosJezyk:Fire(true)
+	end
+end
+
+-- gdy wszyscy wylecieli i nikt nie stoi pod jezykiem, opada z powrotem
+local function pilnujJezyka(teraz)
+	for gracz, doKiedy in wylatuja do
+		local root = zywy(gracz)
+		local wylecial = root and root.Position.Y > 12 and ((root.Position - Dane.POD_JEZYKIEM) * PLASKO).Magnitude > 12
+		if not root or wylecial or teraz > doKiedy then wylatuja[gracz] = nil end
+	end
+	if not podnieslismy or next(wylatuja) then
+		pustoPodJezykiem = teraz
+		return
+	end
+	for _, gracz in Players:GetPlayers() do
+		local root = zywy(gracz)
+		local p = root and root.Position
+		if p and p.X > -172 and p.X < -86 and math.abs(p.Z - 92.5) < 15 and p.Y > -60 and p.Y < 32 then
+			pustoPodJezykiem = teraz
+		end
+	end
+	if teraz - pustoPodJezykiem > 1.5 then
+		podnieslismy = false
+		podnosJezyk:Fire(false)
+	end
+end
+
 ----------------------------------------------------------------- skurcz w tunelu i fala sluzu
 
 -- Klient zglasza, ze trafil go zwieracz albo fala. Serwer sprawdza miejsce i sam liczy obrazenia.
 local ostatnieTrafienie = {}
 zdarzenie.OnServerEvent:Connect(function(gracz, co)
+	if co == "Jezyk" then
+		local root = zywy(gracz)
+		if root then wylot(gracz, root) end
+		return
+	end
 	if co ~= "Skurcz" and co ~= "Fala" then return end
 	local root, hum = zywy(gracz)
 	if not root or os.clock() - (ostatnieTrafienie[gracz] or 0) < 0.8 then return end
@@ -563,6 +621,22 @@ local function uciekl(gracz, nr)
 	gracz:SetAttribute("PlucoUcieka", nil)
 end
 
+-- pierwsze wejscie do pokoju 2-5 danego pluca daje troche HP, kazdy pokoj tylko raz
+local zaPokoj = {} -- [gracz] = { ["nr pokoj"] = true }
+local function nowyPokoj(gracz, nr, pokoj)
+	if pokoj < 2 then return end
+	local byl = zaPokoj[gracz] or {}
+	zaPokoj[gracz] = byl
+	local klucz = nr .. " " .. pokoj
+	if byl[klucz] then return end
+	byl[klucz] = true
+	local _, hum = zywy(gracz)
+	if not hum then return end
+	local ile = math.min(Dane.HP_ZA_POKOJ, hum.MaxHealth - hum.Health)
+	hum.Health += ile
+	zdarzenie:FireClient(gracz, "Leczenie", math.floor(ile + 0.5))
+end
+
 local function sprawdzGraczy(teraz)
 	for _, gracz in Players:GetPlayers() do
 		local root = zywy(gracz)
@@ -570,6 +644,7 @@ local function sprawdzGraczy(teraz)
 		if root and not gracz:GetAttribute("PlucoWraca") and not gracz:GetAttribute("PlucoUcieka") then
 			local nr, pokoj = Dane.gdzie(root.Position)
 			gracze[gracz] = if nr then { nr = nr, pokoj = pokoj } else nil
+			if nr then nowyPokoj(gracz, nr, pokoj) end
 			if nr and stany[nr].stan:GetAttribute("Faza") == "wyjscie"
 				and (root.Position - Dane.lustro(nr, Dane.WYJSCIE)).Magnitude < Dane.WYJSCIE_R + 0.5 then
 				task.spawn(uciekl, gracz, nr)
@@ -616,6 +691,8 @@ Players.PlayerRemoving:Connect(function(gracz)
 	gracze[gracz] = nil
 	ostatnieTrafienie[gracz] = nil
 	ostatnieKlucie[gracz] = nil
+	wylatuja[gracz] = nil
+	zaPokoj[gracz] = nil
 end)
 
 local zapas, sprawdzOd = 0, 0
@@ -624,6 +701,7 @@ RunService.Heartbeat:Connect(function(dt)
 	if teraz >= sprawdzOd then
 		sprawdzOd = teraz + 0.15
 		sprawdzGraczy(teraz)
+		pilnujJezyka(teraz)
 		for nr, s in stany do
 			wypuszczajBakterie(s, teraz)
 			kluj(nr, teraz)
