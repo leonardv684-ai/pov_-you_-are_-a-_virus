@@ -12,7 +12,7 @@ Słoiczek z kolorową wodą, bąbelkami i ikonką mocy w środku. Woda ma kolor 
 | Health Potion I | czerwone serce | od razu leczy 10% pełnego HP (80 → 90), nigdy ponad pełne; przy pełnym HP nie da się jej wypić, potka zostaje, a w rogu widać „HP is full” |
 
 ## Poziomy
-Każdy poziom ma trzy potki: Speed, Jump i Health. Słoik na ziemi ma od 1,5 studa wysokości (poziom I) do 3,3 (poziom V, z aureolą), w ręce wszystkie są tej samej wielkości (`SKALA` w `PotkiSerwer`). Szybkość i skok działają 10 s, a Health leczy od razu (nigdy ponad pełne HP).
+Każdy poziom ma trzy potki: Speed, Jump i Health. Słoik na ziemi ma od 2,7 studa wysokości (poziom I) do 6 (poziom V, z aureolą), w ręce wszystkie są tej samej wielkości (`SKALA` w `PotkiSerwer`). Szybkość i skok działają 10 s, a Health leczy od razu (nigdy ponad pełne HP).
 
 | Poziom | Moc | Wygląd | Wraca po | Gdzie stoi (usta) |
 | --- | --- | --- | --- | --- |

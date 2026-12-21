@@ -11,10 +11,10 @@ local PRZECHYL_OD, PRZECHYL_DO = 0.75, 1.05
 local KONIEC = 2.0
 
 -- polozenia wzgledem HumanoidRootPart; sloik jest z boku, zeby gracz widzial go zza plecow
-local OTWARCIE = CFrame.new(2.15, 0.7, -1)
+local OTWARCIE = CFrame.new(2.35, 0.7, -1)
 local KIERUNEK = Vector3.new(0.65, 0.65, -0.4).Unit
 local BOK = (-KIERUNEK):Cross(Vector3.zAxis).Unit
-local PICIE = CFrame.fromMatrix(KIERUNEK * 2.15, BOK, -KIERUNEK) -- otworem do wirusa
+local PICIE = CFrame.fromMatrix(KIERUNEK * 2.6, BOK, -KIERUNEK) -- otworem do wirusa
 local ILE_KROPLI = 9
 
 local stany = {} -- [tool] = wyglad sprzed picia i krople
