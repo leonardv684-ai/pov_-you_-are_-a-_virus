@@ -27,10 +27,43 @@ trafienie.OnServerEvent:Connect(function(p, rodzaj)
 	hum:TakeDamage(ile)
 end)
 
+-- DROGA DO NOSA: tylko przez cale naczynie. Gracz zalicza po kolei punkty w srodku rury.
+-- Kto dojdzie do nosa pieszo bez kompletu, wraca na poczatek. Teleport (panel admina, mapa) przechodzi.
+local PUNKTY = { 250, 480, 650, 850 }
+local droga = {} -- [player] = { postac, ile, poz }
+Players.PlayerRemoving:Connect(function(p) droga[p] = nil end)
+local function pilnujDrogi(p)
+	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local d = droga[p]
+	if not d or d.postac ~= p.Character then
+		d = { postac = p.Character, ile = 0, poz = root.Position }
+		droga[p] = d
+	end
+	local poz = root.Position
+	local skok = (poz - d.poz).Magnitude > 40
+	d.poz = poz
+	if d.ile >= #PUNKTY then return end
+	local wNosie = poz.Z > 180 and poz.Z < 330 and poz.Y > 28 and poz.X > -245 and poz.X < -90
+	if skok and wNosie then
+		d.ile = #PUNKTY
+	elseif wNosie then
+		local start = D.Pozycja(86) + Vector3.new(0, 3, 0)
+		p.Character:PivotTo(CFrame.lookAlong(start, D.Rama(86).LookVector * Vector3.new(1, 0, 1)))
+		root.AssemblyLinearVelocity = Vector3.zero
+		d.poz = start
+	else
+		local s, odl = D.Najblizszy(poz)
+		local cel = PUNKTY[d.ile + 1]
+		if odl < D.Promien(s) and s >= cel and s < cel + 80 then d.ile += 1 end
+	end
+end
+
 while true do
 	task.wait(0.1)
 	local srodek = D.BialaKrwinka(workspace:GetServerTimeNow()).Position
 	for _, p in Players:GetPlayers() do
+		pilnujDrogi(p)
 		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
 		local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 		if root and hum and hum.Health > 0 and (root.Position - srodek).Magnitude < D.BIALA.promien + 1.8 then

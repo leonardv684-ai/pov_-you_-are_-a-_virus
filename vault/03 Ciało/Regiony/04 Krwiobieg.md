@@ -26,6 +26,7 @@ Gracz idzie **pod prąd**, więc mija części w kolejności odwrotnej do krwi:
 - W naczyniu klient zmienia światło na ciepłe (bez niebieskiej mgły nieba) i lekko pulsuje z sercem. Po wyjściu wraca poprzednie.
 - Podłoga (`Krwiobieg.Podloga`) jest płaska: szerokie, poziome stopnie po ok. 0,4 studa w kolorze naczynia. Gracz nigdy nie stoi na pochyłym. Duża przyczepność.
 - Skrót po dachu rury jest zamknięty: `Krwiobieg.Zapory` to niewidzialne ściany przy wejściu (z = 107) i wyjściu (z = 172), z otworem tylko na naczynie. Przy zmianie trasy trzeba je przesunąć.
+- Serwer pilnuje drogi (`KrwiobiegSerwer`): gracz musi zaliczyć po kolei 4 punkty w rurze (s = 250, 480, 650, 850). Kto dojdzie do nosa pieszo bez nich, wraca na początek rury. Po śmierci liczy się od nowa. Teleport z panelu admina lub mapy przechodzi.
 - W kulkach i płycie `Floor` z ust wycięty tunel na rurę. Oryginały: `ServerStorage."Stary krwiobieg (kopia)"`.
 
 ## Gdzie co jest
