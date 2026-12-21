@@ -10,7 +10,8 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `Hammerspawner` | ServerScriptService | losuje miejsce młotka ([[Narzędzia]]) |
 | `SwordService` | ServerScriptService | miecz: zamach, trafienia, obrażenia |
 | `VirusController` | ServerScriptService | ruch i atak wirusów z tagiem `Virus` ([[Wrogowie]]) |
-| `WykalaczkaSerwer` | ServerScriptService | wykałaczka po śmierci wirusa lvl 2 ([[Narzędzia]]) |
+| `WykalaczkaSerwer` | ServerScriptService | wykałaczka po bossie w nosie i po wirusie lvl 2 ([[Narzędzia]]) |
+| `NosWalkaSerwer`, `NosWalkaKlient`, `NosWalkaDane`, `ZbrojaSerwer` | serwer, klient, moduł, serwer | fazy, boss, plucie i zbroja ([[Walka w nosie]]) |
 | `JezykSerwer`, `JezykKlient`, `JezykRuch` | serwer, klient, moduł | ruch języka ([[Język]]) |
 | `KrwiobiegSerwer`, `KrwiobiegKlient`, `KrwiobiegDane` | serwer, klient, moduł | naczynie, krwinki, zastawki, tratwy, białe krwinki ([[04 Krwiobieg]], [[Krwinki]]) |
 | `leaderstats`, `zapisywanie`, `TeethData` | serwer | licznik i zapis zębów ([[Zęby i sklep]]) |

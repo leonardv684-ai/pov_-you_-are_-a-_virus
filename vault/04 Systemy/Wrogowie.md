@@ -16,5 +16,8 @@ tags: [system]
 
 **Nowy wirus:** model z `Humanoid`, ustawionym `PrimaryPart`, tagiem `Virus` i tymi atrybutami. `VirusController` sam go przejmie.
 
+## Wirusy z nosa
+Cztery rodzaje i boss, osobny system: [[Walka w nosie]].
+
 ## Wrogowie z poziomu AI
 Białe krwinki i boss THE DEVOURER: [[Poziom 04 Krwiobieg]].

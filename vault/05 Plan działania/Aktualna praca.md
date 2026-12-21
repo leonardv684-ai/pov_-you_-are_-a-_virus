@@ -10,7 +10,8 @@ tags: [plan, aktualne]
 - [x] Wirus lvl 2 w nosie
 - [x] Nos zbudowany od nowa według obrazka anatomicznego: [[02 Nos]] (czeka na test)
 - [x] Nos powiększony o 30%, równe przejścia pod przyszły level (czeka na test)
-- [x] 14 wejść do pustych komór w nosie (czeka na test)
+- [x] 14 wejść do komór w nosie (czeka na test)
+- [x] Level w nosie: 5 faz, plucie na przycisk ATTACK, boss, zbroja i wykałaczka: [[Walka w nosie]] (czeka na test)
 - [x] Przejście do gardła zaczęte (10 elementów)
 - [x] Naprawione błędy w skryptach: [[Błędy do naprawy]]
 - [x] Wnętrze płuc przerobione na wzór modelu anatomicznego: [[03 Płuca]] (czeka na test)

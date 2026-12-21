@@ -7,7 +7,7 @@ tags: [system]
 | --- | --- | --- |
 | **Młotek** (`Hammer`) | losowo, 1 z 11 punktów | rozbija `deska`: 3 uderzenia, lecą drzazgi i trociny |
 | **Miecz** (`Sword`) | `SwordToCollect` | 25 obrażeń, przerwa 0,6 s |
-| **Wykałaczka** (`Toothpick`) | wypada z zielonego wirusa lvl 2 | podnosi i zamyka [[Język\|język]] |
+| **Wykałaczka** (`Toothpick`) | wypada z bossa w [[Walka w nosie\|nosie]] i z zielonego wirusa lvl 2 | podnosi i zamyka [[Język\|język]] |
 
 ## Wykałaczka
 - Zastąpiła igłę (21.12.2026). Skrypt: `WykalaczkaSerwer`, kopia w `skrypty/wykalaczka/`.

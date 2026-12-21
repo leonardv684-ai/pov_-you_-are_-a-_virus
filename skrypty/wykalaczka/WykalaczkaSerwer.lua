@@ -5,6 +5,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
 
 local NAZWA = "Toothpick"
@@ -70,9 +71,8 @@ local function miejsceUpadku(wirus, start)
 	return zapas, zapas
 end
 
-local function upusc(wirus, start)
-	local od, cel = miejsceUpadku(wirus, start)
-
+-- od: skad spada, cel: gdzie zostaje
+local function postaw(od, cel)
 	local czesc = wzor.Handle:Clone()
 	czesc.Name = "ToothpickToCollect"
 	czesc.Weld:Destroy()
@@ -116,6 +116,17 @@ local function upusc(wirus, start)
 		{ CFrame = CFrame.new(cel + Vector3.new(0, 0.6, 0)) * PRZECHYL }
 	):Play()
 end
+
+local function upusc(wirus, start)
+	postaw(miejsceUpadku(wirus, start))
+end
+
+-- Boss w nosie (NosWalkaSerwer) podaje punkt na podlodze.
+ServerStorage:WaitForChild("UpuscNagrode").Event:Connect(function(nazwa, punkt)
+	if nazwa == NAZWA then
+		postaw(punkt + Vector3.new(0, 14, 0), punkt + Vector3.new(0, NAD_PODLOGA, 0))
+	end
+end)
 
 local podlaczone = {}
 

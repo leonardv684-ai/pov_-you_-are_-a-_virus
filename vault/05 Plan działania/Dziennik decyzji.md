@@ -16,6 +16,9 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - Nos ma być zrobiony od nowa tak, jak na obrazku anatomicznym, i to od środka: [[02 Nos]].
 - Nos ma być trochę większy i mieć równe przejścia, bo potem powstanie z niego level: [[02 Nos]].
 - W nosie ma być wiele wejść do różnych miejsc, przy częściach z obrazka: [[02 Nos]].
+- Level w nosie: z „iglo” wychodzą coraz mocniejsze wiruski (fazy 1–4), w fazie 5 ogromny boss. Czasem pojawia się jedna z naszych potek. Całość musi dać się przejść: [[Walka w nosie]].
+- W tej walce gracz nie bije mieczem, tylko pluje zieloną kulką na przycisk ATTACK.
+- Po bossie wypada lekka zbroja, którą się zakłada, i wykałaczka do języka.
 - Model wirusa ma być taki, żeby gracz się nie ślizgał: [[Postać wirusa]].
 - Podłoga w naczyniu ma być gładka, bez schodków, a gracz ma się na niej nie ślizgać.
 - Martwe krwinki i nitki w skrzepie mają być widoczne, nie przykryte podłogą: [[04 Krwiobieg]].

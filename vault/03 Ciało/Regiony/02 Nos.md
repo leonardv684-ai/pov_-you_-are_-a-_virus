@@ -42,7 +42,7 @@ Komora ma ok. 190 studów wysokości (powiększona o 30% 21.12.2026): szeroka na
 
 - Kształt (profile i obrysy w pikselach obrazka) jest w `ServerStorage.NosKsztalt`. Służy tylko do budowania.
 - Stary nos: `ServerStorage."Stary nos (kopia)"` (45 części, atrybut `StaryRodzic` mówi, skąd są). Można usunąć, gdy nowy się przyjmie.
-- Wirus lvl 2 stoi w tym samym miejscu, tylko 6,6 studa niżej, bo podłoga się obniżyła.
+- Zielony wirus lvl 2 stoi teraz daleko poza nosem. Walkę w nosie robią nowe wirusy: [[Walka w nosie]].
 - Sprawdzone promieniami w Studio: nos szczelny, wylot rury wolny, podłoga wszędzie.
 
 ### Przejścia pod level
@@ -65,14 +65,14 @@ Użytkownik chce wielu wejść, żeby zrobić z nosa level. Jest ich 14, każde 
 | Meta (Y = 112) | 12 chrząstka górna północ, 13 grzbiet północ, 14 grzbiet południe |
 
 - Wszystko leży w `Workspace.Nos.wejscia`, po jednym modelu na wejście. Atrybuty `Srodek` (środek podłogi komory) i `Wejscie` (punkt przed otworem) przydadzą się w skryptach levelu.
-- Komory są na razie puste. Co w nich będzie, decyduje zespół.
+- Z komór wychodzą wrogowie: [[Walka w nosie]].
 - Nos sprzed wycięcia otworów: `ServerStorage."Nos przed wejsciami (kopia)"`.
 - **Uwaga:** ponowne uruchomienie `NosPrzejscia` buduje tylko drogi, wejść nie rusza.
 
 ### Do sprawdzenia w grze
 - [ ] Wyjście z rury na podest i obie drogi: na górę i na dół
 - [ ] Czy da się wyjść z nozdrzy
-- [ ] Walka z wirusem lvl 2 nad nozdrzem
+- [ ] [[Walka w nosie]]
 - [ ] Światło po wyjściu z naczynia
 - [ ] Wejście do każdej z 14 komór i powrót
 - [ ] Płynność na telefonie (ok. 246 tys. trójkątów razem z komorami)
