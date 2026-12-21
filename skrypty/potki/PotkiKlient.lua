@@ -16,7 +16,6 @@ local ZASIEG = 150 -- dalej nie animujemy
 local KOLORY = {
 	Speed = Color3.fromRGB(255, 205, 40),
 	Jump = Color3.fromRGB(30, 170, 255),
-	Health = Color3.fromRGB(255, 45, 60),
 }
 
 local gui = Instance.new("ScreenGui")

@@ -9,7 +9,7 @@ Słoiczek z ikonką mocy w środku. Ikonka kręci się i powoli unosi góra-dó�
 | --- | --- | --- |
 | Speed Potion I | żółta błyskawica | +10% szybkości na 10 s |
 | Jump Potion I | niebieska strzałka | +10% wysokości skoku na 10 s |
-| Health Potion I | czerwone serce | +10% maksymalnego HP na 10 s (100 → 110) |
+| Health Potion I | czerwone serce | od razu leczy 10% pełnego HP (80 → 90), nigdy ponad pełne; przy pełnym HP nic nie daje |
 
 ![[potki.jpg]]
 
@@ -19,7 +19,7 @@ Słoiczek z ikonką mocy w środku. Ikonka kręci się i powoli unosi góra-dó�
 - Picie trwa 2,1 s: korek luzuje się i wyskakuje, słoik przechyla się do wirusa, a krople i ikonka są wsysane. Są dźwięki otwierania i siorbania (oficjalne Roblox).
 - Moc rusza dopiero po wypiciu. Schowanie potki w trakcie picia przerywa picie i potka zostaje. Po śmierci potki z ekwipunku przepadają.
 - Podniesiona potka znika z ziemi dla wszystkich i wraca po 15 s.
-- Ta sama potka wypita drugi raz odnawia czas, moc się nie sumuje. Różne potki działają razem.
+- Potka szybkości albo skoku wypita drugi raz odnawia czas, moc się nie sumuje. Różne potki działają razem.
 - W prawym dolnym rogu widać, ile sekund zostało (na telefonie nad przyciskiem skoku).
 - Skrypty: `PotkiSerwer` (podnoszenie, picie, moc), `PotkiKlient` (kręcenie ikonki i licznik), `PotkiAnimacja` (animacja picia). Kod: `skrypty/potki/`.
 - Strefa `low 67 puca` w płucach uwzględnia potkę skoku.

@@ -37,21 +37,21 @@ function MOCE.Jump(hum, mnoznik)
 	end
 end
 
-function MOCE.Health(hum, mnoznik)
-	local baza = hum.MaxHealth
-	hum.MaxHealth = baza * mnoznik
-	local nasze = hum.MaxHealth
-	hum.Health += baza * (mnoznik - 1)
-	return function()
-		if hum.MaxHealth ~= nasze then return end
-		hum.Health = math.min(hum.Health, baza)
-		hum.MaxHealth = baza
-	end
+-- moce jednorazowe: dzialaja od razu, bez czasu i bez cofania
+local NATYCHMIAST = {}
+
+-- leczy procent pelnego HP (80 -> 90), nigdy ponad pelne
+function NATYCHMIAST.Health(hum, procent)
+	hum.Health = math.min(hum.MaxHealth, hum.Health + hum.MaxHealth * procent / 100)
 end
 
 local aktywne = setmetatable({}, { __mode = "k" }) -- [humanoid][moc] = { cofnij, numer }
 
 local function wypij(postac, hum, moc, procent, czas)
+	if NATYCHMIAST[moc] then
+		NATYCHMIAST[moc](hum, procent)
+		return
+	end
 	aktywne[hum] = aktywne[hum] or {}
 	local stan = aktywne[hum][moc]
 	if not stan then
@@ -161,7 +161,7 @@ local function podlacz(potka)
 	if podlaczone[potka] or not potka:IsDescendantOf(workspace) then return end
 	local prompt = potka:FindFirstChildWhichIsA("ProximityPrompt", true)
 	local moc = potka:GetAttribute("Moc")
-	if not (prompt and MOCE[moc]) then
+	if not (prompt and (MOCE[moc] or NATYCHMIAST[moc])) then
 		warn("Potka bez promptu albo z nieznana moca: " .. potka:GetFullName())
 		return
 	end

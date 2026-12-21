@@ -7,9 +7,10 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
 - Z zielonego wirusa w nosie wypada wykałaczka. Podnosi się nią język, żeby dostać się do płuc, i można go też zamknąć: [[Narzędzia]], [[Język]].
-- Potki to słoiczki z kręcącą się ikonką mocy w środku. Poziom 1 daje +10% na 10 sekund: [[Potki]].
+- Potki to słoiczki z kręcącą się ikonką mocy w środku. Poziom 1 daje +10%, a szybkość i skok działają 10 sekund: [[Potki]].
 - Potkę podnosi się do ekwipunku, wyjmuje klawiszem 1 i pije lewym przyciskiem myszy. Licznik mocy jest w rogu ekranu: [[Potki]].
 - Picie potki ma animację: najpierw otwiera się korek, potem gracz ją wysiorbuje: [[Potki]].
+- Potka HP leczy od razu 10% pełnego HP (80 → 90), a przy pełnym HP nic nie robi: [[Potki]].
 - Płuca mają mieć w środku sensowne, równe pomieszczenia w stylu zdjęcia: [[03 Płuca]].
 - Nos ma być zrobiony od nowa tak, jak na obrazku anatomicznym, i to od środka: [[02 Nos]].
 - Nos ma być trochę większy i mieć równe przejścia, bo potem powstanie z niego level: [[02 Nos]].
