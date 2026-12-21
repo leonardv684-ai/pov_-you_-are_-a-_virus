@@ -5,9 +5,7 @@ tags: [plan, aktualne]
 
 **Budujemy z dwóch elementów: [[Ściana w nosie]] i [[Kulki]], z [[Tekstura ciała|teksturą ciała]].**
 
-## Stan na 20.12.2026
-- [x] Komora nosa otoczona ścianami (38 płatów)
-- [x] Podłoga w nosie
+## Stan na 21.12.2026
 - [x] Usta wypełnione kulkami (267 sztuk)
 - [x] Wirus lvl 2 w nosie
 - [x] Przejście do gardła zaczęte (10 elementów)
@@ -18,8 +16,6 @@ tags: [plan, aktualne]
 - [x] Gładka podłoga w naczyniu, ściana z teksturą ciała wokół rury, naprawiony pierwszy skok (cała trasa czeka na test)
 
 ## Propozycja najbliższych kroków
-- [ ] Zakryć szczeliny między ścianami w nosie
-- [ ] Dodać w nosie więcej kulek, żeby łączył się wyglądem z ustami
 - [ ] Przejść całą trasę usta → nos → gardło i spisać, gdzie gracz się blokuje
 - [ ] Zapisać gotowe elementy jako wzorce w jednym folderze
 

@@ -14,7 +14,7 @@ Model gracza: `StarterPlayer.StarterCharacter`. Wygląda jak wcześniej, ale od 
 ## Dlaczego gracz się ślizgał
 1. Skrypt oddychania co klatkę zmieniał rozmiar tułowia, który dotykał podłogi. To spychało postać po zboczu, nawet gdy gracz stał.
 2. Strefa `low 67 puca` sięgała do początku naczynia. Teraz kończy się na wysokości -25 (płuca kończą się na -60).
-3. Ściany w nosie są z materiału Ice. Wygląd został, ale mają dużą przyczepność.
+3. Ściany w starym nosie były z materiału Ice. Nowy nos jest z SmoothPlastic o dużej przyczepności.
 4. Dno naczynia niosło gracza z prądem. Zobacz [[04 Krwiobieg]].
 
 **Hamulec:** `StarterCharacterScripts.BezSlizgania` trzyma wirusa w miejscu, gdy gracz nic nie wciska, w całym ciele. Liczy odległość od podłogi, a nie stan postaci, bo Humanoid przy ziemi potrafi co chwilę zgłaszać „spada”. Nie działa w skoku, na ruchomej podłodze (tratwy, osocze) i 0,5 s po odrzucie. Kod: `skrypty/wirus/BezSlizgania.lua`.

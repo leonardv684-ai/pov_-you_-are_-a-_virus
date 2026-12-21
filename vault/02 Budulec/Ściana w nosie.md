@@ -10,24 +10,25 @@ Podstawowy element ścian. Wygięty pionowy płat; postawione obok siebie dają 
 | Cecha | Wartość |
 | --- | --- |
 | Nazwa w Studio | `Sciana w nosie` |
-| Miejsce | `Workspace.Sciany` |
+| Miejsce | `Workspace.Nos.sciany`, stare płaty w `ServerStorage."Stary nos (kopia)"` |
 | Typ | UnionOperation |
-| Liczba | 38 |
-| Typowy rozmiar | 11,77 × 6,53 × 44,01 (Z bywa od 18,5 do 65,9) |
-| Materiał | Ice, kolor RGB 163, 162, 165; przyczepność podniesiona ręcznie (2), bo sam Ice jest śliski |
-| Tekstura | [[Tekstura ciała]] na 6 stronach |
+| Liczba | 218 |
+| Rozmiar wzorca | 11,77 × 6,53 × 44,01; w nowym nosie płaty są spłaszczone do 3,2 i zwężają się ku górze |
+| Materiał | SmoothPlastic, przyczepność 2 |
+| Tekstura | [[Tekstura ciała]] jako materiał `Sciana naczynia` |
 | Fizyka | zakotwiczona, koliduje |
 
 ## Jak stawiamy łuk
 - Kolejne płaty w łuku są obrócone względem siebie o **11°**.
 - Wysokość ściany zmieniamy **długością Z**, a przekroju nie ruszamy.
-- Cała komora nosa zajmuje mniej więcej X od -214 do -98, Z od 192 do 326.
+- Nowa komora nosa: X od -238 do -113, Y od 31 do 178, Z od 247 do 333.
+- W nowym nosie płaty stoją wypukłą stroną do środka, bo ostre krawędzie wystawały jak kolce.
 
 ## Rodzina elementów
 - `Zjezdzalnia zyly`: ten sam przekrój jako rynna (18 szt. w `Sciany`) i jako połówki rury naczynia w `Workspace.Krwiobieg`, zobacz [[04 Krwiobieg]].
 - `przejscie do gardla` (10 szt.)
-- `Podloga w nosie` (1 szt.)
+- `Podloga w nosie` (1 szt., w `Workspace.Nos.podloga`)
 - `InnerBody` (77 szt.): proste płyty z tą samą teksturą, ściany w ustach.
 
 ## Na co uważać
-- Między płatami widać wąskie szczeliny. Trzeba je zakryć zakładką albo [[Kulki|kulką]].
+- Między płatami bywają szczeliny. W nosie zamyka je `skorupa` za ścianą.
