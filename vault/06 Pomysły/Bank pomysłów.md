@@ -24,6 +24,7 @@ tags: [pomysły]
 - **Każdy region uczy jednej rzeczy:** usta narzędzi, nos walki, płuca skakania, krwiobieg ruchu z prądem.
 - **Odporność:** im dłużej siedzisz w regionie, tym więcej białych krwinek.
 - **Klasy wirusów:** szybki, wytrzymały, skaczący, leczący drużynę.
+- **Potki poziomu 2 i 3:** ta sama ikonka, większy procent i dłuższy czas. [[Potki]]
 - **Mutacje:** małe ulepszenie po każdym ukończonym organie.
 
 Nowy pomysł najpierw tutaj, a po decyzji do [[Plan działania]] i [[Dziennik decyzji]].
