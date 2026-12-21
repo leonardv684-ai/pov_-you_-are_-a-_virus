@@ -17,6 +17,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - W nosie ma być wiele wejść do różnych miejsc, przy częściach z obrazka: [[02 Nos]].
 - Model wirusa ma być taki, żeby gracz się nie ślizgał: [[Postać wirusa]].
 - Podłoga w naczyniu ma być gładka, bez schodków, a gracz ma się na niej nie ślizgać.
+- Martwe krwinki i nitki w skrzepie mają być widoczne, nie przykryte podłogą: [[04 Krwiobieg]].
 - Do nosa można dojść tylko przez całą rurę: [[04 Krwiobieg]]. Pilnuje tego prawdziwa ściana z teksturą ciała, a nie cofanie gracza.
 
 ## 20.12.2026
