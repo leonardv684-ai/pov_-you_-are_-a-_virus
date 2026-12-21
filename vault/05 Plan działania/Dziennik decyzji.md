@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Z zielonego wirusa w nosie wypada wykałaczka. Podnosi się nią język, żeby dostać się do płuc, i można go też zamknąć: [[Narzędzia]], [[Język]].
 - Potki to słoiczki z kręcącą się ikonką mocy w środku. Poziom 1 daje +10% na 10 sekund: [[Potki]].
 - Potkę podnosi się do ekwipunku, wyjmuje klawiszem 1 i pije lewym przyciskiem myszy. Licznik mocy jest w rogu ekranu: [[Potki]].
 - Płuca mają mieć w środku sensowne, równe pomieszczenia w stylu zdjęcia: [[03 Płuca]].

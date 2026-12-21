@@ -4,7 +4,7 @@ tags: [system]
 # Wrogowie
 
 ## Wirus lvl 2 (w [[02 Nos|nosie]])
-100 HP. Goni najbliższego gracza, potem odpoczywa, i tak na zmianę. Po śmierci zostawia igłę.
+100 HP. Goni najbliższego gracza, potem odpoczywa, i tak na zmianę. Po śmierci zostawia wykałaczkę ([[Narzędzia]]).
 
 | Atrybut modelu | Wartość |
 | --- | --- |
