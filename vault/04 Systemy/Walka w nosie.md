@@ -26,6 +26,7 @@ Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wyl
 - Przez wirusy nie da się przejść: odpychają gracza.
 
 ## Nagroda
+- **Potki:** po wygranej wszystkie potki z ekwipunku znikają, a każdy walczący dostaje 2 losowe, różne z trzech potek poziomu 1. Kto akurat nie żyje, dostaje je po odrodzeniu.
 - **Toothpick:** podnosi i zamyka język, droga do płuc: [[Narzędzia]], [[Język]].
 - Zostaje na miejscu, każdy gracz bierze swoją. Po wygranej walka nie zaczyna się drugi raz na tym samym serwerze.
 
@@ -41,6 +42,7 @@ Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wyl
 - [ ] Wygląd plucia: strumień zielonej wody, plusk przy trafieniu, plucie w biegu
 - [ ] Powrót na podest po śmierci
 - [ ] Wykałaczka przy języku
+- [ ] Wymiana potek po wygranej
 
 ## Do potwierdzenia (wybrał Claude)
 Wygląd i liczby wrogów, napisy faz, brak powtórki walki.

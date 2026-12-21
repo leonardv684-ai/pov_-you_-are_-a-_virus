@@ -36,6 +36,8 @@ Dane.NA_GRACZA = 0.5 -- kazdy nastepny gracz: +50% wirusow
 Dane.POTKA_CO = 15 -- co tyle sekund pojawia sie nastepna
 Dane.POTKA_NARAZ = 2 -- tyle najwyzej lezy na raz
 Dane.POTKI = { "PotkaHealth1", "PotkaHealth1", "PotkaSpeed1", "PotkaJump1" } -- leczenie wypada 2x czesciej
+Dane.POTKI_PO_WALCE = 2 -- tyle roznych potek dostaje kazdy po wygranej, a stare znikaja
+Dane.POTKI_NAGRODA = { "PotkaHealth1", "PotkaSpeed1", "PotkaJump1" }
 Dane.POTKA_MIEJSCA = {
 	Vector3.new(-140, 24.43, 272),
 	Vector3.new(-133, 24.43, 282),

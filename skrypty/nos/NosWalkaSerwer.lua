@@ -12,6 +12,7 @@ local Dane = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
 local stan = ReplicatedStorage:WaitForChild("NosWalkaStan") -- atrybuty dla ekranu gracza
 local plucie = ReplicatedStorage:WaitForChild("NosPlucie")
 local nagroda = ServerStorage:WaitForChild("UpuscNagrode")
+local wymienPotki = ServerStorage:WaitForChild("WymienPotki") -- slucha PotkiSerwer
 local nos = workspace:WaitForChild("Nos")
 local komory = Dane.komory(nos:WaitForChild("wejscia"))
 
@@ -373,3 +374,11 @@ walka = false
 stan:SetAttribute("Walka", false)
 oglos("NOSE CLEARED!", "Pick up the toothpick")
 nagroda:Fire("Toothpick", Dane.NAGRODA_WYKALACZKA)
+
+-- kazdy, kto walczyl, oddaje stare potki i dostaje losowe nowe
+for gracz in wNosie do
+	local nazwy, nowe = table.clone(Dane.POTKI_NAGRODA), {}
+	los:Shuffle(nazwy)
+	for i = 1, Dane.POTKI_PO_WALCE do table.insert(nowe, wzoryPotek[nazwy[i]]) end
+	wymienPotki:Fire(gracz, nowe)
+end

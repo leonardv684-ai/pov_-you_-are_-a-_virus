@@ -11,7 +11,7 @@ tags: [plan, aktualne]
 - [x] Nos zbudowany od nowa według obrazka anatomicznego: [[02 Nos]] (czeka na test)
 - [x] Nos powiększony o 30%, równe przejścia pod przyszły level (czeka na test)
 - [x] 14 wejść do komór w nosie (czeka na test)
-- [x] Level w nosie: 5 faz i wykałaczka na koniec, plucie na przycisk ATTACK w całej grze: [[Walka w nosie]] (po teście: faza 5 ułatwiona, czeka na ponowny test)
+- [x] Level w nosie: 5 faz, na koniec wykałaczka i 2 losowe potki, plucie na przycisk ATTACK w całej grze: [[Walka w nosie]] (po teście: faza 5 ułatwiona, czeka na ponowny test)
 - [x] Plucie wygląda jak strumień zielonej wody zamiast kulki: [[Walka w nosie]] (czeka na test)
 - [x] Przejście do gardła zaczęte (10 elementów)
 - [x] Naprawione błędy w skryptach: [[Błędy do naprawy]]

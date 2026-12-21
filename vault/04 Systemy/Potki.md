@@ -27,6 +27,7 @@ Na zdjęciu poziom 1:
 - Stoją w ustach obok spawnu: `Workspace.Potki`. Podnosi się je promptem „Pick up” i trafiają do ekwipunku.
 - Klawisz 1 (albo 2, 3, zależnie od miejsca w ekwipunku) wyjmuje potkę, lewy przycisk myszy ją wypija. Na telefonie: dotknięcie.
 - Picie trwa 2,1 s: korek luzuje się i wyskakuje, słoik przechyla się do wirusa, woda ubywa, a krople i ikonka są wsysane. Są dźwięki otwierania i siorbania (oficjalne Roblox).
+- Po wygranej [[Walka w nosie|walce w nosie]] stare potki znikają z ekwipunku i gracz dostaje 2 losowe (zdarzenie `ServerStorage.WymienPotki`).
 - Moc rusza dopiero po wypiciu. Schowanie potki w trakcie picia przerywa picie i potka zostaje. Po śmierci potki z ekwipunku przepadają.
 - Podniesiona potka znika z ziemi dla wszystkich i wraca po 15 s (poziom 2 po 30 s).
 - Taka sama potka szybkości albo skoku wypita drugi raz odnawia czas, moc się nie sumuje. Różne moce działają razem.

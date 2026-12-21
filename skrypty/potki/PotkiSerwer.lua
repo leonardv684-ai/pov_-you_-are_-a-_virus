@@ -5,6 +5,7 @@
 -- Ta sama moc nie sumuje sie: druga taka sama potka tylko odnawia czas, mocniejsza zastepuje slabsza,
 -- a slabszej nie da sie wypic, dopoki dziala mocniejsza.
 local CollectionService = game:GetService("CollectionService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local SKALA = 0.55 -- potka w rece jest mniejsza niz ta na ziemi
 -- polozenie wzgledem gracza (wirus nie ma dloni, wiec potka trzyma sie HumanoidRootPart jak miecz)
@@ -204,6 +205,23 @@ local function podlacz(potka)
 		wolna = true
 	end)
 end
+
+-- Zabiera graczowi wszystkie potki z ekwipunku i z reki, a potem daje nowe (nagroda po walce w nosie).
+-- Kto akurat nie zyje, dostaje je po odrodzeniu.
+ServerStorage:WaitForChild("WymienPotki").Event:Connect(function(gracz, nowe)
+	local postac = gracz.Character
+	local hum = postac and postac:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 then postac = gracz.CharacterAdded:Wait() end
+	local root = postac:WaitForChild("HumanoidRootPart", 10)
+	local plecak = gracz:WaitForChild("Backpack", 10)
+	if not (root and plecak) then return end
+	for _, miejsce in { plecak, postac } do
+		for _, rzecz in miejsce:GetChildren() do
+			if CollectionService:HasTag(rzecz, "PotkaWRece") then rzecz:Destroy() end
+		end
+	end
+	for _, potka in nowe do zrobPrzedmiot(potka, postac, root).Parent = plecak end
+end)
 
 CollectionService:GetInstanceAddedSignal("Potka"):Connect(podlacz)
 for _, potka in CollectionService:GetTagged("Potka") do podlacz(potka) end
