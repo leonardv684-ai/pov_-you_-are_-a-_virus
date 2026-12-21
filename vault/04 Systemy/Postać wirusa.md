@@ -17,7 +17,7 @@ Model gracza: `StarterPlayer.StarterCharacter`. Wygląda jak wcześniej, ale od 
 3. Ściany w nosie są z materiału Ice. Wygląd został, ale mają dużą przyczepność.
 4. Dno naczynia niosło gracza z prądem. Zobacz [[04 Krwiobieg]].
 
-**Hamulec:** `StarterCharacterScripts.BezSlizgania` trzyma wirusa w miejscu, gdy gracz nic nie wciska, w całym ciele. Nie działa w powietrzu, na ruchomej podłodze (tratwy, osocze) i 0,5 s po odrzucie. Kod: `skrypty/wirus/BezSlizgania.lua`.
+**Hamulec:** `StarterCharacterScripts.BezSlizgania` trzyma wirusa w miejscu, gdy gracz nic nie wciska, w całym ciele. Liczy odległość od podłogi, a nie stan postaci, bo Humanoid przy ziemi potrafi co chwilę zgłaszać „spada”. Nie działa w skoku, na ruchomej podłodze (tratwy, osocze) i 0,5 s po odrzucie. Kod: `skrypty/wirus/BezSlizgania.lua`.
 
 **Zasada:** nie zmieniać w pętli rozmiaru części, która ma kolizję.
 

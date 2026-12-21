@@ -18,9 +18,7 @@ local podloga, punkt = nil, nil -- miejsce postoju, liczone wzgledem podlogi
 
 RunService.PreSimulation:Connect(function()
 	local stan = hum:GetState()
-	local hit = stan == Enum.HumanoidStateType.Running and not hum.Sit and not root.Anchored
-		and workspace:Raycast(root.Position, Vector3.new(0, -4, 0), params)
-	if not hit or hit.Normal.Y < 0.5 or hit.Instance.AssemblyLinearVelocity.Magnitude > 0.1 then
+	if not hit or hit.Normal.Y < 0.35 or hit.Instance.AssemblyLinearVelocity.Magnitude > 0.1 then
 		ostatnia, podloga = nil, nil
 		return
 	end
