@@ -69,7 +69,9 @@ Każde płuco jest podzielone na 5 połączonych pomieszczeń. Drugie płuco to 
 ## Nasze pomysły
 - _(dopisujemy tutaj)_
 
-## Propozycje Claude'a (21.12.2026, czekają na decyzję)
+## Propozycje Claude'a (21.12.2026)
+
+**Wybrane i zbudowane 21.12.2026, czeka na ocenę po teście: [[Level w płucach]].** Poniżej zostaje pierwotna propozycja.
 Obejrzane w Studio od środka, bez testu gry. Każde płuco to jedna wysoka komora (ok. 65 × 56 studów, 116 wysokości), wlot z gardła jest u góry. Nie widać zadania, wrogów ani wyjścia.
 
 **Rdzeń: „Make them cough”.** Gracz spada na dno, zakaża płuco, a kaszel wyrzuca go na zewnątrz.

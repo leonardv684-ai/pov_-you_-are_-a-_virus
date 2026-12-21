@@ -33,7 +33,8 @@ Nowy pomysł najpierw tutaj, a po decyzji do [[Plan działania]] i [[Dziennik de
 - Kolor wieńca podpowiada, co jest w środku.
 - Boss na dużej platformie pod kością nosową.
 
-## Płuca: level na 5 pokoi (propozycja Claude'a, 21.12.2026, czeka na decyzję)
+## Płuca: level na 5 pokoi (propozycja Claude'a, 21.12.2026)
+Zbudowane, czeka na ocenę: [[Level w płucach]].
 Rozwija „Make them cough” z [[03 Płuca]]. Cel: zakazić płuco i uciec przez pęcherzyk.
 1. **Hol: oddech.** Wdech ciągnie w głąb, wydech unosi. Rytm widać po świetle i kurzu.
 2. **Tętnice: rzęski i śluz.** Fala rzęsek spycha śluz z graczem do góry, idzie się między falami.

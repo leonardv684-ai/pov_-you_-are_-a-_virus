@@ -19,5 +19,8 @@ tags: [system]
 ## Wirusy z nosa
 Pięć rodzajów, osobny system: [[Walka w nosie]].
 
+## Wrogowie w płucach
+Makrofag (nie do zabicia) i białe krwinki obrońcy: [[Level w płucach]].
+
 ## Wrogowie z poziomu AI
 Białe krwinki i boss THE DEVOURER: [[Poziom 04 Krwiobieg]].

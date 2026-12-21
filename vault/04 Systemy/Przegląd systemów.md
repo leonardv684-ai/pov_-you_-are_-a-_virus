@@ -17,6 +17,7 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `leaderstats`, `zapisywanie`, `TeethData` | serwer | licznik i zapis zębów ([[Zęby i sklep]]) |
 | `DeskaService`, `DeskaEfekty` | serwer, klient | rozbijanie desek i drzazgi ([[Narzędzia]]) |
 | `PotkiSerwer`, `PotkiKlient`, `PotkiAnimacja` | serwer, klient, moduł klienta | podnoszenie i moce potek, animacja picia, licznik ([[Potki]]) |
+| `PlucaSerwer`, `PlucaKlient`, `PlucaDane` | serwer, klient, moduł | level w płucach ([[Level w płucach]]) |
 | `ObszaryKlient` | StarterPlayerScripts | napisy przy wejściu do nowego obszaru ([[Napisy obszarów]]) |
 | `player collision` | ServerScriptService | gracze w grupie kolizji `players` |
 | `AdminPanel` | ServerScriptService | gotowy panel admina, klawisz F2 |

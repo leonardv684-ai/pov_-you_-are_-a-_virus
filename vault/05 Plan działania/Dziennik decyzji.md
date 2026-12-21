@@ -6,6 +6,8 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Level w płucach „Make them cough” ma powstać w całości według propozycji Claude'a, a zespół oceni go po teście: [[Level w płucach]].
+- Level w płucach ma trwać około 15 minut: [[Level w płucach]].
 - Po pokonaniu fazy 5 w nosie wirus gracza zmienia się w brązowego z oczami: [[Postać wirusa]].
 - Po walce w nosie gracz dostaje 2 losowe potki z trzech, a wszystkie, które miał w ekwipunku, znikają: [[Walka w nosie]].
 - Plucie ma wyglądać jak wypluwana zielona woda, a nie jak kulka. HP, obrażenia i reszta walki bez zmian: [[Walka w nosie]].
