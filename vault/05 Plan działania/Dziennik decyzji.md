@@ -19,7 +19,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - Picie potki ma animację: najpierw otwiera się korek, potem gracz ją wysiorbuje: [[Potki]].
 - Potka HP leczy od razu 10% pełnego HP (80 → 90), a przy pełnym HP nie da się jej wypić: [[Potki]].
 - Każda potka ma w środku wodę w kolorze swojej mocy i bąbelki: [[Potki]].
-- Potki poziomu 2 dają +20% (HP, skok, szybkość) i wyglądają lepiej niż poziom 1: [[Potki]].
+- Jest 5 poziomów potek HP, skoku i szybkości: +10%, +20%, +40%, +75% i +100%. Każdy wygląda lepiej od poprzedniego: [[Potki]].
 - Płuca mają mieć w środku sensowne, równe pomieszczenia w stylu zdjęcia: [[03 Płuca]].
 - Nos ma być zrobiony od nowa tak, jak na obrazku anatomicznym, i to od środka: [[02 Nos]].
 - Nos ma być trochę większy i mieć równe przejścia, bo potem powstanie z niego level: [[02 Nos]].

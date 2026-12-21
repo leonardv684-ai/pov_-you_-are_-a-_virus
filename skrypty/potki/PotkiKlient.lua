@@ -78,6 +78,8 @@ RunService.RenderStepped:Connect(function()
 			for _, czesc in potka:GetChildren() do
 				if czesc.Name == "Babelek" then
 					czesc.CFrame = srodek * PotkiAnimacja.babelek(czesc:GetAttribute("Nr"), t + srodek.X, skala)
+				elseif czesc.Name == "Orbita" then
+					czesc.CFrame = srodek * PotkiAnimacja.orbita(czesc, t, skala)
 				end
 			end
 		end

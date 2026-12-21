@@ -34,6 +34,14 @@ function M.babelek(nr, zegar, skala)
 	return CFrame.new(Vector3.new(math.cos(kat) * promien, -0.97 + 1.68 * droga, math.sin(kat) * promien) * skala)
 end
 
+-- Krysztaly i perly krazace wokol potek poziomu 4 i 5. Atrybuty czesci: Kat (start), R, Y, Fala, Tempo.
+function M.orbita(czesc, zegar, skala)
+	local tempo = czesc:GetAttribute("Tempo")
+	local start = czesc:GetAttribute("Kat")
+	local y = czesc:GetAttribute("Y") + math.sin(zegar * 1.7 + start * 2) * czesc:GetAttribute("Fala")
+	return CFrame.Angles(0, start + zegar * tempo, 0) * CFrame.new(czesc:GetAttribute("R") * skala, y * skala, 0)
+end
+
 local function zapamietaj(tool, szklo)
 	local stan = { szklo = szklo, kolor = szklo.Color, przezr = szklo.Transparency, czesci = {}, krople = {}, grane = {} }
 	for _, weld in szklo:GetChildren() do
@@ -134,6 +142,9 @@ function M.ustaw(tool, t, ruchIkony)
 		if czesc.Name == "Babelek" then
 			wSloiku = M.babelek(czesc:GetAttribute("Nr"), os.clock(), szklo.Size.X / 2.2)
 			if stan then czesc.Transparency = plynnie(PRZECHYL_OD, PRZECHYL_DO, t) end
+		elseif czesc.Name == "Orbita" then -- przy siorbaniu wpada do otworu
+			wSloiku = M.orbita(czesc, os.clock(), szklo.Size.X / 2.2):Lerp(CFrame.new(0, 1.2, 0), wessane)
+			if stan then czesc.Transparency = wessane end
 		elseif stan and czesc.Name == "Woda" then -- przelewa sie do otworu i ubywa
 			local pelna = stan.czesci[czesc]
 			local wysokosc = math.max(pelna.rozmiar.X * (1 - s), 0.05)
