@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 21.12.2026
+- Po pokonaniu fazy 5 w nosie wirus gracza zmienia się w brązowego z oczami: [[Postać wirusa]].
 - Po walce w nosie gracz dostaje 2 losowe potki z trzech, a wszystkie, które miał w ekwipunku, znikają: [[Walka w nosie]].
 - Plucie ma wyglądać jak wypluwana zielona woda, a nie jak kulka. HP, obrażenia i reszta walki bez zmian: [[Walka w nosie]].
 - Po teście: faza 5 w nosie była niemożliwa, więc zamiast ogromnego bossa jest 10 mniejszych wirusów, trochę trudniejszych niż w fazie 4: [[Walka w nosie]].

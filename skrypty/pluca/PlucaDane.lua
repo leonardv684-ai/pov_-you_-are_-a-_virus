@@ -1,0 +1,138 @@
+-- ReplicatedStorage.PlucaDane (ModuleScript)
+-- Level w plucach "Make them cough": wszystkie liczby i miejsca. Trudnosc i dlugosc zmienia sie tylko tutaj.
+-- Miejsca zapisane sa dla pluca 2, pluco 1 to jego lustro (z -> 176 - z).
+local Dane = {}
+
+local ZWYKLE = {
+	Tytul = "MAKE THEM COUGH", Napis = "Infect every room of this lung",
+	Oddech = 1, -- mnoznik sily oddechu
+	FalaPredkosc = 7,
+	MakrofagObrazenia = 25, MakrofagSpacer = 6, MakrofagPogon = 12,
+	SkurczObrazenia = 8,
+	ObroncyIle = 3, ObroncyHP = 40, ObroncyObrazenia = 5, ObroncyPredkosc = 10,
+}
+local PALACZ = {
+	Tytul = "SMOKER'S LUNG", Napis = "Harder: dark, smoky and full of tar",
+	Palacz = true,
+	Oddech = 1.3,
+	FalaPredkosc = 8.5,
+	MakrofagObrazenia = 35, MakrofagSpacer = 7, MakrofagPogon = 14,
+	SkurczObrazenia = 12,
+	ObroncyIle = 4, ObroncyHP = 50, ObroncyObrazenia = 6, ObroncyPredkosc = 11.5,
+}
+Dane.PLUCA = { ZWYKLE, PALACZ }
+
+----------------------------------------------------------------- zakazanie (glowne pokretlo dlugosci levelu)
+-- Ile sekund trzyma sie przycisk przy jednej komorce w pokojach 1-5.
+-- Liczba komorek w pokojach 1-4 to liczba modeli w Workspace.Pluca.level, w pokoju 5 to 10 pecherzykow.
+Dane.ZAKAZANIE = { 3, 3, 4, 3, 3 }
+Dane.ZASIEG_KOMORKI = 9
+Dane.ZASIEG_PECHERZYKA = 13
+Dane.OBRONA = { [2] = true, [4] = true, [6] = true, [8] = true } -- przy tylu pecherzykach wychodza obroncy
+Dane.OBRONCA_R = 1.8
+Dane.OBRONCA_PRZERWA = 1.6
+
+----------------------------------------------------------------- oddech
+Dane.OKRES = 8 -- wdech i wydech razem, w sekundach
+-- Grawitacja w plucach to 20. Wydech zabiera z niej czesc, ale nigdy calosci,
+-- wiec oddech sam nie podniesie gracza z ziemi ani nie wystrzeli go w gore.
+Dane.WYDECH = 7
+Dane.WDECH = 9
+Dane.MAKS_WYDECH = 13
+Dane.NA_PECHERZYK = 0.05 -- kazdy zakazony pecherzyk wzmacnia oddech o 5%
+
+-- od -1 (pelny wdech) do 1 (pelny wydech)
+function Dane.oddech(czas)
+	return math.sin(czas % Dane.OKRES / Dane.OKRES * math.pi * 2)
+end
+function Dane.silaOddechu(nr, pecherzyki, czas)
+	local f = Dane.oddech(czas)
+	local moc = Dane.PLUCA[nr].Oddech * (1 + Dane.NA_PECHERZYK * pecherzyki)
+	if f > 0 then return math.min(f * Dane.WYDECH * moc, Dane.MAKS_WYDECH) end
+	return f * Dane.WDECH * moc
+end
+
+----------------------------------------------------------------- pokoje
+local MIN, MAX = Vector3.new(-180, -217, -10), Vector3.new(-89, -98, 183)
+local SRODEK_Z = 88
+Dane.SCIANA = Vector3.new(-137.2, 0, 28.8) -- srodkowa sciana, dzieli pokoje 2|3 i 5|4
+Dane.PODLOGA_GORA = -142.5
+Dane.PODLOGA_SRODEK = -175.5
+Dane.CHODZENIE = -174 -- wierzch podlogi pokoi 2 i 3
+
+function Dane.lustro(nr, p)
+	return if nr == 1 then Vector3.new(p.X, p.Y, 176 - p.Z) else p
+end
+-- prostopadle do sciany, w strone pokoi 3 i 4
+function Dane.os(nr)
+	return if nr == 1 then Vector3.new(0.8, 0, 0.6) else Vector3.new(0.8, 0, -0.6)
+end
+function Dane.wzdluz(nr)
+	return if nr == 1 then Vector3.new(-0.6, 0, 0.8) else Vector3.new(-0.6, 0, -0.8)
+end
+-- odleglosc od srodkowej sciany: ujemna w pokojach 2 i 5, dodatnia w 3 i 4
+function Dane.odSciany(nr, p)
+	return (p - Dane.lustro(nr, Dane.SCIANA)):Dot(Dane.os(nr))
+end
+-- zwraca numer pluca i pokoju albo nil
+function Dane.gdzie(p)
+	if p:Max(MIN) ~= p or p:Min(MAX) ~= p then return nil end
+	local nr = if p.Z > SRODEK_Z then 1 else 2
+	if p.Y > Dane.PODLOGA_GORA then return nr, 1 end
+	local u = Dane.odSciany(nr, p)
+	if p.Y > Dane.PODLOGA_SRODEK then return nr, if u < 0 then 2 else 3 end
+	return nr, if u < 0 then 5 else 4
+end
+
+-- kto zginie, wraca do pokoju, w ktorym zginal
+Dane.ODRODZENIA = {
+	Vector3.new(-134, -137, 34),
+	Vector3.new(-157, -169, 32),
+	Vector3.new(-133, -169, 25),
+	Vector3.new(-125, -192, 12),
+	Vector3.new(-145, -199, 36),
+}
+
+----------------------------------------------------------------- pokoj 2: sluz
+Dane.FALA_OD, Dane.FALA_DO = -3, -31 -- droga fali, liczona od sciany
+Dane.FALA_WYSOKOSC = 3
+Dane.FALA_PCHA = 30
+Dane.SLUZ_SKOK = 16 -- najwieksza predkosc skoku w sluzie (ok. 6 studow wysokosci)
+function Dane.fala(nr, czas)
+	local droga = Dane.FALA_OD - Dane.FALA_DO
+	return Dane.FALA_OD - (czas * Dane.PLUCA[nr].FalaPredkosc) % droga
+end
+
+----------------------------------------------------------------- pokoj 3: makrofag
+Dane.MAKROFAG = {
+	R = 4.2,
+	Slyszy = 45, -- slyszy ruch z tej odleglosci
+	Czuje = 7.5, -- z tak bliska znajdzie tez stojacego gracza
+	Halas = 3, -- predkosc gracza, od ktorej go slychac
+	Przerwa = 2.5, -- odpoczynek po trafieniu
+	Trasa = { -- krazy przy otworze do pokoju 4
+		Vector3.new(-134, -169.3, 12), Vector3.new(-128, -169.3, 20), Vector3.new(-118, -169.3, 20),
+		Vector3.new(-114, -169.3, 30), Vector3.new(-126, -169.3, 28),
+	},
+}
+
+----------------------------------------------------------------- pokoj 4: skurcz
+Dane.TUNEL = Vector3.new(-136.4, -198.5, 29.8) -- srodek okraglych drzwi do pokoju 5
+Dane.TUNEL_R = 8.2
+Dane.PIERSCIENIE = { 3.5, 8.5, 13.5 } -- odleglosci zwieraczy od sciany
+Dane.PIERSCIEN_OPOZNIENIE = 0.35
+-- 0 = otwarty, 1 = zamkniety. Otwarty na wydechu, zamkniety na wdechu.
+function Dane.scisk(i, czas)
+	return math.clamp(0.5 - Dane.oddech(czas - (i - 1) * Dane.PIERSCIEN_OPOZNIENIE) * 1.6, 0, 1)
+end
+
+----------------------------------------------------------------- pokoj 5: kaszel
+Dane.PODMUCHY = { 3, 5, 7 } -- sekundy od poczatku kaszlu
+Dane.PODMUCH_TRWA = 0.8
+Dane.PODMUCH_SILA = 28 -- zawsze w bok, w strone wyjscia
+Dane.WYJSCIE = Vector3.new(-125.5, -189.5, 56)
+Dane.WYJSCIE_KIERUNEK = Vector3.new(-0.6, -0.05, -0.8) -- do srodka pokoju
+Dane.WYJSCIE_R = 5
+Dane.RESET = 20 -- tyle sekund po wyjsciu ostatniego gracza pluco zdrowieje
+
+return Dane

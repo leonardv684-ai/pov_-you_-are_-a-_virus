@@ -1,0 +1,591 @@
+-- StarterPlayer.StarterPlayerScripts.PlucaKlient (LocalScript)
+-- Level w plucach, strona gracza: oddech, sluz, skurcz tunelu, kaszel, wyglad wrogow, napisy, podwojny skok.
+-- Obrazenia i postep liczy PlucaSerwer. Liczby: ReplicatedStorage.PlucaDane.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Dane = require(ReplicatedStorage:WaitForChild("PlucaDane"))
+local stanAll = ReplicatedStorage:WaitForChild("PlucaStan")
+local stany = { stanAll:WaitForChild("1"), stanAll:WaitForChild("2") }
+local zdarzenie = ReplicatedStorage:WaitForChild("PlucaZdarzenie")
+local wzory = ReplicatedStorage:WaitForChild("PlucaWzory")
+local pluca = workspace:WaitForChild("Pluca")
+local level = pluca:WaitForChild("level")
+local gracz = Players.LocalPlayer
+local PLASKO = Vector3.new(1, 0, 1)
+local STUDNIA = Vector3.new(-134, -400, 88) -- tu czekaja nieuzywane czesci
+
+local efekty = Instance.new("Folder")
+efekty.Name = "PlucaEfekty"
+efekty.Parent = workspace
+
+local function mojaPostac()
+	local postac = gracz.Character
+	local hum = postac and postac:FindFirstChildOfClass("Humanoid")
+	local root = postac and postac:FindFirstChild("HumanoidRootPart")
+	if hum and root and hum.Health > 0 then return root, hum end
+	return nil
+end
+
+local function czesc(rozmiar, kolor, ksztalt)
+	local p = Instance.new("Part")
+	p.Shape = ksztalt or Enum.PartType.Ball
+	p.Size = rozmiar
+	p.Color = kolor
+	p.Material = Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.CastShadow = false
+	p.Position = STUDNIA
+	p.Parent = efekty
+	return p
+end
+
+----------------------------------------------------------------- dzwiek (bez miejsca w swiecie)
+
+local glosnik = Instance.new("AudioDeviceOutput")
+glosnik.Name = "PlucaDzwiek"
+glosnik.Parent = efekty
+local function dzwiek(plik)
+	local a = Instance.new("AudioPlayer")
+	a.Asset = plik
+	a.Parent = efekty
+	local w = Instance.new("Wire")
+	w.SourceInstance = a
+	w.TargetInstance = glosnik
+	w.Parent = a
+	return function(glosnosc, szybkosc)
+		a.Volume = glosnosc
+		a.PlaybackSpeed = szybkosc
+		a.TimePosition = 0
+		a:Play()
+	end
+end
+local dzwPowietrze = dzwiek("rbxasset://sounds/action_falling.ogg")
+local dzwKaszel = dzwiek("rbxasset://sounds/impact_explosion_03.mp3")
+local dzwPlusk = dzwiek("rbxasset://sounds/impact_water.mp3")
+
+----------------------------------------------------------------- popychanie, zawsze w bok
+
+local pchniecie, pchajDo = Vector3.zero, 0
+local function pchnij(v, czas)
+	pchniecie = v * PLASKO
+	pchajDo = os.clock() + czas
+end
+
+----------------------------------------------------------------- ekran
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "PlucaGui"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 4
+gui.Parent = gracz:WaitForChild("PlayerGui")
+
+local function napis(nazwa, rozmiar, pozycja, maks)
+	local l = Instance.new("TextLabel")
+	l.Name = nazwa
+	l.AnchorPoint = Vector2.new(0.5, 0)
+	l.Size = rozmiar
+	l.Position = pozycja
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.FredokaOne
+	l.TextColor3 = Color3.new(1, 1, 1)
+	l.TextScaled = true
+	l.Text = ""
+	local obrys = Instance.new("UIStroke")
+	obrys.Thickness = 2.5
+	obrys.Color = Color3.fromRGB(60, 5, 15)
+	obrys.Parent = l
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = maks
+	limit.Parent = l
+	l.Parent = gui
+	return l, obrys
+end
+local licznik = napis("Licznik", UDim2.fromScale(0.6, 0.05), UDim2.fromScale(0.5, 0.01), 28)
+local zadanie = napis("Zadanie", UDim2.fromScale(0.7, 0.04), UDim2.fromScale(0.5, 0.062), 22)
+local oddechNapis = napis("Oddech", UDim2.fromScale(0.4, 0.04), UDim2.fromScale(0.5, 0.105), 22)
+local tytul, tytulObrys = napis("Tytul", UDim2.fromScale(0.8, 0.12), UDim2.fromScale(0.5, 0.2), 80)
+local podtytul, podtytulObrys = napis("Podtytul", UDim2.fromScale(0.8, 0.06), UDim2.fromScale(0.5, 0.325), 34)
+tytul.TextColor3 = Color3.fromRGB(130, 215, 255)
+
+local numerNapisu = 0
+local function ogloszenie(a, b)
+	numerNapisu += 1
+	local moj = numerNapisu
+	tytul.Text, podtytul.Text = a, b
+	local function widac(cel)
+		local info = TweenInfo.new(0.35)
+		for _, l in { tytul, podtytul } do TweenService:Create(l, info, { TextTransparency = cel }):Play() end
+		for _, o in { tytulObrys, podtytulObrys } do TweenService:Create(o, info, { Transparency = cel }):Play() end
+	end
+	widac(0)
+	task.wait(3.5)
+	if moj == numerNapisu then widac(1) end
+end
+
+zdarzenie.OnClientEvent:Connect(function(co, a, b)
+	if co == "Napis" then
+		ogloszenie(a, b)
+	elseif co == "Pchnij" then
+		pchnij(a, 0.45)
+		dzwPlusk(0.7, 0.7)
+	end
+end)
+
+local WSKAZOWKI = {
+	"The cells are high on the walls. Jump when the lung breathes out",
+	"Sticky mucus makes jumps low. Hop over the waves",
+	"The macrophage hears movement. Stand still or hide behind a vessel",
+	"Look for the cells around the pipes",
+	"Infect the air sacs. White blood cells will come",
+}
+local DALEJ = {
+	"Drop through the hole in the floor",
+	"Go through the round door",
+	"Drop through the hole. The macrophage guards it",
+	"Run through the tunnel while the lung breathes out",
+}
+local function odswiezNapisy(nr, pokoj, f)
+	gui.Enabled = true
+	if not nr then
+		licznik.Text, zadanie.Text, oddechNapis.Text = "", "", ""
+		return
+	end
+	local s = stany[nr]
+	local faza = s:GetAttribute("Faza")
+	local ile, cale = s:GetAttribute("Z" .. pokoj) or 0, s:GetAttribute("N" .. pokoj) or 0
+	if faza == "wyjscie" then
+		licznik.Text, zadanie.Text = "Lung infected!", "Jump into the red vessel"
+	elseif faza == "kaszel" then
+		licznik.Text, zadanie.Text = "The lung is coughing!", ""
+	else
+		licznik.Text = ("Room %d/5   Infected: %d/%d"):format(pokoj, ile, cale)
+		zadanie.Text = if ile >= cale then DALEJ[pokoj] or "" else WSKAZOWKI[pokoj]
+	end
+	oddechNapis.Text = if f > 0 then "BREATHING OUT" else "BREATHING IN"
+	oddechNapis.TextColor3 = if f > 0 then Color3.fromRGB(170, 235, 255) else Color3.fromRGB(255, 170, 160)
+end
+
+----------------------------------------------------------------- znaczniki nad komorkami w moim pokoju
+
+local znaczniki = {} -- [czesc] = BillboardGui
+local function znacznik(c, widac)
+	local g = znaczniki[c]
+	if not g then
+		if not widac then return end
+		g = Instance.new("BillboardGui")
+		g.Size = UDim2.fromOffset(18, 18)
+		g.AlwaysOnTop = true
+		g.ResetOnSpawn = false
+		g.Adornee = c
+		local kropka = Instance.new("Frame")
+		kropka.Size = UDim2.fromScale(1, 1)
+		kropka.BackgroundColor3 = Color3.fromRGB(255, 220, 90)
+		kropka.Parent = g
+		local okragla = Instance.new("UICorner")
+		okragla.CornerRadius = UDim.new(0.5, 0)
+		okragla.Parent = kropka
+		local obrys = Instance.new("UIStroke")
+		obrys.Thickness = 2
+		obrys.Color = Color3.fromRGB(60, 5, 15)
+		obrys.Parent = kropka
+		g.Parent = gracz.PlayerGui
+		znaczniki[c] = g
+	end
+	g.Enabled = widac
+end
+
+local function odswiezZnaczniki(nr, pokoj)
+	for c, g in znaczniki do
+		if not c.Parent then
+			g:Destroy()
+			znaczniki[c] = nil
+		else
+			g.Enabled = false
+		end
+	end
+	if not nr or stany[nr]:GetAttribute("Faza") ~= "gra" then return end
+	local zrodlo = if pokoj == 5 then pluca:FindFirstChild("puco " .. nr .. " pokoje") else level:FindFirstChild("komorki " .. nr)
+	if not zrodlo then return end
+	for _, c in zrodlo:GetChildren() do
+		local moja = if pokoj == 5 then c.Name == "Kulka" and c.Position.Y < -180 else c:GetAttribute("Pokoj") == pokoj
+		if moja then znacznik(c, not c:GetAttribute("Zakazona")) end
+	end
+end
+
+----------------------------------------------------------------- oddech: sila, swiatlo, kurz
+
+local sila, punktSily -- VectorForce na mojej postaci
+local function ustawSile(root, przyspieszenie)
+	if sila and sila.Parent ~= root then
+		sila:Destroy()
+		punktSily:Destroy()
+		sila = nil
+	end
+	if not root then return end
+	if not sila then
+		if przyspieszenie == 0 then return end
+		punktSily = Instance.new("Attachment")
+		punktSily.Name = "OddechPunkt"
+		punktSily.Parent = root
+		sila = Instance.new("VectorForce")
+		sila.Name = "OddechPluc"
+		sila.Attachment0 = punktSily
+		sila.RelativeTo = Enum.ActuatorRelativeTo.World
+		sila.ApplyAtCenterOfMass = true
+		sila.Parent = root
+	end
+	-- masa co klatke, zeby schowanie mlotka nie zmienilo oddechu w armate
+	sila.Force = Vector3.new(0, przyspieszenie * root.AssemblyMass, 0)
+end
+
+local swiatla = {} -- [PointLight] = { nr, jasnosc }
+local function zbierzSwiatla(nr)
+	local model = pluca:FindFirstChild("puco " .. nr .. " pokoje")
+	if not model then return end
+	for _, c in model:GetChildren() do
+		local l = c.Name == "swiatlo" and c:FindFirstChildOfClass("PointLight")
+		if l and not swiatla[l] then
+			swiatla[l] = { nr = nr, jasnosc = l.Brightness }
+			if Dane.PLUCA[nr].Palacz then l.Color = l.Color:Lerp(Color3.fromRGB(190, 120, 60), 0.5) end
+		end
+	end
+end
+local function swiecenie(nr, f)
+	for l, s in swiatla do
+		if s.nr == nr then
+			l.Brightness = s.jasnosc * (if Dane.PLUCA[nr].Palacz then 0.6 else 1) * (1 + 0.45 * f)
+		end
+	end
+end
+
+local kurzCzesc = czesc(Vector3.new(50, 24, 50), Color3.new(1, 1, 1), Enum.PartType.Block)
+kurzCzesc.Transparency = 1
+local function emiter(kolor, rozmiar, przezr, ile, zycie)
+	local e = Instance.new("ParticleEmitter")
+	e.Color = ColorSequence.new(kolor)
+	e.Size = NumberSequence.new(rozmiar)
+	e.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, przezr), NumberSequenceKeypoint.new(1, 1),
+	})
+	e.Lifetime = NumberRange.new(zycie * 0.7, zycie)
+	e.Rate = ile
+	e.Speed = NumberRange.new(0.3, 1)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Rotation = NumberRange.new(0, 360)
+	e.Enabled = false
+	e.Parent = kurzCzesc
+	return e
+end
+local kurz = emiter(Color3.fromRGB(255, 240, 225), 0.22, 0.3, 45, 3)
+kurz.LightEmission = 0.4
+local dym = emiter(Color3.fromRGB(45, 38, 33), 13, 0.82, 12, 5)
+dym.Texture = "rbxasset://textures/particles/smoke_main.dds"
+
+----------------------------------------------------------------- pokoj 2: fale sluzu i rzeski
+
+local FALA_POL = 24 -- pol szerokosci fali
+local SLUZ, SMOLA = Color3.fromRGB(196, 214, 120), Color3.fromRGB(58, 44, 30)
+local fale = {}
+for i = -5, 5 do
+	local p = czesc(Vector3.new(4.6, Dane.FALA_WYSOKOSC * 2, 6.6), SLUZ, Enum.PartType.Block)
+	local siatka = Instance.new("SpecialMesh")
+	siatka.MeshType = Enum.MeshType.Sphere
+	siatka.Parent = p
+	p.Transparency = 0.15
+	p.Reflectance = 0.12
+	fale[i] = p
+end
+
+local function rysujFale(nr, czas, dziala)
+	local u = Dane.fala(nr, czas)
+	local kier, bok = Dane.os(nr), Dane.wzdluz(nr)
+	local start = Dane.lustro(nr, Dane.SCIANA) * PLASKO + Vector3.new(0, Dane.CHODZENIE, 0)
+	-- fala wyrasta przy scianie i opada na koncu pokoju
+	local wzrost = math.clamp(math.min(Dane.FALA_OD - u, u - Dane.FALA_DO) / 2.5, 0.05, 1)
+	for i, p in fale do
+		if dziala then
+			p.Color = if Dane.PLUCA[nr].Palacz then SMOLA else SLUZ
+			p.Size = Vector3.new(4.6, Dane.FALA_WYSOKOSC * 2 * wzrost * (1 + 0.12 * math.sin(czas * 5 + i * 1.7)), 6.6)
+			p.CFrame = CFrame.fromMatrix(start + kier * u + bok * (i * FALA_POL / 5.5), kier, Vector3.yAxis)
+		else
+			p.Position = STUDNIA
+		end
+	end
+	for _, r in level["rzeski " .. nr]:GetChildren() do
+		local stoi = r:GetAttribute("Stoi")
+		local d = Dane.odSciany(nr, stoi) - u
+		local kat = 0.15 * math.sin(czas * 3 + stoi.X) + (if dziala then 0.9 * math.exp(-d * d / 12) else 0)
+		-- rzeska obraca sie wokol podstawy i kladzie sie tam, dokad idzie fala
+		r.CFrame = CFrame.new(stoi) * CFrame.fromAxisAngle(bok, if nr == 1 then kat else -kat)
+			* CFrame.new(0, r.Size.X / 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
+	end
+end
+
+local falaOd = 0
+local function sluz(root, nr, u)
+	local v = root.AssemblyLinearVelocity
+	if v.Y > Dane.SLUZ_SKOK then root.AssemblyLinearVelocity = Vector3.new(v.X, Dane.SLUZ_SKOK, v.Z) end
+	local nisko = root.Position.Y - 1.7 < Dane.CHODZENIE + Dane.FALA_WYSOKOSC
+	if nisko and u < Dane.FALA_OD - 1 and u > Dane.FALA_DO + 1
+		and math.abs(Dane.odSciany(nr, root.Position) - u) < 2.6 and os.clock() > falaOd then
+		falaOd = os.clock() + 0.5
+		pchnij(-Dane.os(nr) * Dane.FALA_PCHA, 0.4)
+		dzwPlusk(0.5, 1)
+	end
+end
+
+----------------------------------------------------------------- pokoj 4: tunel ze zwieraczami
+
+local W_PIERSCIENIU = 10
+local zwieracze = {}
+for i in Dane.PIERSCIENIE do
+	local z = { kulki = {}, korek = czesc(Vector3.new(1.6, 18, 18), Color3.new(), Enum.PartType.Cylinder) }
+	z.korek.Transparency = 1
+	for k = 1, W_PIERSCIENIU do
+		local p = wzory.Kulka:Clone()
+		p.Size = Vector3.one * 5.4
+		p.Position = STUDNIA
+		p.Parent = efekty
+		z.kulki[k] = p
+	end
+	zwieracze[i] = z
+end
+
+local tunelNr
+local skurczOd = 0
+local function tunel(root, nr, czas)
+	if nr ~= tunelNr then
+		tunelNr = nr
+		local kolor = if nr and Dane.PLUCA[nr].Palacz then Color3.fromRGB(110, 88, 76) else Color3.fromRGB(235, 150, 145)
+		for _, z in zwieracze do
+			for _, p in z.kulki do
+				p.Position = STUDNIA
+				p.Color = kolor
+				for _, t in p:GetChildren() do
+					if t:IsA("Texture") then t.Color3 = kolor end
+				end
+			end
+			z.korek.CanCollide = false
+			z.korek.Position = STUDNIA
+		end
+	end
+	if not nr then return end
+	local kier, bok, srodek = Dane.os(nr), Dane.wzdluz(nr), Dane.lustro(nr, Dane.TUNEL)
+	for i, u in Dane.PIERSCIENIE do
+		local z = zwieracze[i]
+		local s = Dane.scisk(i, czas)
+		local miejsce = srodek + kier * u
+		-- otwarte kulki chowaja sie w sciance tunelu, zamkniete spotykaja sie w srodku
+		local promien = Dane.TUNEL_R + 1.6 - s * 6.6
+		for k, p in z.kulki do
+			local kat = k / W_PIERSCIENIU * math.pi * 2
+			p.Position = miejsce + (bok * math.cos(kat) + Vector3.yAxis * math.sin(kat)) * promien
+		end
+		z.korek.CFrame = CFrame.fromMatrix(miejsce, kier, Vector3.yAxis)
+		local d = if root then root.Position - miejsce else Vector3.one * 99
+		local odKorka = d:Dot(kier)
+		local wSrodku = math.abs(odKorka) < 2.9 and (d - kier * odKorka).Magnitude < Dane.TUNEL_R
+		if s > 0.6 and wSrodku and os.clock() > skurczOd then
+			skurczOd = os.clock() + 1
+			pchnij(kier * (if odKorka >= 0 then 26 else -26), 0.3)
+			dzwPlusk(0.6, 0.8)
+			zdarzenie:FireServer("Skurcz")
+		end
+		-- twardy dopiero, gdy gracz jest poza nim: inaczej fizyka wystrzelilaby gracza
+		z.korek.CanCollide = s > 0.6 and not wSrodku
+	end
+end
+
+----------------------------------------------------------------- kaszel i wyjscie
+
+local ostatniKaszel = {}
+local function kaszlanie(root, nr, pokoj, czas)
+	local od = stany[nr]:GetAttribute("Kaszel")
+	if not od then return 0 end
+	local t = czas - od
+	local trzesie = if t >= 0 and t < Dane.PODMUCHY[1] then 0.15 * t / Dane.PODMUCHY[1] else 0
+	for i, start in Dane.PODMUCHY do
+		local a = t - start
+		if a >= 0 and a < Dane.PODMUCH_TRWA then
+			trzesie = 0.6 * (1 - a / Dane.PODMUCH_TRWA)
+			if ostatniKaszel[nr] ~= od + i then
+				ostatniKaszel[nr] = od + i
+				dzwKaszel(0.8, 0.8)
+				dzwPowietrze(0.8, 1.2)
+				local d = pokoj == 5 and (Dane.lustro(nr, Dane.WYJSCIE) - root.Position) * PLASKO
+				if d and d.Magnitude > 8 then
+					pchnij(d.Unit * Dane.PODMUCH_SILA, math.min(Dane.PODMUCH_TRWA, (d.Magnitude - 6) / Dane.PODMUCH_SILA))
+				end
+			end
+		end
+	end
+	return trzesie
+end
+
+local bylaBlona = { true, true }
+local function rysujWyjscie(nr, czas)
+	local model = level["wyjscie " .. nr]
+	local otwarte = stany[nr]:GetAttribute("Faza") == "wyjscie"
+	if otwarte and bylaBlona[nr] then
+		for _ = 1, 16 do
+			local p = czesc(Vector3.one * (0.6 + math.random()), model.blona.Color)
+			p.Position = model.blona.Position
+			local lot = Vector3.new(math.random() - 0.5, math.random() - 0.4, math.random() - 0.5) * 22
+			TweenService:Create(p, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = p.Position + lot, Size = Vector3.one * 0.05,
+			}):Play()
+			task.delay(0.7, p.Destroy, p)
+		end
+		dzwPlusk(1, 0.6)
+	end
+	bylaBlona[nr] = not otwarte
+	model.blona.Transparency = if otwarte then 1 else 0
+	model.wir.PointLight.Enabled = otwarte
+	model.wir.Color = Color3.fromRGB(150, 10, 20):Lerp(Color3.fromRGB(255, 60, 50), 0.5 + 0.5 * math.sin(czas * 5))
+end
+
+----------------------------------------------------------------- wyglad makrofaga i obroncow
+
+local wrogowie = {} -- [model serwera] = { root, wyglad, poz, faza }
+local function dodajWroga(model)
+	local root = model:WaitForChild("HumanoidRootPart", 10)
+	local wzor = wzory:FindFirstChild(model:GetAttribute("Wyglad") or "")
+	if not (wzor and root and model.Parent) or wrogowie[model] then return end
+	local wyglad = wzor:Clone()
+	wyglad.Parent = efekty
+	wrogowie[model] = { root = root, wyglad = wyglad, poz = root.Position, faza = math.random() * 6, patrzy = Vector3.zAxis }
+end
+task.spawn(function()
+	local folder = workspace:WaitForChild("PlucaWrogowie")
+	folder.ChildAdded:Connect(dodajWroga)
+	folder.ChildRemoved:Connect(function(model)
+		local w = wrogowie[model]
+		wrogowie[model] = nil
+		if not w then return end
+		if model:GetAttribute("Martwy") then dzwPlusk(0.6, 1.4) end
+		w.wyglad:Destroy()
+	end)
+	for _, model in folder:GetChildren() do task.spawn(dodajWroga, model) end
+end)
+
+local SPOKOJNE, ZLE = Color3.fromRGB(60, 30, 80), Color3.fromRGB(255, 45, 35)
+local function rysujWrogow(dt, czas)
+	for model, w in wrogowie do
+		if not w.root:IsDescendantOf(workspace) then -- wyszedl poza wczytany swiat
+			local nowy = model:FindFirstChild("HumanoidRootPart")
+			if nowy then w.root = nowy end
+			continue
+		end
+		local stare = w.poz
+		w.poz = if (w.root.Position - stare).Magnitude > 25 then w.root.Position else stare:Lerp(w.root.Position, 1 - math.exp(-12 * dt))
+		local ruch = (w.poz - stare) * PLASKO
+		if ruch.Magnitude > 0.01 then w.patrzy = w.patrzy:Lerp(ruch.Unit, 1 - math.exp(-5 * dt)) end
+		local przod = if w.patrzy.Magnitude > 0.05 then w.patrzy.Unit else Vector3.zAxis
+		local galaretka = math.sin(czas * 2.5 + w.faza)
+		w.wyglad:PivotTo(CFrame.lookAlong(w.poz + Vector3.yAxis * galaretka * 0.25, przod) * CFrame.Angles(0, 0, galaretka * 0.07))
+		local kolor = if model:GetAttribute("Zly") then ZLE else SPOKOJNE
+		if w.kolor ~= kolor then
+			w.kolor = kolor
+			for _, c in w.wyglad:GetChildren() do
+				if c.Name == "oko" then c.Color = kolor end
+			end
+		end
+	end
+end
+
+----------------------------------------------------------------- podwojny skok (nagroda za oba pluca)
+
+local ostatniaProsba, wPowietrzuOd, uzyty = 0, nil, false
+UserInputService.JumpRequest:Connect(function()
+	local teraz = os.clock()
+	local noweNacisniecie = teraz - ostatniaProsba > 0.12 -- trzymany przycisk wysyla prosbe caly czas
+	ostatniaProsba = teraz
+	if not noweNacisniecie or uzyty or not gracz:GetAttribute("PodwojnySkok") then return end
+	local root, hum = mojaPostac()
+	if not root or not wPowietrzuOd or teraz - wPowietrzuOd < 0.15 then return end
+	uzyty = true
+	local v = root.AssemblyLinearVelocity
+	root.AssemblyLinearVelocity = Vector3.new(v.X, math.sqrt(2 * workspace.Gravity * hum.JumpHeight), v.Z)
+	dzwPowietrze(0.25, 1.8)
+end)
+
+----------------------------------------------------------------- petla
+
+RunService.PreSimulation:Connect(function()
+	local root, hum = mojaPostac()
+	if not root then return end
+	if hum.FloorMaterial == Enum.Material.Air then
+		wPowietrzuOd = wPowietrzuOd or os.clock()
+	else
+		wPowietrzuOd, uzyty = nil, false
+	end
+	local nr, pokoj = Dane.gdzie(root.Position)
+	local czas = workspace:GetServerTimeNow()
+	ustawSile(root, if nr then Dane.silaOddechu(nr, stany[nr]:GetAttribute("Z5") or 0, czas) else 0)
+	if not nr then return end
+	if pokoj == 2 and stany[nr]:GetAttribute("Faza") ~= "wyjscie" then sluz(root, nr, Dane.fala(nr, czas)) end
+	if os.clock() < pchajDo then
+		root.AssemblyLinearVelocity = pchniecie + Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
+	end
+end)
+
+local bylo -- w ktorym plucu bylem
+local wydech = false
+local odswiezOd = 0
+-- po kamerze, zeby kaszel mogl nia potrzasnac
+RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	local root = mojaPostac()
+	local nr, pokoj
+	if root then nr, pokoj = Dane.gdzie(root.Position) end
+	local czas = workspace:GetServerTimeNow()
+	local f = Dane.oddech(czas)
+
+	if nr ~= bylo then
+		if bylo then rysujFale(bylo, czas, false) end
+		bylo = nr
+		kurz.Enabled = nr ~= nil
+		dym.Enabled = nr ~= nil and Dane.PLUCA[nr].Palacz == true
+		if nr then
+			if stany[nr]:GetAttribute("Faza") == "gra" then
+				task.spawn(ogloszenie, Dane.PLUCA[nr].Tytul, Dane.PLUCA[nr].Napis)
+			end
+		else
+			pchajDo = 0
+			odswiezNapisy(nil)
+			odswiezZnaczniki(nil)
+			tunel(nil, nil, czas)
+		end
+	end
+	if not nr then return end
+
+	if os.clock() > odswiezOd then
+		odswiezOd = os.clock() + 0.25
+		zbierzSwiatla(nr)
+		odswiezNapisy(nr, pokoj, f)
+		odswiezZnaczniki(nr, pokoj)
+	end
+	swiecenie(nr, f)
+	kurzCzesc.Position = root.Position
+	kurz.Acceleration = Vector3.new(0, f * 9, 0)
+	dym.Acceleration = Vector3.new(0, f * 3, 0)
+	if (f > 0) ~= wydech then
+		wydech = f > 0
+		dzwPowietrze(0.12, if wydech then 0.8 else 0.6)
+	end
+	rysujFale(nr, czas, stany[nr]:GetAttribute("Faza") ~= "wyjscie")
+	tunel(root, nr, czas)
+	rysujWrogow(dt, czas)
+	rysujWyjscie(nr, czas)
+	local trzesie = kaszlanie(root, nr, pokoj, czas)
+	if trzesie > 0 then
+		local r = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * trzesie * 2
+		workspace.CurrentCamera.CFrame *= CFrame.new(r) * CFrame.Angles(0, 0, r.X * 0.03)
+	end
+end)

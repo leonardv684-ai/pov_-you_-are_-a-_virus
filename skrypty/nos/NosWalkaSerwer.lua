@@ -381,4 +381,5 @@ for gracz in wNosie do
 	los:Shuffle(nazwy)
 	for i = 1, Dane.POTKI_PO_WALCE do table.insert(nowe, wzoryPotek[nazwy[i]]) end
 	wymienPotki:Fire(gracz, nowe)
+	gracz:SetAttribute("PrzeszedlNos", true) -- wirus robi sie brazowy i dostaje oczy (WirusPoNosie)
 end

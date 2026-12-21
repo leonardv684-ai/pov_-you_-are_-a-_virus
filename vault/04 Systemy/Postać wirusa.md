@@ -21,4 +21,9 @@ Model gracza: `StarterPlayer.StarterCharacter`. Wygląda jak wcześniej, ale od 
 
 **Zasada:** nie zmieniać w pętli rozmiaru części, która ma kolizję.
 
+## Po przejściu nosa
+Po fazie 5 w [[Walka w nosie|nosie]] wirus robi się brązowy i wyskakują mu oczy. Wygląd zostaje po śmierci, ale nie zapisuje się po wyjściu z gry.
+- Skrypt: `ServerScriptService.WirusPoNosie` (kod: `skrypty/wirus/WirusPoNosie.lua`), rusza od atrybutu gracza `PrzeszedlNos`.
+- Oczy: `ServerStorage."Oczy wirusa"`. Można je tam zmieniać, przód to -Z.
+
 Kopia starego modelu: `ServerStorage."Stary wirus (kopia)"`. Kod: `skrypty/wirus/Oddychanie.lua`.
