@@ -13,7 +13,7 @@ Podstawowy element ścian. Wygięty pionowy płat; postawione obok siebie dają 
 | Miejsce | `Workspace.Nos.sciany`, stare płaty w `ServerStorage."Stary nos (kopia)"` |
 | Typ | UnionOperation |
 | Liczba | 218 |
-| Rozmiar wzorca | 11,77 × 6,53 × 44,01; w nowym nosie płaty są spłaszczone do 3,2 i zwężają się ku górze |
+| Rozmiar wzorca | 11,77 × 6,53 × 44,01; w nowym nosie płaty są spłaszczone do 4,2 i zwężają się ku górze |
 | Materiał | SmoothPlastic, przyczepność 2 |
 | Tekstura | [[Tekstura ciała]] jako materiał `Sciana naczynia` |
 | Fizyka | zakotwiczona, koliduje |
@@ -21,7 +21,7 @@ Podstawowy element ścian. Wygięty pionowy płat; postawione obok siebie dają 
 ## Jak stawiamy łuk
 - Kolejne płaty w łuku są obrócone względem siebie o **11°**.
 - Wysokość ściany zmieniamy **długością Z**, a przekroju nie ruszamy.
-- Nowa komora nosa: X od -238 do -113, Y od 31 do 178, Z od 247 do 333.
+- Nowa komora nosa: X od -256 do -94, Y od 24 do 216, Z od 247 do 359.
 - W nowym nosie płaty stoją wypukłą stroną do środka, bo ostre krawędzie wystawały jak kolce.
 
 ## Rodzina elementów
