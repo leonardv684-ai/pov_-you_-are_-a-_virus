@@ -142,6 +142,10 @@ local function zrobPrzedmiot(potka, postac, root)
 	tool.Activated:Connect(function()
 		local hum = postac:FindFirstChildOfClass("Humanoid")
 		if tool:GetAttribute("Pije") or tool.Parent ~= postac or not hum or hum.Health <= 0 then return end
+		if moc == "Health" and hum.Health >= hum.MaxHealth - 0.5 then -- pelne HP: potka zostaje
+			postac:SetAttribute("PotkaPelneHP", workspace:GetServerTimeNow()) -- napis u gracza
+			return
+		end
 		proba += 1
 		local tenRaz = proba
 		tool:SetAttribute("Pije", workspace:GetServerTimeNow())

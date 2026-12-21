@@ -25,6 +25,15 @@ local function plynnie(od, do_, t)
 	return x * x * (3 - 2 * x)
 end
 
+-- Babelek plynie od dna do lustra wody i zaczyna od nowa. Wynik wzgledem srodka sloika.
+-- skala: 1 na ziemi, mniej w rece
+function M.babelek(nr, zegar, skala)
+	local droga = (zegar * (0.3 + 0.15 * (nr * 0.71 % 1)) + nr * 0.618) % 1
+	local promien = 0.45 + 0.3 * (nr * 0.37 % 1)
+	local kat = nr * 2.4 + math.sin(zegar * 2 + nr) * 0.15
+	return CFrame.new(Vector3.new(math.cos(kat) * promien, -0.97 + 1.68 * droga, math.sin(kat) * promien) * skala)
+end
+
 local function zapamietaj(tool, szklo)
 	local stan = { szklo = szklo, kolor = szklo.Color, przezr = szklo.Transparency, czesci = {}, krople = {}, grane = {} }
 	for _, weld in szklo:GetChildren() do
@@ -121,6 +130,17 @@ function M.ustaw(tool, t, ruchIkony)
 				wSloiku = sloik:Inverse() * wzgledemGracza
 				czesc.Transparency = plynnie(0.35, 0.75, lot)
 			end
+		end
+		if czesc.Name == "Babelek" then
+			wSloiku = M.babelek(czesc:GetAttribute("Nr"), os.clock(), szklo.Size.X / 2.2)
+			if stan then czesc.Transparency = plynnie(PRZECHYL_OD, PRZECHYL_DO, t) end
+		elseif stan and czesc.Name == "Woda" then -- przelewa sie do otworu i ubywa
+			local pelna = stan.czesci[czesc]
+			local wysokosc = math.max(pelna.rozmiar.X * (1 - s), 0.05)
+			local przyOtworze = (szklo.Size.X - wysokosc) / 2
+			czesc.Size = Vector3.new(wysokosc, pelna.rozmiar.Y, pelna.rozmiar.Z)
+			czesc.Transparency = s >= 1 and 1 or pelna.przezr
+			wSloiku = CFrame.new(0, (przyOtworze - wSloiku.Y) * plynnie(PRZECHYL_OD, PRZECHYL_DO, t), 0) * wSloiku
 		end
 		weld.C0 = os_ * wSloiku
 	end

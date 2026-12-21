@@ -39,8 +39,7 @@ uklad.VerticalAlignment = Enum.VerticalAlignment.Bottom
 uklad.Padding = UDim.new(0, 4)
 uklad.Parent = lista
 
-local napisy = {}
-for moc, kolor in KOLORY do
+local function nowyNapis(moc, kolor)
 	local napis = Instance.new("TextLabel")
 	napis.Name = moc
 	napis.Size = UDim2.new(1, 0, 0, 30)
@@ -54,8 +53,13 @@ for moc, kolor in KOLORY do
 	obrys.Thickness = 2
 	obrys.Parent = napis
 	napis.Parent = lista
-	napisy[moc] = napis
+	return napis
 end
+
+local napisy = {}
+for moc, kolor in KOLORY do napisy[moc] = nowyNapis(moc, kolor) end
+local pelneHP = nowyNapis("PelneHP", Color3.fromRGB(255, 45, 60))
+pelneHP.Text = "HP is full"
 
 local function ruchIkony(t, faza, skala)
 	local y = math.sin(t * 2 * math.pi / OKRES + faza) * WYSOKOSC * skala
@@ -71,6 +75,11 @@ RunService.RenderStepped:Connect(function()
 		if szklo and ikona and potka:IsDescendantOf(workspace) and (szklo.Position - kamera).Magnitude < ZASIEG then
 			local srodek = potka:GetPivot()
 			ikona:PivotTo(srodek * ruchIkony(t, srodek.X, 1)) -- X: sasiednie potki nie ruszaja sie identycznie
+			for _, czesc in potka:GetChildren() do
+				if czesc.Name == "Babelek" then
+					czesc.CFrame = srodek * PotkiAnimacja.babelek(czesc:GetAttribute("Nr"), t + srodek.X, 1)
+				end
+			end
 		end
 	end
 	for _, tool in CollectionService:GetTagged("PotkaWRece") do
@@ -85,6 +94,8 @@ RunService.RenderStepped:Connect(function()
 
 	local postac = gracz.Character
 	local teraz = workspace:GetServerTimeNow()
+	local odmowa = postac and postac:GetAttribute("PotkaPelneHP") -- serwer: proba picia przy pelnym HP
+	pelneHP.Visible = odmowa ~= nil and teraz - odmowa < 1.5
 	for moc, napis in napisy do
 		local koniec = postac and postac:GetAttribute("Potka" .. moc)
 		local zostalo = koniec and koniec - teraz or 0
