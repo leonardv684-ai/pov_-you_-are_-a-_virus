@@ -47,4 +47,21 @@ Wszystko leży w `Workspace.Pluca`:
 ## Nasze pomysły
 - _(dopisujemy tutaj)_
 
+## Propozycje Claude'a (21.12.2026, czekają na decyzję)
+Obejrzane w Studio od środka, bez testu gry. Każde płuco to jedna wysoka komora (ok. 65 × 56 studów, 116 wysokości), wlot z gardła jest u góry. Nie widać zadania, wrogów ani wyjścia.
+
+**Rdzeń: „Make them cough”.** Gracz spada na dno, zakaża płuco, a kaszel wyrzuca go na zewnątrz.
+1. **Oddech:** wdech ciągnie w dół, wydech unosi. Skok na wydechu niesie wyżej. Ściany jaśnieją przy wydechu, żeby było widać rytm.
+2. **Zakażanie pęcherzyków:** 7 kulek w płucu to cele. Przytrzymanie przy kulce ją zakaża, kulka zmienia kolor.
+3. **Kaszel:** po zakażeniu wszystkich kulek całe płuco się trzęsie i podmuch wystrzeliwuje graczy górą.
+
+**Dodatki:**
+- **Makrofag:** wielki, powolny strażnik na dnie, zjada wirusa, który za długo stoi. Ucieka się w górę po rurach.
+- **Śluz:** lepkie plamy na ścianach, spowalniają, ale można się na nich zatrzymać podczas wdechu.
+- **Dwa płuca, dwie drużyny:** gracze dzielą się na lewe i prawe, kaszel rusza dopiero, gdy oba są zakażone. Solo wystarczy jedno.
+- **Płuco palacza:** jedno z płuc ciemne, ze smołą zamiast śluzu i mgłą. Trudniejsze, więcej zębów.
+- **Tlenowa winda:** krwinki płyną wzdłuż rur, można się ich złapać i podjechać.
+
+**Do ustalenia:** dokąd prowadzi wyjście. Notatka mówi o krwiobiegu, ale obecny krwiobieg łączy usta z nosem.
+
 Powiązane: [[Mapa ciała]] · [[Ściana w nosie]] · [[Kulki]] · [[Tekstura ciała]]

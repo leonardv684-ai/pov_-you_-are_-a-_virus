@@ -17,6 +17,7 @@ tags: [plan, aktualne]
 - [x] Gładka podłoga w naczyniu, ściana z teksturą ciała wokół rury, naprawiony pierwszy skok (cała trasa czeka na test)
 
 ## Propozycja najbliższych kroków
+- [ ] Wybrać, co dzieje się w płucach (propozycje czekają): [[03 Płuca]]
 - [ ] Przejść całą trasę usta → nos → gardło i spisać, gdzie gracz się blokuje
 - [ ] Zapisać gotowe elementy jako wzorce w jednym folderze
 

@@ -10,3 +10,4 @@ tags: [pomysły]
 - [ ] Czy postęp zapisuje się między sesjami, czy gra jest na jedno posiedzenie?
 - [ ] Do czego mają służyć mikstury, strzykawka i `powerjuice`? [[Narzędzia]]
 - [ ] Jaka jest właściwa kolejność zagadek? [[Przebieg rozgrywki]]
+- [ ] Dokąd wychodzi się z płuc? Krwiobieg łączy teraz usta z nosem, a w płucach nie widać wyjścia. [[03 Płuca]]

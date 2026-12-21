@@ -16,6 +16,7 @@ tags: [pomysły]
 - Mapa ciała pod klawiszem B z szybką podróżą.
 
 ## Propozycje Claude'a
+- **Płuca: „Make them cough”:** oddech unosi i ściąga, zakażasz kulki, kaszel wyrzuca graczy. Szczegóły: [[03 Płuca]].
 - **Krwiobieg w drugą stronę:** po zdobyciu igły zjazd z prądem z nosa do ust, szybki jak zjeżdżalnia.
 - **Dźwięk serca** w naczyniu, zgrany z biciem (zastawki, puls światła).
 - **Kryjówki w odnogach** naczynia z małą nagrodą (ząb) za zajrzenie.
