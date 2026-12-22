@@ -57,3 +57,11 @@ Nic nie jest zbudowane, czeka na decyzję zespołu. Miejsce: [[06 Żołądek]].
 - **Kwasy:** żółty parzy, zielony wybija w górę, bursztynowy klei, mleczny chroni przed kwasem przez chwilę.
 - **Jedzenie:** winogrono (toczy się samo), pizza (tratwa), lód (gasi kwas), papryczka (kwas wrze), cukierek musujący (wybuch piany).
 - **Posiłki:** śniadanie, obiad, kolacja, każdy trudniejszy. Finał: ogromny burger i wielkie beknięcie.
+
+## Brzuch, wersja 2: „The Gum” (propozycja Claude'a, 22.12.2026)
+Nic nie jest zbudowane, czeka na decyzję zespołu. Pierwsza wersja: „Dinner time” wyżej.
+- **Problem:** człowiek połknął gumę do żucia i zatkała wyjście (`10 odzwiernik`). Zwykłe plucie jej nie rusza.
+- **Cel:** zrobić w jeziorze (`05`) super kwas z trzech składników, które spadają z jedzeniem: cytryna (labirynt), papryczka (przy wrzodzie), cola (dołki).
+- **Niesienie:** ze składnikiem idzie się wolniej i nie można pluć, więc drużyna osłania. Co jakiś czas burczenie, cienie i spadające jedzenie.
+- **Jezioro:** po każdym składniku zmienia kolor i reaguje: cytryna pryska, papryczka wrze, cola podnosi pianę.
+- **Finał:** gracz nabiera super kwasu i pluje nim w gumę. Guma strzela lepkimi kulkami i nadmuchuje balon. Balon pęka, wyjście się otwiera.
