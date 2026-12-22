@@ -6,6 +6,8 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Brzuch ma wyglądać jak najprawdziwiej, w kolorach ze zdjęcia anatomicznego, i mieć własną muzykę, nie tę z płuc: [[06 Żołądek]].
+- W brzuchu ma być wiele kwasów żołądkowych. Na razie sam model, działanie zespół ustali później: [[06 Żołądek]].
 - Po przejściu obu płuc gracz dostaje ulepszenie: co trzeci strzał wylatują dwie plujki zamiast jednej: [[Level w płucach]].
 - Zamiast pustego boksu za wejściem do brzucha ma być prawdziwe wnętrze z wieloma pomieszczeniami, w których zespół zrobi potem zadania. Wyjście z płuc zostaje: [[06 Żołądek]].
 - W ustach ma lecieć spokojna muzyka w stylu tej z płuc: [[01 Usta]].

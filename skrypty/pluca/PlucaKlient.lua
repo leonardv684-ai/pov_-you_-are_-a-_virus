@@ -84,7 +84,7 @@ for nr, stan in stany do
 	end
 end
 
--- muzyka gra w plucach i w przejsciu do brzucha, cichnie po wyjsciu
+-- muzyka gra w plucach i w przejsciu do brzucha, cichnie po wyjsciu. Brzuch ma wlasna: BrzuchMuzyka
 local muzyka = Instance.new("AudioPlayer")
 muzyka.Name = "PlucaMuzyka"
 muzyka.Asset = Dane.MUZYKA
@@ -100,7 +100,7 @@ task.spawn(function()
 	while true do
 		local root = mojaPostac()
 		if root then -- po smierci gra dalej, az gracz sie odrodzi
-			local wSrodku = Dane.gdzie(root.Position) ~= nil or Dane.wPrzelyku(root.Position)
+			local wSrodku = Dane.gdzie(root.Position) ~= nil or (Dane.wPrzelyku(root.Position) and not Dane.brzuch(root.Position))
 			if wSrodku ~= gra then
 				gra = wSrodku
 				cicho = os.clock() + 2

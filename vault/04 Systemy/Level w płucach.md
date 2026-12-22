@@ -25,7 +25,7 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 
 **Paski HP** są nad białymi krwinkami.
 
-**Dźwięk:** w płucach i w drodze do brzucha leci muzyka („Sneaky Peek”), a zakażona komórka pęka z mlaśnięciem. Nagrania i głośność: `PlucaDane` (`MUZYKA`, `KICHNIECIE`, `ROZWALENIE`).
+**Dźwięk:** w płucach i w drodze do brzucha leci muzyka („Sneaky Peek”, w samym brzuchu jest inna), a zakażona komórka pęka z mlaśnięciem. Nagrania i głośność: `PlucaDane` (`MUZYKA`, `KICHNIECIE`, `ROZWALENIE`).
 
 **Koniec płuca:** trzy kichnięcia (dźwięk kichnięcia, nie wybuchu), podmuchy w bok w stronę wyjścia i rozrywa się ściana w pokoju 5. Za dziurą jest prawdziwy tunel, bez teleportu.
 

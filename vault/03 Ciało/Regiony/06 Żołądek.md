@@ -33,19 +33,24 @@ status: zaczęty
 
 - Podłogi na wysokościach -320, -333, -346 i -358. Wszędzie prowadzą rampy, więc da się też wrócić.
 - Każdy pokój to osobny model: `sciana`, `podloga`, `faldy` (bez kolizji), `kulki`, `swiatlo`. Rampy i wieńce są w `przejscia`.
-- Fałdy to płaty [[Ściana w nosie]], reszta to [[Kulki]].
+- Fałdy to teraz gładkie, wijące się wałki (`falda`, bez kolizji), a nie kanciaste płaty. Z płatów [[Ściana w nosie]] zostały ściany labiryntu, reszta to [[Kulki]].
+- Kolory według zdjęcia anatomicznego: każdy pokój ma własny odcień różu, brzoskwini albo bordo, światło jest prawie białe, na ścianach leży [[Tekstura ciała]].
+- **Kwasy żołądkowe** (sam model, nic nie robią): `Brzuch.kwasy`, 10 jeziorek w pokojach 2, 3, 4, 6, 7, 8 i 10, do tego bąble i strużki przy głównym jeziorze i kwas w kraterze. Płyn nie ma kolizji, wchodzi się do niecki. Co mają robić, powie zespół.
+- **Muzyka:** własna, inna niż w płucach, `BrzuchMuzyka` („Drifting Sky (a)” i „Reasoning Mystery” na zmianę).
 - Kto zginie, wraca do tego samego pokoju. Nazwy pokoi, zakresy i miejsca odrodzenia: `PlucaDane.BRZUCH`.
-- Budowa: `skrypty/brzuch/BudowaBrzucha.lua`. **Ponowne uruchomienie kasuje cały `Workspace.Brzuch`**, razem z dołożonymi zadaniami.
+- Budowa, w tej kolejności: `BudowaBrzucha`, `WygladBrzucha`, `KwasyBrzucha`, `FaldyBrzucha`, `WykonczenieBrzucha` (w `skrypty/brzuch`). **Ponowne uruchomienie kasuje cały `Workspace.Brzuch`**, razem z dołożonymi zadaniami.
 - Stara pusta sala: `ServerStorage."Stary zoladek (kopia)"`.
 
 ### Do sprawdzenia w grze
 - [ ] Wejście z przełyku do sali 1 i powrót do smugi WAY OUT
 - [ ] Rampy w górę i w dół, wszystkie 10 pokoi
 - [ ] Odrodzenie w brzuchu
-- [ ] Jasność i płynność na telefonie
+- [ ] Jasność i płynność na telefonie (ok. 5200 części)
+- [ ] Muzyka: czy pasuje i czy cichnie ta z płuc
+- [ ] Wchodzenie do jeziorek kwasu i wychodzenie z nich
 
 ### Do potwierdzenia (wybrał Claude)
-Podział na te 10 pokoi, ich wygląd i angielskie nazwy na ekranie.
+Podział na te 10 pokoi, angielskie nazwy na ekranie, kolory i rozmieszczenie kwasów, wybór dwóch utworów (po nazwie i opisie, bez słuchania).
 
 ## Nasze pomysły
 - _(dopisujemy tutaj)_
