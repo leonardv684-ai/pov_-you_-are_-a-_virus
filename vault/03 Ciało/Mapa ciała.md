@@ -47,7 +47,7 @@ Linia ciągła to trasa główna, przerywana to odnogi poboczne z powrotem do te
 | 08 | [[08 Ręce i dłonie]] | główna | do zrobienia |
 | 09 | [[09 Nogi i stopy]] | główna | do zrobienia |
 | 10 | [[10 Mózg]] | finał | do zrobienia |
-| 11 | [[11 Oczy]] | poboczna | do zrobienia |
+| 11 | [[11 Oczy]] | poboczna | samo wejście |
 | 12 | [[12 Ucho wewnętrzne]] | poboczna | do zrobienia |
 | 13 | [[13 Wątroba]] | poboczna | do zrobienia |
 | 14 | [[14 Trzustka]] | poboczna | do zrobienia |

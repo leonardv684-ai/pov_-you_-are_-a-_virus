@@ -13,6 +13,7 @@ tags: [plan, aktualne]
 - [x] 14 wejść do komór w nosie (czeka na test)
 - [x] Level w nosie: 5 faz, na koniec wykałaczka, 2 losowe potki i brązowy wirus z oczami, plucie na przycisk ATTACK w całej grze: [[Walka w nosie]] (po teście: faza 5 ułatwiona, czeka na ponowny test)
 - [x] Spokojna muzyka i instrukcja na początku nosa: [[Walka w nosie]] (czeka na test)
+- [x] Zamknięte wejście do oczu na górze nosa, wymaga skrobaka poziomu 2: [[Kamień nazębny]] (czeka na test)
 - [x] 2 potki z nagrody leżą obok wykałaczki w nosie: [[Walka w nosie]] (czeka na test)
 - [x] Potki na ziemi mniejsze o 25%: [[Potki]] (czeka na test)
 - [x] Bakterie podobne do prawdziwych i nowy, świecący brązowy wirus, +10% HP, potki znikają z podłogi po walce: [[Walka w nosie]] (czeka na test)
@@ -69,6 +70,7 @@ tags: [plan, aktualne]
 - [x] Brzuch otwarty od środka: 10 połączonych pokoi zamiast pustego boksu, wejście z płuc i wyjście zostają: [[06 Żołądek]] (czeka na test)
 
 ## Propozycja najbliższych kroków
+- [ ] Dodać Dental Scraper poziomu 2 i drogę do oczu (robi zespół): [[Kamień nazębny]]
 - [ ] Wymyślić zadania do pokoi w brzuchu (robi zespół): [[06 Żołądek]]
 - [ ] Przejść level w płucach i ocenić, co zostaje: [[Level w płucach]]
 - [ ] Przejść całą trasę usta → nos → gardło i spisać, gdzie gracz się blokuje

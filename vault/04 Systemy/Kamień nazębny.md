@@ -14,6 +14,11 @@ Przeszkoda w [[01 Usta|ustach]] przed wejściem do [[04 Krwiobieg|krwiobiegu]]. 
 4. Kliknięcie ze skrobakiem w ręce przy kamieniu odrywa kawałki. **9 skrobnięć** zdejmuje całość, wspólnie dla wszystkich graczy.
 5. Nad kamieniem widać podpowiedź i licznik.
 
+## Drugi kamień: wejście do oczu
+Na samej górze [[02 Nos|nosa]] stoi taki sam kamień (`Workspace.KamienOczy`), ale wymaga skrobaka **poziomu 2**.
+- Przy kamieniu widać „You need Dental Scraper LEVEL 2”. Uderzenie skrobakiem poziomu 1 nic nie odrywa: słychać wyższy brzęk, a napis robi się czerwony i drży.
+- **Jak dodać skrobak poziomu 2:** narzędzie o tej samej nazwie `Dental Scraper` z atrybutem `Poziom` = 2. Reszta już działa: 9 skrobnięć i przejście otwarte dla wszystkich.
+
 ## Gdzie to jest
 - `Workspace.KamienNazebny`: `Kawalki` (odpadają), `Blokada` (niewidzialna, zatrzymuje gracza), `Dziaslo` (sam wygląd, zostaje po otwarciu).
 - `Workspace.GrudySkrobaka`: 8 grud. `Workspace.PozycjeSkrobaka`: punkty nad nimi, niewidzialne, ich obrót to obrót haka. Nowe miejsce: dodać grudę i punkt. Stare 11 miejsc (część w kulkach, ścianach i pod sufitem) jest w kopii.

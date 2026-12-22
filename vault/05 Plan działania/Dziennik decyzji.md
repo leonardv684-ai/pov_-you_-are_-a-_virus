@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Na samej górze nosa jest wejście do oczu, zamknięte kamieniem jak w ustach. Rozwala go dopiero skrobak poziomu 2: [[Kamień nazębny]], [[02 Nos]].
 - Szanse na ząbki mają być trochę mniejsze niż w pierwszej wersji (tam było 25% na początku gry): [[Zęby i sklep]].
 - Gumę w brzuchu rozpuszcza się jednym wylaniem super kwasu. Nie trzeba w nią strzelać wiele razy: [[Level w brzuchu]].
 - Level w brzuchu trwa ok. 25 minut i to jest dobrze (sprawdzone w grze): [[Level w brzuchu]].

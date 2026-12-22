@@ -3,7 +3,7 @@ tags: [region]
 numer: 11
 id: Eyes
 typ: poboczna
-status: do zrobienia
+status: samo wejście
 ---
 # 11 Oczy
 
@@ -15,7 +15,7 @@ status: do zrobienia
 - Dwie gałki oczne z tęczówką i źrenicą, kładka między nimi.
 
 ## Stan w naszej grze
-Jeszcze nie zbudowany. W planie AI była tylko zarezerwowana przestrzeń na przyszłe zagadki, wrogów i przedmioty.
+Jest tylko zamknięte wejście z pustą komorą na samej górze nosa: [[02 Nos]]. Samych oczu jeszcze nie ma. W planie AI była tylko zarezerwowana przestrzeń na przyszłe zagadki, wrogów i przedmioty.
 
 ## Nasze pomysły
 - _(dopisujemy tutaj)_
