@@ -174,4 +174,23 @@ for nr, smugi in Dane.SMUGI do
 		punkty = { Dane.lustro(nr, p(-126.8, -169, 12.6)), Dane.lustro(nr, p(-133, -169, 25)) } })
 end
 
+----------------------------------------------------------------- przejscie do brzucha (Workspace.Przelyk)
+-- Otwiera sie po obu plucach: ostatni kaszel rozrywa sciane do przelyku. Na dole jest zamknieta brama do zoladka.
+-- Gdy zoladek powstanie: usunac czesci "brama" i zbudowac go za nimi, w strone +X.
+Dane.PRZELYK = 3 -- numer strefy, pluca maja 1 i 2
+Dane.PRZELYK_START = p(-117, -243, 88)
+Dane.PRZELYK_DOL = p(-51, -316, 86) -- tu wraca, kto zginie w przelyku
+Dane.WYRWY = { p(-148.1, -134.5, 119.2), p(-146.7, -134.5, 57.4) } -- dziury w holach, zostaja otwarte
+Dane.WYRWA_R = 5.5
+function Dane.wPrzelyku(q)
+	return q.X > -135 and q.X < -20 and q.Y > -335 and q.Y < -225 and q.Z > 70 and q.Z < 106
+end
+-- powrot: w gore przelyku, potem gardlem do ust
+Dane.PRZELYK_GORA = p(-118, -243, 88)
+Dane.GARDLO_DOL = p(-130, -50, 90) -- tu przelyk laczy sie z gardlem
+local powrot = { p(-45, -309, 94.5), -- z boku, zeby nie zabieral kazdego, kto zjedzie
+	 p(-66, -300, 88), p(-98, -272, 88), Dane.PRZELYK_GORA, Dane.GARDLO_DOL }
+table.move(GARDLO, 1, #GARDLO, #powrot + 1, powrot)
+Dane.SMUGI[Dane.PRZELYK] = { { pokoj = 1, dol = -320, napis = "WAY OUT\nJump here!", punkty = powrot } }
+
 return Dane

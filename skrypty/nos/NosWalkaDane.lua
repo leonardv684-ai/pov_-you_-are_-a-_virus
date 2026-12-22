@@ -49,7 +49,7 @@ Dane.MLOTEK = {
 Dane.POTKA_CO = 15 -- co tyle sekund pojawia sie nastepna
 Dane.POTKA_NARAZ = 2 -- tyle najwyzej lezy na raz
 Dane.POTKI = { "PotkaHealth1", "PotkaHealth1", "PotkaSpeed1", "PotkaJump1" } -- leczenie wypada 2x czesciej
-Dane.POTKI_PO_WALCE = 2 -- tyle roznych potek dostaje kazdy po wygranej, a stare znikaja
+Dane.POTKI_PO_WALCE = 2 -- tyle roznych potek na gracza lezy po wygranej przy wykalaczce, a stare znikaja
 Dane.POTKI_NAGRODA = { "PotkaHealth1", "PotkaSpeed1", "PotkaJump1" }
 Dane.POTKA_MIEJSCA = {
 	Vector3.new(-140, 24.43, 272),
@@ -62,6 +62,7 @@ Dane.POTKA_MIEJSCA = {
 
 Dane.ODRODZENIE = Vector3.new(-177, 54.5, 264) -- podest przy wylocie rury
 Dane.NAGRODA_WYKALACZKA = Vector3.new(-133, 24.43, 322)
+Dane.NAGRODA_ODSTEP = 5 -- tak daleko od wykalaczki leza potki z nagrody
 
 local PLASKO = Vector3.new(1, 0, 1)
 

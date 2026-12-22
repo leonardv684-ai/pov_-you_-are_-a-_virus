@@ -145,17 +145,37 @@ local function stworzObronce(s)
 	model.Parent = folder
 end
 
+-- oba pluca zakazone: kaszel rozerwal sciane do przelyku, dziury w holach zostaja do konca gry
+local function otworzDroge()
+	if stanAll:GetAttribute("DrogaDoBrzucha") then return end
+	stanAll:SetAttribute("DrogaDoBrzucha", true)
+	for nr = 1, 2 do
+		local dziura = ReplicatedStorage.PlucaWzory["wyrwa " .. nr]:Clone()
+		dziura.Parent = level
+	end
+end
+
 local function kaszel(s)
 	s.stan:SetAttribute("Faza", "kaszel")
 	s.stan:SetAttribute("Kaszel", workspace:GetServerTimeNow())
 	usunObroncow(s)
 	oglos(s.nr, "IT'S GOING TO COUGH!", "The air will blow you to the exit")
 	task.wait(Dane.PODMUCHY[#Dane.PODMUCHY] + 0.2)
+	if stany[3 - s.nr].zaliczone then -- drugie pluco tez jest zakazone: jeszcze jeden, najwiekszy kaszel
+		oglos(s.nr, "THE BIGGEST COUGH EVER!", "Both lungs are coughing. Something is tearing...")
+		s.stan:SetAttribute("Kaszel", workspace:GetServerTimeNow())
+		task.wait(Dane.PODMUCHY[#Dane.PODMUCHY] + 0.2)
+	end
 	ustawBlone(s, 5, false)
-	s.stan:SetAttribute("Faza", "wyjscie")
-	oglos(s.nr, "A VESSEL BURST OPEN!", "Jump into the red vessel")
 	-- druzyna moze sie podzielic na dwa pluca, solo robi sie je po kolei
 	s.zaliczone = true
+	if stany[1].zaliczone and stany[2].zaliczone then
+		otworzDroge()
+		oglos(s.nr, "THE COUGH TORE A HOLE!", "It leads down to the stomach. Jump in!")
+	else
+		oglos(s.nr, "LUNG 1 OF 2 INFECTED!", "Jump into the red vessel to reach the other lung")
+	end
+	s.stan:SetAttribute("Faza", "wyjscie")
 	for gracz, g in gracze do
 		if g.nr == s.nr then gracz:SetAttribute("BylWPlucach", true) end
 	end
@@ -538,7 +558,7 @@ ogloszJezyk()
 local function wylot(gracz, root)
 	local p = root.Position
 	-- tylko z pluc albo z rury pod jezykiem
-	if not Dane.gdzie(p) and not (p.Y < 12 and p.Y > -125 and math.abs(p.X + 130) < 15) then return end
+	if not Dane.gdzie(p) and not Dane.wPrzelyku(p) and not (p.Y < 12 and p.Y > -125 and math.abs(p.X + 130) < 15) then return end
 	wylatuja[gracz] = os.clock() + 15
 	if jezyk:GetAttribute("Cel") ~= 1 then
 		podnieslismy = true
@@ -603,16 +623,13 @@ local function przenies(gracz, cel)
 	if postac and postac.Parent then postac:PivotTo(CFrame.new(cel) * postac:GetPivot().Rotation) end
 end
 
--- z pierwszego pluca do drugiego, a gdy oba sa zakazone, do ust
-local function uciekl(gracz, nr)
+-- z pierwszego pluca do drugiego, a gdy oba sa zakazone (albo przez dziure w holu), do przelyku
+local function uciekl(gracz, nr, przezDziure)
 	local drugie = 3 - nr
-	local koniec = stany[1].zaliczone and stany[2].zaliczone
 	gracz:SetAttribute("PlucoUcieka", true)
-	if koniec then
-		gracze[gracz] = nil
-		local start = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
-		przenies(gracz, start.Position + Vector3.new(los:NextNumber(-3, 3), 5, los:NextNumber(-3, 3)))
-		zdarzenie:FireClient(gracz, "Napis", "BOTH LUNGS INFECTED!", "The blood carried you back to the mouth")
+	if przezDziure or (stany[1].zaliczone and stany[2].zaliczone) then
+		gracze[gracz] = { nr = Dane.PRZELYK, pokoj = 1, postac = gracz.Character }
+		przenies(gracz, Dane.PRZELYK_START)
 	else
 		gracze[gracz] = { nr = drugie, pokoj = 1, postac = gracz.Character }
 		przenies(gracz, Dane.lustro(drugie, Dane.ODRODZENIA[1]))
@@ -646,7 +663,16 @@ local function sprawdzGraczy(teraz)
 		if root and not czeka and not gracz:GetAttribute("PlucoWraca") and not gracz:GetAttribute("PlucoUcieka") then
 			local nr, pokoj = Dane.gdzie(root.Position)
 			gracze[gracz] = if nr then { nr = nr, pokoj = pokoj, postac = gracz.Character } else nil
-			if nr then nowyPokoj(gracz, nr, pokoj) end
+			if nr then
+				nowyPokoj(gracz, nr, pokoj)
+			elseif Dane.wPrzelyku(root.Position) then
+				gracze[gracz] = { nr = Dane.PRZELYK, pokoj = 1, postac = gracz.Character }
+			end
+			if nr and pokoj == 1 and stanAll:GetAttribute("DrogaDoBrzucha")
+				and (root.Position - Dane.WYRWY[nr]).Magnitude < Dane.WYRWA_R then
+				task.spawn(uciekl, gracz, nr, true)
+				continue
+			end
 			if nr and stany[nr].stan:GetAttribute("Faza") == "wyjscie"
 				and (root.Position - Dane.lustro(nr, Dane.WYJSCIE)).Magnitude < Dane.WYJSCIE_R + 0.5 then
 				task.spawn(uciekl, gracz, nr)
@@ -681,9 +707,9 @@ local function poOdrodzeniu(gracz, postac)
 		task.delay(6, tarcza.Destroy, tarcza)
 		for _ = 1, 3 do -- gdyby gra odstawila go z powrotem na start, probujemy jeszcze raz
 			if gracz.Character ~= postac then return end -- znow zginal, zajmie sie nim nastepne odrodzenie
-			przenies(gracz, Dane.lustro(g.nr, Dane.ODRODZENIA[g.pokoj]))
+			przenies(gracz, if g.nr == Dane.PRZELYK then Dane.PRZELYK_DOL else Dane.lustro(g.nr, Dane.ODRODZENIA[g.pokoj]))
 			task.wait(0.5)
-			if Dane.gdzie(root.Position) then break end
+			if Dane.gdzie(root.Position) or Dane.wPrzelyku(root.Position) then break end
 		end
 	end
 	if gracz.Character ~= postac then return end

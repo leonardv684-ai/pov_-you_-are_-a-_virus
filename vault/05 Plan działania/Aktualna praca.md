@@ -12,6 +12,7 @@ tags: [plan, aktualne]
 - [x] Nos powiększony o 30%, równe przejścia pod przyszły level (czeka na test)
 - [x] 14 wejść do komór w nosie (czeka na test)
 - [x] Level w nosie: 5 faz, na koniec wykałaczka, 2 losowe potki i brązowy wirus z oczami, plucie na przycisk ATTACK w całej grze: [[Walka w nosie]] (po teście: faza 5 ułatwiona, czeka na ponowny test)
+- [x] 2 potki z nagrody leżą obok wykałaczki w nosie: [[Walka w nosie]] (czeka na test)
 - [x] Potki na ziemi mniejsze o 25%: [[Potki]] (czeka na test)
 - [x] Bakterie podobne do prawdziwych i nowy, świecący brązowy wirus, +10% HP, potki znikają z podłogi po walce: [[Walka w nosie]] (czeka na test)
 - [x] Plucie wygląda jak strumień zielonej wody zamiast kulki: [[Walka w nosie]] (czeka na test)

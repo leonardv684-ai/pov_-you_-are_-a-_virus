@@ -271,6 +271,15 @@ for _, potka in workspace:WaitForChild("Potki"):GetChildren() do
 	wzoryPotek[potka.Name] = potka:Clone()
 end
 
+-- stawia na podlodze jednorazowa potke: po podniesieniu nie wraca
+local function polozPotke(wzor, punkt)
+	local potka = wzor:Clone()
+	potka:SetAttribute("Odnowienie", 1e9)
+	potka:PivotTo(CFrame.new(punkt + Vector3.new(0, 0.34 + 1.26 * wzor:GetScale(), 0)) * wzor:GetPivot().Rotation)
+	potka.Parent = folder
+	return potka
+end
+
 local potki = {} -- [miejsce] = potka
 local potkaOd = 0
 local function pilnujPotki(teraz)
@@ -285,11 +294,7 @@ local function pilnujPotki(teraz)
 	local wzor = wzoryPotek[Dane.POTKI[los:NextInteger(1, #Dane.POTKI)]]
 	if not wzor then return end
 	local miejsce = wolne[los:NextInteger(1, #wolne)]
-	local potka = wzor:Clone()
-	potka:SetAttribute("Odnowienie", 1e9) -- jednorazowa: ta nie wraca, zamiast niej pojawi sie nowa
-	potka:PivotTo(CFrame.new(Dane.POTKA_MIEJSCA[miejsce] + Vector3.new(0, 0.34 + 1.26 * wzor:GetScale(), 0)) * wzor:GetPivot().Rotation)
-	potka.Parent = folder
-	potki[miejsce] = potka
+	potki[miejsce] = polozPotke(wzor, Dane.POTKA_MIEJSCA[miejsce])
 end
 
 ----------------------------------------------------------------- petla i fazy
@@ -373,18 +378,27 @@ end
 
 walka = false
 stan:SetAttribute("Walka", false)
-oglos("NOSE CLEARED!", "Pick up the toothpick")
+oglos("NOSE CLEARED!", "Pick up the toothpick and potions")
 nagroda:Fire("Toothpick", Dane.NAGRODA_WYKALACZKA)
 
 -- potki, ktorych nikt nie podniosl, znikaja z podlogi
 for _, potka in potki do potka:Destroy() end
 table.clear(potki)
 
--- kazdy, kto walczyl, oddaje stare potki i dostaje losowe nowe
+-- kazdy, kto walczyl, traci stare potki, a obok wykalaczki leza za niego losowe nowe:
+-- pierwszy rzad po obu jej stronach, a dla nastepnych graczy rzedy obok
+local RZEDY = { 0, 4, -4, 8 }
+local ktory = 0
 for gracz in wNosie do
-	local nazwy, nowe = table.clone(Dane.POTKI_NAGRODA), {}
+	local nazwy = table.clone(Dane.POTKI_NAGRODA)
 	los:Shuffle(nazwy)
-	for i = 1, Dane.POTKI_PO_WALCE do table.insert(nowe, wzoryPotek[nazwy[i]]) end
-	wymienPotki:Fire(gracz, nowe)
+	local rzad = RZEDY[ktory % #RZEDY + 1]
+	local dalej = ktory // #RZEDY * 4
+	for i = 1, Dane.POTKI_PO_WALCE do
+		local x = (if i % 2 == 1 then -1 else 1) * (Dane.NAGRODA_ODSTEP + dalej)
+		polozPotke(wzoryPotek[nazwy[i]], Dane.NAGRODA_WYKALACZKA + Vector3.new(x, 0, rzad))
+	end
+	ktory += 1
+	wymienPotki:Fire(gracz, {}) -- tylko zabiera
 	gracz:SetAttribute("PrzeszedlNos", true) -- brazowy wirus i +10% HP (WirusPoNosie)
 end

@@ -91,7 +91,11 @@ local LEVELE = {
 	},
 	pluco2 = {
 		cel = function() return CFrame.new(Pluca.lustro(2, Pluca.ODRODZENIA[1])) end,
-		nastepny = "usta", nagroda = poPlucach, -- jak w grze: po obu plucach wraca sie do ust
+		nastepny = "przelyk", nagroda = poPlucach, -- jak w grze: po obu plucach jest droga do brzucha
+	},
+	przelyk = {
+		cel = function() return CFrame.new(Pluca.PRZELYK_START) end,
+		nastepny = "usta", -- zoladek jeszcze nie istnieje
 	},
 }
 
@@ -99,6 +103,7 @@ local function gdzie(gracz, p)
 	if gracz:GetAttribute("WNosie") then return "nos" end -- ustawia NosWalkaSerwer
 	local nr = Pluca.gdzie(p)
 	if nr then return "pluco" .. nr end
+	if Pluca.wPrzelyku(p) then return "przelyk" end
 	local s, odl = Krew.Najblizszy(p)
 	if s >= Krew.Znacznik.start and odl < Krew.Promien(s) + 1 then return "krwiobieg" end
 	return "usta"

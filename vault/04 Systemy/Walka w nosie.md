@@ -29,7 +29,7 @@ Wyglądają jak prawdziwe bakterie pod mikroskopem: przezroczysta błona, w śro
 
 ## Nagroda
 - **Nowy wygląd:** wirus gracza robi się brązowy, ma buzię i +10% HP: [[Postać wirusa]].
-- **Potki:** po wygranej wszystkie potki znikają (z ekwipunku i z podłogi nosa), a każdy walczący dostaje 2 losowe, różne z trzech potek poziomu 1. Kto akurat nie żyje, dostaje je po odrodzeniu.
+- **Potki:** po wygranej wszystkie potki znikają (z ekwipunku i z podłogi nosa), a obok wykałaczki leżą 2 losowe, różne potki poziomu 1 na każdego walczącego. Trzeba je podnieść. Są jednorazowe i wspólne: kto pierwszy, ten bierze.
 - **Toothpick:** podnosi i zamyka język, droga do płuc: [[Narzędzia]], [[Język]].
 - Zostaje na miejscu, każdy gracz bierze swoją. Po wygranej walka nie zaczyna się drugi raz na tym samym serwerze.
 
@@ -45,7 +45,7 @@ Wyglądają jak prawdziwe bakterie pod mikroskopem: przezroczysta błona, w śro
 - [ ] Wygląd plucia: strumień zielonej wody, plusk przy trafieniu, plucie w biegu
 - [ ] Powrót na podest po śmierci
 - [ ] Wykałaczka przy języku
-- [ ] Wymiana potek po wygranej, podłoga nosa bez potek
+- [ ] Po wygranej stare potki znikają, a 2 nowe leżą obok wykałaczki
 - [ ] Nowe bakterie i +10% HP po wygranej
 - [ ] Brązowy wirus z oczami po wygranej i po śmierci
 

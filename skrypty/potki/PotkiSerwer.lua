@@ -207,7 +207,8 @@ local function podlacz(potka)
 end
 
 -- Zabiera graczowi wszystkie potki z ekwipunku i z reki, a potem daje nowe (nagroda po walce w nosie).
--- Kto akurat nie zyje, dostaje je po odrodzeniu.
+-- Kto akurat nie zyje, dostaje je po odrodzeniu. Pusta lista nowych: tylko zabiera
+-- (po walce nowe leza obok wykalaczki, a przy pominieciu levelu ida do ekwipunku).
 ServerStorage:WaitForChild("WymienPotki").Event:Connect(function(gracz, nowe)
 	local postac = gracz.Character
 	local hum = postac and postac:FindFirstChildOfClass("Humanoid")

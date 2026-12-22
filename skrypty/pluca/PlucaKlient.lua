@@ -180,7 +180,8 @@ local function odswiezNapisy(nr, pokoj, f)
 	local faza = s:GetAttribute("Faza")
 	local ile, cale = s:GetAttribute("Z" .. pokoj) or 0, s:GetAttribute("N" .. pokoj) or 0
 	if faza == "wyjscie" then
-		licznik.Text, zadanie.Text = "Lung infected!", "Jump into the red vessel"
+		licznik.Text = "Lung infected!"
+		zadanie.Text = if stanAll:GetAttribute("DrogaDoBrzucha") then "Jump into the glowing hole. It leads to the stomach" else "Jump into the red vessel to reach the other lung"
 	elseif faza == "kaszel" then
 		licznik.Text, zadanie.Text = "The lung is coughing!", ""
 	else
@@ -477,7 +478,10 @@ local function rysujWyjscie(nr, czas)
 	bylaBlona[nr] = not otwarte
 	model.blona.Transparency = if otwarte then 1 else 0
 	model.wir.PointLight.Enabled = otwarte
-	model.wir.Color = Color3.fromRGB(150, 10, 20):Lerp(Color3.fromRGB(255, 60, 50), 0.5 + 0.5 * math.sin(czas * 5))
+	local puls = 0.5 + 0.5 * math.sin(czas * 5)
+	model.wir.Color = if stanAll:GetAttribute("DrogaDoBrzucha")
+		then Color3.fromRGB(200, 100, 20):Lerp(Color3.fromRGB(255, 180, 70), puls)
+		else Color3.fromRGB(150, 10, 20):Lerp(Color3.fromRGB(255, 60, 50), puls)
 end
 
 ----------------------------------------------------------------- wyglad makrofaga i obroncow
@@ -588,6 +592,9 @@ local function krokLotu(dt)
 		if j.punkty[j.i] == Dane.POD_JEZYKIEM and not jezykOtwarty() then break end -- unosi sie pod jezykiem
 		j.i += 1
 		if j.i > #j.punkty then return koniecLotu() end
+		if j.punkty[j.i] == Dane.GARDLO_DOL then -- przelyk laczy sie tu z gardlem
+			j.postac:PivotTo(CFrame.new(Dane.GARDLO_DOL) * j.postac:GetPivot().Rotation)
+		end
 		d = j.punkty[j.i] - j.root.Position
 	end
 	local przenika = j.root.Position.Y < Dane.PRZENIKA_PONIZEJ
@@ -610,6 +617,13 @@ local function mojaSmuga(p, nr, pokoj)
 	return nil
 end
 
+-- pluco i pokoj, a w przelyku jego numer i 1
+local function strefa(p)
+	local nr, pokoj = Dane.gdzie(p)
+	if not nr and Dane.wPrzelyku(p) then return Dane.PRZELYK, 1 end
+	return nr, pokoj
+end
+
 local ostatniNr, ostatniPokoj
 local function pilnujWiatru(root, hum, nr, pokoj)
 	if nr then
@@ -630,7 +644,7 @@ UserInputService.JumpRequest:Connect(function()
 	local root, hum = mojaPostac()
 	if not root or jazda then return end
 	local p = root.Position
-	local nr, pokoj = Dane.gdzie(p)
+	local nr, pokoj = strefa(p)
 	if nr then
 		local s = uzbrojony and hum.FloorMaterial ~= Enum.Material.Air and mojaSmuga(p, nr, pokoj)
 		if s then lec(root, hum, s.punkty, 1) end
@@ -730,7 +744,7 @@ RunService.PreSimulation:Connect(function(dt)
 		wPowietrzuOd, uzyty = nil, false
 	end
 	local nr, pokoj = Dane.gdzie(root.Position)
-	pilnujWiatru(root, hum, nr, pokoj)
+	pilnujWiatru(root, hum, strefa(root.Position))
 	local czas = workspace:GetServerTimeNow()
 	ustawSile(root, if nr then Dane.silaOddechu(nr, stany[nr]:GetAttribute("Z5") or 0, czas) else 0)
 	if not nr then return end
@@ -743,6 +757,7 @@ end)
 local bylo -- w ktorym plucu bylem
 local wydech = false
 local odswiezOd = 0
+local bylPrzelyk = false
 -- po kamerze, zeby kaszel mogl nia potrzasnac
 RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	local root = mojaPostac()
@@ -766,6 +781,18 @@ RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1,
 			odswiezZnaczniki(nil)
 			odswiezSmugi(nil)
 			tunel(nil, nil, czas)
+		end
+	end
+	local przelyk = root ~= nil and not nr and Dane.wPrzelyku(root.Position)
+	if przelyk ~= bylPrzelyk then
+		bylPrzelyk = przelyk
+		if not nr then
+			odswiezSmugi(if przelyk then Dane.PRZELYK else nil, 1)
+			odswiezNapisy(nil)
+			if przelyk then
+				licznik.Text = "The way to the stomach"
+				zadanie.Text = "Slide down to the stomach gate. It is still closed"
+			end
 		end
 	end
 	if not nr then return end

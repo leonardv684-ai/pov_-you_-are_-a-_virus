@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Po walce w nosie 2 potki z nagrody leżą obok wykałaczki, a nie trafiają od razu do ekwipunku: [[Walka w nosie]].
 - Potki stojące na ziemi mają być trochę mniejsze: [[Potki]].
 - Płuca były za trudne, mają być łatwiejsze: [[Level w płucach]].
 - Wejście do nowego pokoju w płucach daje znowu pełne HP, nie +25, nadal raz za pokój: [[Level w płucach]].
