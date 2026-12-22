@@ -68,6 +68,7 @@ tags: [plan, aktualne]
 
 - [x] Losowe ząbki w ustach, krwiobiegu, nosie i płucach: [[Zęby i sklep]] (czeka na test)
 - [x] Brzuch otwarty od środka: 10 połączonych pokoi zamiast pustego boksu, wejście z płuc i wyjście zostają: [[06 Żołądek]] (czeka na test)
+- [x] Mniej laga po zmianie w lepszego wirusa, w nosie i w brzuchu: [[Postać wirusa]] (czeka na test)
 
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)

@@ -26,6 +26,15 @@ Po fazie 5 w [[Walka w nosie|nosie]] wirus zmienia się w brązowego: okrągłe 
 
 Po przejściu brzucha (guma rozpuszczona) wirus dostaje drugie ulepszenie: **+15% HP**, razem +25% (100 → 125), i **+15% obrażeń** plucia (20 → 23). Wygląd się nie zmienia, jest tylko błysk i napis. Zostaje po śmierci, ale nie zapisuje się po wyjściu z gry. Liczby: `WIECEJ_HP` w `WirusPoNosie` i `PLUCIE.PoBrzuchu` w `NosWalkaDane`.
 - Skrypt: `ServerScriptService.WirusPoNosie` (kod: `skrypty/wirus/WirusPoNosie.lua`), rusza od atrybutu gracza `PrzeszedlNos`.
-- Model: `ServerStorage."Wirus po nosie"` (`Cialo`, `Korony`, `Blask`, `Buzia`), przód to -Z. Kod, który buduje model: `ServerStorage.BudowaWirusow` (`skrypty/wirus/BudowaWirusow.lua`). Zwykłe `Cialo` jest wtedy niewidoczne.
+- Model: `ReplicatedStorage."Wirus po nosie"` (`Cialo`, `Korony`, `Blask`, `Buzia`), przód to -Z. Kod, który buduje model: `ServerStorage.BudowaWirusow` (`skrypty/wirus/BudowaWirusow.lua`). Zwykłe `Cialo` jest wtedy niewidoczne.
 
 Kopia starego modelu: `ServerStorage."Stary wirus (kopia)"`. Kod: `skrypty/wirus/Oddychanie.lua`.
+
+## Lag po przemianie (22.12.2026)
+Brązowy wirus to 4 ciężkie unie, razem ok. 69 tys. trójkątów. Dlatego po przemianie w nosie i po ulepszeniu w brzuchu:
+- oddychanie nie zmienia już rozmiaru unii co klatkę, tylko lekko je unosi (Motor6D `Oddech`),
+- buzia nie wyskakuje, tylko pojawia się od razu,
+- błysk to światło i iskry zamiast `Highlight`,
+- model leży w `ReplicatedStorage`, więc gracz ma go od startu, a cień rzuca tylko `Cialo`.
+
+**Zasada:** nie zmieniać w grze rozmiaru unii i nie dawać `Highlight` na gracza. Jeśli dalej laguje, następny krok to model z mniejszą liczbą trójkątów.
