@@ -17,8 +17,8 @@ local LISTA = {
 
 local ramka = Instance.new("Frame")
 ramka.Name = "Okno"
-ramka.AnchorPoint = Vector2.new(0, 0.5)
-ramka.Position = UDim2.new(0, 12, 0.4, 0)
+ramka.AnchorPoint = Vector2.new(1, 0.5)
+ramka.Position = UDim2.new(1, -12, 0.4, 0) -- po prawej, bo po lewej jest przepis w brzuchu
 ramka.Size = UDim2.fromOffset(210, 0)
 ramka.AutomaticSize = Enum.AutomaticSize.Y
 ramka.BackgroundTransparency = 1

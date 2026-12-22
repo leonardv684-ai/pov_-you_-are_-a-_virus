@@ -8,7 +8,7 @@ Zbudowany 22.12.2026, tego samego dnia dwa razy przerobiony po testach (ostatnio
 **Cel (decyzja zespołu):** chcemy zarazić jelita, ale połknięta guma do żucia blokuje przejście. Napis na początku to mówi. Trzeba zrobić super kwas i rozpuścić gumę. Level ma trwać ok. 25 minut.
 
 ## Przebieg
-1. **4 rundy po 3 kwasy.** Kwasy są w 35 małych kałużach schowanych za garbami przy ścianach (`BrzuchLevel.Kaluze`). Kolory losują się na początku. Przepis na ekranie pokazuje tylko kolory. Po 45 s bez postępu pojawia się strzałka do najbliższej potrzebnej kałuży.
+1. **4 rundy po 3 kwasy.** Kwasy są w 35 małych kałużach schowanych za garbami przy ścianach (`BrzuchLevel.Kaluze`). Kolory losują się na początku. Widać tylko kałuże do obecnego przepisu (ok. 9 naraz). Oddany kolor znika, a nowe kałuże pojawiają się z kolejnym przepisem. Przepis na ekranie pokazuje tylko kolory. Po 45 s bez postępu pojawia się strzałka do najbliższej potrzebnej kałuży.
 2. **Kwas bierze się do buzi**, tylko jeden naraz, i wypluwa do dużego jeziora (`05 jezioro kwasu`): przyciskiem przy jeziorze albo zwykłym pluciem. Daje to pełne HP.
 3. **Po każdej rundzie jezioro wrze 60 s** i trzeba przetrwać: więcej wirusów, a po 2. rundzie deszcz burgerów z McBurgers z licznikiem do 1000.
 4. **Guma:** 12 strzałów super kwasem na jedno nabranie, HP 1800, przy 66% i 33% robi się zła. Zwykłe plucie nic jej nie robi.
@@ -52,6 +52,7 @@ Modele `BuziaBrazowa` i `BuziaZielona` w `BrzuchWzory` (robi je `LevelBudowa2`):
 ## Do sprawdzenia w grze
 - [ ] Ile naprawdę trwa level (25 minut to szacunek)
 - [ ] Czy kałuże da się znaleźć, branie do buzi i wypluwanie
+- [ ] Czy kałuże pojawiają się i znikają razem z przepisem
 - [ ] Czy trudność jest dobra: trochę trudniej niż w pierwszej wersji, ale da się przejść
 - [ ] Śmierć z kwasem w buzi: ten sam pokój, kwas dalej w buzi
 - [ ] Wygląd pełnej buzi w ruchu

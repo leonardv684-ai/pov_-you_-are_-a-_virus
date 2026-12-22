@@ -615,8 +615,21 @@ for k in Dane.KALUZE do
 	przyciski[k].Triggered:Connect(function(gracz) wezDoBuzi(gracz, k) end)
 end
 
+-- widac tylko kaluze z kwasami, ktorych brakuje w obecnym przepisie. Reszta czeka niewidoczna.
+local WSIAKANIE = TweenInfo.new(1.2)
+local widoczna = {} -- [nr kaluzy] = true/false
 local function odswiezKaluze()
-	for k, pr in przyciski do pr.Enabled = potrzebny(kolorKaluzy[k]) end
+	for k, pr in przyciski do
+		local tak = potrzebny(kolorKaluzy[k])
+		pr.Enabled = tak
+		if widoczna[k] == tak then continue end
+		widoczna[k] = tak
+		for _, c in kaluzyModele[("%02d"):format(k)]:GetChildren() do
+			if c:IsA("BasePart") then
+				TweenService:Create(c, WSIAKANIE, { Transparency = if tak then 0 else 1 }):Play()
+			end
+		end
+	end
 end
 local function pomalujKaluze()
 	local kolejnosc = {}

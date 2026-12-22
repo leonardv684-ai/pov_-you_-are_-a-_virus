@@ -6,6 +6,8 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- W brzuchu pojawiają się tylko kałuże do obecnego przepisu, następne dopiero po jego zrobieniu: [[Level w brzuchu]].
+- Przycisk teleportu nie może zasłaniać przepisu: [[Teleport do leveli]].
 - Po drugim teście brzucha: było za trudno. Ma być tylko trochę trudniej niż w pierwszej wersji, da się przejść, a śmierć nie może cofać na start: [[Level w brzuchu]].
 - Kwas trzymany w buzi ma wyglądać ładniej i prawdziwiej: [[Level w brzuchu]].
 - Po teście brzucha: wirusy mają być mocniejsze i trafiać, jedzenie duże, bez cienia i trudniejsze do ominięcia, wyglądać jak normalne kawałki jedzenia: [[Level w brzuchu]].
