@@ -7,7 +7,7 @@ status: wnętrze gotowe, bez zadań
 ---
 # 15 Jelita
 
-**Skąd:** [[06 Żołądek]], tunel za rozpuszczoną gumą
+**Skąd:** [[06 Żołądek]]. **Przejście jest zamknięte ścianą**, najpierw trzeba przejść [[11 Oczy|oczy]]
 **Dokąd:** na razie koniec, zaciśnięty zwieracz w ostatnim pokoju
 
 ## Stan w naszej grze
@@ -38,6 +38,7 @@ status: wnętrze gotowe, bez zadań
 
 - Nazwy, zakresy i miejsca odrodzenia: `ReplicatedStorage.JelitaDane`. Kto zginie, wraca do tego samego pokoju (`PlucaSerwer`).
 - Skrypty: `skrypty/jelita`. `BudowaJelit` **kasuje całe jelita** i buduje od nowa. `WygladJelit` odnawia same kolory i ozdoby (modele `ozdoby`).
+- Wejście zamyka zwieracz i `Workspace.Brzuch."zapora do jelit"`. Otwiera je `BrzuchDane.JELITA_OTWARTE = true` (razem z gumą) albo później level z oczami. Do testów: przycisk INTESTINES w [[Teleport do leveli|panelu twórcy]].
 - Dopóki ktoś jest w jelitach, brzuch się nie resetuje i guma nie odrasta.
 - Sprawdzone w Studio: brak dziur, do każdego pokoju da się dojść od tunelu.
 

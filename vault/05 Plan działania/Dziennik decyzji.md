@@ -6,9 +6,10 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Po rozpuszczeniu gumy droga do jelit jest dalej zamknięta ścianą, bez dziury. Najpierw trzeba przejść oczy: [[15 Jelita]], [[11 Oczy]].
 - Kamień przed oczami ma być mocno pomarańczowy, żeby było widać, że jest mocniejszy od tego w ustach: [[Kamień nazębny]].
 - Jelita mają wiele pomieszczeń w różnych kolorach i teksturach, na wzór zdjęcia. Zadania zespół wymyśli później: [[15 Jelita]].
-- Po rozpuszczeniu gumy skrobak ma poziom 2 i rozwala tkankę na górze nosa, do oczu. Tunel za nią na razie kończy się ścianą: [[Kamień nazębny]], [[02 Nos]].
+- Po rozpuszczeniu gumy skrobak ma poziom 2 i rozwala tkankę na górze nosa, do oczu.: [[Kamień nazębny]], [[02 Nos]].
 - Po nosie idziemy do wątroby. Co dostaje się w nosie, zespół wymyśli później: [[13 Wątroba]].
 - W tunelu do jelit nie ma napisu „coming soon”: [[15 Jelita]].
 - Na samej górze nosa jest wejście do oczu, zamknięte kamieniem jak w ustach. Rozwala go dopiero skrobak poziomu 2: [[Kamień nazębny]], [[02 Nos]].

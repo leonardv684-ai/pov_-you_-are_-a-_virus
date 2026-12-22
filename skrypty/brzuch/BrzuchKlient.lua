@@ -607,7 +607,7 @@ local function odswiez()
 			elseif ladunki > 0 then "Pour the super acid on the gum at the exit!"
 			else "Take one mouthful of super acid at the lake"
 	else
-		zadanie.Text = "Go through the open exit and infect the intestines"
+		zadanie.Text = "The intestines are closed. Go to the top of the nose and break the way to the eyes"
 	end
 	local od = stan:GetAttribute("BurgeryOd")
 	local a = od and (teraz - od) / Dane.BURGERY.Trwa

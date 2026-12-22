@@ -143,9 +143,12 @@ Dane.TEKST = {
 	Gotowe = { "SUPER ACID IS READY!", "Take one mouthful at the lake and pour it on the gum" },
 	Slabe = { "THE GUM IS TOO TOUGH!", "Only super acid from the lake can melt it" },
 	Tabletka = { "THE PILL IS BROKEN!", "The human stays sick. You feel better" },
-	Topi = { "THE GUM IS MELTING!", "The way to the intestines is opening" },
-	Koniec = { "THE GUM IS GONE!", "Go and infect the intestines" },
-	Skrobak = { "DENTAL SCRAPER LEVEL 2!", "Now it can break the blockage at the top of the nose" },
+	Topi = { "THE GUM IS MELTING!", "Nothing can stop super acid" },
+	Koniec = { "THE GUM IS GONE!", "But the intestines are still closed. Get through the eyes first" },
+	Skrobak = { "DENTAL SCRAPER LEVEL 2!", "Go to the top of the nose and break the way to the eyes" },
 }
+-- Najpierw trzeba przejsc oczy: po rozpuszczeniu gumy zwieracz i sciana (Workspace.Brzuch."zapora do jelit") zostaja zamkniete.
+-- true = droga do jelit otwiera sie razem z guma, jak wczesniej.
+Dane.JELITA_OTWARTE = false
 
 return Dane

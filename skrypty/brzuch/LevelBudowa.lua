@@ -242,6 +242,14 @@ for _, x in { 350, 374 } do
 	s.Color, s.Range, s.Brightness = rgb(255, 226, 205), 26, 0.6
 	s.Parent = l
 end
+do -- sciana w otworze: droga do jelit jest zamknieta, dopoki gracz nie przejdzie oczu (BrzuchDane.JELITA_OTWARTE)
+	if brzuch:FindFirstChild("zapora do jelit") then brzuch["zapora do jelit"]:Destroy() end
+	local wzor = pokoj.sciana
+	local zapora = cz(brzuch, Enum.PartType.Cylinder, V(8, 17.6, 17.6), CFrame.new(337, -352, 88), wzor.Color, "zapora do jelit")
+	zapora.Material = wzor.Material
+	zapora.CanCollide, zapora.CanQuery, zapora.Reflectance, zapora.CastShadow = true, true, wzor.Reflectance, wzor.CastShadow
+	for _, t in wzor:GetChildren() do if t:IsA("Texture") then t:Clone().Parent = zapora end end
+end
 do -- nitki gumy do scian i grudy przy podlodze
 	local guma, los = workspace.BrzuchLevel.Guma, Random.new(3)
 	local SR, ROZ, ROZ2 = Vector3.new(324, -349.5, 88), Color3.fromRGB(255, 120, 185), Color3.fromRGB(238, 88, 160)
