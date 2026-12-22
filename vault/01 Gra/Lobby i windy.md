@@ -11,6 +11,8 @@ Miejsce „pov:Jesteś wirusem”. Styl: neonowe wnętrze organizmu, z żyłkami
 - Solo, Duo, Trio, Quad: 1, 2, 3 lub 4 graczy.
 - Odliczanie 15 s. Pełna winda: najwyżej 5 s i czas leci 3 razy szybciej.
 - Teleport całej grupy na prywatny serwer miejsca „ludzkie ciało”.
+- Prywatny serwer tworzy `TeleportOptions.ReservedServerId` z nowym GUID. Stare `ShouldReserveServer` Roblox już nie wspiera (zmienione 22.12.2026, czeka na publikację lobby i test).
+- Gdy teleport się nie uda, winda odstawia graczy z powrotem przed wejście.
 
 ## Wystrój
 - Ściany, podłoga i sufit „żyją”: żyłki pulsują, serce bije, krew płynie.

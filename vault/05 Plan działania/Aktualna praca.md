@@ -71,6 +71,7 @@ tags: [plan, aktualne]
 - [x] Losowe ząbki w ustach, krwiobiegu, nosie i płucach: [[Zęby i sklep]] (czeka na test)
 - [x] Brzuch otwarty od środka: 10 połączonych pokoi zamiast pustego boksu, wejście z płuc i wyjście zostają: [[06 Żołądek]] (czeka na test)
 - [x] Mniej laga po zmianie w lepszego wirusa, w nosie i w brzuchu: [[Postać wirusa]] (czeka na test)
+- [x] Windy w lobby: nowy sposób teleportu do „ludzkiego ciała”, bo gracz wracał do lobby: [[Lobby i windy]] (czeka na publikację lobby i test)
 
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
