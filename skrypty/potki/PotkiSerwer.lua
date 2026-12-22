@@ -99,7 +99,8 @@ local function spawaj(szklo, czesc, nazwa)
 end
 
 -- robi z potki stojacej na ziemi przedmiot do ekwipunku
-local function zrobPrzedmiot(potka, postac, root)
+-- (potke mozna upuscic i moze ja podniesc inny gracz: UpuszczanieSerwer, dlatego pijacy to zawsze ten, kto ja trzyma)
+local function zrobPrzedmiot(potka, root)
 	local model = potka:Clone()
 	model:ScaleTo(SKALA)
 	local szklo = model.PrimaryPart
@@ -148,27 +149,27 @@ local function zrobPrzedmiot(potka, postac, root)
 	local czas = potka:GetAttribute("Czas") or 10
 
 	-- atrybut Pije (czas klikniecia) uruchamia animacje u wszystkich graczy
-	local proba = 0
+	local pijacy = nil
 	tool.AncestryChanged:Connect(function()
-		if tool:GetAttribute("Pije") and tool.Parent ~= postac then -- schowana w trakcie picia: zostaje w ekwipunku
-			proba += 1
+		if tool:GetAttribute("Pije") and tool.Parent ~= pijacy then -- schowana w trakcie picia: zostaje w ekwipunku
 			tool:SetAttribute("Pije", nil)
 		end
 	end)
 	tool.Activated:Connect(function()
-		local hum = postac:FindFirstChildOfClass("Humanoid")
-		if tool:GetAttribute("Pije") or tool.Parent ~= postac or not hum or hum.Health <= 0 then return end
+		local postac = tool.Parent
+		local hum = postac and postac:FindFirstChildOfClass("Humanoid")
+		if tool:GetAttribute("Pije") or not hum or hum.Health <= 0 then return end
 		local powod = odmowa(hum, moc, procent)
 		if powod then -- potka zostaje w ekwipunku, gracz widzi napis
 			postac:SetAttribute("PotkaOdmowa", powod)
 			postac:SetAttribute("PotkaOdmowaCzas", workspace:GetServerTimeNow())
 			return
 		end
-		proba += 1
-		local tenRaz = proba
-		tool:SetAttribute("Pije", workspace:GetServerTimeNow())
+		pijacy = postac
+		local start = workspace:GetServerTimeNow()
+		tool:SetAttribute("Pije", start)
 		task.wait(CZAS_PICIA)
-		if proba ~= tenRaz or tool.Parent ~= postac or hum.Health <= 0 then return end
+		if tool:GetAttribute("Pije") ~= start or tool.Parent ~= postac or hum.Health <= 0 then return end
 		tool:Destroy()
 		wypij(postac, hum, moc, procent, czas)
 	end)
@@ -198,7 +199,7 @@ local function podlacz(potka)
 		local plecak = gracz:FindFirstChildOfClass("Backpack")
 		if not (wolna and hum and hum.Health > 0 and root and plecak) then return end
 		wolna = false
-		zrobPrzedmiot(potka, postac, root).Parent = plecak
+		zrobPrzedmiot(potka, root).Parent = plecak
 		potka.Parent = nil
 		task.wait(potka:GetAttribute("Odnowienie") or 15)
 		potka.Parent = rodzic
@@ -221,7 +222,7 @@ ServerStorage:WaitForChild("WymienPotki").Event:Connect(function(gracz, nowe)
 			if CollectionService:HasTag(rzecz, "PotkaWRece") then rzecz:Destroy() end
 		end
 	end
-	for _, potka in nowe do zrobPrzedmiot(potka, postac, root).Parent = plecak end
+	for _, potka in nowe do zrobPrzedmiot(potka, root).Parent = plecak end
 end)
 
 CollectionService:GetInstanceAddedSignal("Potka"):Connect(podlacz)

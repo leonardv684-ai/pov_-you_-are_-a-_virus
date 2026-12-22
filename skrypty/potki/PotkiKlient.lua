@@ -68,12 +68,14 @@ end
 RunService.RenderStepped:Connect(function()
 	local t = os.clock()
 	local kamera = workspace.CurrentCamera.CFrame.Position
-	for _, potka in CollectionService:GetTagged("Potka") do
+	local naZiemi = CollectionService:GetTagged("Potka")
+	for _, potka in CollectionService:GetTagged("PotkaLezaca") do table.insert(naZiemi, potka) end -- upuszczone przez graczy
+	for _, potka in naZiemi do
 		local szklo = potka.PrimaryPart
 		local ikona = potka:FindFirstChild("Ikona")
 		if szklo and ikona and potka:IsDescendantOf(workspace) and (szklo.Position - kamera).Magnitude < ZASIEG then
 			local srodek = potka:GetPivot()
-			local skala = potka:GetScale() -- potki wyzszego poziomu sa wieksze
+			local skala = szklo.Size.X / 2.2 -- potki wyzszego poziomu sa wieksze, a upuszczone mniejsze
 			ikona:PivotTo(srodek * ruchIkony(t, srodek.X, skala)) -- X: sasiednie potki nie ruszaja sie identycznie
 			for _, czesc in potka:GetChildren() do
 				if czesc.Name == "Babelek" then

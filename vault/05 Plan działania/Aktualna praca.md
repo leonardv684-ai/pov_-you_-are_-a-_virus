@@ -41,6 +41,7 @@ tags: [plan, aktualne]
 - [x] Panel „Teleport to levels” z pomijaniem leveli, tylko dla twórcy gry: [[Teleport do leveli]] (czeka na test)
 
 - [x] Makrofag w płucach osłabiony (25 → 10 HP, u palacza 35 → 15): [[Level w płucach]] (czeka na test)
+- [x] Każdy przedmiot można upuścić i podnieść jeszcze raz: [[Upuszczanie przedmiotów]] (czeka na test)
 
 ## Propozycja najbliższych kroków
 - [ ] Przejść level w płucach i ocenić, co zostaje: [[Level w płucach]]

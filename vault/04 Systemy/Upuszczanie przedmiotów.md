@@ -1,0 +1,28 @@
+---
+tags: [system, aktualne]
+---
+# Upuszczanie przedmiotów
+
+Każdy przedmiot trzymany w ręce (młotek, miecz, wykałaczka, wszystkie potki) można upuścić i podnieść jeszcze raz. Nowe narzędzia działają od razu, bez dopisywania.
+
+## Jak działa
+- Gdy gracz trzyma przedmiot, obok ATTACK widać przycisk **DROP**. Klawisze: `G` albo `Backspace`, na padzie strzałka w dół, na telefonie przycisk.
+- Przedmiot ląduje na podłodze przed graczem, nie za ścianą i nie w głębokiej dziurze. Świeci i ma obrys.
+- Podnosi się go promptem „Pick up” (`E`). Może to zrobić każdy gracz, także inny niż ten, który upuścił.
+- Potka wraca do ekwipunku, reszta od razu do ręki. Młotek, miecz i wykałaczkę można mieć po jednym (napis „You already have this”).
+- Potka upuszczona w trakcie picia zostaje pełna.
+- Przedmiot jedzie z ruchomą podłogą (język), a gdy podłoga zniknie (deska), spada niżej.
+- Upuszczone rzeczy zostają po śmierci gracza. Po wygranej w [[Walka w nosie|nosie]] znikają też potki, które gracz upuścił.
+- Leży najwyżej 15 przedmiotów jednego gracza i 60 razem, potem znika najstarszy.
+
+Skrypty: `UpuszczanieSerwer`, `UpuszczanieKlient`, kopie w `skrypty/upuszczanie/`. Zobacz też [[Narzędzia]] i [[Potki]].
+
+## Do potwierdzenia (wybrał Claude)
+- Klawisz `G`, miejsce przycisku, limity 15 i 60, podnoszenie cudzych przedmiotów.
+
+## Do sprawdzenia w grze
+- [ ] Upuścić i podnieść: młotek, miecz, wykałaczkę i potkę, a potem użyć każdej z nich
+- [ ] Podnieść cudzą potkę i ją wypić (dwóch graczy)
+- [ ] Podnieść potkę po śmierci i ją wypić
+- [ ] Czy pisanie „g” na czacie niczego nie upuszcza
+- [ ] Przycisk DROP na telefonie: czy nie zasłania innych
