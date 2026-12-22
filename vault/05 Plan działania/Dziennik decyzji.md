@@ -6,6 +6,8 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Jesteśmy złym wirusem: w brzuchu gracz ma szkodzić ciału, a nie mu pomagać. Pomysły „Dinner time” i „The Gum” w tej postaci odpadają: [[Bank pomysłów]].
+- Po teście: hak dentystyczny było za łatwo znaleźć, ma być trudniej: [[Kamień nazębny]].
 - Po teście: muzyka w brzuchu brzmiała jak wesołe miasteczko. Ma być w stylu tej z płuc, ale inna: [[06 Żołądek]].
 - W starych miejscach haka dentystycznego jest 25% szans na ząbek: [[Zęby i sklep]].
 - Hak dentystyczny ma się pojawiać w lepszych miejscach niż dotychczasowe: [[Kamień nazębny]].

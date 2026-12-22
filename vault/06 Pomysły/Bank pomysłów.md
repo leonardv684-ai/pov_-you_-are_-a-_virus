@@ -65,3 +65,12 @@ Nic nie jest zbudowane, czeka na decyzję zespołu. Pierwsza wersja: „Dinner t
 - **Niesienie:** ze składnikiem idzie się wolniej i nie można pluć, więc drużyna osłania. Co jakiś czas burczenie, cienie i spadające jedzenie.
 - **Jezioro:** po każdym składniku zmienia kolor i reaguje: cytryna pryska, papryczka wrze, cola podnosi pianę.
 - **Finał:** gracz nabiera super kwasu i pluje nim w gumę. Guma strzela lepkimi kulkami i nadmuchuje balon. Balon pęka, wyjście się otwiera.
+
+## Brzuch, wersja 3: „Make them sick” (propozycja Claude'a, 22.12.2026)
+Nic nie jest zbudowane, czeka na decyzję zespołu. Powstała po uwadze użytkownika: jesteśmy złym wirusem, więc nie pomagamy ciału (wersje 1 i 2 pomagały trawić i odtykać).
+- **Cel:** człowiek ma się rozchorować. Pasek SICKNESS od 0 do 100%.
+- **Kwas** to broń ciała przeciwko nam: przypływy zalewają podłogę, ratuje pływające jedzenie.
+- **Zatruwanie jedzenia:** gracz zakaża spadające jedzenie (Infect), zanim rozpuści je kwas. Zatrute robi się zielone, wpada do kwasu i podnosi pasek.
+- **Zdzieranie śluzu:** śluz chroni ściany. Gracz niszczy jego płaty, a kwas zaczyna palić sam żołądek.
+- **Obrona:** białe krwinki, a przy 50% człowiek bierze tabletkę, która spada i leczy brzuch. Trzeba ją zniszczyć.
+- **Finał:** kwas wypala dziurę we wrzodzie (`09`), brzuch dostaje skurczów, człowiek wymiotuje. Trzeba się trzymać, potem ucieka się dziurą dalej.
