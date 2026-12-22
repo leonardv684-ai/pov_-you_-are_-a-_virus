@@ -8,7 +8,7 @@ Zbudowany 22.12.2026, tego samego dnia dwa razy przerobiony po testach (ostatnio
 **Cel (decyzja zespołu):** chcemy zarazić jelita, ale połknięta guma do żucia blokuje przejście. Napis na początku to mówi. Trzeba zrobić super kwas i rozpuścić gumę. Level ma trwać ok. 25 minut.
 
 ## Przebieg
-1. **4 rundy po 3 kwasy.** Kwasy są w 35 małych kałużach schowanych za garbami przy ścianach (`BrzuchLevel.Kaluze`). Kolory losują się na początku. Widać tylko kałuże do obecnego przepisu (ok. 9 naraz). Oddany kolor znika, a nowe kałuże pojawiają się z kolejnym przepisem. Przepis na ekranie pokazuje tylko kolory. Po 45 s bez postępu pojawia się strzałka do najbliższej potrzebnej kałuży.
+1. **4 rundy po 3 kwasy.** Kwasy są w 35 małych kałużach schowanych za garbami przy ścianach (`BrzuchLevel.Kaluze`). Kolory losują się w każdej rundzie, każdy ma 5 kałuż w 5 różnych pokojach. Widać tylko kałuże do obecnego przepisu (15 naraz). Oddany kolor znika, a nowe kałuże pojawiają się z kolejnym przepisem. Przepis na ekranie pokazuje tylko kolory. Po 2 minutach bez nowego kwasu najbliższa kałuża każdego brakującego koloru się podświetla (słup światła i napis widoczny przez ściany).
 2. **Kwas bierze się do buzi**, tylko jeden naraz, i wypluwa do dużego jeziora (`05 jezioro kwasu`): przyciskiem przy jeziorze albo zwykłym pluciem. Daje to pełne HP.
 3. **Po każdej rundzie jezioro wrze 60 s** i trzeba przetrwać. Wirusów jest wtedy mniej niż zwykle (2 naraz), dalej spada jedzenie, a po 2. rundzie deszcz burgerów z McBurgers z licznikiem do 1000.
 4. **Guma:** 12 strzałów super kwasem na jedno nabranie, HP 1800, przy 66% i 33% robi się zła. Zwykłe plucie nic jej nie robi.
@@ -51,7 +51,11 @@ Modele `BuziaBrazowa` i `BuziaZielona` w `BrzuchWzory` (robi je `LevelBudowa2`):
 - Panel twórcy, SKIP ROOM / PHASE: kończy rundę, potem wrzenie, na końcu gumę.
 - Ukończony level zaczyna się od nowa 25 s po wyjściu wszystkich z brzucha.
 
+## Naprawiony błąd: kałuże za ścianą
+19 z 35 kałuż stało za ścianami żołądka i nie dało się do nich dojść. Mają nowe miejsca. Wszystkie 35 sprawdzone w Studio przejściem kratka po kratce od wejścia. Nowe miejsca kałuż zawsze trzeba tak sprawdzić.
+
 ## Do sprawdzenia w grze
+- [ ] Podświetlenie kałuż po 2 minutach
 - [ ] Ile naprawdę trwa level (25 minut to szacunek)
 - [ ] Czy kałuże da się znaleźć, branie do buzi i wypluwanie
 - [ ] Czy kałuże pojawiają się i znikają razem z przepisem

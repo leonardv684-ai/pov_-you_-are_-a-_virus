@@ -603,7 +603,7 @@ local przyciski = {}
 local function wezDoBuzi(gracz, k)
 	local root, _, postac = zywy(gracz)
 	local nr = kolorKaluzy[k]
-	if not root or not gracze[gracz] or not potrzebny(nr) then return end
+	if not root or not gracze[gracz] or not nr or not potrzebny(nr) then return end
 	if buzia[gracz] then return powiedz(gracz, Dane.TEKST.Buzia) end
 	for _, b in buzia do
 		if b.nr == nr then return powiedz(gracz, Dane.TEKST.Kolega) end
@@ -622,7 +622,8 @@ local WSIAKANIE = TweenInfo.new(1.2)
 local widoczna = {} -- [nr kaluzy] = true/false
 local function odswiezKaluze()
 	for k, pr in przyciski do
-		local tak = potrzebny(kolorKaluzy[k])
+		local nr = kolorKaluzy[k]
+		local tak = nr ~= nil and potrzebny(nr)
 		pr.Enabled = tak
 		if widoczna[k] == tak then continue end
 		widoczna[k] = tak
@@ -633,20 +634,26 @@ local function odswiezKaluze()
 		end
 	end
 end
-local function pomalujKaluze()
-	local kolejnosc = {}
-	for k in Dane.KALUZE do table.insert(kolejnosc, k) end
-	los:Shuffle(kolejnosc)
-	for i, k in kolejnosc do
-		local nr = (i - 1) % #Dane.KWASY + 1
-		kolorKaluzy[k] = nr
-		stan:SetAttribute("K" .. k, nr)
-		przyciski[k].ObjectText = Dane.KWASY[nr].nazwa
-		for _, c in kaluzyModele[("%02d"):format(k)]:GetChildren() do
-			if c.Name == "plyn" then c.Color = Dane.KWASY[nr].kolor
-			elseif c.Name == "babel" then c.Color = Dane.KWASY[nr].kolor:Lerp(Color3.new(1, 1, 1), 0.45) end
+-- kazdy kolor rundy dostaje kaluze w roznych pokojach, zeby zaden nie byl tylko w jednym trudnym miejscu
+local W_POKOJU = 5
+local function losujKaluze()
+	table.clear(kolorKaluzy)
+	local pokoje = {}
+	for i = 1, #Dane.KALUZE / W_POKOJU do pokoje[i] = i end
+	for nr = (runda - 1) * Dane.NA_RUNDE + 1, runda * Dane.NA_RUNDE do
+		los:Shuffle(pokoje)
+		for i = 1, Dane.NA_KOLOR do
+			local k
+			repeat k = (pokoje[i] - 1) * W_POKOJU + los:NextInteger(1, W_POKOJU) until not kolorKaluzy[k]
+			kolorKaluzy[k] = nr
+			przyciski[k].ObjectText = Dane.KWASY[nr].nazwa
+			for _, c in kaluzyModele[("%02d"):format(k)]:GetChildren() do
+				if c.Name == "plyn" then c.Color = Dane.KWASY[nr].kolor
+				elseif c.Name == "babel" then c.Color = Dane.KWASY[nr].kolor:Lerp(Color3.new(1, 1, 1), 0.45) end
+			end
 		end
 	end
+	for k in Dane.KALUZE do stan:SetAttribute("K" .. k, kolorKaluzy[k] or 0) end
 end
 local function podpowiedzZa() stan:SetAttribute("PodpowiedzOd", workspace:GetServerTimeNow() + Dane.PODPOWIEDZ) end
 
@@ -655,6 +662,7 @@ local function zacznijRunde(nowa)
 	stan:SetAttribute("Runda", nowa)
 	ustawFaze("gra")
 	podpowiedzZa()
+	losujKaluze()
 	odswiezKaluze()
 end
 
@@ -758,7 +766,6 @@ local function reset()
 	kwas.Color, kwas.Material = kwasKolor, kwasMaterial
 	ustawZwieracz(false)
 	postawGume()
-	pomalujKaluze()
 	zacznijRunde(1)
 end
 reset()

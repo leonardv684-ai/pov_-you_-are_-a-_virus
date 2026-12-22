@@ -404,13 +404,31 @@ local function znacznik(tekst, kolor, zawsze, zasieg)
 	g.Parent = gracz.PlayerGui
 	return g
 end
--- strzalka do najblizszej potrzebnej kaluzy, gdy dlugo nikt nic nie znalazl
-local wskazowka = Instance.new("Part")
-wskazowka.Size, wskazowka.Transparency, wskazowka.Anchored = Vector3.one, 1, true
-wskazowka.CanCollide, wskazowka.CanTouch, wskazowka.CanQuery = false, false, false
-wskazowka.Parent = efekty
-local podpowiedz = znacznik("", Color3.new(1, 1, 1), true, 1000)
-podpowiedz.Adornee = wskazowka
+-- gdy dlugo nikt nic nie znalazl, swieci najblizsza kaluza kazdego brakujacego koloru. Widac ja przez sciany.
+local swiatla = {}
+for i = 1, Dane.NA_RUNDE do
+	local plama = krag(Vector3.zero, 2.6, Color3.new(1, 1, 1), 1)
+	local slup = czesc(Enum.PartType.Cylinder, Vector3.new(12, 2.4, 2.4), CFrame.new(), Color3.new(1, 1, 1), 1)
+	plama.Material, slup.Material = Enum.Material.Neon, Enum.Material.Neon
+	local h = Instance.new("Highlight")
+	h.Adornee, h.DepthMode, h.Enabled = plama, Enum.HighlightDepthMode.AlwaysOnTop, false
+	h.FillTransparency, h.OutlineColor = 0.1, Color3.new(1, 1, 1)
+	h.Parent = plama
+	TweenService:Create(h, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { FillTransparency = 0.7 }):Play()
+	local l = znacznik("", Color3.new(1, 1, 1), true, 1000)
+	l.Adornee = plama
+	swiatla[i] = { plama = plama, slup = slup, h = h, l = l }
+end
+local function zaswiec(s, punkt, kwas) -- bez punktu gasi
+	s.h.Enabled, s.l.Enabled = punkt ~= nil, punkt ~= nil
+	s.plama.Transparency, s.slup.Transparency = if punkt then 0.2 else 1, if punkt then 0.65 else 1
+	if not punkt then return end
+	s.plama.CFrame = CFrame.new(punkt + Vector3.new(0, 0.3, 0)) * LEZY
+	s.slup.CFrame = CFrame.new(punkt + Vector3.new(0, 6, 0)) * LEZY
+	s.plama.Color, s.slup.Color, s.h.FillColor = kwas.kolor, kwas.kolor, kwas.kolor
+	local napisKaluzy = s.l:FindFirstChildOfClass("TextLabel")
+	napisKaluzy.Text, napisKaluzy.TextColor3 = string.upper(kwas.nazwa), kwas.kolor:Lerp(Color3.new(1, 1, 1), 0.35)
+end
 local doJeziora = znacznik("SPIT IT HERE", Color3.fromRGB(255, 240, 120), true, 1000)
 local doGumy = znacznik("SHOOT THE GUM", ROZOWY, true, 1000)
 local doTabletki = znacznik("SHOOT THE PILL", Color3.fromRGB(255, 120, 120), true, 1000)
@@ -538,21 +556,18 @@ local function odswiez()
 	local tabletka = level:FindFirstChild("Tabletka")
 	doTabletki.Adornee = tabletka and tabletka.PrimaryPart
 	doTabletki.Enabled = wBrzuchu and tabletka ~= nil
-	podpowiedz.Enabled = false
 	local pierwszy = ((stan:GetAttribute("Runda") or 1) - 1) * Dane.NA_RUNDE
-	if root and wBrzuchu and faza == "gra" and not niose and teraz > (stan:GetAttribute("PodpowiedzOd") or math.huge) then
-		local najblizej = math.huge
-		for k, m in Dane.KALUZE do
-			local nr = stan:GetAttribute("K" .. k) or 0
-			local d = (m.p - root.Position).Magnitude
-			if nr > pierwszy and nr <= pierwszy + Dane.NA_RUNDE and not stan:GetAttribute("S" .. nr) and d < najblizej then
-				najblizej = d
-				wskazowka.Position = m.p
-				podpowiedz.Enabled = true
-				local l = podpowiedz:FindFirstChildOfClass("TextLabel")
-				l.Text, l.TextColor3 = string.upper(Dane.KWASY[nr].nazwa), Dane.KWASY[nr].kolor:Lerp(Color3.new(1, 1, 1), 0.35)
+	local swieci = root ~= nil and wBrzuchu and faza == "gra" and not niose and teraz > (stan:GetAttribute("PodpowiedzOd") or math.huge)
+	for i, s in swiatla do
+		local nr = pierwszy + i
+		local punkt, najblizej = nil, math.huge
+		if swieci and not stan:GetAttribute("S" .. nr) then
+			for k, m in Dane.KALUZE do
+				local d = (m.p - root.Position).Magnitude
+				if stan:GetAttribute("K" .. k) == nr and d < najblizej then punkt, najblizej = m.p, d end
 			end
 		end
+		zaswiec(s, punkt, Dane.KWASY[nr])
 	end
 	if not wBrzuchu then return end
 
@@ -571,6 +586,7 @@ local function odswiez()
 	end
 	if faza == "gra" then
 		zadanie.Text = if niose then "Your mouth is full! Spit it into the big acid lake"
+			elseif swieci then "The missing puddles are glowing. Follow the light!"
 			else "Find the small hidden puddles with these colors"
 	elseif faza == "wrzenie" then
 		zadanie.Text = ("The acid is boiling. Survive! %d"):format(math.max(math.ceil((stan:GetAttribute("WrzenieDo") or teraz) - teraz), 0))

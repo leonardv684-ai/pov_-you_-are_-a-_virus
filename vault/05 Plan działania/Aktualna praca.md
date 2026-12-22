@@ -47,7 +47,7 @@ tags: [plan, aktualne]
 - [x] Pomijanie pokoi w płucach, faz w nosie i etapów w ustach z panelu twórcy: [[Teleport do leveli]] (czeka na test)
 - [x] Jedno proste wejście na dół do żołądka (pusta sala) i kamera, która w locie nie wchodzi w ściany: [[Przejście do brzucha]] (czeka na test)
 - [x] Brzuch: kolory i fałdy jak na zdjęciu, 10 jeziorek kwasu (sam model), własna muzyka: [[06 Żołądek]] (czeka na test)
-- [x] Brzuch: level „The Gum” na ok. 25 minut (35 schowanych kałuż, kwas noszony w buzi, 9 wydarzeń, McBurgers, celne wirusy; potem łatwiej, ładniejsza buzia i kwas zostaje po śmierci, kałuże tylko do obecnego przepisu, mniej wirusów przy wrzeniu): [[Level w brzuchu]] (czeka na test)
+- [x] Brzuch: level „The Gum” na ok. 25 minut (35 schowanych kałuż, kwas noszony w buzi, 9 wydarzeń, McBurgers, celne wirusy; potem łatwiej, ładniejsza buzia i kwas zostaje po śmierci, kałuże tylko do obecnego przepisu, mniej wirusów przy wrzeniu, naprawione kałuże za ścianą, podświetlenie po 2 minutach): [[Level w brzuchu]] (czeka na test)
 - [x] Nagroda za oba płuca: co trzeci strzał to dwie plujki: [[Level w płucach]] (czeka na test)
 - [x] Dźwięk machania tylko na młotku trzymanym w ręce: [[Narzędzia]] (czeka na test)
 - [x] Bakterie z nosa przeszkadzają w szukaniu młotka w ustach: [[Bakterie w ustach]] (czeka na test)

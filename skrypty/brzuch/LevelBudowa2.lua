@@ -198,7 +198,8 @@ for nr, k in Dane.KALUZE do
 	g.Parent = kaluze
 end
 kaluze.Parent = level
--- z kazdej kaluzy musi dac sie wyjsc bez skakania: gdzie jest za ciasno, znika garb
+-- z kazdej kaluzy musi dac sie wyjsc bez skakania: gdzie jest za ciasno, znika garb.
+-- To nie sprawdza, czy kaluza jest w srodku pokoju. Nowe miejsca trzeba sprawdzic przejsciem od wejscia do brzucha.
 local wszystko = RaycastParams.new()
 wszystko.RespectCanCollide = true
 for nr, k in Dane.KALUZE do
