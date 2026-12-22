@@ -258,7 +258,7 @@ end
 
 local faza = "gra"
 local kolejny, nastepnyWrog = 0, 0
-local dodatkowi, tempo, tempoDo = 0, 0, 0 -- przez chwile wiecej wrogow (wrzenie, rojowisko, zla guma)
+local dodatkowi, tempo, tempoDo = 0, 0, 0 -- przez chwile wiecej wrogow (rojowisko, zla guma)
 local function wiecejWrogow(ilu, co, naIle)
 	dodatkowi, tempo, tempoDo = ilu, co, os.clock() + naIle
 	nastepnyWrog = 0
@@ -275,8 +275,10 @@ local function wypuszczaj(teraz)
 	local szybko = teraz < tempoDo
 	local ile = 0
 	for _ in wrogowie do ile += 1 end
-	if ile >= W.Naraz + W.NaGracza * (ileGraczy() - 1) + (if szybko then dodatkowi else 0) then
-		nastepnyWrog = teraz + (if szybko then 1 else W.Co / 2) -- po zabiciu chwila oddechu
+	local spokojniej = faza == "wrzenie"
+	local co = if spokojniej then Dane.WRZENIE.Co else W.Co
+	if ile >= (if spokojniej then Dane.WRZENIE.Naraz else W.Naraz) + W.NaGracza * (ileGraczy() - 1) + (if szybko then dodatkowi else 0) then
+		nastepnyWrog = teraz + (if szybko then 1 else co / 2) -- po zabiciu chwila oddechu
 		return
 	end
 	local rodzaj = W.Kolejnosc[kolejny % #W.Kolejnosc + 1]
@@ -287,7 +289,7 @@ local function wypuszczaj(teraz)
 	if not ziemia then return end -- ciasno: nastepna proba za chwile
 	stworz(rodzaj, ziemia, teraz)
 	kolejny += 1
-	nastepnyWrog = teraz + (if szybko then tempo else W.Co)
+	nastepnyWrog = teraz + (if szybko then tempo else co)
 end
 
 local function pilnujKaluz(teraz)
@@ -675,6 +677,7 @@ local function zacznijWrzenie()
 	for gracz in table.clone(buzia) do oproznij(gracz) end
 	odswiezKaluze()
 	zakonczWydarzenie(teraz)
+	tempoDo = 0 -- roj sie konczy
 	wrzenieDo = teraz + trwa
 	stan:SetAttribute("WrzenieDo", workspace:GetServerTimeNow() + trwa)
 	oglos(Dane.TEKST.Wrzenie)
@@ -682,8 +685,6 @@ local function zacznijWrzenie()
 		task.delay(4, function()
 			if faza == "wrzenie" then zacznijBurgery(os.clock()) end
 		end)
-	else
-		wiecejWrogow(cfg.Wrogowie, cfg.Co, trwa)
 	end
 end
 local function koniecWrzenia()

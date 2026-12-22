@@ -10,7 +10,7 @@ Zbudowany 22.12.2026, tego samego dnia dwa razy przerobiony po testach (ostatnio
 ## Przebieg
 1. **4 rundy po 3 kwasy.** Kwasy są w 35 małych kałużach schowanych za garbami przy ścianach (`BrzuchLevel.Kaluze`). Kolory losują się na początku. Widać tylko kałuże do obecnego przepisu (ok. 9 naraz). Oddany kolor znika, a nowe kałuże pojawiają się z kolejnym przepisem. Przepis na ekranie pokazuje tylko kolory. Po 45 s bez postępu pojawia się strzałka do najbliższej potrzebnej kałuży.
 2. **Kwas bierze się do buzi**, tylko jeden naraz, i wypluwa do dużego jeziora (`05 jezioro kwasu`): przyciskiem przy jeziorze albo zwykłym pluciem. Daje to pełne HP.
-3. **Po każdej rundzie jezioro wrze 60 s** i trzeba przetrwać: więcej wirusów, a po 2. rundzie deszcz burgerów z McBurgers z licznikiem do 1000.
+3. **Po każdej rundzie jezioro wrze 60 s** i trzeba przetrwać. Wirusów jest wtedy mniej niż zwykle (2 naraz), dalej spada jedzenie, a po 2. rundzie deszcz burgerów z McBurgers z licznikiem do 1000.
 4. **Guma:** 12 strzałów super kwasem na jedno nabranie, HP 1800, przy 66% i 33% robi się zła. Zwykłe plucie nic jej nie robi.
 5. Guma pęka, otwiera się tunel z napisem „THE INTESTINES, COMING SOON” ([[15 Jelita]]).
 
@@ -28,6 +28,8 @@ Zbudowany 22.12.2026, tego samego dnia dwa razy przerobiony po testach (ostatnio
 | `rojowisko` | dużo wirusów naraz |
 | `obiad` | dużo jedzenia naraz |
 | `lod` | kostki lodu spowalniają |
+
+Obrażenia: woda 7, bąble 5, papryczki 8 (ogień 3 co pół sekundy), lód 7, tabletka 3 co 3 s.
 
 ## Wrogowie i jedzenie
 - Wirusy 2 i 3 są trochę wolniejsze od gracza (14 i 14,5, gracz 16), ale z bliska rzucają się i trafiają. Mają 40 i 60 HP, zabierają 5 i 8. Trójka jest co ósma.

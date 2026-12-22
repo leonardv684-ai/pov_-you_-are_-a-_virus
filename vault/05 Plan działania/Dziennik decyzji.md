@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Tabletka i inne wydarzenia w brzuchu mają zabierać trochę więcej HP, a przy wrzeniu jeziora ma atakować mniej wirusów. Nie za trudno: [[Level w brzuchu]].
 - W brzuchu pojawiają się tylko kałuże do obecnego przepisu, następne dopiero po jego zrobieniu: [[Level w brzuchu]].
 - Przycisk teleportu nie może zasłaniać przepisu: [[Teleport do leveli]].
 - Po drugim teście brzucha: było za trudno. Ma być tylko trochę trudniej niż w pierwszej wersji, da się przejść, a śmierć nie może cofać na start: [[Level w brzuchu]].

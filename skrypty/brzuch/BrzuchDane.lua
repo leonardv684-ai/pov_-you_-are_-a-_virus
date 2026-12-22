@@ -49,7 +49,8 @@ Dane.SUPER_KOLOR = rgb(120, 255, 60)
 Dane.LADUNKI = 12 -- tyle strzalow super kwasem po jednym nabraniu
 
 -- Po kazdej rundzie jezioro wrze i trzeba przetrwac
-Dane.WRZENIE = { Trwa = 60, NaGracza = 20, Najwyzej = 120, Wrogowie = 1, Co = 5 }
+-- Wirusow jest wtedy mniej niz zwykle: Naraz i Co zamiast tych z WROGOWIE
+Dane.WRZENIE = { Trwa = 60, NaGracza = 20, Najwyzej = 120, Naraz = 2, Co = 9 }
 
 -- Guma
 Dane.GUMA = {
@@ -90,23 +91,23 @@ Dane.NIETYKALNY = 1.8 -- tyle sekund po trafieniu jedzeniem, woda albo kwasem ni
 Dane.PRZERWA = { 35, 50 } -- sekundy spokoju miedzy wydarzeniami
 Dane.ZAPOWIEDZ = 3 -- tyle sekund od napisu do poczatku
 Dane.WYDARZENIA = {
-	woda = { Trwa = 25, Co = 2.2, Czas = 0.9, R = 4.5, Boli = 5, Wysoko = 2.6, Wolniej = 0.75,
+	woda = { Trwa = 25, Co = 2.2, Czas = 0.9, R = 4.5, Boli = 7, Wysoko = 2.6, Wolniej = 0.75,
 		Napis = { "THE HUMAN DRINKS WATER!", "The stomach is flooding. Keep away from the waterfalls" } },
-	napoj = { Trwa = 22, Co = 1.8, Czas = 1, R = 4, Boli = 3, Wyrzut = 75,
+	napoj = { Trwa = 22, Co = 1.8, Czas = 1, R = 4, Boli = 5, Wyrzut = 75,
 		Napis = { "THE HUMAN DRINKS SODA!", "Bubbles explode under your feet" } },
-	chili = { Trwa = 22, Co = 1.8, Czas = 1.4, Skala = 2, R = 4, Boli = 6, Rozrzut = 14, Celnie = 0.3, Ogien = 5, OgienBoli = 2,
+	chili = { Trwa = 22, Co = 1.8, Czas = 1.4, Skala = 2, R = 4, Boli = 8, Rozrzut = 14, Celnie = 0.3, Ogien = 5, OgienBoli = 3,
 		Napis = { "THE HUMAN ATE HOT CHILI!", "The floor is on fire" } },
 	bekniecie = { Trwa = 16, Co = 3.2, Dmucha = 1.3, Sila = 30,
 		Napis = { "BUUURP!", "The wind throws you around" } },
 	czkawka = { Trwa = 20, Co = 2.5, Wyrzut = 65,
 		Napis = { "THE HUMAN HAS HICCUPS!", "HIC! Everybody jumps" } },
-	tabletka = { Trwa = 45, Co = 3, Boli = 2, HP = 200, NaGracza = 120, Miejsce = p(120, -341.5, 98), Leczy = 40,
+	tabletka = { Trwa = 45, Co = 3, Boli = 3, HP = 200, NaGracza = 120, Miejsce = p(120, -341.5, 98), Leczy = 40,
 		Napis = { "THE HUMAN TOOK A PILL!", "The medicine hurts every virus. Shoot the pill in the great hall!" } },
 	rojowisko = { Trwa = 20, Co = 3, Wrogowie = 2,
 		Napis = { "THE BODY FIGHTS BACK!", "A swarm is coming for you" } },
 	obiad = { Trwa = 20, Co = 1.3,
 		Napis = { "DINNER TIME!", "The human eats without chewing" } },
-	lod = { Trwa = 22, Co = 1.6, Czas = 1.4, Skala = 1.4, R = 4.2, Boli = 5, Rozrzut = 14, Celnie = 0.3, Klei = 1.2,
+	lod = { Trwa = 22, Co = 1.6, Czas = 1.4, Skala = 1.4, R = 4.2, Boli = 7, Rozrzut = 14, Celnie = 0.3, Klei = 1.2,
 		Napis = { "ICE COLD DRINK!", "Ice cubes freeze your legs" } },
 }
 
