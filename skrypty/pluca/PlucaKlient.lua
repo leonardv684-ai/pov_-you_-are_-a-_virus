@@ -117,10 +117,10 @@ local leczenie, leczenieObrys = napis("Leczenie", UDim2.fromScale(0.3, 0.05), UD
 leczenie.TextColor3 = Color3.fromRGB(120, 255, 120)
 
 local numerLeczenia = 0
-local function pokazLeczenie(ile)
+local function pokazLeczenie()
 	numerLeczenia += 1
 	local moj = numerLeczenia
-	leczenie.Text = if ile > 0 then ("NEW ROOM: +%d HP"):format(ile) else "NEW ROOM!"
+	leczenie.Text = "NEW ROOM: FULL HP!"
 	leczenie.TextTransparency, leczenieObrys.Transparency = 0, 0
 	task.wait(2.5)
 	if moj ~= numerLeczenia then return end
@@ -151,7 +151,7 @@ zdarzenie.OnClientEvent:Connect(function(co, a, b)
 		pchnij(a, 0.45)
 		dzwPlusk(0.7, 0.7)
 	elseif co == "Leczenie" then
-		task.spawn(pokazLeczenie, a)
+		task.spawn(pokazLeczenie)
 	elseif co == "Wloski" then
 		dzwPlusk(0.4, 1.7)
 	end

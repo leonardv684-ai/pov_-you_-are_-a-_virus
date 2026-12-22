@@ -7,17 +7,17 @@ Level w [[03 Płuca|płucach]], cel to **około 15 minut** solo: dwa płuca po 5
 
 W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, zasięg 14 studów, przy pęcherzykach 24). Przycisk działa tylko dla komórek z pokoju, w którym gracz stoi, więc nic nie da się zakazić przez ścianę. Gdy zakazi wszystkie, otwiera się błona do następnego pokoju.
 
-**HP za nowy pokój:** pierwsze wejście do pokoju 2–5 każdego płuca daje +25 HP (do maksimum). Każdy pokój tylko raz na wejście do gry, więc chodzenie tam i z powrotem nic nie daje.
+**HP za nowy pokój:** pierwsze wejście do pokoju 2–5 każdego płuca daje pełne HP. Każdy pokój tylko raz na wejście do gry, więc chodzenie tam i z powrotem nic nie daje.
 
 | Pokój | Do zakażenia | Co przeszkadza |
 | --- | --- | --- |
 | 1. Hol | 5 komórek nisko i 3 wysoko (trzeba podskoczyć) | **Oddech:** wdech ciągnie w dół, na wydechu skacze się wyżej |
-| 2. Tętnice | 6 komórek | **Śluz:** niskie skoki i fale, które spychają od drzwi i zabierają HP (10, u palacza 15). **Czerwone włoski** w kępkach kłują (4 HP na sekundę, u palacza 6), można je ominąć albo przeskoczyć |
-| 3. Żyły | 5 komórek i 1 wysoko (trzeba podskoczyć) | **Makrofag:** nie do zabicia, słyszy ruch. Zabiera 10 HP (u palacza 15), po trafieniu odpoczywa 4 s. Stanąć albo schować się za naczyniem |
+| 2. Tętnice | 6 komórek | **Śluz:** niskie skoki i fale, które spychają od drzwi i zabierają HP (5, u palacza 8). **Czerwone włoski** w kępkach kłują (2 HP na sekundę, u palacza 3), można je ominąć albo przeskoczyć |
+| 3. Żyły | 5 komórek i 1 wysoko (trzeba podskoczyć) | **Makrofag:** nie do zabicia, słyszy ruch. Zabiera 8 HP (u palacza 12), goni wolniej niż wcześniej, po trafieniu odpoczywa 4 s. Stanąć albo schować się za naczyniem |
 | 4. Oskrzeliki | 4 komórki | **Skurcz:** tunel z 3 zwieraczami, otwarty na wydechu |
-| 5. Pęcherzyki | 10 pęcherzyków | **Obrońcy:** białe krwinki po 2., 4., 6. i 8. pęcherzyku, bije się je przyciskiem ATTACK |
+| 5. Pęcherzyki | 10 pęcherzyków | **Obrońcy:** białe krwinki po 3. i 7. pęcherzyku, po 2 naraz (u palacza 3), bije się je przyciskiem ATTACK |
 
-**Dobre bakterie poziomu 2** (żółte z [[Walka w nosie|nosa]], 40 HP, gryzą za 7) przeszkadzają w pokojach 1–4: najwyżej 2 naraz, przy makrofagu 1, następna co 7 s. Pękają, gdy pokój jest zakażony. W pokoju 5 są już obrońcy.
+**Dobre bakterie poziomu 2** (żółte z [[Walka w nosie|nosa]], 40 HP, gryzą za 4) przeszkadzają w pokojach 1–4: najwyżej 1 naraz na gracza, następna co 12 s. Pękają, gdy pokój jest zakażony. W pokoju 5 są już obrońcy.
 
 **Kropki:** żółta to komórka w zasięgu z podłogi, niebieska wymaga skoku.
 
@@ -27,7 +27,7 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - **Płuco 2 to płuco palacza:** ciemniej, dym, smoła, mocniejszy oddech i trudniejsi wrogowie.
 - **Nagroda za oba płuca:** podwójny skok, działa w całej grze do wyjścia z serwera.
 - **Drużyna** może się podzielić na dwa płuca. Wtedy level trwa krócej.
-- Kto zginie, wraca do pokoju, w którym zginął. Postęp zostaje.
+- Kto zginie, wraca do pokoju, w którym zginął. Postęp zostaje, a przez 6 s chroni go tarcza. Serwer pilnuje, żeby nowa postać na pewno wróciła do płuc (do 3 prób).
 - Płuco zdrowieje 20 s po tym, jak wyjdzie z niego ostatni gracz (tylko ukończone).
 - Oddech nigdy nie jest silniejszy niż grawitacja, a wszystkie podmuchy pchają w bok, więc nic nie wyrzuca gracza w górę.
 - **Wyjście w każdej chwili:** w holu pod rurą jest smuga wiatru z napisem „WAY OUT, Jump here!”. Skok w niej niesie gracza rurą aż do ust (ok. 6 s). Pod językiem wiatr czeka, aż język się podniesie, gracz wylatuje pod jego łukiem na bok, a gdy nikogo pod nim nie ma, język opada z powrotem. Język opuszcza się tylko wtedy, gdy to wiatr go podniósł (nie przeszkadza wykałaczce). Z pokoju 2 do holu i z 4 do 3 wracają takie same smugi („BACK UP”), z 3 do 2 i z 5 do 4 idzie się drzwiami.
@@ -44,9 +44,11 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - [ ] Czy zakażanie działa w każdym pokoju (naprawione: komórki były za wysoko, a trzymanie trwało 3 s)
 - [ ] Wiatr: czy z obu płuc wynosi do ust i czy nie zawraca przy wchodzeniu
 - [ ] Język: czy podnosi się przy wylocie i opada, gdy nikogo pod nim nie ma
-- [ ] HP +25 przy pierwszym wejściu do pokoju, drugi raz nic
+- [ ] Pełne HP przy pierwszym wejściu do pokoju, drugi raz nic
 - [ ] Komórki wysoko (niebieskie kropki): czy w skoku starcza czasu na 1 s trzymania
 - [ ] Włoski i fala: czy zabierają HP i czy nie za dużo
+- [ ] Trudność po ułatwieniu 22.12.2026: czy da się przejść oba płuca
+- [ ] Śmierć w płucach: czy gracz wraca do swojego pokoju i postęp zostaje
 - [ ] Bakterie: czy przeszkadzają, ale nie blokują zakażania
 - [ ] Śluz: czy fale da się przeskoczyć i czy skok nie jest za niski
 - [ ] Makrofag po osłabieniu: czy nie zabija za szybko, czy da się przed nim schować i czy nie blokuje się na naczyniach
@@ -58,4 +60,4 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - [ ] Dźwięki i płynność na telefonie
 
 ## Do potwierdzenia (wybrał Claude)
-HP za nowy pokój zamiast pełnego HP po zakażeniu pokoju. Obrażenia fali i włosków, układ kępek, liczba bakterii i ich brak w pokoju 5. Liczby, wygląd wrogów, napisy, powrót do ust po drugim płucu, podwójny skok jako nagroda.
+Wielkość ułatwienia (liczby). Obrażenia fali i włosków, układ kępek, liczba bakterii i ich brak w pokoju 5. Liczby, wygląd wrogów, napisy, powrót do ust po drugim płucu, podwójny skok jako nagroda.

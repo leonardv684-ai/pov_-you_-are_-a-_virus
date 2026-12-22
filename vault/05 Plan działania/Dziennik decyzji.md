@@ -5,6 +5,10 @@ tags: [plan]
 
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
+## 22.12.2026
+- Płuca były za trudne, mają być łatwiejsze: [[Level w płucach]].
+- Wejście do nowego pokoju w płucach daje znowu pełne HP, nie +25, nadal raz za pokój: [[Level w płucach]].
+
 ## 21.12.2026
 - Po teście: makrofag w płucach zabijał w parę trafień, więc ma być słabszy: [[Level w płucach]].
 - Wylot z płuc ma mieć sens: język się podnosi i gracz wylatuje pod nim, a nie przez niego: [[Level w płucach]].

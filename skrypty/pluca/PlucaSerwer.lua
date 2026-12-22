@@ -466,7 +466,7 @@ local function ruszajBakterie(w, dt, teraz)
 		if teraz < w.zamachDo then return end
 		w.zamachDo = nil
 		w.nastepny = teraz + w.cfg.Przerwa
-		if dystans <= w.cfg.Zasieg + 1 then cel.hum:TakeDamage(w.cfg.Obrazenia) end
+		if dystans <= w.cfg.Zasieg + 1 then cel.hum:TakeDamage(BAK.Obrazenia) end
 		return
 	end
 	local celPoz = cel.root.Position
@@ -614,14 +614,14 @@ local function uciekl(gracz, nr)
 		przenies(gracz, start.Position + Vector3.new(los:NextNumber(-3, 3), 5, los:NextNumber(-3, 3)))
 		zdarzenie:FireClient(gracz, "Napis", "BOTH LUNGS INFECTED!", "The blood carried you back to the mouth")
 	else
-		gracze[gracz] = { nr = drugie, pokoj = 1 }
+		gracze[gracz] = { nr = drugie, pokoj = 1, postac = gracz.Character }
 		przenies(gracz, Dane.lustro(drugie, Dane.ODRODZENIA[1]))
 	end
 	task.wait(0.5)
 	gracz:SetAttribute("PlucoUcieka", nil)
 end
 
--- pierwsze wejscie do pokoju 2-5 danego pluca daje troche HP, kazdy pokoj tylko raz
+-- pierwsze wejscie do pokoju 2-5 danego pluca daje pelne HP, kazdy pokoj tylko raz
 local zaPokoj = {} -- [gracz] = { ["nr pokoj"] = true }
 local function nowyPokoj(gracz, nr, pokoj)
 	if pokoj < 2 then return end
@@ -632,18 +632,20 @@ local function nowyPokoj(gracz, nr, pokoj)
 	byl[klucz] = true
 	local _, hum = zywy(gracz)
 	if not hum then return end
-	local ile = math.min(Dane.HP_ZA_POKOJ, hum.MaxHealth - hum.Health)
-	hum.Health += ile
-	zdarzenie:FireClient(gracz, "Leczenie", math.floor(ile + 0.5))
+	hum.Health = hum.MaxHealth
+	zdarzenie:FireClient(gracz, "Leczenie")
 end
 
 local function sprawdzGraczy(teraz)
 	for _, gracz in Players:GetPlayers() do
 		local root = zywy(gracz)
 		-- martwy zostaje zapamietany: po odrodzeniu wraca do tego samego pokoju
-		if root and not gracz:GetAttribute("PlucoWraca") and not gracz:GetAttribute("PlucoUcieka") then
+		-- nowa postac czeka, az poOdrodzeniu przeniesie ja do pluc, inaczej serwer zapomnialby, ze tam byla
+		local g = gracze[gracz]
+		local czeka = g ~= nil and g.postac ~= gracz.Character
+		if root and not czeka and not gracz:GetAttribute("PlucoWraca") and not gracz:GetAttribute("PlucoUcieka") then
 			local nr, pokoj = Dane.gdzie(root.Position)
-			gracze[gracz] = if nr then { nr = nr, pokoj = pokoj } else nil
+			gracze[gracz] = if nr then { nr = nr, pokoj = pokoj, postac = gracz.Character } else nil
 			if nr then nowyPokoj(gracz, nr, pokoj) end
 			if nr and stany[nr].stan:GetAttribute("Faza") == "wyjscie"
 				and (root.Position - Dane.lustro(nr, Dane.WYJSCIE)).Magnitude < Dane.WYJSCIE_R + 0.5 then
@@ -671,14 +673,21 @@ local function poOdrodzeniu(gracz, postac)
 	local g = gracze[gracz]
 	if not g then return end
 	gracz:SetAttribute("PlucoWraca", true)
-	if postac:WaitForChild("HumanoidRootPart", 10) then
+	local root = postac:WaitForChild("HumanoidRootPart", 10)
+	if root then
 		task.wait(0.2)
 		local tarcza = Instance.new("ForceField")
 		tarcza.Parent = postac
-		task.delay(4, tarcza.Destroy, tarcza)
-		przenies(gracz, Dane.lustro(g.nr, Dane.ODRODZENIA[g.pokoj]))
+		task.delay(6, tarcza.Destroy, tarcza)
+		for _ = 1, 3 do -- gdyby gra odstawila go z powrotem na start, probujemy jeszcze raz
+			if gracz.Character ~= postac then return end -- znow zginal, zajmie sie nim nastepne odrodzenie
+			przenies(gracz, Dane.lustro(g.nr, Dane.ODRODZENIA[g.pokoj]))
+			task.wait(0.5)
+			if Dane.gdzie(root.Position) then break end
+		end
 	end
-	task.wait(0.5)
+	if gracz.Character ~= postac then return end
+	g.postac = postac
 	gracz:SetAttribute("PlucoWraca", nil)
 end
 

@@ -6,19 +6,19 @@ local Dane = {}
 local ZWYKLE = {
 	Tytul = "MAKE THEM COUGH", Napis = "Infect every room of this lung",
 	Oddech = 1, -- mnoznik sily oddechu
-	FalaPredkosc = 7, FalaObrazenia = 10, WloskiObrazenia = 4,
-	MakrofagObrazenia = 10, MakrofagSpacer = 6, MakrofagPogon = 12,
-	SkurczObrazenia = 8,
-	ObroncyIle = 3, ObroncyHP = 40, ObroncyObrazenia = 5, ObroncyPredkosc = 10,
+	FalaPredkosc = 7, FalaObrazenia = 5, WloskiObrazenia = 2,
+	MakrofagObrazenia = 8, MakrofagSpacer = 6, MakrofagPogon = 9,
+	SkurczObrazenia = 5,
+	ObroncyIle = 2, ObroncyHP = 30, ObroncyObrazenia = 3, ObroncyPredkosc = 9,
 }
 local PALACZ = {
 	Tytul = "SMOKER'S LUNG", Napis = "Harder: dark, smoky and full of tar",
 	Palacz = true,
-	Oddech = 1.3,
-	FalaPredkosc = 8.5, FalaObrazenia = 15, WloskiObrazenia = 6,
-	MakrofagObrazenia = 15, MakrofagSpacer = 7, MakrofagPogon = 14,
-	SkurczObrazenia = 12,
-	ObroncyIle = 4, ObroncyHP = 50, ObroncyObrazenia = 6, ObroncyPredkosc = 11.5,
+	Oddech = 1.15,
+	FalaPredkosc = 7.5, FalaObrazenia = 8, WloskiObrazenia = 3,
+	MakrofagObrazenia = 12, MakrofagSpacer = 6, MakrofagPogon = 11,
+	SkurczObrazenia = 8,
+	ObroncyIle = 3, ObroncyHP = 40, ObroncyObrazenia = 4, ObroncyPredkosc = 10,
 }
 Dane.PLUCA = { ZWYKLE, PALACZ }
 
@@ -29,17 +29,17 @@ Dane.PLUCA = { ZWYKLE, PALACZ }
 Dane.ZAKAZANIE = { 1, 1, 1, 1, 1 }
 Dane.ZASIEG_KOMORKI = 14
 Dane.ZASIEG_PECHERZYKA = 24
-Dane.HP_ZA_POKOJ = 25 -- tyle HP dostaje gracz, gdy pierwszy raz wejdzie do pokoju 2-5 danego pluca
-Dane.OBRONA = { [2] = true, [4] = true, [6] = true, [8] = true } -- przy tylu pecherzykach wychodza obroncy
+Dane.OBRONA = { [3] = true, [7] = true } -- przy tylu pecherzykach wychodza obroncy
 Dane.OBRONCA_R = 1.8
 Dane.OBRONCA_PRZERWA = 1.6
 
--- Dobre bakterie z nosa przeszkadzaja w zakazaniu. HP, obrazenia i wyglad: NosWalkaDane.WIRUSY.
+-- Dobre bakterie z nosa przeszkadzaja w zakazaniu. HP i wyglad: NosWalkaDane.WIRUSY.
 Dane.BAKTERIE = {
 	Rodzaj = "2",
-	Naraz = { 2, 2, 1, 2, 0 }, -- najwyzej tyle naraz w pokojach 1-5 (w 5 sa obroncy), +1 na kazdego nastepnego gracza
-	Co = 7, -- co tyle sekund wychodzi nastepna
-	Spokoj = 5, -- sekundy spokoju po wejsciu do pokoju
+	Obrazenia = 4, -- slabiej niz w nosie
+	Naraz = { 1, 1, 1, 1, 0 }, -- najwyzej tyle naraz w pokojach 1-5 (w 5 sa obroncy), +1 na kazdego nastepnego gracza
+	Co = 12, -- co tyle sekund wychodzi nastepna
+	Spokoj = 8, -- sekundy spokoju po wejsciu do pokoju
 	Od = 12, Do = 32, -- jak daleko od gracza wychodza z podlogi
 }
 
@@ -120,7 +120,7 @@ end
 ----------------------------------------------------------------- pokoj 3: makrofag
 Dane.MAKROFAG = {
 	R = 4.2,
-	Slyszy = 45, -- slyszy ruch z tej odleglosci
+	Slyszy = 30, -- slyszy ruch z tej odleglosci
 	Czuje = 7.5, -- z tak bliska znajdzie tez stojacego gracza
 	Halas = 3, -- predkosc gracza, od ktorej go slychac
 	Przerwa = 4, -- odpoczynek po trafieniu
