@@ -17,7 +17,7 @@ local MIEJSCA = {
 		p(-132.5, 17.3, 59.8),
 	} },
 	-- stare miejsca haka dentystycznego: kazdy punkt losuje osobno, wiec zabkow moze byc kilka
-	{ nazwa = "stare miejsca haka", szansa = 0.2, kazdy = true, punkty = {
+	{ nazwa = "stare miejsca haka", szansa = 0.15, kazdy = true, punkty = {
 		p(-199.7, 18.0, 57.5), p(-186.4, 15.5, 38.0), p(-82.0, 23.5, 61.7), p(-73.0, 15.5, 144.8),
 		p(-145.3, 31.2, 141.1), p(-140.7, 15.5, -1.4), p(-193.7, 32.8, 100.5), p(-134.7, 16.7, 68.5),
 		p(-71.0, 17.7, 107.6), p(-115.5, 15.5, 157.7), p(-159.6, 15.5, 17.4),

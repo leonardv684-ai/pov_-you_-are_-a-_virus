@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Szanse na ząbki mają być trochę mniejsze niż w pierwszej wersji (tam było 25% na początku gry): [[Zęby i sklep]].
 - Gumę w brzuchu rozpuszcza się jednym wylaniem super kwasu. Nie trzeba w nią strzelać wiele razy: [[Level w brzuchu]].
 - Level w brzuchu trwa ok. 25 minut i to jest dobrze (sprawdzone w grze): [[Level w brzuchu]].
 - Wydarzenia w brzuchu mają się zaczynać bez opóźnienia i ma być ich więcej: [[Level w brzuchu]].
@@ -44,7 +45,6 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - Wejścia do brzucha nie trzeba szukać: idzie się na dół jedną drogą i tam jest wejście. Można wrócić do góry: [[Przejście do brzucha]].
 - Epicka muzyka „jak na wojnie” w nosie odrzucona. Ma być spokojniejsza: [[Walka w nosie]].
 - Panel twórcy ma też pomijać pojedyncze pokoje w płucach, fazy w nosie i etapy w ustach: [[Teleport do leveli]].
-- Szanse na ząbki mają być trochę mniejsze niż w pierwszej wersji (tam było 25% na początku gry): [[Zęby i sklep]].
 - Ząbki do zebrania pojawiają się losowo: 25% szans na początku gry, a dalej (nos, płuca i po drodze) małe szanse, w losowych punktach: [[Zęby i sklep]].
 - W locie z płuc nie wolno przenikać przez ściany. Kichnięcie ma być normalne, nie warczące, zniszczona komórka ma mieć dźwięk, a w płucach ma lecieć muzyka: [[Level w płucach]].
 - W nosie leci muzyka walki, a na początku instrukcja mówi, że dobre bakterie będą przeszkadzać i co trzeba zrobić: [[Walka w nosie]].
