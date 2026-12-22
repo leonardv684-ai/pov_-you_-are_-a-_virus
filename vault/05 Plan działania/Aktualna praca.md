@@ -67,7 +67,7 @@ tags: [plan, aktualne]
 - [x] Hak nie pojawia się już w języku (2 z 8 miejsc przeniesione, tak samo 2 punkty ząbków) (czeka na test)
 - [x] Ząbki w starych miejscach haka, 25% w każdym: [[Zęby i sklep]] (czeka na test)
 
-- [x] Wirus nie wchodzi już w język, kolizje mają kształt języka: [[Język]] (czeka na test)
+- [x] Wirus nie wchodzi już w język, kolizje mają kształt języka: [[Język]] (przetestowane, opublikowane 22.12.2026)
 - [x] Losowe ząbki w ustach, krwiobiegu, nosie i płucach: [[Zęby i sklep]] (czeka na test)
 - [x] Brzuch otwarty od środka: 10 połączonych pokoi zamiast pustego boksu, wejście z płuc i wyjście zostają: [[06 Żołądek]] (czeka na test)
 - [x] Mniej laga po zmianie w lepszego wirusa, w nosie i w brzuchu: [[Postać wirusa]] (czeka na test)
