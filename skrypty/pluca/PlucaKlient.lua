@@ -195,7 +195,7 @@ end
 ----------------------------------------------------------------- znaczniki nad komorkami w moim pokoju
 
 local znaczniki = {} -- [czesc] = BillboardGui
-local poswiaty = {} -- [czesc] = Highlight: komorke z mojego pokoju widac zawsze, tez zza rury
+local poswiaty = {} -- [czesc] = Highlight, nie swieci przez sciany
 local function znacznik(c, widac)
 	local g = znaczniki[c]
 	if not g then
@@ -223,7 +223,7 @@ local function znacznik(c, widac)
 		h.FillColor = kropka.BackgroundColor3
 		h.FillTransparency = 0.55
 		h.OutlineColor = Color3.new(1, 1, 1)
-		h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		h.DepthMode = Enum.HighlightDepthMode.Occluded
 		h.Adornee = c
 		h.Parent = efekty
 		poswiaty[c] = h

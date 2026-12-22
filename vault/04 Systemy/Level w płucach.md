@@ -21,7 +21,7 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 
 **Kropki:** żółta to komórka w zasięgu z podłogi, niebieska wymaga skoku.
 
-**Widoczność:** komórki i pęcherzyki z pokoju gracza mają poświatę widoczną nawet zza rury. Te wbite w ścianę są wysunięte.
+**Widoczność:** każda komórka i każdy pęcherzyk jest w całości wewnątrz pokoju, nie w ścianie ani za nią. Mają poświatę, która nie świeci przez ściany. Nowe kulki trzeba sprawdzać tak samo: cała kulka w miejscu, do którego gracz może dojść.
 
 **Paski HP** są nad białymi krwinkami.
 
