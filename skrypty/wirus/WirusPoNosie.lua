@@ -1,7 +1,7 @@
 -- ServerScriptService.WirusPoNosie (Script)
 -- Kto przeszedl nos (atrybut gracza PrzeszedlNos, ustawia go NosWalkaSerwer), ma brazowego wirusa z buzia i +10% HP.
 -- Kto wzial ulepszenie z tunelu w brzuchu (PrzeszedlBrzuch, ustawia go BrzuchSerwer), ma jeszcze +15% HP, razem +25%,
--- i fioletowego wirusa z korona: ReplicatedStorage."Wirus po brzuchu".
+-- i ciemnego wirusa z rogami: ReplicatedStorage."Wirus po brzuchu".
 -- Model: ReplicatedStorage."Wirus po nosie" (gracz ma go od startu, wiec nie laduje sie dopiero przy przemianie), punkt obrotu to srodek wirusa, a przod to -Z.
 -- Zwykle Cialo postaci robi sie niewidoczne, a "oddychanie" przejmuje nowe (LocalScript w postaci).
 local Players = game:GetService("Players")

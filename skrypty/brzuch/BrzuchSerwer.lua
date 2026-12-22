@@ -747,12 +747,12 @@ end
 -- kwas w buzi, wypchane policzki i kapanie. Modele BuziaBrazowa i BuziaZielona robi LevelBudowa2.
 local function napelnijBuzie(gracz, postac, root, nr)
 	local kolor = if nr == SUPER then Dane.SUPER_KOLOR else Dane.KWASY[nr].kolor
-	local krol = gracz:GetAttribute("PrzeszedlBrzuch") -- fioletowy wirus ma buzie jak brazowy, tylko inny kolor skory
-	local model = wzory[if krol or gracz:GetAttribute("PrzeszedlNos") then "BuziaBrazowa" else "BuziaZielona"]:Clone()
+	local rogaty = gracz:GetAttribute("PrzeszedlBrzuch") -- wirus z rogami ma buzie jak brazowy, tylko inny kolor skory
+	local model = wzory[if rogaty or gracz:GetAttribute("PrzeszedlNos") then "BuziaBrazowa" else "BuziaZielona"]:Clone()
 	model.Name = "KwasWBuzi"
-	if krol then
+	if rogaty then
 		for _, c in model:GetChildren() do
-			if c:IsA("BasePart") and c.Name ~= "plyn" then c.Color = Color3.fromRGB(74, 34, 122) end
+			if c:IsA("BasePart") and c.Name == "policzek" then c.Color = Color3.fromRGB(96, 30, 22) end
 		end
 	end
 	local kapie
@@ -950,7 +950,14 @@ end
 reset()
 
 local pustoOd
-local jelitaOd = 0 -- kiedy ostatnio ktos byl w jelitach: wtedy guma nie odrasta za jego plecami
+-- Guma nie odrasta sama. Level zaczyna sie od nowa tylko dla gracza, ktory jeszcze jej nie rozpuscil i wchodzi do pustego brzucha.
+local function maZaSoba(gracz) return (gracz:GetAttribute("PoziomSkrobaka") or 1) >= 2 end
+local function wszyscyMaja()
+	for _, gracz in Players:GetPlayers() do
+		if not maZaSoba(gracz) then return false end
+	end
+	return #Players:GetPlayers() > 0
+end
 local POWROT = 15
 local function sprawdzGraczy(teraz)
 	for _, gracz in Players:GetPlayers() do
@@ -960,7 +967,6 @@ local function sprawdzGraczy(teraz)
 		local pokoj = root and Pluca.brzuch(root.Position)
 		local g = gracze[gracz]
 		if not pokoj then
-			if root and Pluca.JELITA.pokoj(root.Position) then jelitaOd = teraz end
 			if g and not root then zginal[gracz] = { kiedy = teraz, pokoj = g.pokoj } end
 			gracze[gracz] = nil
 			local z = zginal[gracz]
@@ -975,6 +981,7 @@ local function sprawdzGraczy(teraz)
 			continue
 		end
 		if not g or g.root ~= root then
+			if faza == "koniec" and not next(gracze) and not next(zginal) and not maZaSoba(gracz) then reset() end
 			zginal[gracz] = nil
 			for model, w in table.clone(wrogowie) do -- nikt nie czeka przy odrodzeniu
 				if (w.poz - root.Position).Magnitude < 40 and ileGraczy() == 0 then peknij(model) end
@@ -1003,13 +1010,13 @@ local function sprawdzGraczy(teraz)
 		g.pokoj = pokoj
 		sprawdzUlepszenie(gracz, root)
 	end
+	if faza ~= "koniec" and wszyscyMaja() then koniec() end -- np. po SKIP THIS LEVEL: guma tez ma zniknac
 	if next(gracze) then
 		pustoOd = nil
 		return
 	end
 	pustoOd = pustoOd or teraz
 	if teraz - pustoOd > 2 and next(wrogowie) then wyczyscWrogow() end
-	if faza == "koniec" and teraz - math.max(pustoOd, jelitaOd) > Dane.RESET then reset() end
 end
 
 local slabeOd = 0

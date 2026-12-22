@@ -250,7 +250,7 @@ do -- sciana na koncu korytarza: droga do jelit jest zamknieta, dopoki gracz nie
 	zapora.CanCollide, zapora.CanQuery, zapora.Reflectance, zapora.CastShadow = true, true, wzor.Reflectance, wzor.CastShadow
 	for _, t in wzor:GetChildren() do if t:IsA("Texture") then t:Clone().Parent = zapora end end
 end
-do -- ulepszenie wirusa na koncu korytarza: maly fioletowy wirus z korona (Wirus po brzuchu) w swiecacej bance (kreci nim BrzuchKlient, daje BrzuchSerwer)
+do -- ulepszenie wirusa na koncu korytarza: maly wirus z rogami (Wirus po brzuchu) w swiecacej bance (kreci nim BrzuchKlient, daje BrzuchSerwer)
 	local level = workspace.BrzuchLevel
 	if level:FindFirstChild("Ulepszenie") then level.Ulepszenie:Destroy() end
 	local m, P = game.ReplicatedStorage["Wirus po brzuchu"]:Clone(), V(376, -353, 88)
@@ -269,7 +269,7 @@ do -- ulepszenie wirusa na koncu korytarza: maly fioletowy wirus z korona (Wirus
 	g.Size, g.StudsOffsetWorldSpace, g.MaxDistance, g.LightInfluence = UDim2.fromScale(9, 2.4), V(0, 4.2, 0), 60, 0
 	local n = Instance.new("TextLabel")
 	n.Size, n.BackgroundTransparency, n.TextScaled, n.Font = UDim2.fromScale(1, 1), 1, true, Enum.Font.FredokaOne
-	n.Text, n.TextColor3 = "VIRUS KING UPGRADE\n+15% damage, +15% health", rgb(200, 255, 150)
+	n.Text, n.TextColor3 = "VIRUS UPGRADE\n+15% damage, +15% health", rgb(200, 255, 150)
 	local o = Instance.new("UIStroke")
 	o.Thickness, o.Color = 2, rgb(20, 60, 15)
 	o.Parent = n
