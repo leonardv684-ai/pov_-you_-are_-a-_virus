@@ -681,8 +681,11 @@ local function sprawdzGraczy(teraz)
 			else
 				pokoj = Dane.przelyk(root.Position)
 				nr = pokoj and Dane.PRZELYK
-				-- kto doszedl do brzucha, ma ulepszenie za pluca, nawet gdy cos ominal (FLY, teleport). Napisy po tych z brzucha.
-				if pokoj and pokoj > 10 then ulepszPoPlucach(gracz, 13) end
+				-- ulepszenie za pluca dostaje kazdy, kto idzie albo leci przejsciem do brzucha, nawet gdy cos ominal.
+				-- Szyb (2) liczy sie dopiero, gdy jest otwarty w dol, bo wczesniej prowadzi tylko do pluca 2.
+				if pokoj and (pokoj ~= 2 or stanAll:GetAttribute("DrogaDoBrzucha")) then
+					ulepszPoPlucach(gracz, if pokoj > 10 then 13 else 0.5) -- w brzuchu dopiero po jego napisach
+				end
 			end
 			gracze[gracz] = if nr then { nr = nr, pokoj = pokoj, postac = gracz.Character } else nil
 		end

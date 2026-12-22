@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Podwójny skok i podwójny strzał dostaje się najpóźniej w przejściu z płuc do brzucha, także lecąc: [[Level w płucach]].
 - W brzuchu jest tylko 5 potek na level (1, 1, 1 i 2 w kolejnych przepisach), żeby gracz nie wychodził z pełnym ekwipunkiem: [[Level w brzuchu]].
 - Rozpuszczona guma w brzuchu już nie wraca: [[Level w brzuchu]].
 - Ulepszenie z tunelu w brzuchu zmienia też wygląd wirusa na trochę lepszy od brązowego, bez korony. Wirus z koroną będzie dopiero bliżej końca gry (decyzja zespołu). Rogi to wybór Claude’a: [[Postać wirusa]].
