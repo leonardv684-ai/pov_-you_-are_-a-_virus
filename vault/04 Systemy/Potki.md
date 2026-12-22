@@ -3,7 +3,7 @@ tags: [system, aktualne]
 ---
 # Potki
 
-Słoiczek z kolorową wodą, bąbelkami i ikonką mocy w środku. Woda ma kolor mocy: czerwona (HP), niebieska (skok), żółta (szybkość). Ikonka kręci się i powoli unosi góra-dół. Wygląd wzięty z naszych szkiców `potkanahp`, `PotkaNaJumpa` i `Blyskawica`.
+Potka wygląda jak wirus: przezroczysta kula z kolorową wodą, bąbelkami i ikonką mocy, a dookoła kolce jak u gracza. Największy kolec na górze to korek. Woda ma kolor mocy: czerwona (HP), niebieska (skok), żółta (szybkość). Ikonka kręci się i powoli unosi góra-dół. Dawne słoiczki: `ServerStorage."Stare potki (kopia)"`.
 
 | Potka (poziom 1) | Ikonka | Działanie |
 | --- | --- | --- |
@@ -12,15 +12,15 @@ Słoiczek z kolorową wodą, bąbelkami i ikonką mocy w środku. Woda ma kolor 
 | Health Potion I | czerwone serce | od razu leczy 10% pełnego HP (80 → 90), nigdy ponad pełne; przy pełnym HP nie da się jej wypić, potka zostaje, a w rogu widać „HP is full” |
 
 ## Poziomy
-Każdy poziom ma trzy potki: Speed, Jump i Health. Słoik na ziemi ma od 2,7 studa wysokości (poziom I) do 6 (poziom V, z aureolą), w ręce wszystkie są tej samej wielkości (`SKALA` w `PotkiSerwer`). Szybkość i skok działają 10 s, a Health leczy od razu (nigdy ponad pełne HP).
+Każdy poziom ma trzy potki: Speed, Jump i Health. Kula rośnie z poziomem (skala od 0,9 do 1,35), w ręce wszystkie są tej samej wielkości (`SKALA` w `PotkiSerwer`). Szybkość i skok działają 10 s, a Health leczy od razu (nigdy ponad pełne HP).
 
 | Poziom | Moc | Wygląd | Wraca po | Gdzie stoi (usta) |
 | --- | --- | --- | --- | --- |
-| I | +10% | prosty słoiczek, ciemne wieczko | 15 s | obok spawnu |
-| II | +20% | złoto, żebra, klejnot, iskierki | 30 s | po drugiej stronie spawnu |
-| III | +40% | srebro, świecące paski, kryształy przy podstawie | 45 s | dalej w tym samym korytarzu |
-| IV | +75% | fiolet i złoto, korona, 4 krążące kryształy | 60 s | w tym samym korytarzu, przed poziomem III |
-| V | +100% | biel i złoto, duża korona z perłami, aureola, 6 krążących kryształów | 90 s | za językiem |
+| I | +10% | 15 krótkich zielonych kolców | 15 s | obok spawnu |
+| II | +20% | 24 jaskrawozielone kolce ze świecącymi kulkami, iskierki | 30 s | po drugiej stronie spawnu |
+| III | +40% | 28 srebrnych kolców, świecąca siatka na kuli | 45 s | dalej w tym samym korytarzu |
+| IV | +75% | 28 fioletowych kolców, złota siatka, 4 krążące małe wirusy | 60 s | w tym samym korytarzu, przed poziomem III |
+| V | +100% | 39 złotych kolców (górne długie jak korona), biała siatka, 6 krążących małych wirusów | 90 s | za językiem |
 
 ![[potki-poziomy.jpg]]
 
@@ -31,7 +31,7 @@ Na zdjęciu poziom 1:
 ## Jak działa
 - Stoją w ustach obok spawnu: `Workspace.Potki`. Podnosi się je promptem „Pick up” i trafiają do ekwipunku.
 - Klawisz 1 (albo 2, 3, zależnie od miejsca w ekwipunku) wyjmuje potkę, lewy przycisk myszy ją wypija. Na telefonie: dotknięcie.
-- Picie trwa 2,1 s: korek luzuje się i wyskakuje, słoik przechyla się do wirusa, woda ubywa, a krople i ikonka są wsysane. Są dźwięki otwierania i siorbania (oficjalne Roblox).
+- Picie trwa 2,1 s: korek luzuje się i wyskakuje, kula przechyla się do wirusa, woda ubywa, a krople i ikonka są wsysane. Są dźwięki otwierania i siorbania (oficjalne Roblox).
 - Po wygranej [[Walka w nosie|walce w nosie]] stare potki znikają z ekwipunku i gracz dostaje 2 losowe (zdarzenie `ServerStorage.WymienPotki`).
 - Moc rusza dopiero po wypiciu. Schowanie potki w trakcie picia przerywa picie i potka zostaje. Po śmierci potki z ekwipunku przepadają.
 - Podniesiona potka znika z ziemi dla wszystkich i wraca po 15 s, a wyższe poziomy później (tabela wyżej).

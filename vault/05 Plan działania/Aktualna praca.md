@@ -25,6 +25,7 @@ tags: [plan, aktualne]
 - [x] Trzy potki poziomu 1 obok spawnu w ustach, zbierane do ekwipunku: [[Potki]] (czeka na test)
 - [x] Trzy potki poziomu 2 (+20%) po drugiej stronie spawnu: [[Potki]] (czeka na test)
 - [x] Potki poziomu 3, 4 i 5 (+40%, +75%, +100%) w ustach: [[Potki]] (czeka na test)
+- [x] Wszystkie potki przerobione na wirusy z kolcami: [[Potki]] (czeka na test)
 - [x] Wykałaczka z zielonego wirusa zamiast igły, podnosi i zamyka język: [[Narzędzia]], [[Język]] (czeka na test)
 - [x] Napisy przy wejściu do ust, krwiobiegu, nosa i płuc: [[Napisy obszarów]] (czeka na test)
 - [x] Level w płucach na ok. 15 minut: dwa płuca po 5 pokoi, kaszel i wyjście: [[Level w płucach]] (czeka na test)

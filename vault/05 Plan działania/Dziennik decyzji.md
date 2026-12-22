@@ -46,6 +46,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - Każda potka ma w środku wodę w kolorze swojej mocy i bąbelki: [[Potki]].
 - Jest 5 poziomów potek HP, skoku i szybkości: +10%, +20%, +40%, +75% i +100%. Każdy wygląda lepiej od poprzedniego: [[Potki]].
 - Potki mają być tylko minimalnie mniejsze niż na początku (90%). Wersja o połowę mniejsza odrzucona: [[Potki]].
+- Potki mają wyglądać wirusowo, a nie jak typowe słoiczki: [[Potki]]. Kolory i liczbę kolców wybrał Claude.
 - Płuca mają mieć w środku sensowne, równe pomieszczenia w stylu zdjęcia: [[03 Płuca]].
 - Nos ma być zrobiony od nowa tak, jak na obrazku anatomicznym, i to od środka: [[02 Nos]].
 - Nos ma być trochę większy i mieć równe przejścia, bo potem powstanie z niego level: [[02 Nos]].

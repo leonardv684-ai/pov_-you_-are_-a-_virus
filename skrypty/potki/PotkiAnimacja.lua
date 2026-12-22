@@ -11,7 +11,7 @@ local PRZECHYL_OD, PRZECHYL_DO = 0.75, 1.05
 local KONIEC = 2.0
 
 -- polozenia wzgledem HumanoidRootPart; sloik jest z boku, zeby gracz widzial go zza plecow
-local OTWARCIE = CFrame.new(2.35, 0.7, -1)
+local OTWARCIE = CFrame.new(2.6, 0.7, -1)
 local KIERUNEK = Vector3.new(0.65, 0.65, -0.4).Unit
 local BOK = (-KIERUNEK):Cross(Vector3.zAxis).Unit
 local PICIE = CFrame.fromMatrix(KIERUNEK * 2.6, BOK, -KIERUNEK) -- otworem do wirusa
@@ -28,12 +28,13 @@ end
 -- skala: 1 na ziemi, mniej w rece
 function M.babelek(nr, zegar, skala)
 	local droga = (zegar * (0.3 + 0.15 * (nr * 0.71 % 1)) + nr * 0.618) % 1
-	local promien = 0.45 + 0.3 * (nr * 0.37 % 1)
+	local y = -0.85 + 1.35 * droga
+	local promien = math.min(0.45 + 0.3 * (nr * 0.37 % 1), math.sqrt(0.85 - y * y)) -- nie wychodzi poza kule
 	local kat = nr * 2.4 + math.sin(zegar * 2 + nr) * 0.15
-	return CFrame.new(Vector3.new(math.cos(kat) * promien, -0.97 + 1.68 * droga, math.sin(kat) * promien) * skala)
+	return CFrame.new(Vector3.new(math.cos(kat) * promien, y, math.sin(kat) * promien) * skala)
 end
 
--- Krysztaly i perly krazace wokol potek poziomu 4 i 5. Atrybuty czesci: Kat (start), R, Y, Fala, Tempo.
+-- Male wirusy krazace wokol potek poziomu 4 i 5. Atrybuty czesci: Kat (start), R, Y, Fala, Tempo.
 function M.orbita(czesc, zegar, skala)
 	local tempo = czesc:GetAttribute("Tempo")
 	local start = czesc:GetAttribute("Kat")
@@ -148,11 +149,13 @@ function M.ustaw(tool, t, ruchIkony)
 			if stan then czesc.Transparency = wessane end
 		elseif stan and czesc.Name == "Woda" then -- przelewa sie do otworu i ubywa
 			local pelna = stan.czesci[czesc]
-			local wysokosc = math.max(pelna.rozmiar.X * (1 - s), 0.05)
-			local przyOtworze = (szklo.Size.X - wysokosc) / 2
-			czesc.Size = Vector3.new(wysokosc, pelna.rozmiar.Y, pelna.rozmiar.Z)
+			local ile = math.max((1 - s) ^ (1 / 3), 0.05) -- objetosc ubywa rowno
+			czesc.Size = pelna.rozmiar * ile
 			czesc.Transparency = s >= 1 and 1 or pelna.przezr
-			wSloiku = CFrame.new(0, (przyOtworze - wSloiku.Y) * plynnie(PRZECHYL_OD, PRZECHYL_DO, t), 0) * wSloiku
+			-- woda obraca sie w kuli do otworu, a potem kurczy sie przy nim
+			wSloiku = CFrame.new(0, rozmiar * (1 - ile), 0)
+				* CFrame.Angles(0, 0, math.pi * plynnie(PRZECHYL_OD, PRZECHYL_DO, t))
+				* CFrame.new(wSloiku.Position * ile) * wSloiku.Rotation
 		end
 		weld.C0 = os_ * wSloiku
 	end
