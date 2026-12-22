@@ -78,11 +78,12 @@ Dane.WROGOWIE = {
 	Od = 14, Do = 36, Zgubiony = 80,
 }
 
--- Od czasu do czasu na podlodze kolo gracza pojawia sie jedna potka (Speed, Jump albo Health, losowo).
+-- Na caly level jest tylko 5 potek (Speed, Jump albo Health, losowo). Pojawiaja sie na podlodze kolo gracza.
 Dane.POTKI = {
-	CoOd = 180, CoDo = 300, -- co tyle sekund nastepna
-	Lezy = 90, -- niepodniesiona znika po tylu sekundach
-	Naraz = 1, -- tyle moze lezec w calym brzuchu
+	WRundzie = { 1, 1, 1, 2 }, -- ile w ktorym przepisie. Kto skonczy przepis szybciej, dostaje zalegla w nastepnym.
+	CoOd = 60, CoDo = 120, -- tyle sekund od poczatku przepisu albo od poprzedniej potki
+	Lezy = 180, -- niepodniesiona znika po tylu sekundach
+	Naraz = 2, -- tyle moze lezec w calym brzuchu
 	Szanse = { 80, 15, 5 }, -- na poziom 1, 2 i 3, w procentach
 	Moce = { "Speed", "Jump", "Health" },
 	Od = 14, Do = 40,

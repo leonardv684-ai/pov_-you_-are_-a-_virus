@@ -314,11 +314,13 @@ local wzoryPotek = {} -- kopie od razu na starcie, bo podniesiona potka znika z 
 for _, potka in workspace:WaitForChild("Potki"):GetChildren() do wzoryPotek[potka.Name] = potka:Clone() end
 local potki = {} -- [potka] = kiedy znika
 local potkaOd
+local ilePotek = 0 -- ile juz sie pojawilo w tym levelu
 
 local function usunPotki()
 	for potka in potki do potka:Destroy() end
 	table.clear(potki)
 	potkaOd = nil
+	ilePotek = 0
 end
 
 local function pilnujPotek(teraz)
@@ -334,6 +336,9 @@ local function pilnujPotek(teraz)
 		end
 	end
 	if faza == "koniec" or not next(gracze) then return end
+	local wolno = 0
+	for i = 1, runda do wolno += P.WRundzie[i] or 0 end
+	if ilePotek >= wolno then return end
 	potkaOd = potkaOd or teraz + los:NextNumber(P.CoOd, P.CoDo)
 	if teraz < potkaOd or lezy >= P.Naraz then return end
 	local cele = {}
@@ -346,7 +351,8 @@ local function pilnujPotek(teraz)
 		potkaOd = teraz + 2 -- ciasno: nastepna proba za chwile
 		return
 	end
-	potkaOd = teraz + los:NextNumber(P.CoOd, P.CoDo)
+	potkaOd = nil
+	ilePotek += 1
 	local rzut, poziom = los:NextNumber(0, 100), 1
 	while poziom < #P.Szanse and rzut >= P.Szanse[poziom] do
 		rzut -= P.Szanse[poziom]
