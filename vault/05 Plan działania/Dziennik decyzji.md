@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Potki stojące na ziemi mają być trochę mniejsze: [[Potki]].
 - Płuca były za trudne, mają być łatwiejsze: [[Level w płucach]].
 - Wejście do nowego pokoju w płucach daje znowu pełne HP, nie +25, nadal raz za pokój: [[Level w płucach]].
 

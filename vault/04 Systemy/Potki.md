@@ -12,7 +12,7 @@ Potka wygląda jak wirus: przezroczysta kula z kolorową wodą, bąbelkami i iko
 | Health Potion I | czerwone serce | od razu leczy 10% pełnego HP (80 → 90), nigdy ponad pełne; przy pełnym HP nie da się jej wypić, potka zostaje, a w rogu widać „HP is full” |
 
 ## Poziomy
-Każdy poziom ma trzy potki: Speed, Jump i Health. Kula rośnie z poziomem (skala od 0,9 do 1,35), w ręce wszystkie są tej samej wielkości (`SKALA` w `PotkiSerwer`). Szybkość i skok działają 10 s, a Health leczy od razu (nigdy ponad pełne HP).
+Każdy poziom ma trzy potki: Speed, Jump i Health. Kula rośnie z poziomem (skala od 0,675 do 1,01, od 22.12.2026 o 25% mniej niż wcześniej), w ręce wszystkie są tej samej wielkości (`SKALA` w `PotkiSerwer`). Szybkość i skok działają 10 s, a Health leczy od razu (nigdy ponad pełne HP).
 
 | Poziom | Moc | Wygląd | Wraca po | Gdzie stoi (usta) |
 | --- | --- | --- | --- | --- |
