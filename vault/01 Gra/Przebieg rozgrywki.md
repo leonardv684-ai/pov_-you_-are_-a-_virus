@@ -8,7 +8,7 @@ Odtworzone z obiektów i skryptów w miejscu „ludzkie ciało”. Kolejność j
 ```mermaid
 flowchart TD
   L[Lobby i winda] --> U[Usta: start]
-  U --> M[Znajdź hak dentystyczny w jednej z 7 grud kamienia]
+  U --> M[Znajdź hak dentystyczny w jednej z 8 schowanych grud kamienia]
   M --> D[Zdrap kamień nazębny]
   D --> S[Podnieś miecz]
   S --> N[Nos: 5 faz wirusów]
@@ -18,7 +18,7 @@ flowchart TD
   G --> P[Płuca: niska grawitacja]
 ```
 
-1. **Hak dentystyczny** (`Dental Scraper`) jest wbity losowo w jedną z 7 grud kamienia nazębnego. Szukanie utrudniają bakterie: [[Bakterie w ustach]].
+1. **Hak dentystyczny** (`Dental Scraper`) jest wbity losowo w jedną z 8 schowanych grud kamienia nazębnego. Szukanie utrudniają bakterie: [[Bakterie w ustach]].
 2. Hakiem zdrapuje się **kamień nazębny**, który zasłania drogę do krwiobiegu: [[Kamień nazębny]].
 3. **Miecz** (`SwordToCollect`) zadaje 25 obrażeń.
 4. W nosie jest **5 faz walki**: [[Walka w nosie]]. Zieloną kulką (przycisk ATTACK) gracz pluje w całej grze, od początku.

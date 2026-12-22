@@ -1,5 +1,5 @@
 -- ServerScriptService.KamienSerwer (Script)
--- Usta: Dental Scraper jest wbity w jedna z 7 grud kamienia (Workspace.GrudySkrobaka), a gracz zdrapuje nim kamien nazebny,
+-- Usta: Dental Scraper jest wbity w jedna z 8 schowanych grud kamienia (Workspace.GrudySkrobaka), a gracz zdrapuje nim kamien nazebny,
 -- ktory zarosl ranke w dziasle. Gdy kamien zniknie, droga do krwiobiegu jest otwarta dla wszystkich.
 -- Machniecie i efekty: SkrobakKlient (w narzedziu) i KamienKlient.
 local Players = game:GetService("Players")
@@ -43,7 +43,7 @@ local function daj(gracz)
 end
 
 -- Zostaje na miejscu, wiec kazdy gracz bierze swoj, takze po smierci.
-local function postaw(pozycja)
+local function postaw(miejsce)
 	local tool = wzor:Clone()
 	local model = Instance.new("Model")
 	model.Name = "ScraperToCollect"
@@ -59,16 +59,13 @@ local function postaw(pozycja)
 		end
 	end
 	model.PrimaryPart = model:FindFirstChild("Handle")
-	model:PivotTo(CFrame.new(pozycja) * CFrame.Angles(0, 0, math.rad(25)))
+	model:PivotTo(miejsce * CFrame.Angles(0, 0, math.rad(50)))
 
-	local swiatlo = Instance.new("PointLight")
-	swiatlo.Color = Color3.fromRGB(120, 255, 235)
-	swiatlo.Range = 12
-	swiatlo.Parent = model.PrimaryPart
+	-- bez swiatla i z krotkim promptem, zeby trzeba go bylo poszukac
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Pick up"
 	prompt.ObjectText = NAZWA
-	prompt.MaxActivationDistance = 10
+	prompt.MaxActivationDistance = 7
 	prompt.RequiresLineOfSight = false
 	prompt.Triggered:Connect(daj)
 	prompt.Parent = model.PrimaryPart
@@ -76,7 +73,7 @@ local function postaw(pozycja)
 end
 
 local miejsca = workspace:WaitForChild("PozycjeSkrobaka"):GetChildren()
-postaw(miejsca[math.random(#miejsca)].Position)
+postaw(miejsca[math.random(#miejsca)].CFrame)
 
 ----------------------------------------------------------------- skrobanie
 

@@ -6,19 +6,20 @@ tags: [system, aktualne]
 Przeszkoda w [[01 Usta|ustach]] przed wejściem do [[04 Krwiobieg|krwiobiegu]]. Zastąpiła deski (22.12.2026). Kamień zarósł rankę w opuchniętym dziąśle. Bakterie i wirusy naprawdę dostają się tak do krwi.
 
 ![[kamien-nazebny.jpg]]
-![[hak-w-grudzie.jpg]]
 
 ## Jak to działa
 1. Na starcie napis: THE MOUTH / FIND THE DENTAL SCRAPER / WHILE THE TINY GOOD BACTERIA TRY TO HUNT YOU.
-2. **Dental Scraper** (hak dentystyczny) jest wbity losowo w 1 z 7 małych grud kamienia nazębnego i lekko świeci. Pozostałe grudy są puste, więc trzeba je obejść. Zostaje na miejscu, więc każdy gracz bierze swój, także po śmierci. Szukanie utrudniają [[Bakterie w ustach]].
+2. **Dental Scraper** (hak dentystyczny) jest wbity losowo w 1 z 8 małych grud kamienia nazębnego. Nie świeci, a prompt pokazuje się dopiero z 7 studów. Pozostałe grudy są puste, więc trzeba je obejść. Zostaje na miejscu, więc każdy gracz bierze swój, także po śmierci. Szukanie utrudniają [[Bakterie w ustach]].
 3. Po podniesieniu napis: SCRAPE OFF THE TARTAR.
 4. Kliknięcie ze skrobakiem w ręce przy kamieniu odrywa kawałki. **9 skrobnięć** zdejmuje całość, wspólnie dla wszystkich graczy.
 5. Nad kamieniem widać podpowiedź i licznik.
 
 ## Gdzie to jest
 - `Workspace.KamienNazebny`: `Kawalki` (odpadają), `Blokada` (niewidzialna, zatrzymuje gracza), `Dziaslo` (sam wygląd, zostaje po otwarciu).
-- `Workspace.GrudySkrobaka`: 7 grud. `Workspace.PozycjeSkrobaka`: punkty nad nimi, niewidzialne. Nowe miejsce: dodać grudę i punkt. Stare 11 miejsc (część w kulkach, ścianach i pod sufitem) jest w kopii.
+- `Workspace.GrudySkrobaka`: 8 grud. `Workspace.PozycjeSkrobaka`: punkty nad nimi, niewidzialne, ich obrót to obrót haka. Nowe miejsce: dodać grudę i punkt. Stare 11 miejsc (część w kulkach, ścianach i pod sufitem) jest w kopii.
 - Miejsca wybrane tak, żeby było pusto dookoła i żeby dało się dojść od startu (sprawdzone wyszukiwaniem ścieżki).
+- Miejsca są w zakamarkach: hak widać z 4–34% buzi. Poprzednie 7 było za łatwe (5 z nich widać było z 60–72%).
+- Przy nowym miejscu sprawdzić `GetPartsInPart`, czy nie leży w środku dużej kulki. Promienie tego nie wykryją.
 - `ReplicatedStorage."Dental Scraper"` ze skryptem `SkrobakKlient`.
 - `ServerScriptService.KamienSerwer` (liczba skrobnięć: `UDERZENIA`), `StarterPlayerScripts.KamienKlient`. Kopie: `skrypty/usta/`.
 - Stary młotek, deski i ich skrypty: `ServerStorage."Stary mlotek i deski (kopia)"`.
@@ -34,4 +35,4 @@ Przeszkoda w [[01 Usta|ustach]] przed wejściem do [[04 Krwiobieg|krwiobiegu]]. 
 - [ ] We dwóch: czy kamień znika u obu
 
 ## Do potwierdzenia (wybrał Claude)
-Narzędzie, kamień zamiast desek, 7 miejsc na hak i grudy, 9 skrobnięć, teksty drugiego napisu i podpowiedzi.
+Narzędzie, kamień zamiast desek, 8 miejsc na hak i grudy, 9 skrobnięć, teksty drugiego napisu i podpowiedzi.

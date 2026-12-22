@@ -59,7 +59,7 @@ tags: [plan, aktualne]
 - [x] Usta: hak dentystyczny i kamień nazębny zamiast młotka i desek, nowy napis na starcie: [[Kamień nazębny]] (czeka na test)
 - [x] Hak dentystyczny: syczenie głośniejsze, trafienie brzmi jak kopanie: [[Narzędzia]] (czeka na test)
 - [x] Muzyka w ustach, ta sama co w płucach: [[01 Usta]] (czeka na test)
-- [x] Lepsze miejsca na hak dentystyczny, 7 grud kamienia: [[Kamień nazębny]] (czeka na test)
+- [x] Hak dentystyczny trudniejszy do znalezienia: 8 schowanych grud, bez świecenia: [[Kamień nazębny]] (czeka na test)
 - [x] Ząbki w starych miejscach haka, 25% w każdym: [[Zęby i sklep]] (czeka na test)
 
 - [x] Losowe ząbki w ustach, krwiobiegu, nosie i płucach: [[Zęby i sklep]] (czeka na test)
