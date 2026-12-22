@@ -1,5 +1,5 @@
 -- ServerScriptService.KamienSerwer (Script)
--- Usta: Dental Scraper lezy w jednym z 11 miejsc, a gracz zdrapuje nim kamien nazebny,
+-- Usta: Dental Scraper jest wbity w jedna z 7 grud kamienia (Workspace.GrudySkrobaka), a gracz zdrapuje nim kamien nazebny,
 -- ktory zarosl ranke w dziasle. Gdy kamien zniknie, droga do krwiobiegu jest otwarta dla wszystkich.
 -- Machniecie i efekty: SkrobakKlient (w narzedziu) i KamienKlient.
 local Players = game:GetService("Players")

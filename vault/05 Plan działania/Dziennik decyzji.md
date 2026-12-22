@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Hak dentystyczny ma się pojawiać w lepszych miejscach niż dotychczasowe: [[Kamień nazębny]].
 - Brzuch ma wyglądać jak najprawdziwiej, w kolorach ze zdjęcia anatomicznego, i mieć własną muzykę, nie tę z płuc: [[06 Żołądek]].
 - W brzuchu ma być wiele kwasów żołądkowych. Na razie sam model, działanie zespół ustali później: [[06 Żołądek]].
 - Po przejściu obu płuc gracz dostaje ulepszenie: co trzeci strzał wylatują dwie plujki zamiast jednej: [[Level w płucach]].
