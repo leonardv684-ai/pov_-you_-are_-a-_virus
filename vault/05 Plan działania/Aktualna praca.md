@@ -41,6 +41,7 @@ tags: [plan, aktualne]
 - [x] Przejście z płuc do brzucha: kichnięcie rozrywa ścianę, przełyk, na dole na razie pusto (sam żołądek później): [[Przejście do brzucha]] (czeka na test)
 - [x] Płuca po kolei (drugie zamknięte), prawdziwe przejścia zamiast teleportów, wszystkie komórki w środku pokoi, paski HP białych krwinek: [[Przejście do brzucha]], [[Level w płucach]] (czeka na test)
 - [x] Wiatr w płucach tylko po przytrzymaniu przycisku, kichnięcie zamiast wybuchu: [[Level w płucach]] (czeka na test)
+- [x] Lot z płuc środkiem rur zamiast przez ściany, muzyka w płucach, dźwięk komórki, nowe kichnięcie: [[Level w płucach]] (czeka na test)
 - [x] Dźwięk machania tylko na młotku trzymanym w ręce: [[Narzędzia]] (czeka na test)
 - [x] Bakterie z nosa przeszkadzają w szukaniu młotka w ustach: [[Bakterie w ustach]] (czeka na test)
 - [x] Panel „Teleport to levels” z pomijaniem leveli, tylko dla twórcy gry: [[Teleport do leveli]] (czeka na test)

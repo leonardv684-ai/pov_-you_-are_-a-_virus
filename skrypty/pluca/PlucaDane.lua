@@ -43,6 +43,12 @@ Dane.BAKTERIE = {
 	Od = 12, Do = 32, -- jak daleko od gracza wychodza z podlogi
 }
 
+----------------------------------------------------------------- dzwieki (Creator Store)
+Dane.MUZYKA = "rbxassetid://113603259167759" -- Sneaky Peek (APM Music)
+Dane.MUZYKA_GLOSNOSC = 0.35
+Dane.KICHNIECIE = "rbxassetid://112959241882325" -- female_sneeze_1
+Dane.ROZWALENIE = "rbxassetid://75221355097604" -- slime splat 2, przy zakazonej komorce
+
 ----------------------------------------------------------------- oddech
 Dane.OKRES = 8 -- wdech i wydech razem, w sekundach
 -- Grawitacja w plucach to 20. Wydech zabiera z niej czesc, ale nigdy calosci,
@@ -156,11 +162,16 @@ local function p(x, y, z) return Vector3.new(x, y, z) end
 -- Pod jezykiem wiatr czeka, az jezyk sie podniesie (PlucaSerwer go podnosi), i wylatuje pod jego lukiem na bok.
 Dane.POD_JEZYKIEM = p(-130, 10, 90)
 Dane.JEZYK_MAKS_CZEKANIE = 6
-Dane.PRZENIKA_PONIZEJ = 5 -- nizej, w rurze, gracz w locie przenika sciany; wyzej juz nie
+Dane.PRZENIKA_PONIZEJ = 5 -- nizej, w rurze, gracz w locie nie zaczepia o sciany; trasa i tak idzie srodkiem
+Dane.WIATR_KAMERA = 9 -- w locie kamera jest blizej, zeby nie wychodzila za sciany rury
 local GARDLO = { Dane.POD_JEZYKIEM, p(-130, 16.5, 90), p(-112, 16.5, 90), p(-112, 16.5, 107) }
+-- Punkty leza na srodku rur (srodek jest przy x = -128), wszedzie co najmniej 4 study od scian.
 Dane.RURY = { -- z holu przez rure do ust
-	{ p(-130, -119, 133), p(-130, -115, 126), p(-130, -104.9, 116.8), p(-130, -87.3, 105.7), p(-130, -68.2, 96.1), p(-130, -61, 92.5) },
-	{ p(-130, -107, 42), p(-130, -104, 47), p(-130, -94, 56), p(-130, -81.7, 67.5), p(-130, -66.2, 77.6), p(-130, -53, 87) },
+	{ p(-130, -126, 133), p(-128, -119.9, 127.8), p(-127.9, -112.4, 122.1), p(-127.8, -104.9, 116.8), p(-127.9, -87.3, 105.6),
+		p(-127.9, -68.1, 96.3), p(-128.5, -61.1, 92), p(-127.9, -55.6, 90.6), p(-127.6, -50, 89), p(-128.5, -44, 88.9), p(-128.5, 3, 88.9) },
+	{ p(-130, -117, 41), p(-128.5, -109.9, 43.8), p(-128.1, -104.7, 47.8), p(-128.5, -93.8, 55.7), p(-128.2, -81.5, 67.2),
+		p(-127.6, -78.2, 70.7), p(-127.8, -70.6, 75.9), p(-127.9, -61.4, 80.2), p(-127.8, -57.2, 83.6), p(-127.6, -53.1, 87.5),
+		p(-128.4, -44, 88.9), p(-128.5, 3, 88.9) },
 }
 for _, rura in Dane.RURY do table.move(GARDLO, 1, #GARDLO, #rura + 1, rura) end
 -- smugi w kazdym plucu: pokoj, podloga, blona (musi byc otwarta), punkty
@@ -188,7 +199,7 @@ local WYRWY_BOK = { p(-0.4327, 0, -0.9015), p(-0.4327, 0, 0.9015) } -- w strone 
 local ODCINKI = {
 	{ p(-120, -240, 88), p(-132, -204, 88), 8.2 },
 	{ p(-132, -204, 88), p(-132, -130, 88), 8.2 },
-	{ p(-132, -130, 88), p(-130, -80, 84.5), 6.5 },
+	{ p(-132, -130, 88), p(-130.6, -100, 69.1), 6.5 }, -- wyzej laczy sie z rura pluca 2 (level.zejscie)
 }
 for nr = 1, 2 do
 	local wyjscie, bok = Dane.lustro(nr, Dane.WYJSCIE), p(0.6, 0, if nr == 1 then -0.8 else 0.8)
@@ -207,7 +218,7 @@ function Dane.wSzybie(q)
 	end
 	return false
 end
--- 1 = zjazd i brama na dole, 2 = szyb miedzy plucami, nil = nie w przelyku
+-- 1 = zejscie i komora na dole, 2 = szyb miedzy plucami, nil = nie w przelyku
 function Dane.przelyk(q)
 	if q.X > -135 and q.X < -20 and q.Y > -335 and q.Y < -225 and q.Z > 70 and q.Z < 106 then return 1 end
 	return if Dane.wSzybie(q) then 2 else nil
@@ -217,9 +228,9 @@ function Dane.wPrzelyku(q)
 end
 -- powrot: w gore przelyku i szybu, potem gardlem do ust
 local powrot = { p(-45, -309, 94.5), -- z boku, zeby nie zabieral kazdego, kto zjedzie
-	 p(-66, -300, 88), p(-98, -272, 88), p(-120, -240, 88), p(-132, -204, 88),
-	p(-132, -130, 88), p(-130, -80, 84.5), p(-130, -53, 87) }
-table.move(GARDLO, 1, #GARDLO, #powrot + 1, powrot)
+	p(-46, -310, 88), p(-56.3, -305.5, 87.8), p(-66, -300, 88), p(-98, -272, 88), p(-120, -240, 88), p(-132, -204, 88),
+	p(-132, -130, 88), p(-130.2, -92.7, 64.5), p(-128.8, -84.4, 65) }
+table.move(Dane.RURY[2], 5, #Dane.RURY[2], #powrot + 1, powrot) -- dalej rura pluca 2, od miejsca, gdzie laczy sie z szybem
 Dane.SMUGI[Dane.PRZELYK] = {
 	{ pokoj = 1, dol = -320, napis = "WAY OUT", akcja = "Fly out", punkty = powrot },
 	-- w szybie: z pluca 1 do pluca 2. Znika, gdy otworzy sie droga do brzucha. Dziala na calym dnie.

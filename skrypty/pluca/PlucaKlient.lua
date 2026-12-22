@@ -67,8 +67,51 @@ local function dzwiek(plik)
 	end
 end
 local dzwPowietrze = dzwiek("rbxasset://sounds/action_falling.ogg")
-local dzwKaszel = dzwiek("rbxassetid://9119304127") -- kichniecie (Pro Sound Effects), zaczyna sie w 0.88 s
+local dzwKaszel = dzwiek(Dane.KICHNIECIE)
+local dzwKomorka = dzwiek(Dane.ROZWALENIE)
 local dzwPlusk = dzwiek("rbxasset://sounds/impact_water.mp3")
+
+-- zakazona komorka pęka z mlasnieciem: slyszy je kazdy, kto jest w tym plucu
+for nr, stan in stany do
+	for pokoj = 1, 5 do
+		local ile = stan:GetAttribute("Z" .. pokoj) or 0
+		stan:GetAttributeChangedSignal("Z" .. pokoj):Connect(function()
+			local teraz = stan:GetAttribute("Z" .. pokoj) or 0
+			local root = teraz > ile and mojaPostac()
+			ile = teraz
+			if root and Dane.gdzie(root.Position) == nr then dzwKomorka(1, 0.95 + math.random() * 0.15) end
+		end)
+	end
+end
+
+-- muzyka gra w plucach i w przejsciu do brzucha, cichnie po wyjsciu
+local muzyka = Instance.new("AudioPlayer")
+muzyka.Name = "PlucaMuzyka"
+muzyka.Asset = Dane.MUZYKA
+muzyka.Looping = true
+muzyka.Volume = 0
+muzyka.Parent = efekty
+local kabelMuzyki = Instance.new("Wire")
+kabelMuzyki.SourceInstance = muzyka
+kabelMuzyki.TargetInstance = glosnik
+kabelMuzyki.Parent = muzyka
+task.spawn(function()
+	local gra, cicho = false, 0
+	while true do
+		local root = mojaPostac()
+		if root then -- po smierci gra dalej, az gracz sie odrodzi
+			local wSrodku = Dane.gdzie(root.Position) ~= nil or Dane.wPrzelyku(root.Position)
+			if wSrodku ~= gra then
+				gra = wSrodku
+				cicho = os.clock() + 2
+				if gra and not muzyka.IsPlaying then muzyka:Play() end
+				TweenService:Create(muzyka, TweenInfo.new(1.5), { Volume = if gra then Dane.MUZYKA_GLOSNOSC else 0 }):Play()
+			end
+		end
+		if not gra and muzyka.IsPlaying and os.clock() > cicho then muzyka:Stop() end
+		task.wait(0.25)
+	end
+end)
 
 ----------------------------------------------------------------- popychanie, zawsze w bok
 
@@ -463,8 +506,7 @@ local function kaszlanie(root, nr, pokoj, czas)
 			trzesie = 0.6 * (1 - a / Dane.PODMUCH_TRWA)
 			if ostatniKaszel[nr] ~= od + i then
 				ostatniKaszel[nr] = od + i
-				dzwKaszel(1, 1, 0.88)
-				dzwPowietrze(0.4, 1.2)
+				dzwKaszel(2.5, 1, 0.3) -- samo kichniecie, bez szumu wiatru
 				local d = pokoj == 5 and (Dane.lustro(nr, Dane.WYJSCIE) - root.Position) * PLASKO
 				if d and d.Magnitude > 8 then
 					pchnij(d.Unit * Dane.PODMUCH_SILA, math.min(Dane.PODMUCH_TRWA, (d.Magnitude - 6) / Dane.PODMUCH_SILA))
@@ -489,7 +531,7 @@ local function rysujWyjscie(nr) -- strzepy, gdy kaszel rozrywa sciane. Otwiera j
 			}):Play()
 			task.delay(0.7, p.Destroy, p)
 		end
-		dzwPlusk(1, 0.6)
+		dzwPlusk(0.8, 1)
 	end
 	bylaBlona[nr] = not otwarte
 end
@@ -585,13 +627,33 @@ end
 
 ----------------------------------------------------------------- wiatr w gore: droga powrotna do ust
 
--- Lot ma stala predkosc i prowadzi po punktach. W rurze gracz przenika sciany, wiec nie moze sie zaklinowac.
+-- Lot ma stala predkosc i prowadzi po punktach srodkiem rur, z dala od scian.
+-- Zatyczki na trasie otwieraja sie na czas lotu tylko u lecacego gracza.
 -- Pod jezykiem wiatr czeka, az serwer podniesie jezyk, i wylatuje pod nim do ust.
 local jazda -- { postac, root, hum, punkty, i, doKiedy, kolizje }
+
+local function zatyczkiNaTrasie(wLocie)
+	local przelyk = workspace:FindFirstChild("Przelyk")
+	for _, b in { level:FindFirstChild("zejscie") or false, level:FindFirstChild("rura 2 zamknieta") or false, przelyk and przelyk:FindFirstChild("dno") or false } do
+		if not b then continue end
+		local zamknieta = not wLocie and b:GetAttribute("Zamknieta") == true
+		b.CanCollide = zamknieta
+		b.Transparency = if zamknieta then 0 else 1
+		for _, c in b:GetChildren() do
+			if c:IsA("Texture") then
+				c.Transparency = b.Transparency
+			elseif c:IsA("BillboardGui") then
+				c.Enabled = zamknieta
+			end
+		end
+	end
+end
 
 local function koniecLotu()
 	local j = jazda
 	jazda = nil
+	zatyczkiNaTrasie(false)
+	gracz.CameraMaxZoomDistance = j.zoom
 	for c, bylo in j.kolizje do c.CanCollide = bylo end
 	if j.root.Parent then
 		j.root.AssemblyLinearVelocity = Vector3.zero
@@ -612,8 +674,10 @@ local function lec(root, hum, punkty, i)
 	end
 	jazda = {
 		postac = root.Parent, root = root, hum = hum, punkty = punkty, i = i, kolizje = kolizje,
-		doKiedy = os.clock() + droga / Dane.WIATR_PREDKOSC + 3,
+		doKiedy = os.clock() + droga / Dane.WIATR_PREDKOSC + 3, zoom = gracz.CameraMaxZoomDistance,
 	}
+	zatyczkiNaTrasie(true)
+	gracz.CameraMaxZoomDistance = math.max(Dane.WIATR_KAMERA, gracz.CameraMinZoomDistance)
 	pchajDo = 0
 	hum.PlatformStand = true
 	dzwPowietrze(0.6, 1.3)

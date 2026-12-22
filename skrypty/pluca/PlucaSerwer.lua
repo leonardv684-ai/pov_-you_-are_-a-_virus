@@ -87,6 +87,7 @@ end
 
 -- zatyczka z tekstura ciala: tekstury gasi sie osobno, bo nie znikaja razem z czescia
 local function ustawZatyczke(b, zamknieta)
+	b:SetAttribute("Zamknieta", zamknieta) -- klient otwiera ja u siebie na czas lotu i wedlug tego zamyka
 	b.CanCollide = zamknieta
 	b.Transparency = if zamknieta then 0 else 1
 	for _, c in b:GetChildren() do
@@ -106,6 +107,7 @@ local function ustawZamki()
 	ustawZatyczke(level:WaitForChild("wyrwa 2").blona, not drugie)
 	ustawZatyczke(level:WaitForChild("wyrwa 1").blona, not brzuch)
 	ustawZatyczke(workspace:WaitForChild("Przelyk"):WaitForChild("dno"), not brzuch)
+	ustawZatyczke(level:WaitForChild("zejscie"), not brzuch) -- z rury gardla prosto w szyb
 end
 
 local function usunObroncow(s)
