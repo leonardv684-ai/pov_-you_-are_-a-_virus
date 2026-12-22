@@ -6,6 +6,8 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Epicka muzyka „jak na wojnie” w nosie odrzucona. Ma być spokojniejsza: [[Walka w nosie]].
+- Panel twórcy ma też pomijać pojedyncze pokoje w płucach, fazy w nosie i etapy w ustach: [[Teleport do leveli]].
 - Ząbki do zebrania pojawiają się losowo: 25% szans na początku gry, a dalej (nos, płuca i po drodze) małe szanse, w losowych punktach: [[Zęby i sklep]].
 - W locie z płuc nie wolno przenikać przez ściany. Kichnięcie ma być normalne, nie warczące, zniszczona komórka ma mieć dźwięk, a w płucach ma lecieć muzyka: [[Level w płucach]].
 - W nosie leci muzyka walki, a na początku instrukcja mówi, że dobre bakterie będą przeszkadzać i co trzeba zrobić: [[Walka w nosie]].

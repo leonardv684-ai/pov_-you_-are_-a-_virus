@@ -1,5 +1,5 @@
 -- StarterPlayer.StarterPlayerScripts.NosMuzyka (LocalScript)
--- Muzyka walki w nosie: gra od poczatku walki do pokonania ostatniej fazy. Kazdy slyszy ja tylko u siebie.
+-- Lekka, spokojna muzyka podczas walki w nosie: gra od poczatku walki do pokonania ostatniej fazy. Kazdy slyszy ja tylko u siebie.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -8,13 +8,13 @@ local TweenService = game:GetService("TweenService")
 local stan = ReplicatedStorage:WaitForChild("NosWalkaStan")
 local gracz = Players.LocalPlayer
 
-local GLOSNOSC = 0.35
+local GLOSNOSC = 0.25
 local WEJSCIE, WYJSCIE = 1.5, 3 -- sekundy pojawiania sie i cichniecia
 -- walka trwa kilka minut, wiec utwory graja jeden po drugim i od nowa (APM Music, darmowe w Roblox)
 local UTWORY = {
-	"rbxassetid://9044585438", -- Everything About to Be Lost (A)
-	"rbxassetid://9044582090", -- Hit Them With Everything We've Got (B)
-	"rbxassetid://9044584995", -- Underworld Fighters (B)
+	"rbxassetid://9039418251", -- Decisions Decisions (b): lekkie, skoczne smyczki
+	"rbxassetid://1842264301", -- Comfort: spokojna
+	"rbxassetid://9042775567", -- Gawky Figure: zabawna, marimba i tuba
 }
 
 local folder = Instance.new("Folder")
