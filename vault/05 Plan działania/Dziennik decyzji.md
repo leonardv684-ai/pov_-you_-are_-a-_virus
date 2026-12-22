@@ -6,6 +6,8 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Po drugim teście brzucha: było za trudno. Ma być tylko trochę trudniej niż w pierwszej wersji, da się przejść, a śmierć nie może cofać na start: [[Level w brzuchu]].
+- Kwas trzymany w buzi ma wyglądać ładniej i prawdziwiej: [[Level w brzuchu]].
 - Po teście brzucha: wirusy mają być mocniejsze i trafiać, jedzenie duże, bez cienia i trudniejsze do ominięcia, wyglądać jak normalne kawałki jedzenia: [[Level w brzuchu]].
 - Level w brzuchu ma trwać ok. 25 minut i być ciekawszy, ma się dziać coś więcej niż spadanie jedzenia, np. woda: [[Level w brzuchu]].
 - W brzuchu zbiera się tylko kwasy żołądkowe, żadnych innych przedmiotów. Są w wielu małych, schowanych miejscach z wodą. Bierze się je do buzi i wypluwa do jeziora: [[Level w brzuchu]].

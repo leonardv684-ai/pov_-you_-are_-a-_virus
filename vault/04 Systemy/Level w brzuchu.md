@@ -3,20 +3,20 @@ tags: [system]
 ---
 # Level w brzuchu: „The Gum”
 
-Zbudowany 22.12.2026, tego samego dnia przerobiony po teście. **Nowa wersja czeka na test.** Miejsce: [[06 Żołądek]].
+Zbudowany 22.12.2026, tego samego dnia dwa razy przerobiony po testach (ostatnio: łatwiej, ładniejsza buzia). **Nowa wersja czeka na test.** Miejsce: [[06 Żołądek]].
 
 **Cel (decyzja zespołu):** chcemy zarazić jelita, ale połknięta guma do żucia blokuje przejście. Napis na początku to mówi. Trzeba zrobić super kwas i rozpuścić gumę. Level ma trwać ok. 25 minut.
 
 ## Przebieg
-1. **4 rundy po 3 kwasy.** Kwasy są w 35 małych kałużach schowanych za garbami przy ścianach (`BrzuchLevel.Kaluze`). Kolory losują się na początku. Przepis na ekranie pokazuje tylko kolory. Po 80 s bez postępu pojawia się strzałka do najbliższej potrzebnej kałuży.
+1. **4 rundy po 3 kwasy.** Kwasy są w 35 małych kałużach schowanych za garbami przy ścianach (`BrzuchLevel.Kaluze`). Kolory losują się na początku. Przepis na ekranie pokazuje tylko kolory. Po 45 s bez postępu pojawia się strzałka do najbliższej potrzebnej kałuży.
 2. **Kwas bierze się do buzi**, tylko jeden naraz, i wypluwa do dużego jeziora (`05 jezioro kwasu`): przyciskiem przy jeziorze albo zwykłym pluciem. Daje to pełne HP.
 3. **Po każdej rundzie jezioro wrze 60 s** i trzeba przetrwać: więcej wirusów, a po 2. rundzie deszcz burgerów z McBurgers z licznikiem do 1000.
-4. **Guma:** 12 strzałów super kwasem na jedno nabranie, HP 2400, przy 66% i 33% robi się zła. Zwykłe plucie nic jej nie robi.
+4. **Guma:** 12 strzałów super kwasem na jedno nabranie, HP 1800, przy 66% i 33% robi się zła. Zwykłe plucie nic jej nie robi.
 5. Guma pęka, otwiera się tunel z napisem „THE INTESTINES, COMING SOON” ([[15 Jelita]]).
 
 Żadnych innych przedmiotów do noszenia nie ma. Duże baseny są tylko ozdobą.
 
-## Wydarzenia (co ok. 35 s, losowo, bez powtórek)
+## Wydarzenia (co ok. 40 s, losowo, bez powtórek)
 | Nazwa | Co się dzieje |
 | --- | --- |
 | `woda` | zalana podłoga, wolniejszy krok, wodospady z sufitu |
@@ -30,9 +30,16 @@ Zbudowany 22.12.2026, tego samego dnia przerobiony po teście. **Nowa wersja cze
 | `lod` | kostki lodu spowalniają |
 
 ## Wrogowie i jedzenie
-- Wirusy 2 i 3 są teraz szybsze od gracza (18 i 19, gracz 16), rzucają się przy ugryzieniu i mają więcej HP niż w nosie. Trójka jest co ósma.
-- **Wirus żołądkowy** pluje 3 kulami kwasu, pierwsza leci tam, gdzie gracz zaraz będzie.
-- Jedzenie jest duże, spada szybko i **bez cienia**, 60% leci prosto w gracza. Rozpada się na kawałki.
+- Wirusy 2 i 3 są trochę wolniejsze od gracza (14 i 14,5, gracz 16), ale z bliska rzucają się i trafiają. Mają 40 i 60 HP, zabierają 5 i 8. Trójka jest co ósma.
+- **Wirus żołądkowy** pluje 2 kulami kwasu, pierwsza leci tam, gdzie gracz zaraz będzie.
+- Jedzenie jest duże, spada szybko i **bez cienia**, ok. 35% leci prosto w gracza, trafienie zabiera 8 HP. Rozpada się na kawałki.
+
+## Śmierć
+- Rundy i oddane kwasy zostają. Kwas w buzi też zostaje i wraca po odrodzeniu.
+- Gracz odradza się w tym samym pokoju. Gdy gra sam, wirusy w pobliżu znikają, a nowe czekają 10 s.
+
+## Wygląd pełnej buzi
+Modele `BuziaBrazowa` i `BuziaZielona` w `BrzuchWzory` (robi je `LevelBudowa2`): kwas za kłami, wypchane policzki w kolorze skóry, strużki na brodzie i kapanie.
 
 ## Skrypty (`skrypty/brzuch`)
 - `BrzuchDane`: wszystkie liczby, miejsca i teksty. **Trudność zmienia się tylko tutaj.**
@@ -45,7 +52,9 @@ Zbudowany 22.12.2026, tego samego dnia przerobiony po teście. **Nowa wersja cze
 ## Do sprawdzenia w grze
 - [ ] Ile naprawdę trwa level (25 minut to szacunek)
 - [ ] Czy kałuże da się znaleźć, branie do buzi i wypluwanie
-- [ ] Czy wirusy trafiają i czy nie jest za trudno
+- [ ] Czy trudność jest dobra: trochę trudniej niż w pierwszej wersji, ale da się przejść
+- [ ] Śmierć z kwasem w buzi: ten sam pokój, kwas dalej w buzi
+- [ ] Wygląd pełnej buzi w ruchu
 - [ ] Spadające jedzenie bez cienia
 - [ ] Każde z 9 wydarzeń, wyrzucanie w górę i wiatr
 - [ ] Guma i tunel

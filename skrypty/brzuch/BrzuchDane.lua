@@ -37,7 +37,7 @@ for _, g in {
 } do
 	for i = 2, #g do table.insert(Dane.KALUZE, { p = p(g[i][1], g[1], g[i][2]), kat = g[i][3] }) end
 end
-Dane.PODPOWIEDZ = 80 -- po tylu sekundach bez nowego kwasu pokazuje sie strzalka do najblizszej potrzebnej kaluzy
+Dane.PODPOWIEDZ = 45 -- po tylu sekundach bez nowego kwasu pokazuje sie strzalka do najblizszej potrzebnej kaluzy
 
 -- wysokosc podlogi w kazdym pokoju
 Dane.PODLOGA = { -320, -333, -333, -346, -346, -346, -358, -358, -358, -358 }
@@ -49,29 +49,29 @@ Dane.SUPER_KOLOR = rgb(120, 255, 60)
 Dane.LADUNKI = 12 -- tyle strzalow super kwasem po jednym nabraniu
 
 -- Po kazdej rundzie jezioro wrze i trzeba przetrwac
-Dane.WRZENIE = { Trwa = 60, NaGracza = 20, Najwyzej = 120, Wrogowie = 3, Co = 3.5 }
+Dane.WRZENIE = { Trwa = 60, NaGracza = 20, Najwyzej = 120, Wrogowie = 1, Co = 5 }
 
 -- Guma
 Dane.GUMA = {
-	HP = 2400, NaGracza = 1200, -- za kazdego nastepnego gracza w brzuchu
+	HP = 1800, NaGracza = 1000, -- za kazdego nastepnego gracza w brzuchu
 	Obrazenia = 40, -- jeden strzal super kwasem
-	Co = 2.6, CzasLotu = 0.9, R = 4.5, Boli = 10, Klei = 2, -- klejace balony: co ile sekund, promien, obrazenia, sekundy klejenia
+	Co = 3.2, CzasLotu = 1.1, R = 4, Boli = 6, Klei = 1.5, -- klejace balony: co ile sekund, promien, obrazenia, sekundy klejenia
 	Zlosc = { 0.66, 0.33 }, -- przy takiej czesci HP rzuca o jeden balon wiecej i wzywa wirusy
 	Miejsce = p(316, -349, 88), -- stad leca
 }
 
--- Wrogowie. Gracz biega 16, wiec od wszystkich wolniejszych da sie po prostu uciec.
+-- Wrogowie. Gracz biega 16: da sie im uciec, ale z bliska rzucaja sie na gracza i trafiaja.
 -- Skok: tak szybko rzuca sie na gracza przy ugryzieniu.
 Dane.WIRUSY = {
-	["2"] = { HP = 60, Obrazenia = 9, Predkosc = 18, Skok = 32, Srednica = 3.6, Zasieg = 6.5, Przerwa = 1.1 },
-	["3"] = { HP = 100, Obrazenia = 14, Predkosc = 19, Skok = 34, Srednica = 4.6, Zasieg = 7.5, Przerwa = 1.2 },
-	zoladkowy = { HP = 80, Obrazenia = 0, Predkosc = 14, Srednica = 4.4, Zasieg = 26, Przerwa = 2.6 },
+	["2"] = { HP = 40, Obrazenia = 5, Predkosc = 14, Skok = 24, Srednica = 3.6, Zasieg = 5.5, Przerwa = 1.6 },
+	["3"] = { HP = 60, Obrazenia = 8, Predkosc = 14.5, Skok = 25, Srednica = 4.6, Zasieg = 6.2, Przerwa = 1.8 },
+	zoladkowy = { HP = 50, Obrazenia = 0, Predkosc = 11, Srednica = 4.4, Zasieg = 24, Przerwa = 4 },
 }
 -- wirus zoladkowy celuje tam, gdzie gracz bedzie. Strzaly: ile kul kwasu naraz.
-Dane.PLUJE = { CzasLotu = 0.7, R = 3.8, Boli = 9, Strzaly = 3, Kaluza = 4, KaluzaBoli = 3 }
+Dane.PLUJE = { CzasLotu = 0.9, R = 3.4, Boli = 6, Strzaly = 2, Kaluza = 3, KaluzaBoli = 1.5 }
 Dane.WROGOWIE = {
-	Naraz = 4, NaGracza = 2, -- najwyzej tyle zywych w calym brzuchu
-	Co = 6, -- co tyle sekund wychodzi nastepny
+	Naraz = 3, NaGracza = 1, -- najwyzej tyle zywych w calym brzuchu
+	Co = 7, -- co tyle sekund wychodzi nastepny
 	Spokoj = 10, -- sekundy spokoju po wejsciu i po odrodzeniu
 	-- kolejnosc, potem od nowa. Trojka jest rzadko.
 	Kolejnosc = { "2", "2", "zoladkowy", "2", "2", "zoladkowy", "2", "3" },
@@ -81,32 +81,32 @@ Dane.WROGOWIE = {
 -- Spadajace jedzenie: duze, szybkie i bez cienia. Skala: razy modele z BrzuchWzory. Celnie: jaka czesc leci prosto w gracza.
 Dane.JEDZENIE = {
 	Wzory = { "winogrono", "pizza", "paczek", "jablko", "hotdog", "frytki", "ser", "marchewka", "brokul", "kurczak", "arbuz" },
-	Co = 5, Czas = 1.1, Skala = 1.6, R = 5.5, Boli = 14, Rozrzut = 14, Celnie = 0.6,
+	Co = 7, Czas = 1.4, Skala = 1.5, R = 4.5, Boli = 8, Rozrzut = 16, Celnie = 0.35,
 }
-Dane.BURGERY = { Trwa = 45, Co = 0.5, Czas = 1.1, Skala = 1.5, R = 5.5, Boli = 14, Rozrzut = 18, Celnie = 0.35, Ile = 1000 }
-Dane.NIETYKALNY = 1 -- tyle sekund po trafieniu jedzeniem, woda albo kwasem nic nie boli
+Dane.BURGERY = { Trwa = 40, Co = 0.6, Czas = 1.4, Skala = 1.4, R = 4.3, Boli = 8, Rozrzut = 20, Celnie = 0.2, Ile = 1000 }
+Dane.NIETYKALNY = 1.8 -- tyle sekund po trafieniu jedzeniem, woda albo kwasem nic nie boli
 
 -- Wydarzenia: co jakis czas czlowiek cos robi i w brzuchu cos sie dzieje. Kolejnosc jest losowa, bez powtorek.
-Dane.PRZERWA = { 28, 42 } -- sekundy spokoju miedzy wydarzeniami
+Dane.PRZERWA = { 35, 50 } -- sekundy spokoju miedzy wydarzeniami
 Dane.ZAPOWIEDZ = 3 -- tyle sekund od napisu do poczatku
 Dane.WYDARZENIA = {
-	woda = { Trwa = 28, Co = 1.5, Czas = 0.7, R = 5, Boli = 9, Wysoko = 2.6, Wolniej = 0.75,
+	woda = { Trwa = 25, Co = 2.2, Czas = 0.9, R = 4.5, Boli = 5, Wysoko = 2.6, Wolniej = 0.75,
 		Napis = { "THE HUMAN DRINKS WATER!", "The stomach is flooding. Keep away from the waterfalls" } },
-	napoj = { Trwa = 25, Co = 1.3, Czas = 0.8, R = 4.5, Boli = 6, Wyrzut = 85,
+	napoj = { Trwa = 22, Co = 1.8, Czas = 1, R = 4, Boli = 3, Wyrzut = 75,
 		Napis = { "THE HUMAN DRINKS SODA!", "Bubbles explode under your feet" } },
-	chili = { Trwa = 25, Co = 1.2, Czas = 1.1, Skala = 2, R = 4.5, Boli = 10, Rozrzut = 12, Celnie = 0.5, Ogien = 6, OgienBoli = 4,
+	chili = { Trwa = 22, Co = 1.8, Czas = 1.4, Skala = 2, R = 4, Boli = 6, Rozrzut = 14, Celnie = 0.3, Ogien = 5, OgienBoli = 2,
 		Napis = { "THE HUMAN ATE HOT CHILI!", "The floor is on fire" } },
 	bekniecie = { Trwa = 16, Co = 3.2, Dmucha = 1.3, Sila = 30,
 		Napis = { "BUUURP!", "The wind throws you around" } },
 	czkawka = { Trwa = 20, Co = 2.5, Wyrzut = 65,
 		Napis = { "THE HUMAN HAS HICCUPS!", "HIC! Everybody jumps" } },
-	tabletka = { Trwa = 50, Co = 2.5, Boli = 3, HP = 260, NaGracza = 160, Miejsce = p(120, -341.5, 98), Leczy = 40,
+	tabletka = { Trwa = 45, Co = 3, Boli = 2, HP = 200, NaGracza = 120, Miejsce = p(120, -341.5, 98), Leczy = 40,
 		Napis = { "THE HUMAN TOOK A PILL!", "The medicine hurts every virus. Shoot the pill in the great hall!" } },
-	rojowisko = { Trwa = 25, Co = 1.6, Wrogowie = 4,
+	rojowisko = { Trwa = 20, Co = 3, Wrogowie = 2,
 		Napis = { "THE BODY FIGHTS BACK!", "A swarm is coming for you" } },
-	obiad = { Trwa = 25, Co = 0.8,
+	obiad = { Trwa = 20, Co = 1.3,
 		Napis = { "DINNER TIME!", "The human eats without chewing" } },
-	lod = { Trwa = 25, Co = 1.1, Czas = 1.1, Skala = 1.5, R = 5, Boli = 10, Rozrzut = 12, Celnie = 0.5, Klei = 1.6,
+	lod = { Trwa = 22, Co = 1.6, Czas = 1.4, Skala = 1.4, R = 4.2, Boli = 5, Rozrzut = 14, Celnie = 0.3, Klei = 1.2,
 		Napis = { "ICE COLD DRINK!", "Ice cubes freeze your legs" } },
 }
 

@@ -538,7 +538,7 @@ end
 
 ----------------------------------------------------------------- kwas w buzi
 
-local buzia = {} -- [gracz] = { nr, model }
+local buzia = {} -- [gracz] = { nr, model, root }. Po smierci kwas zostaje i wraca do buzi nowej postaci.
 local kaluzyModele = level:WaitForChild("Kaluze")
 local runda = 1
 local wrzenieDo
@@ -567,34 +567,33 @@ local function oproznij(gracz) -- buzia pusta; zwraca numer kwasu
 	return b.nr
 end
 
--- wypchane policzki w kolorze kwasu, z ktorych kapie
-local function policzki(postac, root, kolor)
-	local model = Instance.new("Model")
+-- kwas w buzi, wypchane policzki i kapanie. Modele BuziaBrazowa i BuziaZielona robi LevelBudowa2.
+local function napelnijBuzie(gracz, postac, root, nr)
+	local kolor = Dane.KWASY[nr].kolor
+	local model = wzory[if gracz:GetAttribute("PrzeszedlNos") then "BuziaBrazowa" else "BuziaZielona"]:Clone()
 	model.Name = "KwasWBuzi"
-	for s = -1, 1, 2 do
-		local p = Instance.new("Part")
-		p.Shape = Enum.PartType.Ball
-		p.Size = Vector3.one * 1.3
-		p.Color = kolor
-		p.Material = Enum.Material.SmoothPlastic
-		p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = false, false, false, true
-		p.CFrame = root.CFrame * CFrame.new(s * 0.75, 0, -1.6)
-		local spoina = Instance.new("WeldConstraint")
-		spoina.Part0, spoina.Part1 = root, p
-		spoina.Parent = p
-		p.Parent = model
+	local kapie
+	for _, c in model:GetChildren() do
+		if c.Name == "plyn" then
+			c.Color = kolor
+			kapie = c -- ostatnia kropla na brodzie
+		end
+		local spoina = Instance.new("Weld")
+		spoina.Part0, spoina.Part1, spoina.C0 = root, c, c.CFrame
+		spoina.Parent = c
+		c.Anchored = false
 	end
 	local krople = Instance.new("ParticleEmitter")
 	krople.Color = ColorSequence.new(kolor)
-	krople.Size = NumberSequence.new(0.35, 0.1)
-	krople.Lifetime = NumberRange.new(0.6)
-	krople.Rate = 14
-	krople.Speed = NumberRange.new(1, 2)
-	krople.Acceleration = Vector3.new(0, -30, 0)
+	krople.Size = NumberSequence.new(0.13, 0.08)
+	krople.Lifetime = NumberRange.new(0.5)
+	krople.Rate = 2
+	krople.Speed = NumberRange.new(0)
+	krople.Acceleration = Vector3.new(0, -25, 0)
 	krople.LightEmission = 0
-	krople.Parent = model:FindFirstChildOfClass("Part")
+	krople.Parent = kapie
 	model.Parent = postac
-	return model
+	buzia[gracz] = { nr = nr, model = model, root = root }
 end
 
 local kolorKaluzy = {} -- [nr kaluzy] = nr kwasu
@@ -607,7 +606,7 @@ local function wezDoBuzi(gracz, k)
 	for _, b in buzia do
 		if b.nr == nr then return powiedz(gracz, Dane.TEKST.Kolega) end
 	end
-	buzia[gracz] = { nr = nr, model = policzki(postac, root, Dane.KWASY[nr].kolor) }
+	napelnijBuzie(gracz, postac, root, nr)
 	gracz:SetAttribute("NiesieSkladnik", nr)
 end
 for k in Dane.KALUZE do
@@ -751,18 +750,37 @@ end
 reset()
 
 local pustoOd
+local zginal = {} -- [gracz] = { kiedy, pokoj }: przez chwile po smierci w brzuchu nie traci kwasu
+local POWROT = 15
 local function sprawdzGraczy(teraz)
 	for _, gracz in Players:GetPlayers() do
-		local root, hum = zywy(gracz)
+		local root, hum, postac = zywy(gracz)
 		local pokoj = root and Pluca.brzuch(root.Position)
 		local g = gracze[gracz]
 		if not pokoj then
+			if g and not root then zginal[gracz] = { kiedy = teraz, pokoj = g.pokoj } end
 			gracze[gracz] = nil
-			oproznij(gracz) -- zginal albo wyszedl
+			local z = zginal[gracz]
+			if not z then
+				oproznij(gracz) -- wyszedl z brzucha
+			elseif teraz - z.kiedy > POWROT then
+				zginal[gracz] = nil
+			elseif root and teraz - z.kiedy > 8 and not gracz:GetAttribute("PlucoWraca") then
+				-- PlucaSerwer odstawia po smierci do tego samego pokoju. Gdyby sie nie udalo, robimy to tutaj.
+				postac:PivotTo(CFrame.new(Pluca.BRZUCH[z.pokoj].odrodzenie))
+			end
 			continue
 		end
 		if not g or g.root ~= root then
-			if g then oproznij(gracz) end
+			zginal[gracz] = nil
+			for model, w in table.clone(wrogowie) do -- nikt nie czeka przy odrodzeniu
+				if (w.poz - root.Position).Magnitude < 40 and ileGraczy() == 0 then peknij(model) end
+			end
+			local b = buzia[gracz]
+			if b and b.root ~= root then
+				b.model:Destroy()
+				napelnijBuzie(gracz, postac, root, b.nr)
+			end
 			g = { root = root, hum = hum, spokojDo = teraz + Dane.WROGOWIE.Spokoj }
 			gracze[gracz] = g
 			if not powitani[gracz] and (faza == "gra" or faza == "wrzenie") then
@@ -801,7 +819,7 @@ end)
 
 Players.PlayerRemoving:Connect(function(gracz)
 	oproznij(gracz)
-	gracze[gracz], powitani[gracz], nietykalnyDo[gracz] = nil, nil, nil
+	gracze[gracz], powitani[gracz], nietykalnyDo[gracz], zginal[gracz] = nil, nil, nil, nil
 end)
 
 -- SKIP ROOM / PHASE z panelu tworcy (TeleportSerwer): koniec rundy, potem koniec wrzenia, na koncu guma.

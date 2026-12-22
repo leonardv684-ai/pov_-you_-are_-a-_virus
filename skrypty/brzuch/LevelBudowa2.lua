@@ -212,4 +212,57 @@ for nr, k in Dane.KALUZE do
 	end
 	while not przejscie() and g:FindFirstChild("garb") do g.garb:Destroy() end
 end
+-- Pelna buzia wirusa: kwas miedzy zebami, wypchane policzki w kolorze skory i struzka z kacika. Srodek modelu to srodek wirusa, przod to -Z.
+do
+	local V, rgb = Vector3.new, Color3.fromRGB
+	local wzory = game:GetService("ReplicatedStorage").BrzuchWzory
+	-- R: promien ciala, y0: srodek usmiechu, luk: jak mocno wygiety, plyn: o ile plyn wystaje, pol: policzki { x, y, rozmiar, wystaje }
+	local function zrob(nazwa, R, y0, luk, plyn, pol, skora, wargi)
+		if wzory:FindFirstChild(nazwa) then wzory[nazwa]:Destroy() end
+		local m = Instance.new("Model")
+		m.Name, m.WorldPivot = nazwa, CFrame.new()
+		local function jajo(co, rozmiar, cf, kolor)
+			local p = Instance.new("Part")
+			p.Name, p.Size, p.CFrame, p.Color = co, rozmiar, cf, kolor
+			p.Material, p.Anchored = Enum.Material.SmoothPlastic, true
+			p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow, p.Massless = false, false, false, false, true
+			local s = Instance.new("SpecialMesh")
+			s.MeshType = Enum.MeshType.Sphere
+			s.Parent = p
+			p.Parent = m
+			return p
+		end
+		local function naTwarzy(x, y, wystaje) -- punkt na kuli i kierunek na zewnatrz
+			local z = math.sqrt(R * R - x * x - y * y)
+			local n = V(x, y, -z).Unit
+			return CFrame.lookAlong(n * (R + wystaje), n)
+		end
+		local ZIELONY = rgb(120, 255, 60)
+		if wargi then -- zielony nie ma swojej buzi
+			for i = -5, 5 do
+				local x = i * 0.075
+				jajo("warga", V(0.24, 0.36 - math.abs(i) * 0.035, 0.2), naTwarzy(x, y0 + luk * x * x, 0), wargi)
+			end
+		end
+		for i = -9, 9 do -- plyn wypelnia caly usmiech
+			local x = i * 0.041
+			local p = jajo("plyn", V(0.16, 0.25 - math.abs(i) * 0.016, 0.16), naTwarzy(x, y0 + luk * x * x, plyn), ZIELONY)
+			p.Reflectance = 0.12
+		end
+		for _, x in { -0.29, 0.02, 0.31 } do -- odblask na mokrym plynie
+			jajo("blask", V(0.08, 0.03, 0.03), naTwarzy(x, y0 + 0.05 + luk * x * x, plyn + 0.075), rgb(255, 255, 255))
+		end
+		for s = -1, 1, 2 do -- policzki
+			jajo("policzek", pol[3], naTwarzy(s * pol[1], pol[2], pol[4]), skora)
+		end
+		-- struzka na brodzie, cienka u gory i z kropla na dole
+		for _, k in { { 0.24, 0.08, 0.09 }, { 0.24, 0.13, 0.08 }, { 0.25, 0.18, 0.075 }, { 0.25, 0.23, 0.075 }, { 0.26, 0.28, 0.085 }, { 0.26, 0.32, 0.12 }, { -0.1, 0.11, 0.08 }, { -0.1, 0.15, 0.075 }, { -0.1, 0.19, 0.1 } } do
+			jajo("plyn", V(k[3], k[3] * 1.5, 0.08), naTwarzy(k[1], y0 - k[2], plyn - k[2] * 0.3), ZIELONY).Reflectance = 0.12
+		end
+		m.Parent = wzory
+		return m
+	end
+	zrob("BuziaBrazowa", 1.17, -0.38, 0.85, 0.14, { 0.68, -0.24, V(0.78, 0.72, 0.7), -0.13 }, rgb(112, 60, 30))
+	zrob("BuziaZielona", 0.95, -0.24, 1.1, 0.05, { 0.57, -0.2, V(0.56, 0.52, 0.5), -0.14 }, rgb(8, 104, 22), rgb(12, 45, 18))
+end
 return ("wzory %d, kaluze %d, garby %d, czesci %d"):format(#wzory:GetChildren(), #kaluze:GetChildren(), garby, #kaluze:GetDescendants())
