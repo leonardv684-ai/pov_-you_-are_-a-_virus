@@ -82,8 +82,8 @@ Dane.WROGOWIE = {
 Dane.POTKI = {
 	WRundzie = { 1, 1, 1, 2 }, -- ile w ktorym przepisie. Kto skonczy przepis szybciej, dostaje zalegla w nastepnym.
 	CoOd = 60, CoDo = 120, -- tyle sekund od poczatku przepisu albo od poprzedniej potki
-	Lezy = 180, -- niepodniesiona znika po tylu sekundach
-	Naraz = 2, -- tyle moze lezec w calym brzuchu
+	Lezy = math.huge, -- niepodniesiona znika po tylu sekundach (huge = nie znika, lezy do nowego levelu)
+	Naraz = 5, -- tyle moze lezec w calym brzuchu
 	Szanse = { 80, 15, 5 }, -- na poziom 1, 2 i 3, w procentach
 	Moce = { "Speed", "Jump", "Health" },
 	Od = 14, Do = 40,
@@ -155,6 +155,7 @@ Dane.TEKST = {
 	Tabletka = { "THE PILL IS BROKEN!", "The human stays sick. You feel better" },
 	Topi = { "THE GUM IS MELTING!", "Nothing can stop super acid" },
 	Koniec = { "THE GUM IS GONE!", "Go to the end of the tunnel" },
+	Potka = { "A POTION APPEARED!", "Look around on the floor" },
 	Zamkniete = { "GO BACK TO THE NOSE!", "The intestines are closed. Break the way to the eyes at the top of the nose" },
 	Skrobak = { "DENTAL SCRAPER LEVEL 2!", "Go to the top of the nose and break the way to the eyes" },
 	Ulepszenie = { "YOUR VIRUS GOT AN UPGRADE!", "+15% damage and +15% health" },

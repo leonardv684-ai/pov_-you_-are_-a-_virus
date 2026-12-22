@@ -365,6 +365,7 @@ local function pilnujPotek(teraz)
 	potka:PivotTo(CFrame.new(punkt + Vector3.new(0, 0.34 + 1.26 * wzor:GetScale(), 0)) * wzor:GetPivot().Rotation)
 	potki[potka] = teraz + P.Lezy
 	potka.Parent = folder
+	oglos(Dane.TEKST.Potka)
 end
 
 ----------------------------------------------------------------- wypuszczanie wrogow
