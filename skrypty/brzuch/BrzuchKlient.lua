@@ -607,22 +607,12 @@ local function odswiez()
 			elseif ladunki > 0 then "Pour the super acid on the gum at the exit!"
 			else "Take one mouthful of super acid at the lake"
 	else
-		zadanie.Text = if not gracz:GetAttribute("PrzeszedlBrzuch") then "Go through the tunnel and take the virus upgrade"
+		zadanie.Text = if not gracz:GetAttribute("PrzeszedlBrzuch") then "Go to the end of the tunnel"
 			else "The intestines are closed. Go to the top of the nose and break the way to the eyes"
 	end
 	local od = stan:GetAttribute("BurgeryOd")
 	local a = od and (teraz - od) / Dane.BURGERY.Trwa
 	licznik.Text = if a then Dane.TEKST.Licznik:format(math.floor(math.clamp(a, 0, 1) * Dane.BURGERY.Ile), Dane.BURGERY.Ile) else ""
-end
-
--- ulepszenie w korytarzu kreci sie, a znika temu, kto je juz wzial
-local function kreceUlepszeniem()
-	local u = level:FindFirstChild("Ulepszenie")
-	if not u or not u.PrimaryPart then return end
-	if gracz:GetAttribute("PrzeszedlBrzuch") then return u:Destroy() end -- tylko u tego gracza
-	local baza = u:GetAttribute("Miejsce")
-	local z = os.clock()
-	u:PivotTo(CFrame.new(baza + Vector3.new(0, math.sin(z * 2) * 0.4, 0)) * CFrame.Angles(0, z * 1.2, 0))
 end
 
 local odswiezOd = 0
@@ -636,7 +626,6 @@ RunService:BindToRenderStep("BrzuchKlient", Enum.RenderPriority.Camera.Value + 2
 	ruszajKawalki(dt)
 	rysujPowodz(dt)
 	if not wBrzuchu then return end
-	kreceUlepszeniem()
 	if trzesie > 0.02 then
 		trzesie *= math.exp(-5 * dt)
 		workspace.CurrentCamera.CFrame *= CFrame.new((math.random() - 0.5) * trzesie, (math.random() - 0.5) * trzesie, 0)

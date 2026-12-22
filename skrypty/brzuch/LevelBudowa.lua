@@ -250,34 +250,29 @@ do -- sciana na koncu korytarza: droga do jelit jest zamknieta, dopoki gracz nie
 	zapora.CanCollide, zapora.CanQuery, zapora.Reflectance, zapora.CastShadow = true, true, wzor.Reflectance, wzor.CastShadow
 	for _, t in wzor:GetChildren() do if t:IsA("Texture") then t:Clone().Parent = zapora end end
 end
-do -- ulepszenie wirusa na koncu korytarza: maly wirus z rogami (Wirus po brzuchu) w swiecacej bance (kreci nim BrzuchKlient, daje BrzuchSerwer)
+do -- napis na scianie na koncu korytarza za guma
 	local level = workspace.BrzuchLevel
-	if level:FindFirstChild("Ulepszenie") then level.Ulepszenie:Destroy() end
-	local m, P = game.ReplicatedStorage["Wirus po brzuchu"]:Clone(), V(376, -353, 88)
-	m.Name = "Ulepszenie"
-	m:ScaleTo(0.9)
-	for _, c in m:GetDescendants() do
-		if c:IsA("BasePart") then c.Anchored, c.CanCollide, c.CanTouch, c.CanQuery, c.CastShadow = true, false, false, false, false end
+	if level:FindFirstChild("Znak do nosa") then level["Znak do nosa"]:Destroy() end
+	local z = Instance.new("Part")
+	z.Name, z.Size, z.Transparency = "Znak do nosa", V(14, 6, 0.2), 1
+	z.CFrame = CFrame.lookAlong(V(381.7, -351.5, 88), -Vector3.xAxis)
+	z.Anchored, z.CanCollide, z.CanTouch, z.CanQuery, z.CastShadow = true, false, false, false, false
+	local g = Instance.new("SurfaceGui")
+	g.Face, g.SizingMode, g.PixelsPerStud = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 40
+	g.LightInfluence, g.MaxDistance = 0, 120
+	local function napis(tekst, y, h, kolor)
+		local n = Instance.new("TextLabel")
+		n.Position, n.Size, n.BackgroundTransparency = UDim2.fromScale(0, y), UDim2.fromScale(1, h), 1
+		n.TextScaled, n.Font, n.Text, n.TextColor3 = true, Enum.Font.FredokaOne, tekst, kolor
+		local u = Instance.new("UIStroke")
+		u.Thickness, u.Color = 5, rgb(70, 20, 15)
+		u.Parent = n
+		n.Parent = g
 	end
-	m:PivotTo(CFrame.new(P) * CFrame.Angles(0, math.rad(90), 0))
-	local banka = cz(m, Enum.PartType.Ball, Vector3.one * 5.6, CFrame.new(P), rgb(150, 255, 120), "Banka")
-	banka.Material, banka.Transparency = Enum.Material.Neon, 0.85
-	local swiatlo = Instance.new("PointLight")
-	swiatlo.Color, swiatlo.Range, swiatlo.Brightness = rgb(170, 255, 130), 18, 0.8
-	swiatlo.Parent = banka
-	local g = Instance.new("BillboardGui")
-	g.Size, g.StudsOffsetWorldSpace, g.MaxDistance, g.LightInfluence = UDim2.fromScale(9, 2.4), V(0, 4.2, 0), 60, 0
-	local n = Instance.new("TextLabel")
-	n.Size, n.BackgroundTransparency, n.TextScaled, n.Font = UDim2.fromScale(1, 1), 1, true, Enum.Font.FredokaOne
-	n.Text, n.TextColor3 = "VIRUS UPGRADE\n+15% damage, +15% health", rgb(200, 255, 150)
-	local o = Instance.new("UIStroke")
-	o.Thickness, o.Color = 2, rgb(20, 60, 15)
-	o.Parent = n
-	n.Parent = g
-	g.Parent = banka
-	m.PrimaryPart = banka
-	m:SetAttribute("Miejsce", P)
-	m.Parent = level
+	napis("GO BACK TO THE NOSE!", 0, 0.55, rgb(255, 235, 140))
+	napis("Break the way to the eyes at the top", 0.6, 0.35, rgb(255, 255, 255))
+	g.Parent = z
+	z.Parent = level
 end
 do -- nitki gumy do scian i grudy przy podlodze
 	local guma, los = workspace.BrzuchLevel.Guma, Random.new(3)

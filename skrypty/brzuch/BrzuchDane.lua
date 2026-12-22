@@ -154,15 +154,16 @@ Dane.TEKST = {
 	Slabe = { "THE GUM IS TOO TOUGH!", "Only super acid from the lake can melt it" },
 	Tabletka = { "THE PILL IS BROKEN!", "The human stays sick. You feel better" },
 	Topi = { "THE GUM IS MELTING!", "Nothing can stop super acid" },
-	Koniec = { "THE GUM IS GONE!", "Go through the tunnel. A virus upgrade waits at the end" },
-	Zamkniete = { "THE INTESTINES ARE CLOSED!", "Get through the eyes first" },
+	Koniec = { "THE GUM IS GONE!", "Go to the end of the tunnel" },
+	Zamkniete = { "GO BACK TO THE NOSE!", "The intestines are closed. Break the way to the eyes at the top of the nose" },
 	Skrobak = { "DENTAL SCRAPER LEVEL 2!", "Go to the top of the nose and break the way to the eyes" },
 	Ulepszenie = { "YOUR VIRUS IS STRONGER!", "+15% damage and +15% health" },
 }
 -- Najpierw trzeba przejsc oczy: po rozpuszczeniu gumy otwiera sie korytarz, ale na jego koncu stoi sciana (Workspace.Brzuch."zapora do jelit").
 -- true = droga do jelit otwiera sie razem z guma, jak wczesniej.
 Dane.JELITA_OTWARTE = false
--- Ulepszenie wirusa (+15% HP i obrazen) stoi na koncu korytarza (Workspace.BrzuchLevel.Ulepszenie). Dostaje je kazdy, kto podejdzie tak blisko.
-Dane.ULEPSZENIE_R = 9
+-- Kto dojdzie na koniec korytarza, nagle zmienia sie w wirusa z rogami i dostaje +15% HP i obrazen. Nic tam nie stoi.
+Dane.ULEPSZENIE = Vector3.new(374, -353, 88)
+Dane.ULEPSZENIE_R = 10
 
 return Dane

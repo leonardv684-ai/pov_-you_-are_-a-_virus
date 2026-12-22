@@ -660,10 +660,9 @@ local function koniec()
 	end
 end
 
--- ulepszenie na koncu korytarza za guma: kazdy dostaje swoje, wiec model nie znika (chowa go BrzuchKlient)
-local ulepszenie = level:WaitForChild("Ulepszenie"):GetPivot().Position
+-- nagla przemiana na koncu korytarza za guma
 local function sprawdzUlepszenie(gracz, root)
-	if gracz:GetAttribute("PrzeszedlBrzuch") or (root.Position - ulepszenie).Magnitude > Dane.ULEPSZENIE_R then return end
+	if gracz:GetAttribute("PrzeszedlBrzuch") or (root.Position - Dane.ULEPSZENIE).Magnitude > Dane.ULEPSZENIE_R then return end
 	gracz:SetAttribute("PrzeszedlBrzuch", true) -- +15% HP (WirusPoNosie) i +15% obrazen (NosWalkaSerwer)
 	powiedz(gracz, Dane.TEKST.Ulepszenie)
 	if Dane.JELITA_OTWARTE then return end

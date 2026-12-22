@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Na końcu tunelu w brzuchu nic nie lewituje: gracz nagle zmienia się w wirusa z rogami, a napis odsyła go do nosa: [[Level w brzuchu]].
 - Podwójny skok i podwójny strzał dostaje się najpóźniej w przejściu z płuc do brzucha, także lecąc: [[Level w płucach]].
 - W brzuchu jest tylko 5 potek na level (1, 1, 1 i 2 w kolejnych przepisach), żeby gracz nie wychodził z pełnym ekwipunkiem: [[Level w brzuchu]].
 - Rozpuszczona guma w brzuchu już nie wraca: [[Level w brzuchu]].
