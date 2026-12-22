@@ -29,6 +29,7 @@ Gracz idzie **pod prąd**, więc mija części w kolejności odwrotnej do krwi:
 - Do nosa prowadzi tylko rura. Resztę zamykają widoczne ściany z teksturą ciała (`Krwiobieg."Sciany z ciala"`: wejście, nos, bok, zachód) z okrągłym otworem na rurę. Wygląd nie ma kolizji, zatrzymują niewidzialne bloki w `Krwiobieg.Zapory`, które zamykają nos także od góry i od dołu. Przy zmianie trasy trzeba przesunąć jedno i drugie.
 - Gracza nigdy nie cofamy na początek rury: decyzja użytkownika, blokuje tylko ściana.
 - Dolny koniec rynny zamyka ściana z teksturą ciała: stary `Floor` i dorobione `sciana za rynna`, `sciana za rynna dol`, `sciana za rynna tyl` w `Krwiobieg."Sciany z ciala"`. Krwinki gasną przed nią (`GASNIE_OD`, `GASNIE_DO` w `KrwiobiegKlient`), nie przelatują przez ścianę.
+- Ściany stojące w jednej płaszczyźnie muszą być odsunięte od siebie (co najmniej 0,5 studa). Gdy leżą dokładnie na sobie, obraz migocze i ściana wygląda, jakby się trzęsła.
 - W kulkach i płycie `Floor` z ust wycięty tunel na rurę. Oryginały: `ServerStorage."Stary krwiobieg (kopia)"`.
 
 ## Gdzie co jest
