@@ -76,6 +76,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - Martwe krwinki i nitki w skrzepie mają być widoczne, nie przykryte podłogą: [[04 Krwiobieg]].
 - Krwinki znikają przed ścianą na końcu rynny, a w ścianach nie może być dziur na zewnątrz: [[04 Krwiobieg]].
 - Wejście do krwiobiegu ma być ładnym pomieszczeniem, bez przypadkowych kulek. Wygląd sali wymyślił Claude, do oceny: [[04 Krwiobieg]].
+- W krwiobiegu słychać bulgotanie, od wejścia aż do wyjścia. Nagrania wybrał Claude, do oceny: [[04 Krwiobieg]].
 - Przy przebudowie nie wolno zepsuć podłogi ani niczego, co jest potrzebne w innej części mapy.
 - Do nosa można dojść tylko przez całą rurę: [[04 Krwiobieg]]. Pilnuje tego prawdziwa ściana z teksturą ciała, a nie cofanie gracza.
 
