@@ -1,6 +1,6 @@
 -- ServerStorage.BudowaWirusow (ModuleScript)
 -- Buduje modele: wirus gracza po nosie i 5 dobrych bakterii (ksztalty jak u prawdziwych bakterii). Gra go nie uzywa.
--- Zmiana wygladu: popraw liczby i w Edit uruchom require(...:Clone()).zbuduj("wirus") albo zbuduj(1..5).
+-- Zmiana wygladu: popraw liczby i w Edit uruchom require(...:Clone()).zbuduj("wirus"), zbuduj("krol") (wirus po brzuchu) albo zbuduj(1..5).
 -- Srodek modelu to (0,0,0), przod to -Z. Bakterie maja srednice ok. 8, wirus ok. 3,6.
 local rgb = Color3.fromRGB
 local V = Vector3.new
@@ -119,6 +119,94 @@ local function wirus()
 		ball(f, d, pow(x, y, 0.02), rgb(120, 18, 22))
 	end
 	for s = -1, 1, 2 do rog(f, pow(s * 0.2, -0.33, 0.09), pow(s * 0.2, -0.47, 0.12), 0.13, BIEL, 0, 3) end
+	return g
+end
+
+-- wirus po brzuchu: ciemny fiolet, wygiete rogi, zlota korona i zielony kwas. Ma mniej trojkatow niz brazowy.
+-- Buzia jest w tym samym miejscu co u brazowego, bo pasuja do niej policzki z kwasem (BrzuchWzory.BuziaBrazowa).
+local function krol()
+	local g = grupy({ "Cialo", "Rogi", "Blask", "Korona", "Buzia", "Oczy" })
+	local R = 1.25
+	local FIOLET, CIEMNY, JASNY = rgb(74, 34, 122), rgb(34, 14, 60), rgb(132, 72, 196)
+	local KWAS, ZLOTO = rgb(120, 255, 60), rgb(255, 196, 50)
+	local function kierunek(i, n, fi)
+		local y = 1 - 2 * (i + 0.5) / n
+		local r = math.sqrt(1 - y * y)
+		local a = i * 2.39996 + fi
+		return V(math.cos(a) * r, y, math.sin(a) * r)
+	end
+	local function zajete(d) return (d.Z < -0.45 and math.abs(d.Y) < 0.7) or d.Y > 0.68 end -- buzia i korona
+	ball(g.Cialo, R * 2, Vector3.zero, FIOLET)
+	local rogi = {}
+	for i = 0, 25 do
+		local d = kierunek(i, 26, 0.4)
+		if not zajete(d) then
+			table.insert(rogi, d)
+			ball(g.Cialo, 0.62, d * 1.14, JASNY)
+			-- rog wygina sie do gory i do tylu
+			local a, prev = d * 1.2, nil
+			local dl = if d.Y < -0.3 then 0.42 else 0.85 -- dolne sa krotsze, zeby nie wchodzily w podloge
+			for k = 0, 3 do
+				local s = k / 3
+				local q = a + d * dl * s + V(0, 0.34, 0.16) * s * s
+				if prev then pret(g.Rogi, 0.4 - 0.1 * k, prev, q, if k == 3 then ZLOTO elseif k == 2 then JASNY else FIOLET) end
+				prev = q
+			end
+			ball(g.Blask, 0.27, prev, KWAS)
+		end
+	end
+	-- pecherze kwasu miedzy rogami
+	local pecherze = {}
+	for i = 0, 99 do
+		local d = kierunek(i, 100, 2.1)
+		local wolne = not zajete(d)
+		for _, k in rogi do if (k - d).Magnitude < 0.36 then wolne = false end end
+		for _, k in pecherze do if (k - d).Magnitude < 0.7 then wolne = false end end
+		if wolne then
+			table.insert(pecherze, d)
+			ball(g.Cialo, 0.5, d * 1.1, CIEMNY)
+			ball(g.Blask, 0.3, d * 1.24, KWAS)
+		end
+	end
+	-- korona
+	local function wokol(a, r, y) return V(math.sin(a) * r, y, -math.cos(a) * r) end
+	local N = 8
+	for i = 0, N * 2 - 1 do
+		local a, b = i / N * math.pi, (i + 1) / N * math.pi
+		pret(g.Korona, 0.26, wokol(a, 0.86, 0.98), wokol(b, 0.86, 0.98), ZLOTO)
+		ball(g.Korona, 0.26, wokol(a, 0.86, 0.98), ZLOTO)
+	end
+	for i = 0, N - 1 do
+		local a = i / N * math.pi * 2
+		local wys = if i % 2 == 0 then 0.8 else 0.5
+		rog(g.Korona, wokol(a, 0.86, 1), wokol(a, 1.04, 1 + wys), 0.28, ZLOTO, 0, 3)
+		ball(g.Blask, if i % 2 == 0 then 0.22 else 0.15, wokol(a, 1.05, 1.04 + wys), KWAS)
+	end
+
+	local f = g.Buzia
+	local function pow(x, y, e) return V(x, y, -math.sqrt((R + e) ^ 2 - x * x - y * y)) end
+	local BIEL = rgb(255, 250, 236)
+	for s = -1, 1, 2 do
+		ball(f, 0.6, pow(s * 0.36, 0.2, -0.16), CIEMNY)
+		ball(g.Oczy, 0.5, pow(s * 0.36, 0.19, -0.08), KWAS)
+		-- pionowa zrenica
+		pret(f, 0.12, pow(s * 0.33, 0.29, 0.13), pow(s * 0.33, 0.07, 0.14), rgb(12, 6, 18))
+		local b1, b2 = pow(s * 0.08, 0.3, 0.17), pow(s * 0.7, 0.6, 0.12)
+		pret(f, 0.2, b1, b2, CIEMNY)
+		ball(f, 0.2, b1, CIEMNY)
+		ball(f, 0.2, b2, CIEMNY)
+	end
+	for i = -7, 7 do
+		local k = i / 7
+		local x, y = k * 0.52, -0.42 + 0.2 * k * k
+		local d = 0.09 + 0.2 * math.sqrt(1 - k * k)
+		ball(f, d + 0.08, pow(x, y, -0.03), CIEMNY)
+		ball(f, d, pow(x, y, 0.02), rgb(60, 140, 25))
+	end
+	for s = -1, 1, 2 do
+		rog(f, pow(s * 0.27, -0.28, 0.09), pow(s * 0.25, -0.56, 0.14), 0.16, BIEL, 0, 3)
+		rog(f, pow(s * 0.1, -0.32, 0.1), pow(s * 0.1, -0.45, 0.13), 0.1, BIEL, 0, 2)
+	end
 	return g
 end
 
@@ -243,9 +331,10 @@ local M = {}
 
 -- "wirus", numer fazy 1-5 albo 6: bakteria z brzucha ("zoladkowy"). Kazda grupa czesci to jedna unia (limit 20 tys. trojkatow).
 function M.zbuduj(ktory)
-	local g = if ktory == "wirus" then wirus() else bakteria(ktory)
+	local gracza = type(ktory) == "string" -- wirus gracza, a nie bakteria
+	local g = if ktory == "wirus" then wirus() elseif ktory == "krol" then krol() else bakteria(ktory)
 	local model = Instance.new("Model")
-	model.Name = if ktory == "wirus" then "Wirus po nosie" elseif ktory == 6 then "zoladkowy" else tostring(ktory)
+	model.Name = if ktory == "wirus" then "Wirus po nosie" elseif ktory == "krol" then "Wirus po brzuchu" elseif ktory == 6 then "zoladkowy" else tostring(ktory)
 	for nazwa, grupa in g do
 		grupa.Parent = workspace
 		local czesci = grupa:GetChildren()
@@ -259,9 +348,9 @@ function M.zbuduj(ktory)
 		unia.Name = nazwa
 		unia.UsePartColor = false
 		unia.SmoothingAngle = 40
-		unia.Material = if nazwa == "Blask" then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		unia.Material = if nazwa == "Blask" or nazwa == "Oczy" then Enum.Material.Neon elseif nazwa == "Korona" then Enum.Material.Metal else Enum.Material.SmoothPlastic
 		unia.Anchored = true
-		if ktory ~= "wirus" and nazwa == "Cialo" then unia.Transparency = 0.4 end -- blona
+		if not gracza and nazwa == "Cialo" then unia.Transparency = 0.4 end -- blona
 		unia.CanCollide = false
 		unia.CanQuery = false
 		unia.CanTouch = false

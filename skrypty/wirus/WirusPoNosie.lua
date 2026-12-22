@@ -1,13 +1,15 @@
 -- ServerScriptService.WirusPoNosie (Script)
 -- Kto przeszedl nos (atrybut gracza PrzeszedlNos, ustawia go NosWalkaSerwer), ma brazowego wirusa z buzia i +10% HP.
--- Kto przeszedl brzuch (PrzeszedlBrzuch, ustawia go BrzuchSerwer), ma jeszcze +15% HP, razem +25%.
+-- Kto wzial ulepszenie z tunelu w brzuchu (PrzeszedlBrzuch, ustawia go BrzuchSerwer), ma jeszcze +15% HP, razem +25%,
+-- i fioletowego wirusa z korona: ReplicatedStorage."Wirus po brzuchu".
 -- Model: ReplicatedStorage."Wirus po nosie" (gracz ma go od startu, wiec nie laduje sie dopiero przy przemianie), punkt obrotu to srodek wirusa, a przod to -Z.
 -- Zwykle Cialo postaci robi sie niewidoczne, a "oddychanie" przejmuje nowe (LocalScript w postaci).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
-local wzor = ReplicatedStorage:WaitForChild("Wirus po nosie")
+local poNosie = ReplicatedStorage:WaitForChild("Wirus po nosie")
+local poBrzuchu = ReplicatedStorage:WaitForChild("Wirus po brzuchu")
 -- o ile wiecej HP za kazdy przejsciowy level, zawsze liczone od zwyklego HP: 100 -> 110 -> 125
 local WIECEJ_HP = { PrzeszedlNos = 0.1, PrzeszedlBrzuch = 0.15 }
 
@@ -57,17 +59,25 @@ local function blysnij(postac)
 	end)
 end
 
-local function zmien(postac, zEfektem)
+-- zaklada najlepszy wyglad, na jaki gracz zasluzyl, i zdejmuje poprzedni
+local function zmien(gracz, postac, zEfektem)
 	local cialo = postac:WaitForChild("Cialo", 10)
 	local root = postac:WaitForChild("HumanoidRootPart", 10)
-	if not (cialo and root) or postac:FindFirstChild("NowyWyglad") then return end
+	local wzor = if gracz:GetAttribute("PrzeszedlBrzuch") then poBrzuchu elseif gracz:GetAttribute("PrzeszedlNos") then poNosie else nil
+	if not (cialo and root and wzor) then return end
+	local stary = postac:FindFirstChild("NowyWyglad")
+	if stary then
+		if stary:GetAttribute("Wzor") == wzor.Name then return end
+		stary:Destroy()
+	end
 
 	cialo.Transparency = 1
 	local wyglad = wzor:Clone()
 	wyglad.Name = "NowyWyglad"
+	wyglad:SetAttribute("Wzor", wzor.Name)
 	for _, czesc in wyglad:GetChildren() do
 		-- buzia stoi, a reszta oddycha: klient rusza stawem "Oddech". Nie zmieniac w grze rozmiaru tych unii, to laguje.
-		local stoi = czesc.Name == "Buzia"
+		local stoi = czesc.Name == "Buzia" or czesc.Name == "Oczy"
 		local spaw = Instance.new(if stoi then "Weld" else "Motor6D")
 		spaw.Name = if stoi then "Spaw" else "Oddech"
 		spaw.Part0 = root
@@ -85,17 +95,17 @@ end
 local function dodaj(gracz)
 	gracz.CharacterAdded:Connect(function(postac)
 		dodajHP(gracz, postac)
-		if gracz:GetAttribute("PrzeszedlNos") then zmien(postac, false) end
+		zmien(gracz, postac, false)
 	end)
 	gracz:GetAttributeChangedSignal("PrzeszedlNos"):Connect(function()
 		if not (gracz:GetAttribute("PrzeszedlNos") and gracz.Character) then return end
 		dodajHP(gracz, gracz.Character)
-		zmien(gracz.Character, true)
+		zmien(gracz, gracz.Character, true)
 	end)
 	gracz:GetAttributeChangedSignal("PrzeszedlBrzuch"):Connect(function()
 		if not (gracz:GetAttribute("PrzeszedlBrzuch") and gracz.Character) then return end
 		dodajHP(gracz, gracz.Character)
-		blysnij(gracz.Character)
+		zmien(gracz, gracz.Character, true)
 	end)
 end
 Players.PlayerAdded:Connect(dodaj)

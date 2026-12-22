@@ -157,7 +157,7 @@ Dane.TEKST = {
 	Koniec = { "THE GUM IS GONE!", "Go through the tunnel. A virus upgrade waits at the end" },
 	Zamkniete = { "THE INTESTINES ARE CLOSED!", "Get through the eyes first" },
 	Skrobak = { "DENTAL SCRAPER LEVEL 2!", "Go to the top of the nose and break the way to the eyes" },
-	Ulepszenie = { "YOUR VIRUS IS STRONGER!", "+15% damage and +15% health" },
+	Ulepszenie = { "YOU ARE THE VIRUS KING!", "+15% damage and +15% health" },
 }
 -- Najpierw trzeba przejsc oczy: po rozpuszczeniu gumy otwiera sie korytarz, ale na jego koncu stoi sciana (Workspace.Brzuch."zapora do jelit").
 -- true = droga do jelit otwiera sie razem z guma, jak wczesniej.

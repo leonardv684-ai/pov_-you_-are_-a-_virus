@@ -747,8 +747,14 @@ end
 -- kwas w buzi, wypchane policzki i kapanie. Modele BuziaBrazowa i BuziaZielona robi LevelBudowa2.
 local function napelnijBuzie(gracz, postac, root, nr)
 	local kolor = if nr == SUPER then Dane.SUPER_KOLOR else Dane.KWASY[nr].kolor
-	local model = wzory[if gracz:GetAttribute("PrzeszedlNos") then "BuziaBrazowa" else "BuziaZielona"]:Clone()
+	local krol = gracz:GetAttribute("PrzeszedlBrzuch") -- fioletowy wirus ma buzie jak brazowy, tylko inny kolor skory
+	local model = wzory[if krol or gracz:GetAttribute("PrzeszedlNos") then "BuziaBrazowa" else "BuziaZielona"]:Clone()
 	model.Name = "KwasWBuzi"
+	if krol then
+		for _, c in model:GetChildren() do
+			if c:IsA("BasePart") and c.Name ~= "plyn" then c.Color = Color3.fromRGB(74, 34, 122) end
+		end
+	end
 	local kapie
 	for _, c in model:GetChildren() do
 		if c.Name == "plyn" then
