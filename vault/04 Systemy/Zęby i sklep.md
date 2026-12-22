@@ -5,6 +5,26 @@ tags: [system]
 
 **Zęby (Teeth)** to waluta. Zbiera się je w ciele (`TeethCollect`, +1) i zapisuje w DataStore `Teeth`.
 
+## Losowe ząbki w ciele
+Ząbek nie leży już zawsze w tym samym miejscu. Na starcie serwera każde miejsce losuje osobno, czy ma ząbek (najwyżej jeden) i gdzie on leży.
+
+| Miejsce | Szansa | Punktów |
+| --- | --- | --- |
+| Usta | 25% | 14 (jeden to stare miejsce) |
+| Krwiobieg | 20% | 13 |
+| Nos | 20% | 15 |
+| Płuco 1 | 15% | 11 |
+| Płuco 2 | 15% | 11 |
+
+- 25% na początku gry podał użytkownik. **Pozostałe szanse to propozycja Claude'a.**
+- Ząbek jest wspólny: dostaje go ten, kto pierwszy go dotknie. Zebrany nie wraca, dopóki działa ten serwer.
+- Szanse i punkty: `ServerScriptService.ZebySerwer`, tabela `MIEJSCA` (kopia: `skrypty/zeby/ZebySerwer.lua`). Wzór ząbka: `ServerStorage.TeethCollect`.
+
+### Do sprawdzenia w grze
+- [ ] Czy ząbek się pojawia, daje +1 i gra dźwięk
+- [ ] Czy do każdego miejsca da się dojść
+- [ ] Czy szanse nie są za małe
+
 ## Sklep za Robux (lobby)
 
 | Pakiet | Zęby | Robux |

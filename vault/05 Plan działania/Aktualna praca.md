@@ -53,6 +53,8 @@ tags: [plan, aktualne]
 - [x] Usta: hak dentystyczny i kamień nazębny zamiast młotka i desek, nowy napis na starcie: [[Kamień nazębny]] (czeka na test)
 - [x] Hak dentystyczny: syczenie głośniejsze, trafienie brzmi jak kopanie: [[Narzędzia]] (czeka na test)
 
+- [x] Losowe ząbki w ustach, krwiobiegu, nosie i płucach: [[Zęby i sklep]] (czeka na test)
+
 ## Propozycja najbliższych kroków
 - [ ] Przejść level w płucach i ocenić, co zostaje: [[Level w płucach]]
 - [ ] Przejść całą trasę usta → nos → gardło i spisać, gdzie gracz się blokuje
