@@ -229,7 +229,7 @@ Dane.BRZUCH = {
 	{ nazwa = "The lower hall", x0 = 190, x1 = 280, z0 = 38, z1 = 138, odrodzenie = p(228, -354, 88) },
 	{ nazwa = "The pits", x0 = 190, x1 = 280, z0 = 138, z1 = 228, odrodzenie = p(235, -354, 180) },
 	{ nazwa = "The ulcer", x0 = 190, x1 = 280, z0 = -52, z1 = 38, odrodzenie = p(240, -354, 18) },
-	{ nazwa = "The locked exit", x0 = 280, x1 = 395, z0 = 58, z1 = 118, odrodzenie = p(304, -354, 88) },
+	{ nazwa = "The locked exit", x0 = 280, x1 = 392, z0 = 58, z1 = 118, odrodzenie = p(304, -354, 88) },
 }
 -- numer pokoju w zoladku albo nil
 function Dane.brzuch(q)
@@ -239,10 +239,15 @@ function Dane.brzuch(q)
 	end
 	return nil
 end
--- 1 = zejscie i komora na dole, 2 = szyb miedzy plucami, 11-20 = pokoj zoladka + 10, nil = nie w przelyku
+-- pokoje jelit, za brzuchem
+Dane.JELITA = require(game:GetService("ReplicatedStorage"):WaitForChild("JelitaDane"))
+-- 1 = zejscie i komora na dole, 2 = szyb miedzy plucami, 11-20 = pokoj zoladka + 10, 101-123 = pokoj jelit + 100,
+-- nil = nie w przelyku
 function Dane.przelyk(q)
 	local pokoj = Dane.brzuch(q)
 	if pokoj then return pokoj + 10 end
+	pokoj = Dane.JELITA.pokoj(q)
+	if pokoj then return pokoj + 100 end
 	if q.X > -135 and q.X < -30 and q.Y > -335 and q.Y < -225 and q.Z > 66 and q.Z < 110 then return 1 end
 	return if Dane.wSzybie(q) then 2 else nil
 end

@@ -70,7 +70,10 @@ tags: [plan, aktualne]
 - [x] Brzuch otwarty od środka: 10 połączonych pokoi zamiast pustego boksu, wejście z płuc i wyjście zostają: [[06 Żołądek]] (czeka na test)
 
 ## Propozycja najbliższych kroków
-- [ ] Dodać Dental Scraper poziomu 2 i drogę do oczu (robi zespół): [[Kamień nazębny]]
+- [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
+- [x] Jelita: 23 kolorowe pokoje, bez zadań: [[15 Jelita]] (czeka na test)
+- [ ] Wymyślić level w jelitach, co jest za wejściem do oczu i co dostaje się w nosie (robi zespół): [[15 Jelita]], [[02 Nos]]
+- [ ] Droga z nosa do wątroby, później: [[13 Wątroba]]
 - [ ] Wymyślić zadania do pokoi w brzuchu (robi zespół): [[06 Żołądek]]
 - [ ] Przejść level w płucach i ocenić, co zostaje: [[Level w płucach]]
 - [ ] Przejść całą trasę usta → nos → gardło i spisać, gdzie gracz się blokuje

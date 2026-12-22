@@ -18,6 +18,6 @@ status: do zrobienia
 Jeszcze nie zbudowany. W planie AI była tylko zarezerwowana przestrzeń na przyszłe zagadki, wrogów i przedmioty.
 
 ## Nasze pomysły
-- _(dopisujemy tutaj)_
+- Decyzja zespołu (22.12.2026): do wątroby idzie się z [[02 Nos|nosa]]. Jeszcze nie zbudowane.
 
 Powiązane: [[Mapa ciała]] · [[Ściana w nosie]] · [[Kulki]] · [[Tekstura ciała]]

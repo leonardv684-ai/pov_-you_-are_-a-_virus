@@ -711,6 +711,7 @@ local function poOdrodzeniu(gracz, postac)
 			if gracz.Character ~= postac then return end -- znow zginal, zajmie sie nim nastepne odrodzenie
 			przenies(gracz, if g.nr ~= Dane.PRZELYK then Dane.lustro(g.nr, Dane.ODRODZENIA[g.pokoj])
 				elseif g.pokoj == 2 and not stanAll:GetAttribute("DrogaDoBrzucha") then Dane.SZYB_DOL
+				elseif g.pokoj > 100 then Dane.JELITA.POKOJE[g.pokoj - 100].odrodzenie
 				elseif g.pokoj > 10 then Dane.BRZUCH[g.pokoj - 10].odrodzenie
 				else Dane.PRZELYK_DOL)
 			task.wait(0.5)

@@ -22,6 +22,7 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `ObszaryKlient` | StarterPlayerScripts | napisy przy wejściu do nowego obszaru ([[Napisy obszarów]]) |
 | `BrzuchSerwer`, `BrzuchKlient`, `BrzuchDane` | serwer, klient, moduł | level w brzuchu ([[Level w brzuchu]]) |
 | `BrzuchMuzyka` | StarterPlayerScripts | muzyka w brzuchu ([[06 Żołądek]]) |
+| `JelitaDane` | moduł | pokoje jelit ([[15 Jelita]]) |
 | `UstaMuzyka` | StarterPlayerScripts | muzyka w ustach ([[01 Usta]]) |
 | `TeleportSerwer`, `TeleportKlient` | ServerScriptService | teleport i pomijanie leveli, tylko dla twórcy gry ([[Teleport do leveli]]) |
 | `player collision` | ServerScriptService | gracze w grupie kolizji `players` |

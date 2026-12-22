@@ -38,6 +38,7 @@ sciany.RespectCanCollide = true
 
 local gracze = {} -- [gracz] = { root, hum, pokoj, spokojDo }, tylko zywi w brzuchu
 local powitani = {}
+local zginal = {} -- [gracz] = { kiedy, pokoj }: przez chwile po smierci w brzuchu nie traci kwasu
 
 local function zywy(gracz)
 	local postac = gracz.Character
@@ -580,8 +581,18 @@ local function koniec()
 	task.delay(0.4, stara.Destroy, stara)
 	ustawZwieracz(true)
 	wyczyscWrogow()
-	for gracz in gracze do gracz:SetAttribute("PrzeszedlBrzuch", true) end
 	oglos(Dane.TEKST.Koniec)
+	local nagrodzeni = table.clone(gracze)
+	for gracz in zginal do nagrodzeni[gracz] = true end -- kto akurat zginal, tez dostaje
+	for gracz in nagrodzeni do
+		gracz:SetAttribute("PrzeszedlBrzuch", true)
+		if (gracz:GetAttribute("PoziomSkrobaka") or 1) < 2 then
+			gracz:SetAttribute("PoziomSkrobaka", 2) -- skrobak daje i ulepsza KamienSerwer
+			task.delay(5, function()
+				if gracz.Parent then powiedz(gracz, Dane.TEKST.Skrobak) end
+			end)
+		end
+	end
 end
 
 -- super kwas trafil w gume: maleje, zielenieje i splywa na podloge, potem droga jest wolna
@@ -863,7 +874,7 @@ end
 reset()
 
 local pustoOd
-local zginal = {} -- [gracz] = { kiedy, pokoj }: przez chwile po smierci w brzuchu nie traci kwasu
+local jelitaOd = 0 -- kiedy ostatnio ktos byl w jelitach: wtedy guma nie odrasta za jego plecami
 local POWROT = 15
 local function sprawdzGraczy(teraz)
 	for _, gracz in Players:GetPlayers() do
@@ -873,6 +884,7 @@ local function sprawdzGraczy(teraz)
 		local pokoj = root and Pluca.brzuch(root.Position)
 		local g = gracze[gracz]
 		if not pokoj then
+			if root and Pluca.JELITA.pokoj(root.Position) then jelitaOd = teraz end
 			if g and not root then zginal[gracz] = { kiedy = teraz, pokoj = g.pokoj } end
 			gracze[gracz] = nil
 			local z = zginal[gracz]
@@ -920,7 +932,7 @@ local function sprawdzGraczy(teraz)
 	end
 	pustoOd = pustoOd or teraz
 	if teraz - pustoOd > 2 and next(wrogowie) then wyczyscWrogow() end
-	if faza == "koniec" and teraz - pustoOd > Dane.RESET then reset() end
+	if faza == "koniec" and teraz - math.max(pustoOd, jelitaOd) > Dane.RESET then reset() end
 end
 
 local slabeOd = 0

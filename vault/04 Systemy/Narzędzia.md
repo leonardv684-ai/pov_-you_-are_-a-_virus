@@ -5,7 +5,7 @@ tags: [system]
 
 | Narzędzie | Skąd | Do czego |
 | --- | --- | --- |
-| **Hak dentystyczny** (`Dental Scraper`) | losowo, wbity w 1 z 8 schowanych grud kamienia | zdrapuje [[Kamień nazębny]]: 9 skrobnięć. Zastąpił młotek (22.12.2026) |
+| **Hak dentystyczny** (`Dental Scraper`) | losowo, wbity w 1 z 8 schowanych grud kamienia | zdrapuje [[Kamień nazębny]]: 9 skrobnięć. Zastąpił młotek (22.12.2026). Po rozpuszczeniu gumy w brzuchu ma poziom 2 (złoty) i otwiera wejście do oczu |
 | **Miecz** (`Sword`) | `SwordToCollect` | 25 obrażeń, przerwa 0,6 s |
 | **Wykałaczka** (`Toothpick`) | wypada po fazie 5 w [[Walka w nosie\|nosie]] i z zielonego wirusa lvl 2 | podnosi i zamyka [[Język\|język]] |
 

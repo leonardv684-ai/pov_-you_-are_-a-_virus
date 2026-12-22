@@ -12,6 +12,7 @@ local LISTA = {
 	{ klucz = "pluco2", napis = "SMOKER'S LUNG", kolor = Color3.fromRGB(85, 95, 115) },
 	{ klucz = "przelyk", napis = "WAY TO STOMACH", kolor = Color3.fromRGB(205, 115, 40) },
 	{ klucz = "brzuch", napis = "STOMACH", kolor = Color3.fromRGB(150, 165, 35) },
+	{ klucz = "jelita", napis = "INTESTINES", kolor = Color3.fromRGB(215, 105, 140) },
 	{ napis = "LIVER (NOT BUILT YET)", kolor = Color3.fromRGB(60, 50, 55) },
 }
 
@@ -32,7 +33,7 @@ uklad.Parent = ramka
 local skala = Instance.new("UIScale")
 skala.Parent = ramka
 local function dopasuj()
-	skala.Scale = math.clamp(gui.AbsoluteSize.Y / 560, 0.55, 1)
+	skala.Scale = math.clamp(gui.AbsoluteSize.Y / 640, 0.5, 1)
 end
 dopasuj()
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(dopasuj)

@@ -3,19 +3,48 @@ tags: [region]
 numer: 15
 id: Intestines
 typ: poboczna
-status: do zrobienia
+status: wnętrze gotowe, bez zadań
 ---
 # 15 Jelita
 
-**Skąd:** [[06 Żołądek]]
-**Dokąd:** powrót do żołądka
-**Wysokość podłogi w planie AI:** Y = 460 (stopy = 0, czubek głowy ≈ 1000)
-
-## Co było w planie AI
-- Zewnętrzna pętla i wewnętrzny **tor zwojów**, układ jak labirynt.
+**Skąd:** [[06 Żołądek]], tunel za rozpuszczoną gumą
+**Dokąd:** na razie koniec, zaciśnięty zwieracz w ostatnim pokoju
 
 ## Stan w naszej grze
-Jeszcze nie zbudowany. W planie AI była tylko zarezerwowana przestrzeń na przyszłe zagadki, wrogów i przedmioty.
+`Workspace.Jelita`: 23 połączone pokoje na wzór zdjęcia anatomicznego od zespołu. W środku jelito cienkie, dookoła grube. Każdy pokój ma inny kolor i materiał. Nie ma jeszcze zadań, wrogów ani muzyki. Level wymyśla zespół.
+
+| Pokój | Nazwa w grze | Co tam jest |
+| --- | --- | --- |
+| 01 dwunastnica | The duodenum | wejście z brzucha |
+| 02 sala żółci | The bile pool | zielona żółć i żółty sok trzustkowy ciekną z dwóch otworów |
+| 03 jelito czcze | The first loop | czerwona sala z kosmkami |
+| 04 niski tunel | The low tunnel | fioletowy, gęste fałdy |
+| 05 las kosmków | The villi forest | wielkie kosmki jak drzewa, rozwidlenie |
+| 06, 07 zwoje | The twisted loop, The narrow loop | kręte rury |
+| 08 kopuły odporności | The defense domes | jasne kopuły z komórkami |
+| 09 papka | The food mush | kałuże i kawałki jedzenia |
+| 10 ostatni zwój | The last loop | kręta rura do jelita grubego |
+| 11 kątnica | The cecum | brązowa sala z błotem |
+| 12 wyrostek | The appendix | zielony ślepy zaułek |
+| 13, 14 | The climbing colon, The right bend | rampy w górę |
+| 15 okrężnica prawa | The bacteria garden | kolorowe dobre bakterie |
+| 16 okrężnica środek | The big hallway | długi czerwony korytarz |
+| 17 okrężnica lewa | The gas tunnel | bańki gazu |
+| 18, 19 | The left bend, The falling colon | rampy w dół |
+| 20 sucha okrężnica | The dry colon | piaskowe grudki |
+| 21 esica | The S bend | zakręt |
+| 22 jaskinia polipów | The polyp cave | niebieska, polipy jak grzybki |
+| 23 odbytnica | The last room | sine żyły i zamknięty zwieracz |
+
+- Nazwy, zakresy i miejsca odrodzenia: `ReplicatedStorage.JelitaDane`. Kto zginie, wraca do tego samego pokoju (`PlucaSerwer`).
+- Skrypty: `skrypty/jelita`. `BudowaJelit` **kasuje całe jelita** i buduje od nowa. `WygladJelit` odnawia same kolory i ozdoby (modele `ozdoby`).
+- Dopóki ktoś jest w jelitach, brzuch się nie resetuje i guma nie odrasta.
+- Sprawdzone w Studio: brak dziur, do każdego pokoju da się dojść od tunelu.
+
+## Do sprawdzenia w grze
+- [ ] Wygoda ramp i zwojów, kamera w wąskich rurach
+- [ ] Odrodzenie w tym samym pokoju
+- [ ] Płynność na telefonie (ok. 4600 części)
 
 ## Nasze pomysły
 - _(dopisujemy tutaj)_

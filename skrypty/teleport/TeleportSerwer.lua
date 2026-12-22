@@ -64,6 +64,11 @@ local function poPlucach(gracz)
 	gracz:SetAttribute("PodwojnePlucie", true)
 end
 
+local function poBrzuchu(gracz)
+	gracz:SetAttribute("PrzeszedlBrzuch", true)
+	gracz:SetAttribute("PoziomSkrobaka", 2) -- skrobak daje i ulepsza KamienSerwer
+end
+
 ----------------------------------------------------------------- levele
 
 -- cel: gdzie postawic gracza, nastepny: dokad idzie po pominieciu, nagroda: co wtedy dostaje.
@@ -100,6 +105,10 @@ local LEVELE = {
 	},
 	brzuch = {
 		cel = function() return CFrame.lookAlong(Pluca.BRZUCH[1].odrodzenie, Vector3.xAxis) end,
+		nastepny = "jelita", nagroda = poBrzuchu,
+	},
+	jelita = {
+		cel = function() return CFrame.lookAlong(Pluca.JELITA.POKOJE[1].odrodzenie, Vector3.xAxis) end,
 		nastepny = "usta", -- dalszych leveli jeszcze nie ma
 	},
 }
@@ -109,6 +118,7 @@ local function gdzie(gracz, p)
 	local nr = Pluca.gdzie(p)
 	if nr then return "pluco" .. nr end
 	if Pluca.brzuch(p) then return "brzuch" end
+	if Pluca.JELITA.pokoj(p) then return "jelita" end
 	if Pluca.wPrzelyku(p) then return "przelyk" end
 	local s, odl = Krew.Najblizszy(p)
 	if s >= Krew.Znacznik.start and odl < Krew.Promien(s) + 1 then return "krwiobieg" end

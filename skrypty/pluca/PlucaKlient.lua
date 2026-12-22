@@ -100,7 +100,7 @@ task.spawn(function()
 	while true do
 		local root = mojaPostac()
 		if root then -- po smierci gra dalej, az gracz sie odrodzi
-			local wSrodku = Dane.gdzie(root.Position) ~= nil or (Dane.wPrzelyku(root.Position) and not Dane.brzuch(root.Position))
+			local wSrodku = Dane.gdzie(root.Position) ~= nil or (Dane.przelyk(root.Position) or 99) <= 10 -- nie w brzuchu i nie w jelitach
 			if wSrodku ~= gra then
 				gra = wSrodku
 				cicho = os.clock() + 2
@@ -898,7 +898,7 @@ RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1,
 			licznik.Text = "Between the lungs"
 			zadanie.Text = "Hold the button and the wind lifts you to lung 2"
 		else
-			licznik.Text = if przelyk > 10 then Dane.BRZUCH[przelyk - 10].nazwa else "The way to the stomach"
+			licznik.Text = if przelyk > 100 then Dane.JELITA.POKOJE[przelyk - 100].nazwa elseif przelyk > 10 then Dane.BRZUCH[przelyk - 10].nazwa else "The way to the stomach"
 			zadanie.Text = ""
 		end
 	end

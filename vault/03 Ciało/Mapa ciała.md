@@ -51,7 +51,7 @@ Linia ciągła to trasa główna, przerywana to odnogi poboczne z powrotem do te
 | 12 | [[12 Ucho wewnętrzne]] | poboczna | do zrobienia |
 | 13 | [[13 Wątroba]] | poboczna | do zrobienia |
 | 14 | [[14 Trzustka]] | poboczna | do zrobienia |
-| 15 | [[15 Jelita]] | poboczna | do zrobienia |
+| 15 | [[15 Jelita]] | poboczna | wnętrze gotowe, bez zadań |
 | 16 | [[16 Śledziona]] | poboczna | do zrobienia |
 | 17 | [[17 Szpik kostny]] | poboczna | do zrobienia |
 | 18 | [[18 Mięśnie]] | poboczna | do zrobienia |

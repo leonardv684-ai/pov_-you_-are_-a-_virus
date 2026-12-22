@@ -3,6 +3,8 @@
 -- ktory zarosl ranke w dziasle. Gdy kamien zniknie, droga do krwiobiegu jest otwarta dla wszystkich.
 -- Drugi kamien (Workspace.KamienOczy, na samej gorze nosa) zamyka wejscie do oczu i wymaga skrobaka poziomu 2.
 -- Poziom skrobaka to atrybut Poziom na narzedziu (brak = 1), a kamienia atrybut Poziom na modelu.
+-- Poziom 2 daje atrybut gracza PoziomSkrobaka (BrzuchSerwer, gdy guma sie rozpusci, i TeleportSerwer): kazdy jego skrobak
+-- robi sie zloty, a gdy nie ma zadnego, dostaje nowy, takze po smierci.
 -- Machniecie i efekty: SkrobakKlient (w narzedziu) i KamienKlient.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -51,6 +53,55 @@ local function daj(gracz)
 	tool.Parent = plecak
 	hum:EquipTool(tool)
 end
+
+local ZLOTO, FIOLET, CIEMNY = Color3.fromRGB(255, 200, 60), Color3.fromRGB(125, 60, 215), Color3.fromRGB(75, 30, 140)
+local function ulepsz(gracz, tool)
+	local poziom = gracz:GetAttribute("PoziomSkrobaka") or 1
+	if poziom < 2 or tool.Name ~= NAZWA or not tool:IsA("Tool") or tool:GetAttribute("Poziom") == poziom then return end
+	tool:SetAttribute("Poziom", poziom)
+	tool.ToolTip = NAZWA .. " - LEVEL " .. poziom
+	for _, c in tool:GetChildren() do
+		if c.Name == "Uchwyt" then
+			c.Color = FIOLET
+		elseif c.Name == "Pierscien" then
+			c.Color = CIEMNY
+		elseif c:IsA("BasePart") and c.Material == Enum.Material.Metal then
+			c.Color = ZLOTO
+		end
+	end
+	local blask = Instance.new("PointLight")
+	blask.Color, blask.Range, blask.Brightness = ZLOTO, 7, 0.8
+	blask.Parent = tool:FindFirstChild("Czubek")
+end
+
+local function dajUlepszony(gracz)
+	if (gracz:GetAttribute("PoziomSkrobaka") or 1) < 2 then return end
+	local postac, _, root = zywy(gracz)
+	local plecak = gracz:FindFirstChildOfClass("Backpack")
+	if not (postac and plecak) then return end
+	local tool = postac:FindFirstChild(NAZWA) or plecak:FindFirstChild(NAZWA)
+	if not tool then
+		tool = wzor:Clone()
+		tool.Handle.Weld.Part1 = root
+		tool.Parent = plecak
+	end
+	ulepsz(gracz, tool)
+end
+
+local function pilnuj(gracz)
+	local function nowaPostac(postac)
+		postac:WaitForChild("HumanoidRootPart", 10)
+		local plecak = gracz:WaitForChild("Backpack", 10)
+		if not plecak or gracz.Character ~= postac then return end
+		plecak.ChildAdded:Connect(function(rzecz) ulepsz(gracz, rzecz) end) -- podniesiony skrobak najpierw trafia do plecaka
+		dajUlepszony(gracz)
+	end
+	gracz.CharacterAdded:Connect(nowaPostac)
+	gracz:GetAttributeChangedSignal("PoziomSkrobaka"):Connect(function() dajUlepszony(gracz) end)
+	if gracz.Character then nowaPostac(gracz.Character) end
+end
+Players.PlayerAdded:Connect(pilnuj)
+for _, gracz in Players:GetPlayers() do task.spawn(pilnuj, gracz) end
 
 -- Zostaje na miejscu, wiec kazdy gracz bierze swoj, takze po smierci.
 local function postaw(miejsce)

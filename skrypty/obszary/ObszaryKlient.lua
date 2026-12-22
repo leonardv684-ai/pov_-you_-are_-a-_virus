@@ -21,6 +21,7 @@ local OBSZARY = {
 	nos = { nazwa = "THE NOSE", kolor = Color3.fromRGB(255, 225, 90) },
 	pluca = { nazwa = "THE LUNGS", kolor = Color3.fromRGB(130, 215, 255) },
 	brzuch = { nazwa = "THE STOMACH", kolor = Color3.fromRGB(215, 240, 80) },
+	jelita = { nazwa = "THE INTESTINES", kolor = Color3.fromRGB(255, 165, 200) },
 }
 
 -- wnetrze obu pluc (Workspace.Pluca), bez rur z gardla
@@ -31,6 +32,7 @@ local function obszar(p, wNosie)
 	if wNosie then return "nos" end -- atrybut WNosie ustawia NosWalkaSerwer
 	if p:Max(PLUCA_MIN) == p and p:Min(PLUCA_MAX) == p then return "pluca" end
 	if Pluca.brzuch(p) then return "brzuch" end
+	if Pluca.JELITA.pokoj(p) then return "jelita" end
 	local s, odl = Krew.Najblizszy(p)
 	-- rynna to otwarty poczatek i koniec trasy: krwiobieg zaczyna sie w zamknietym naczyniu
 	if Krew.Strefa(s) ~= "rynna" and odl < Krew.Promien(s) + 1 then return "krwiobieg" end

@@ -145,6 +145,7 @@ Dane.TEKST = {
 	Tabletka = { "THE PILL IS BROKEN!", "The human stays sick. You feel better" },
 	Topi = { "THE GUM IS MELTING!", "The way to the intestines is opening" },
 	Koniec = { "THE GUM IS GONE!", "Go and infect the intestines" },
+	Skrobak = { "DENTAL SCRAPER LEVEL 2!", "Now it can break the blockage at the top of the nose" },
 }
 
 return Dane

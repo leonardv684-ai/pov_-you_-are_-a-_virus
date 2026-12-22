@@ -5,9 +5,9 @@ tags: [system]
 
 Panel do testowania, tylko dla twórcy gry. Skrypty: `ServerScriptService.TeleportSerwer` i `TeleportKlient` w środku (kopie: `skrypty/teleport/`).
 
-- Przycisk **TELEPORT TO LEVELS** po prawej stronie ekranu (po lewej zasłaniał przepis w brzuchu) otwiera listę: Mouth, Bloodstream, Nose, Lungs, Smoker's Lung, Way to Stomach, Stomach.
+- Przycisk **TELEPORT TO LEVELS** po prawej stronie ekranu (po lewej zasłaniał przepis w brzuchu) otwiera listę: Mouth, Bloodstream, Nose, Lungs, Smoker's Lung, Way to Stomach, Stomach, Intestines.
 - **Liver** jest na liście, ale szary: [[13 Wątroba]] nie jest jeszcze zbudowana.
-- **SKIP THIS LEVEL >>** pomija level, w którym stoi gracz, i przenosi do następnego: usta → krwiobieg → nos → płuco 1 → płuco 2 → przełyk → brzuch → usta.
+- **SKIP THIS LEVEL >>** pomija level, w którym stoi gracz, i przenosi do następnego: usta → krwiobieg → nos → płuco 1 → płuco 2 → przełyk → brzuch → jelita → usta.
 
 - **SKIP ROOM / PHASE >** pomija tylko kawałek levelu, w którym stoi gracz:
   - **Płuca:** cały pokój zostaje zakażony i gracz trafia do następnego. W pokoju 5 od razu zaczyna się kichanie.
@@ -21,6 +21,7 @@ Panel do testowania, tylko dla twórcy gry. Skrypty: `ServerScriptService.Telepo
 | Usta | hak dentystyczny, bakterie dają spokój |
 | Nos | wykałaczka, brązowy wirus, +10% HP, mocniejszy strzał, 2 losowe potki |
 | Płuco 2 | podwójny skok, co trzeci strzał podwójny |
+| Brzuch | skrobak poziomu 2 |
 
 Pominięcie całego levelu dotyczy tylko tego gracza. Pominięcie pokoju, fazy albo kamienia działa dla wszystkich na serwerze.
 

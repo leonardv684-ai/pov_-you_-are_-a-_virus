@@ -215,15 +215,16 @@ if not pokoj.sciana:GetAttribute("OtworDoJelit") then
 end
 local JELITO = rgb(214, 138, 118)
 local blok = cz(workspace, Enum.PartType.Block, V(52, 30, 30), CFrame.new(366, -352, 88), JELITO)
-local noz = otwor(338, 387)
+local noz = otwor(338, 394) -- na koncu otwarte, dalej jest Workspace.Jelita
 local rura = blok:SubtractAsync({ noz }, PRECYZJA, Enum.RenderFidelity.Precise)
 blok:Destroy()
 noz:Destroy()
 rura.Name, rura.UsePartColor, rura.Color, rura.Material = "sciana", true, JELITO, Enum.Material.SmoothPlastic
 rura.Anchored, rura.CanCollide, rura.CanQuery = true, true, true
 for _, t in pokoj.sciana:GetChildren() do if t:IsA("Texture") then t:Clone().Parent = rura end end
+rura:SetAttribute("Otwarty", true)
 rura.Parent = tunel
-local pod = cz(tunel, Enum.PartType.Block, V(48, 4, 16), CFrame.new(364, -360, 88), rgb(204, 124, 108), "podloga")
+local pod = cz(tunel, Enum.PartType.Block, V(52, 4, 16), CFrame.new(366, -360, 88), rgb(204, 124, 108), "podloga")
 pod.CanCollide, pod.CanQuery = true, true
 for _, t in pokoj.podloga:GetChildren() do if t:IsA("Texture") then t:Clone().Parent = pod end end
 for k = 0, 4 do -- pierscienie fald
@@ -241,18 +242,6 @@ for _, x in { 350, 374 } do
 	s.Color, s.Range, s.Brightness = rgb(255, 226, 205), 26, 0.6
 	s.Parent = l
 end
-local znak = cz(tunel, Enum.PartType.Block, Vector3.one, CFrame.new(383, -350, 88), BIALY, "znak")
-znak.Transparency = 1
-local g = Instance.new("BillboardGui")
-g.Size, g.MaxDistance, g.LightInfluence = UDim2.fromScale(13, 4), 70, 0
-local l = Instance.new("TextLabel")
-l.Size, l.BackgroundTransparency, l.TextScaled, l.Font = UDim2.fromScale(1, 1), 1, true, Enum.Font.FredokaOne
-l.Text, l.TextColor3 = "THE INTESTINES\nCOMING SOON", rgb(255, 225, 150)
-local o = Instance.new("UIStroke")
-o.Thickness, o.Color = 2, rgb(70, 15, 20)
-o.Parent = l
-l.Parent = g
-g.Parent = znak
 do -- nitki gumy do scian i grudy przy podlodze
 	local guma, los = workspace.BrzuchLevel.Guma, Random.new(3)
 	local SR, ROZ, ROZ2 = Vector3.new(324, -349.5, 88), Color3.fromRGB(255, 120, 185), Color3.fromRGB(238, 88, 160)
