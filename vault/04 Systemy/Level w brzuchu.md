@@ -62,6 +62,7 @@ Tak samo widać zwykłe kwasy i super kwas (jasnozielony). Modele `BuziaBrazowa`
 - `LevelBudowa`, potem `LevelBudowa2` (jedzenie, tabletka, kałuże): uruchamia się w Studio. `LevelBudowa` kasuje kałuże, więc zawsze trzeba puścić też `LevelBudowa2`.
 - `NosWalkaSerwer`: model z atrybutem `TylkoSuper` rani tylko super kwas.
 - Panel twórcy, SKIP ROOM / PHASE: kończy rundę, potem wrzenie, na końcu gumę.
+- W korytarzu za gumą nic nie spada (`KORYTARZ` w `BrzuchSerwer`).
 - Guma nie odrasta sama. Level zaczyna się od nowa tylko wtedy, gdy do pustego brzucha wchodzi gracz, który jeszcze jej nie rozpuścił (`PoziomSkrobaka` < 2). Gdy wszyscy na serwerze mają to za sobą, gumy nie ma.
 
 ## Naprawiony błąd: kałuże za ścianą

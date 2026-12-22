@@ -99,6 +99,7 @@ local BOKI = {}
 for i = 1, 8 do BOKI[i] = Vector3.new(math.cos(i * math.pi / 4), 0, math.sin(i * math.pi / 4)) end
 -- Odsuwa punkt na podlodze od scian i garbow, zeby nic nie wchodzilo w sciane.
 -- Zwraca nowy punkt i ile jest wokol niego miejsca (najwyzej r), albo nil, gdy jest za ciasno.
+local KORYTARZ = 326 -- od tego X jest korytarz za guma: nic tam nie spada i nic sie nie pojawia
 local function wolneMiejsce(punkt, r)
 	if not punkt then return nil end
 	local luz
@@ -119,6 +120,7 @@ local function wolneMiejsce(punkt, r)
 		punkt += pchnij
 	end
 	local ziemia = workspace:Raycast(punkt + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), sciany)
+	if punkt.X > KORYTARZ then return nil end
 	if luz < 2.5 or not ziemia or ziemia.Normal.Y < 0.8 then return nil end
 	return ziemia.Position, luz
 end
