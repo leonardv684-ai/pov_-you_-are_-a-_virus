@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 
 local Krew = require(ReplicatedStorage:WaitForChild("KrwiobiegDane"))
 local Pluca = require(ReplicatedStorage:WaitForChild("PlucaDane"))
+local Oczy = require(ReplicatedStorage:WaitForChild("OczyDane"))
 local gracz = Players.LocalPlayer
 
 local CZAS = 3.5 -- tyle sekund napis stoi na ekranie
@@ -21,6 +22,7 @@ local OBSZARY = {
 	nos = { nazwa = "THE NOSE", kolor = Color3.fromRGB(255, 225, 90) },
 	pluca = { nazwa = "THE LUNGS", kolor = Color3.fromRGB(130, 215, 255) },
 	brzuch = { nazwa = "THE STOMACH", kolor = Color3.fromRGB(215, 240, 80) },
+	oczy = { nazwa = "THE EYES", kolor = Color3.fromRGB(120, 200, 255) },
 	jelita = { nazwa = "THE INTESTINES", kolor = Color3.fromRGB(255, 165, 200) },
 }
 
@@ -30,6 +32,7 @@ local PLUCA_MIN, PLUCA_MAX = Vector3.new(-180, -217, -10), Vector3.new(-89, -98,
 -- W ktorym obszarze jest punkt. nil = usta albo przejscie miedzy obszarami.
 local function obszar(p, wNosie)
 	if wNosie then return "nos" end -- atrybut WNosie ustawia NosWalkaSerwer
+	if Oczy.wOczach(p) then return "oczy" end
 	if p:Max(PLUCA_MIN) == p and p:Min(PLUCA_MAX) == p then return "pluca" end
 	if Pluca.brzuch(p) then return "brzuch" end
 	if Pluca.JELITA.pokoj(p) then return "jelita" end

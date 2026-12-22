@@ -70,10 +70,10 @@ Użytkownik chce wielu wejść, żeby zrobić z nosa level. Jest ich 14, każde 
 - **Uwaga:** ponowne uruchomienie `NosPrzejscia` buduje tylko drogi, wejść nie rusza.
 
 ### Wejście do oczu
-Na mecie (Y = 112), na środku zachodniej ściany, między wejściami 13 i 14. Zamyka je [[Kamień nazębny]] z ust, ale trzeba **Dental Scraper poziomu 2**. Skrobak ulepsza się po rozpuszczeniu gumy w brzuchu. Tunel za kamieniem kończy się ścianą, dalszą część wymyśla zespół.
+Na mecie (Y = 112), na środku zachodniej ściany, między wejściami 13 i 14. Zamyka je [[Kamień nazębny]] z ust, ale trzeba **Dental Scraper poziomu 2**. Skrobak ulepsza się po rozpuszczeniu gumy w brzuchu. Za kamieniem jest komora i tunel do oczu: [[11 Oczy]].
 
 - `Workspace.KamienOczy`: kamień (kopia tego z ust, 1,15×), atrybut `Poziom` = 2.
-- `Workspace.Nos."Wejscie do oczu"`: tunel i pusta komora za kamieniem, stąd zacznie się droga do [[11 Oczy]]. Nie leży w `wejscia`, więc bakterie z niej nie wychodzą.
+- `Workspace.Nos."Wejscie do oczu"`: tunel i komora za kamieniem, stąd idzie się do [[11 Oczy]]. Nie leży w `wejscia`, więc bakterie z niej nie wychodzą.
 - 8 części ściany sprzed wycięcia: `ServerStorage."Nos przed wejsciem do oczu (kopia)"`.
 
 ### Do sprawdzenia w grze

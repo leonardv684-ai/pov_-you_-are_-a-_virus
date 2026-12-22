@@ -13,6 +13,7 @@ Duży napis z nazwą miejsca, po angielsku. Robi go `StarterPlayerScripts.Obszar
 | Wejście na podest w nosie, [[02 Nos]] | NEW AREA UNLOCKED! / THE NOSE |
 | Wpadnięcie do płuca, [[03 Płuca]] | NEW AREA UNLOCKED! / THE LUNGS |
 | Wejście do żołądka, [[06 Żołądek]] | NEW AREA UNLOCKED! / THE STOMACH |
+| Tunel za kamieniem na górze nosa, [[11 Oczy]] | NEW AREA UNLOCKED! / THE EYES |
 
 - Każdy napis pokazuje się raz na wejście do gry. Śmierć go nie powtarza, ponowne dołączenie do gry tak.
 - Gdy [[Kamień nazębny]] jest już zdrapany, na starcie jest YOU START HERE / THE MOUTH.

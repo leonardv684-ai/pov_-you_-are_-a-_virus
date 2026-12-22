@@ -13,6 +13,7 @@ local WLASCICIELE = {
 local Krew = require(ReplicatedStorage:WaitForChild("KrwiobiegDane"))
 local Nos = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
 local Pluca = require(ReplicatedStorage:WaitForChild("PlucaDane"))
+local Oczy = require(ReplicatedStorage:WaitForChild("OczyDane"))
 local wymienPotki = ServerStorage:WaitForChild("WymienPotki") -- slucha PotkiSerwer
 local wzorGui = script:WaitForChild("TeleportGui")
 local los = Random.new()
@@ -105,7 +106,11 @@ local LEVELE = {
 	},
 	brzuch = {
 		cel = function() return CFrame.lookAlong(Pluca.BRZUCH[1].odrodzenie, Vector3.xAxis) end,
-		nastepny = "jelita", nagroda = poBrzuchu,
+		nastepny = "oczy", nagroda = poBrzuchu, -- skrobak poziomu 2 otwiera droge do oczu
+	},
+	oczy = {
+		cel = function() return CFrame.lookAlong(Oczy.ODRODZENIE, -Vector3.xAxis) end,
+		nastepny = "jelita",
 	},
 	jelita = {
 		cel = function() return CFrame.lookAlong(Pluca.JELITA.POKOJE[1].odrodzenie, Vector3.xAxis) end,
@@ -115,6 +120,7 @@ local LEVELE = {
 
 local function gdzie(gracz, p)
 	if gracz:GetAttribute("WNosie") then return "nos" end -- ustawia NosWalkaSerwer
+	if Oczy.wOczach(p) then return "oczy" end
 	local nr = Pluca.gdzie(p)
 	if nr then return "pluco" .. nr end
 	if Pluca.brzuch(p) then return "brzuch" end
