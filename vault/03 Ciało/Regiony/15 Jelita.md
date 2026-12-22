@@ -11,7 +11,7 @@ status: wnętrze gotowe, bez zadań
 **Dokąd:** na razie koniec, zaciśnięty zwieracz w ostatnim pokoju
 
 ## Stan w naszej grze
-`Workspace.Jelita`: 23 połączone pokoje na wzór zdjęcia anatomicznego od zespołu. W środku jelito cienkie, dookoła grube. Każdy pokój ma inny kolor i materiał. Nie ma jeszcze zadań, wrogów ani muzyki. Level wymyśla zespół.
+`Workspace.Jelita`: 23 połączone pokoje na wzór zdjęcia anatomicznego od zespołu. W środku jelito cienkie, dookoła grube. Każdy pokój ma inny kolor i materiał. Nie ma jeszcze zadań ani wrogów. Level wymyśla zespół.
 
 | Pokój | Nazwa w grze | Co tam jest |
 | --- | --- | --- |
@@ -36,6 +36,7 @@ status: wnętrze gotowe, bez zadań
 | 22 jaskinia polipów | The polyp cave | niebieska, polipy jak grzybki |
 | 23 odbytnica | The last room | sine żyły i zamknięty zwieracz |
 
+- **Muzyka:** `JelitaMuzyka`, „Tread Carefully” (APM Music, wersje A i B na zmianę): szarpane, skradające się smyczki w stylu [[03 Płuca|płuc]]. Utwór wybrał Claude po opisie i pomiarze brzmienia, bez słuchania.
 - Nazwy, zakresy i miejsca odrodzenia: `ReplicatedStorage.JelitaDane`. Kto zginie, wraca do tego samego pokoju (`PlucaSerwer`).
 - Skrypty: `skrypty/jelita`. `BudowaJelit` **kasuje całe jelita** i buduje od nowa. `WygladJelit` odnawia same kolory i ozdoby (modele `ozdoby`).
 - Po rozpuszczeniu gumy otwiera się korytarz, a na jego końcu stoi ściana `Workspace.Brzuch."zapora do jelit"`. Usuwa ją `BrzuchDane.JELITA_OTWARTE = true` albo później level z oczami. Do testów: przycisk INTESTINES w [[Teleport do leveli|panelu twórcy]].
@@ -45,6 +46,7 @@ status: wnętrze gotowe, bez zadań
 ## Do sprawdzenia w grze
 - [ ] Wygoda ramp i zwojów, kamera w wąskich rurach
 - [ ] Odrodzenie w tym samym pokoju
+- [ ] Muzyka: czy pasuje i czy nie jest za głośna
 - [ ] Płynność na telefonie (ok. 4600 części)
 
 ## Nasze pomysły
