@@ -181,7 +181,7 @@ Dane.PRZELYK = 3 -- numer strefy, pluca maja 1 i 2
 Dane.PRZELYK_START = p(-117, -243, 88)
 Dane.PRZELYK_DOL = p(-51, -316, 86) -- tu wraca, kto zginie w przelyku
 Dane.WYRWY = { p(-148.1, -134.5, 119.2), p(-146.7, -134.5, 57.4) } -- dziury w holach, zostaja otwarte
-Dane.WYRWA_R = 5.5
+Dane.WYRWA_R = 6.5
 function Dane.wPrzelyku(q)
 	return q.X > -135 and q.X < -20 and q.Y > -335 and q.Y < -225 and q.Z > 70 and q.Z < 106
 end

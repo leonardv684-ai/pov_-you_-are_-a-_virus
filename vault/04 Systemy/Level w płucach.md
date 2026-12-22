@@ -23,7 +23,7 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 
 **Koniec płuca:** kaszel, trzy podmuchy w bok w stronę wyjścia, pęka błona i otwiera się czerwone naczynie.
 
-- Z pierwszego płuca naczynie prowadzi do drugiego, a po obu z powrotem do ust.
+- Z pierwszego płuca naczynie prowadzi do drugiego, a po obu do przełyku: [[Przejście do brzucha]].
 - **Płuco 2 to płuco palacza:** ciemniej, dym, smoła, mocniejszy oddech i trudniejsi wrogowie.
 - **Nagroda za oba płuca:** podwójny skok, działa w całej grze do wyjścia z serwera.
 - **Drużyna** może się podzielić na dwa płuca. Wtedy level trwa krócej.
@@ -54,10 +54,10 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - [ ] Makrofag po osłabieniu: czy nie zabija za szybko, czy da się przed nim schować i czy nie blokuje się na naczyniach
 - [ ] Tunel: czy zwieracze nie wyrzucają gracza i czy widać, kiedy biec
 - [ ] Obrońcy: czy ATTACK ich trafia i czy nie jest za trudno
-- [ ] Kaszel, wejście do czerwonego naczynia, drugie płuco i powrót do ust
+- [ ] Kaszel, wejście do czerwonego naczynia, drugie płuco i [[Przejście do brzucha]]
 - [ ] Podwójny skok, też czy nie psuje innych części gry
 - [ ] Śmierć w każdym pokoju i powrót
 - [ ] Dźwięki i płynność na telefonie
 
 ## Do potwierdzenia (wybrał Claude)
-Wielkość ułatwienia (liczby). Obrażenia fali i włosków, układ kępek, liczba bakterii i ich brak w pokoju 5. Liczby, wygląd wrogów, napisy, powrót do ust po drugim płucu, podwójny skok jako nagroda.
+Wielkość ułatwienia (liczby). Obrażenia fali i włosków, układ kępek, liczba bakterii i ich brak w pokoju 5. Liczby, wygląd wrogów, napisy, podwójny skok jako nagroda.

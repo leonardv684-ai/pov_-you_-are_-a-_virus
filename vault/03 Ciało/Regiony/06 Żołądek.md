@@ -16,7 +16,7 @@ status: do zrobienia
 - Przełyk u góry, platformy z jedzenia.
 
 ## Stan w naszej grze
-Jeszcze nie zbudowany. W planie AI była tylko zarezerwowana przestrzeń na przyszłe zagadki, wrogów i przedmioty.
+Jeszcze nie zbudowany. Jest już droga z płuc i zamknięta brama: [[Przejście do brzucha]]. W planie AI była tylko zarezerwowana przestrzeń na przyszłe zagadki, wrogów i przedmioty.
 
 ## Nasze pomysły
 - _(dopisujemy tutaj)_

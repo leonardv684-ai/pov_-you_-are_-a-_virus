@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Po przejściu obu płuc coś się dzieje i otwiera się wejście do brzucha. Na razie samo przejście, żołądek zbudujemy później: [[Przejście do brzucha]].
 - Po walce w nosie 2 potki z nagrody leżą obok wykałaczki, a nie trafiają od razu do ekwipunku: [[Walka w nosie]].
 - Potki stojące na ziemi mają być trochę mniejsze: [[Potki]].
 - Płuca były za trudne, mają być łatwiejsze: [[Level w płucach]].

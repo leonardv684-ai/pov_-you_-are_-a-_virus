@@ -10,4 +10,4 @@ tags: [pomysły]
 - [ ] Czy postęp zapisuje się między sesjami, czy gra jest na jedno posiedzenie?
 - [ ] Do czego mają służyć strzykawka i `powerjuice`? [[Narzędzia]]
 - [ ] Jaka jest właściwa kolejność zagadek? [[Przebieg rozgrywki]]
-- [ ] Dokąd wychodzi się z płuc? Na razie z płuc wraca się do ust, propozycja na później: serce. [[Level w płucach]]
+- [x] Dokąd wychodzi się z płuc? Do brzucha: [[Przejście do brzucha]].

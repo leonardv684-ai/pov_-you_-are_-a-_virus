@@ -35,6 +35,7 @@ tags: [plan, aktualne]
 - [x] Wyjście z płuc: wiatr niesie w górę rurą, język się podnosi i gracz wylatuje do ust: [[Level w płucach]] (czeka na test)
 - [x] Płuca: komórki tylko z własnego pokoju, dwie schowane przeniesione, HP za nowy pokój raz: [[Level w płucach]] (czeka na test)
 - [x] Płuca łatwiejsze, pełne HP za nowy pokój (raz), pewniejszy powrót po śmierci: [[Level w płucach]] (czeka na test)
+- [x] Przejście z płuc do brzucha: ostatni kaszel rozrywa ścianę, przełyk, zamknięta brama (sam żołądek później): [[Przejście do brzucha]] (czeka na test)
 - [x] Dźwięk machania tylko na młotku trzymanym w ręce: [[Narzędzia]] (czeka na test)
 - [x] Bakterie z nosa przeszkadzają w szukaniu młotka w ustach: [[Bakterie w ustach]] (czeka na test)
 - [x] Panel „Teleport to levels” z pomijaniem leveli, tylko dla twórcy gry: [[Teleport do leveli]] (czeka na test)
