@@ -80,10 +80,10 @@ Dane.WROGOWIE = {
 
 -- Od czasu do czasu na podlodze kolo gracza pojawia sie jedna potka (Speed, Jump albo Health, losowo).
 Dane.POTKI = {
-	CoOd = 90, CoDo = 150, -- co tyle sekund nastepna
+	CoOd = 180, CoDo = 300, -- co tyle sekund nastepna
 	Lezy = 90, -- niepodniesiona znika po tylu sekundach
-	Naraz = 2, -- tyle moze lezec w calym brzuchu
-	Szanse = { 75, 20, 5 }, -- na poziom 1, 2 i 3, w procentach
+	Naraz = 1, -- tyle moze lezec w calym brzuchu
+	Szanse = { 80, 15, 5 }, -- na poziom 1, 2 i 3, w procentach
 	Moce = { "Speed", "Jump", "Health" },
 	Od = 14, Do = 40,
 }

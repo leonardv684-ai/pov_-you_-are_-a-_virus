@@ -47,7 +47,7 @@ Obrażenia: woda 7, bąble 5, papryczki 8 (ogień 3 co pół sekundy), lód 7, p
 - Jedzenie jest duże, spada szybko i **bez cienia**, ok. 35% leci prosto w gracza, trafienie zabiera 8 HP. Rozpada się na kawałki.
 
 ## Potki
-Co 90–150 s koło losowego gracza pojawia się jedna [[Potki|potka]] (Speed, Jump albo Health): poziom 1 w 75%, poziom 2 w 20%, poziom 3 w 5% przypadków. Najwyżej 2 naraz, niepodniesiona znika po 90 s. Liczby: `BrzuchDane.POTKI`. 5% dla poziomu 3 podał zespół, resztę wybrał Claude.
+Co 3–5 minut koło losowego gracza pojawia się jedna [[Potki|potka]] (Speed, Jump albo Health): poziom 1 w 80%, poziom 2 w 15%, poziom 3 w 5% przypadków. Najwyżej 1 naraz, niepodniesiona znika po 90 s. Liczby: `BrzuchDane.POTKI`. 5% dla poziomu 3 podał zespół, resztę wybrał Claude.
 
 ## Śmierć
 - Rundy i oddane kwasy zostają. Kwas w buzi też zostaje i wraca po odrodzeniu.
