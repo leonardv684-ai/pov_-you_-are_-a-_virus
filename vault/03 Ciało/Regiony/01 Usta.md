@@ -21,6 +21,8 @@ Zbudowane i grywalne, dużo lepsze niż w planie: 18 zębów, ruchomy język, [[
 
 **Muzyka:** w ustach gra „Sneaky Peek”, ta sama co w [[03 Płuca|płucach]], a po wyjściu cichnie. Każdy słyszy ją tylko u siebie. Utwór i głośność (0,3): `StarterPlayerScripts.UstaMuzyka`, kopia w `skrypty/usta/`. „I Spy” odrzucone po teście (dziwne „oi oi”).
 
+**Podłoga:** `Workspace.glowna podloga` to jedna duża unia. W grze było widać dziurę pod miejscem startu, choć gracz na niej stał: bryła jest pełna, więc prawdopodobnie gra gubiła jej trójkąty przy uproszczonym rysowaniu (błędu nie udało się wywołać w edytorze). Dlatego unia ma `RenderFidelity = Precise`, a w środku niej leżą 4 zwykłe płyty z tą samą teksturą (`Workspace.Plyty podlogi`, bez kolizji, otwór gardła zostaje wolny). Czeka na test.
+
 ## Nasze pomysły
 - _(dopisujemy tutaj)_
 
