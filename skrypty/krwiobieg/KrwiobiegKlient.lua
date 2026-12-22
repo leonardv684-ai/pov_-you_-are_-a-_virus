@@ -53,6 +53,8 @@ for i = 1, ILE do
 		obrot = CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), rng:NextNumber(0, 6)),
 		os = rng:NextUnitVector(), tempo = rng:NextNumber(0.4, 1.5),
 		polowa = c.Size.Magnitude / 3, los = rng:NextNumber(), czerwona = rodzaj == "krwinka", rodzaj = rodzaj,
+		-- najdalszy punkt od srodka: tyle miejsca krwinka zajmuje przy kazdym obrocie
+		zasieg = rodzaj == "limfocyt" and c.Size.X / 2 or Vector2.new(c.Size.X, c.Size.Y).Magnitude / 2,
 	}
 end
 
@@ -77,10 +79,65 @@ local function odsun(p, od, r)
 	return (m < r and m > 0.05) and od + d / m * r or p
 end
 
+-- wysokosc podlogi wzgledem srodka naczynia, mierzona raz na kazdy stud trasy
+local promienDna = RaycastParams.new()
+promienDna.FilterType = Enum.RaycastFilterType.Include
+promienDna.FilterDescendantsInstances = { workspace:WaitForChild("Krwiobieg"):WaitForChild("Podloga") }
+local dnoCache = {}
+local function dnoY(s, r)
+	local i = math.round(s)
+	local y = dnoCache[i]
+	if not y then
+		local rama = D.Rama(i)
+		local hit = workspace:Raycast(rama * Vector3.new(0, r * 0.8, 0), -rama.UpVector * r * 2, promienDna)
+		if not hit then return -0.74 * r end
+		y = rama:PointToObjectSpace(hit.Position).Y
+		dnoCache[i] = y
+	end
+	return y
+end
+
+-- brzegi bocznych wnek wystaja do srodka naczynia: strona 1 = prawo, -1 = lewo
+local WNEKI = { { s = D.Znacznik.wneka1, strona = 1 }, { s = D.Znacznik.wneka2, strona = -1 } }
+local WNEKA_DL, WNEKA_X = 15, 3.8
+
+-- trzyma krwinke w swietle naczynia: nad podloga i z dala od scian
+local function wNaczyniu(s, x, y, zasieg)
+	local r = D.Promien(s)
+	local lim = math.max(r - zasieg - (r < 5 and 0.7 or 0.3), 0)
+	local dol = r > 12 and -lim or dnoY(s, r) + zasieg + 0.1
+	y = math.clamp(y, math.min(dol, lim), lim)
+	local bok = math.sqrt(math.max(lim * lim - y * y, 0))
+	x = math.clamp(x, -bok, bok)
+	for _, w in WNEKI do
+		if math.abs(s - w.s) < WNEKA_DL then x = w.strona * math.min(x * w.strona, WNEKA_X - zasieg) end
+	end
+	return x, y
+end
+
+-- odepchniecie od gracza i kamery, ale nigdy w sciane. Gdy brakuje miejsca, krwinka blednie.
+-- Zwraca pozycje i przezroczystosc
+local function omin(p, s, zasieg, kam, rKam, root, rRoot)
+	local q = odsun(p, kam, rKam)
+	if root then q = odsun(q, root.Position, rRoot) end
+	if q == p then return p, 0 end
+	local lok = D.Rama(s):PointToObjectSpace(q)
+	local s2 = math.clamp(s - lok.Z, 0, D.DLUGOSC)
+	local x, y = wNaczyniu(s2, lok.X, lok.Y, zasieg)
+	q = D.Rama(s2) * Vector3.new(x, y, 0)
+	local v = math.clamp((rKam - (q - kam).Magnitude) / (rKam * 0.4), 0, 1)
+	if root then v = math.max(v, math.clamp((rRoot - (q - root.Position).Magnitude) / (rRoot * 0.4), 0, 1)) end
+	return q, math.round(v * 20) / 20
+end
+
 -- krwinka miedzy kamera a graczem robi sie przezroczysta
 local przezr = {}
-local function odslon(czesc, p, promien, kam, root, s)
-	local v = s and math.round(math.clamp((GASNIE_OD - s) / (GASNIE_OD - GASNIE_DO), 0, 1) * 20) / 20 or 0
+local function odslon(czesc, p, promien, kam, root, blado, s)
+	local v = blado
+	if s then -- blednie na obu koncach trasy, zamiast nagle znikac
+		local konce = math.max((GASNIE_OD - s) / (GASNIE_OD - GASNIE_DO), (s - (D.DLUGOSC - 18)) / 16)
+		v = math.max(v, math.round(math.clamp(konce, 0, 1) * 20) / 20)
+	end
 	if root then
 		local ab = root.Position - kam
 		local u = math.clamp((p - kam):Dot(ab) / math.max(ab:Dot(ab), 0.01), 0, 1)
@@ -121,19 +178,18 @@ local function ruszKrwinki(dt, t, sGracz, kam, root)
 		else
 			local zasieg = math.max(r - k.polowa - 0.4, 0) * k.ro
 			local x, y = math.cos(k.kat) * zasieg, math.sin(k.kat) * zasieg
-			if strefa == "rynna" then y = math.min(y, 1.5) end
-			if r < 12 then y = math.max(y, k.polowa - 0.7 * r) end -- nad plaska podloga
+			if s < 112 then y = math.min(y, 1.5) end -- podjazd w sali wejsciowej
+			x, y = wNaczyniu(s, x, y, k.zasieg)
 			local p = D.Rama(s) * Vector3.new(x, y, 0)
 			if r > 12 and p.Y > D.OSOCZE_Y - 1.2 then
 				p = Vector3.new(p.X, D.OSOCZE_Y - 1 - k.los * 4, p.Z)
 			end
-			p = odsun(p, kam, 5)
-			if root then
-				if k.czerwona then p = odsun(p, root.Position, 3.6) else dotknij(k, p, root) end
-			end
+			local blado
+			p, blado = omin(p, s, k.zasieg, kam, 5, k.czerwona and root or nil, 3.6)
+			if root and not k.czerwona then dotknij(k, p, root) end
 			k.obrot = CFrame.fromAxisAngle(k.os, k.tempo * (0.5 + puls) * dt) * k.obrot
 			cele[i] = CFrame.new(p) * k.obrot
-			odslon(czesci[i], p, k.polowa, kam, root, s)
+			odslon(czesci[i], p, k.polowa, kam, root, blado, s)
 		end
 		if k.czerwona then
 			local stopien = math.round(tlen(s) * 4)
@@ -151,12 +207,11 @@ local function ruszKrwinki(dt, t, sGracz, kam, root)
 		local s = kapGora - (kolejkaFaza + i * ODSTEP) % (KOLEJKA * ODSTEP)
 		if blisko and s > kapDol then
 			local rama = D.Rama(s)
-			local p = odsun(rama * Vector3.new(0, 1.2, 0), kam, 6)
-			if root then p = odsun(p, root.Position, 5) end
+			local p, blado = omin(rama * Vector3.new(0, 1.2, 0), s, 3.5, kam, 6, root, 5)
 			kolejkaCF[i] = CFrame.new(p) * rama.Rotation
 				* CFrame.Angles(math.pi / 2 + math.sin(t + i) * 0.35, 0, math.cos(t * 0.8 + i * 2) * 0.3)
 			c.Color = CIEMNA:Lerp(JASNA, tlen(s))
-			odslon(c, p, 3.3, kam, root)
+			odslon(c, p, 3.3, kam, root, blado)
 		else
 			kolejkaCF[i] = DALEKO
 		end
