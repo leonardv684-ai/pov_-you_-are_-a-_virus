@@ -37,7 +37,7 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - Płuco zdrowieje 20 s po tym, jak wyjdzie z niego ostatni gracz (tylko ukończone).
 - Oddech nigdy nie jest silniejszy niż grawitacja, a wszystkie podmuchy pchają w bok, więc nic nie wyrzuca gracza w górę.
 - **Wyjście w każdej chwili:** w holu pod rurą jest smuga wiatru z napisem „WAY OUT”. Przytrzymanie przycisku (R, na telefonie dotyk) niesie gracza rurą aż do ust (ok. 6 s). Pod językiem wiatr czeka, aż język się podniesie, gracz wylatuje pod jego łukiem na bok, a gdy nikogo pod nim nie ma, język opada z powrotem. Język opuszcza się tylko wtedy, gdy to wiatr go podniósł (nie przeszkadza wykałaczce). Z pokoju 2 do holu i z 4 do 3 wracają takie same smugi („BACK UP”), z 3 do 2 i z 5 do 4 idzie się drzwiami.
-- Wiatr ma stałą prędkość i prowadzi po punktach, więc nie wystrzeliwuje. Sam skok nic nie robi, więc można przy nim normalnie grać. Trasa idzie środkiem rur, co najmniej ok. 3 study od ścian, a kamera jest w locie bliżej, więc nie widać tekstur od środka. Zatyczki na trasie otwierają się na czas lotu tylko u lecącego gracza.
+- Wiatr ma stałą prędkość i prowadzi po punktach, więc nie wystrzeliwuje. Sam skok nic nie robi, więc można przy nim normalnie grać. Trasa idzie środkiem rur, co najmniej ok. 3 study od ścian. Kamera leci 7 studów za graczem dokładnie po jego śladzie, więc nie wychodzi za ściany. Zatyczki na trasie otwierają się na czas lotu tylko u lecącego gracza.
 
 ## Gdzie to jest
 - Wszystkie liczby: `ReplicatedStorage.PlucaDane`. Długość levelu zmienia głównie `ZAKAZANIE` (sekundy trzymania przycisku) i liczba komórek.

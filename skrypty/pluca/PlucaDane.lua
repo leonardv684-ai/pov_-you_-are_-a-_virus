@@ -163,7 +163,7 @@ local function p(x, y, z) return Vector3.new(x, y, z) end
 Dane.POD_JEZYKIEM = p(-130, 10, 90)
 Dane.JEZYK_MAKS_CZEKANIE = 6
 Dane.PRZENIKA_PONIZEJ = 5 -- nizej, w rurze, gracz w locie nie zaczepia o sciany; trasa i tak idzie srodkiem
-Dane.WIATR_KAMERA = 9 -- w locie kamera jest blizej, zeby nie wychodzila za sciany rury
+Dane.WIATR_KAMERA = 7 -- w locie kamera leci tyle studow za graczem, po jego sladzie
 local GARDLO = { Dane.POD_JEZYKIEM, p(-130, 16.5, 90), p(-112, 16.5, 90), p(-112, 16.5, 107) }
 -- Punkty leza na srodku rur (srodek jest przy x = -128), wszedzie co najmniej 4 study od scian.
 Dane.RURY = { -- z holu przez rure do ust
@@ -187,8 +187,8 @@ end
 ----------------------------------------------------------------- przejscie do brzucha (Workspace.Przelyk)
 -- Przelyk biegnie miedzy plucami jako pionowy szyb. Wszystko jest prawdziwym przejsciem, bez teleportow:
 -- pluco 1 (pokoj 5) -> dziura po kaszlu -> szyb -> wiatr w gore -> hol pluca 2,
--- pluco 2 (pokoj 5) -> dziura po kaszlu -> szyb -> dno peka -> zejscie na dol, gdzie na razie nic nie ma.
--- Gdy powstanie zoladek: wyciac otwor w dolnej komorze i budowac dalej, w strone +X.
+-- pluco 2 (pokoj 5) -> dziura po kaszlu -> szyb -> dno peka -> zejscie na dol -> otwarte wejscie do zoladka.
+-- Zoladek to na razie pusta sala (czesci "zoladek" i "podloga zoladka"). Prawdziwy budowac w jej miejscu, w strone +X.
 Dane.PRZELYK = 3 -- numer strefy, pluca maja 1 i 2
 Dane.PRZELYK_START = p(-117, -243, 88)
 Dane.PRZELYK_DOL = p(-51, -316, 86) -- tu wraca, kto zginie w przelyku
@@ -220,7 +220,7 @@ function Dane.wSzybie(q)
 end
 -- 1 = zejscie i komora na dole, 2 = szyb miedzy plucami, nil = nie w przelyku
 function Dane.przelyk(q)
-	if q.X > -135 and q.X < -20 and q.Y > -335 and q.Y < -225 and q.Z > 70 and q.Z < 106 then return 1 end
+	if q.X > -135 and q.X < 32 and q.Y > -335 and q.Y < -225 and q.Z > 66 and q.Z < 110 then return 1 end
 	return if Dane.wSzybie(q) then 2 else nil
 end
 function Dane.wPrzelyku(q)

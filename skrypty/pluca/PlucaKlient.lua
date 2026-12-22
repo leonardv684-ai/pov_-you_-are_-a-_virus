@@ -653,7 +653,6 @@ local function koniecLotu()
 	local j = jazda
 	jazda = nil
 	zatyczkiNaTrasie(false)
-	gracz.CameraMaxZoomDistance = j.zoom
 	for c, bylo in j.kolizje do c.CanCollide = bylo end
 	if j.root.Parent then
 		j.root.AssemblyLinearVelocity = Vector3.zero
@@ -674,10 +673,10 @@ local function lec(root, hum, punkty, i)
 	end
 	jazda = {
 		postac = root.Parent, root = root, hum = hum, punkty = punkty, i = i, kolizje = kolizje,
-		doKiedy = os.clock() + droga / Dane.WIATR_PREDKOSC + 3, zoom = gracz.CameraMaxZoomDistance,
+		doKiedy = os.clock() + droga / Dane.WIATR_PREDKOSC + 3,
+		slad = { workspace.CurrentCamera.CFrame.Position, root.Position }, gora = workspace.CurrentCamera.CFrame.UpVector,
 	}
 	zatyczkiNaTrasie(true)
-	gracz.CameraMaxZoomDistance = math.max(Dane.WIATR_KAMERA, gracz.CameraMinZoomDistance)
 	pchajDo = 0
 	hum.PlatformStand = true
 	dzwPowietrze(0.6, 1.3)
@@ -710,6 +709,29 @@ local function krokLotu(dt)
 	for c, bylo in j.kolizje do c.CanCollide = bylo and not przenika end
 	j.root.AssemblyLinearVelocity = if d.Magnitude > 0.01 then d.Unit * math.min(Dane.WIATR_PREDKOSC, d.Magnitude / dt) else Vector3.zero
 	j.root.AssemblyAngularVelocity = Vector3.zero
+end
+
+-- Kamera leci po sladzie gracza, kawalek za nim, wiec jest zawsze w srodku rury i nie wchodzi w sciany.
+local function kameraLotu()
+	local j = jazda
+	local slad, p = j.slad, j.root.Position
+	if (p - slad[#slad]).Magnitude > 0.5 then table.insert(slad, p) end
+	local zostalo, od, cel = Dane.WIATR_KAMERA, p, slad[1]
+	for i = #slad, 1, -1 do
+		local d = slad[i] - od
+		if d.Magnitude >= zostalo then
+			cel = od + d.Unit * zostalo
+			break
+		end
+		zostalo -= d.Magnitude
+		od = slad[i]
+	end
+	local patrzy = p - cel
+	if patrzy.Magnitude < 0.5 then return end
+	if math.abs(patrzy.Unit:Dot(j.gora)) > 0.98 then j.gora = workspace.CurrentCamera.CFrame.LookVector end
+	local cf = CFrame.lookAt(cel, p, j.gora)
+	j.gora = cf.UpVector
+	workspace.CurrentCamera.CFrame = cf
 end
 
 local function smugaOtwarta(nr, s)
@@ -837,6 +859,7 @@ local odswiezOd = 0
 local bylPrzelyk -- czesc przelyku, w ktorej bylem
 -- po kamerze, zeby kaszel mogl nia potrzasnac
 RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	if jazda and jazda.root.Parent then kameraLotu() end
 	local root = mojaPostac()
 	local nr, pokoj
 	if root then nr, pokoj = Dane.gdzie(root.Position) end
@@ -875,7 +898,7 @@ RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1,
 			licznik.Text = "Between the lungs"
 			zadanie.Text = "Hold the button and the wind lifts you to lung 2"
 		else
-			licznik.Text = "The way to the stomach"
+			licznik.Text = if root.Position.X > -30 then "The stomach" else "The way to the stomach"
 			zadanie.Text = ""
 		end
 	end

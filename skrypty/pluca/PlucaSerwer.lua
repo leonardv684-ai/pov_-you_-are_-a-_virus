@@ -93,6 +93,8 @@ local function ustawZatyczke(b, zamknieta)
 	for _, c in b:GetChildren() do
 		if c:IsA("Texture") then
 			c.Transparency = b.Transparency
+		elseif c.Name == "Znak" then -- "TO THE STOMACH" nad otwarta dziura
+			c.Enabled = not zamknieta and stanAll:GetAttribute("DrogaDoBrzucha") == true
 		elseif c:IsA("BillboardGui") then
 			c.Enabled = zamknieta
 		end
@@ -105,9 +107,9 @@ local function ustawZamki()
 	local drugie = brzuch or stany[1].zaliczone == true
 	ustawZatyczke(level:WaitForChild("rura 2 zamknieta"), not drugie)
 	ustawZatyczke(level:WaitForChild("wyrwa 2").blona, not drugie)
-	ustawZatyczke(level:WaitForChild("wyrwa 1").blona, not brzuch)
+	ustawZatyczke(level:WaitForChild("wyrwa 1").blona, true) -- na dol prowadzi jedna droga, przez pluco 2
 	ustawZatyczke(workspace:WaitForChild("Przelyk"):WaitForChild("dno"), not brzuch)
-	ustawZatyczke(level:WaitForChild("zejscie"), not brzuch) -- z rury gardla prosto w szyb
+	ustawZatyczke(level:WaitForChild("zejscie"), true) -- otwiera sie tylko na czas lotu, u lecacego gracza
 end
 
 local function usunObroncow(s)
