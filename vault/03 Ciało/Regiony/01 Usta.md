@@ -17,7 +17,7 @@ status: w budowie
 - **Deski** blokujące przejście do nosa, do rozbicia.
 
 ## Stan w naszej grze
-Zbudowane i grywalne, dużo lepsze niż w planie: 18 zębów, ruchomy język, [[Kulki]] jako podłoże i sufit, deski, młotek. Szczegóły: [[Przebieg rozgrywki]], [[Język]].
+Zbudowane i grywalne, dużo lepsze niż w planie: 18 zębów, ruchomy język, [[Kulki]] jako podłoże i sufit, [[Kamień nazębny]] do zdrapania hakiem dentystycznym. Szczegóły: [[Przebieg rozgrywki]], [[Język]].
 
 ## Nasze pomysły
 - _(dopisujemy tutaj)_

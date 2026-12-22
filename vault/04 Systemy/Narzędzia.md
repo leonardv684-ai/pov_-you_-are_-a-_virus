@@ -5,7 +5,7 @@ tags: [system]
 
 | Narzędzie | Skąd | Do czego |
 | --- | --- | --- |
-| **Młotek** (`Hammer`) | losowo, 1 z 11 punktów | rozbija `deska`: 3 uderzenia, lecą drzazgi i trociny |
+| **Hak dentystyczny** (`Dental Scraper`) | losowo, 1 z 11 punktów | zdrapuje [[Kamień nazębny]]: 9 skrobnięć. Zastąpił młotek (22.12.2026) |
 | **Miecz** (`Sword`) | `SwordToCollect` | 25 obrażeń, przerwa 0,6 s |
 | **Wykałaczka** (`Toothpick`) | wypada po fazie 5 w [[Walka w nosie\|nosie]] i z zielonego wirusa lvl 2 | podnosi i zamyka [[Język\|język]] |
 
@@ -17,7 +17,7 @@ tags: [system]
 - Kopia starej igły: `ServerStorage.Stara igla (kopia)`.
 
 ## Dźwięk machania
-- Ma go tylko młotek, i tylko gdy gracz trzyma go w ręce (21.12.2026).
+- Ma go tylko hak dentystyczny (wcześniej młotek), i tylko gdy gracz trzyma go w ręce.
 - Wcześniej skrypt młotka reagował na każde kliknięcie, także gdy młotek był schowany w ekwipunku, więc dźwięk było słychać przy każdym przedmiocie.
 - Z miecza ten dźwięk usunięty. Został mu dźwięk uderzenia (`hit`).
 

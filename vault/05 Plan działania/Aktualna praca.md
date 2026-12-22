@@ -46,6 +46,8 @@ tags: [plan, aktualne]
 - [x] Każdy przedmiot można upuścić i podnieść jeszcze raz: [[Upuszczanie przedmiotów]] (czeka na test)
 - [x] Potki poziomów 1–5 w otwartych boksach na zielonej arenie: [[Potki]] (wygląd do obejrzenia)
 
+- [x] Usta: hak dentystyczny i kamień nazębny zamiast młotka i desek, nowy napis na starcie: [[Kamień nazębny]] (czeka na test)
+
 ## Propozycja najbliższych kroków
 - [ ] Przejść level w płucach i ocenić, co zostaje: [[Level w płucach]]
 - [ ] Przejść całą trasę usta → nos → gardło i spisać, gdzie gracz się blokuje

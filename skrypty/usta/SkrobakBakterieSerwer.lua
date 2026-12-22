@@ -1,7 +1,7 @@
--- ServerScriptService.MlotekBakterieSerwer (Script)
--- Usta: dobre bakterie z nosa przeszkadzaja graczom, ktorzy jeszcze nie znalezli mlotka.
+-- ServerScriptService.SkrobakBakterieSerwer (Script)
+-- Usta: dobre bakterie z nosa przeszkadzaja graczom, ktorzy jeszcze nie znalezli skrobaka.
 -- Zwykle wychodza niebieskie (rodzaj 1), a co kilka sztuk zolta z drugiego poziomu (rodzaj 2).
--- Liczby: ReplicatedStorage.NosWalkaDane (MLOTEK i WIRUSY). Wyglad, HP nad glowa i plucie: NosWalkaKlient i NosWalkaSerwer.
+-- Liczby: ReplicatedStorage.NosWalkaDane (SKROBAK i WIRUSY). Wyglad, HP nad glowa i plucie: NosWalkaKlient i NosWalkaSerwer.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,7 +11,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Dane = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
 local Krew = require(ReplicatedStorage:WaitForChild("KrwiobiegDane"))
 local Ruch = require(ServerScriptService:WaitForChild("BakterieRuch"))
-local CFG = Dane.MLOTEK
+local CFG = Dane.SKROBAK
 
 local KROK = 1 / 30
 local WYJSCIE = 0.8 -- tyle sekund bakteria wychodzi z podlogi
@@ -22,11 +22,11 @@ folder.Name = "UstaBakterie"
 folder.Parent = workspace
 
 local bakterie = {} -- [model] = dane bakterii
-local szukaja = {} -- [gracz] = { root, hum }: jest w ustach i nie ma jeszcze mlotka
+local szukaja = {} -- [gracz] = { root, hum }: jest w ustach i nie ma jeszcze skrobaka
 local spokojDo = {} -- [gracz] = do kiedy bakterie go nie ruszaja (po starcie i po smierci)
 local params
 
------------------------------------------------------------------ kto szuka mlotka
+----------------------------------------------------------------- kto szuka skrobaka
 
 local function wKrwiobiegu(p)
 	local s, odl = Krew.Najblizszy(p)
@@ -36,21 +36,22 @@ end
 local function sprawdzGraczy(teraz)
 	table.clear(szukaja)
 	local pomijane = { folder }
-	local deskiStoja = workspace:FindFirstChild("deska") ~= nil -- bez desek mlotek nie jest juz potrzebny
+	local kamien = workspace:FindFirstChild("KamienNazebny")
+	local kamienStoi = kamien ~= nil and not kamien:GetAttribute("Zdjety") -- bez kamienia skrobak nie jest juz potrzebny
 	for _, gracz in Players:GetPlayers() do
 		local postac = gracz.Character
 		if postac then
 			table.insert(pomijane, postac)
 			local plecak = gracz:FindFirstChildOfClass("Backpack")
-			if postac:FindFirstChild("Hammer") or (plecak and plecak:FindFirstChild("Hammer")) then
-				gracz:SetAttribute("ZnalazlMlotek", true) -- po smierci tez ma juz spokoj
+			if postac:FindFirstChild("Dental Scraper") or (plecak and plecak:FindFirstChild("Dental Scraper")) then
+				gracz:SetAttribute("ZnalazlSkrobak", true) -- po smierci tez ma juz spokoj
 			end
 			local hum = postac:FindFirstChildOfClass("Humanoid")
 			local root = postac:FindFirstChild("HumanoidRootPart")
 			if not spokojDo[gracz] and gracz.Presence == Enum.PlayerPresence.Connected then
 				spokojDo[gracz] = teraz + CFG.Spokoj
 			end
-			if deskiStoja and hum and root and hum.Health > 0 and not gracz:GetAttribute("ZnalazlMlotek")
+			if kamienStoi and hum and root and hum.Health > 0 and not gracz:GetAttribute("ZnalazlSkrobak")
 				and teraz >= (spokojDo[gracz] or math.huge)
 				and Ruch.wUstach(root.Position) and not gracz:GetAttribute("WNosie") and not wKrwiobiegu(root.Position) then
 				szukaja[gracz] = { root = root, hum = hum }
@@ -236,7 +237,7 @@ RunService.Heartbeat:Connect(function(dt)
 			pustoOd = nil
 			wypuszczaj(teraz)
 		else
-			-- wszyscy maja mlotek, wyszli albo zgineli: bakterie pekaja
+			-- wszyscy maja skrobak, wyszli albo zgineli: bakterie pekaja
 			pustoOd = pustoOd or teraz
 			if teraz - pustoOd > 1 then
 				for _, w in bakterie do usun(w, true) end

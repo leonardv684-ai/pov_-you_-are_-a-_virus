@@ -6,6 +6,8 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Usta wyszły słabo: zamiast młotka ma być inne narzędzie, a zamiast desek coś sensownego do zniszczenia nim, żeby dostać się do krwiobiegu. Hak dentystyczny i kamień nazębny wymyślił Claude, do oceny: [[Kamień nazębny]].
+- Na starcie w ustach napis każe znaleźć narzędzie, „while the tiny good bacteria try to hunt you”: [[Napisy obszarów]].
 - Między płucami i do brzucha mają prowadzić prawdziwe przejścia, nie teleport: [[Przejście do brzucha]].
 - Najpierw trzeba przejść pierwsze płuco, nie można zacząć od drugiego: [[Level w płucach]].
 - Wszystkie komórki do zakażenia mają być widoczne, a białe krwinki mają pokazywać HP: [[Level w płucach]].

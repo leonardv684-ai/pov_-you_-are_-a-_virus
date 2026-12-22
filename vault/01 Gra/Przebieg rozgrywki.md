@@ -8,8 +8,8 @@ Odtworzone z obiektów i skryptów w miejscu „ludzkie ciało”. Kolejność j
 ```mermaid
 flowchart TD
   L[Lobby i winda] --> U[Usta: start]
-  U --> M[Znajdź młotek w jednym z 11 miejsc]
-  M --> D[Rozbij deski]
+  U --> M[Znajdź hak dentystyczny w jednym z 11 miejsc]
+  M --> D[Zdrap kamień nazębny]
   D --> S[Podnieś miecz]
   S --> N[Nos: 5 faz wirusów]
   N --> I[Po fazie 5 wypada wykałaczka]
@@ -18,8 +18,8 @@ flowchart TD
   G --> P[Płuca: niska grawitacja]
 ```
 
-1. **Młotek** pojawia się losowo w jednym z 11 punktów (`PozycjeMlotka`). Szukanie utrudniają bakterie: [[Bakterie w ustach]].
-2. **Deski** (`deska`, 3 sztuki) rozbija się młotkiem.
+1. **Hak dentystyczny** (`Dental Scraper`) pojawia się losowo w jednym z 11 punktów (`PozycjeSkrobaka`). Szukanie utrudniają bakterie: [[Bakterie w ustach]].
+2. Hakiem zdrapuje się **kamień nazębny**, który zasłania drogę do krwiobiegu: [[Kamień nazębny]].
 3. **Miecz** (`SwordToCollect`) zadaje 25 obrażeń.
 4. W nosie jest **5 faz walki**: [[Walka w nosie]]. Zieloną kulką (przycisk ATTACK) gracz pluje w całej grze, od początku.
 5. Po fazie 5 wypada **wykałaczka** (`Toothpick`).

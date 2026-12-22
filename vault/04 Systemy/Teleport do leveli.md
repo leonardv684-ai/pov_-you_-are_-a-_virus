@@ -12,7 +12,7 @@ Panel do testowania, tylko dla twórcy gry. Skrypty: `ServerScriptService.Telepo
 ## Co daje pominięcie
 | Level | Nagroda |
 | --- | --- |
-| Usta | młotek, bakterie dają spokój |
+| Usta | hak dentystyczny, bakterie dają spokój |
 | Nos | wykałaczka, brązowy wirus, +10% HP, mocniejszy strzał, 2 losowe potki |
 | Płuco 2 | podwójny skok |
 

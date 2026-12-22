@@ -44,8 +44,8 @@ local function dajNarzedzie(gracz, nazwa)
 end
 
 local function poUstach(gracz)
-	gracz:SetAttribute("ZnalazlMlotek", true) -- bakterie w ustach daja spokoj
-	dajNarzedzie(gracz, "Hammer")
+	gracz:SetAttribute("ZnalazlSkrobak", true) -- bakterie w ustach daja spokoj
+	dajNarzedzie(gracz, "Dental Scraper")
 end
 
 local function poNosie(gracz)

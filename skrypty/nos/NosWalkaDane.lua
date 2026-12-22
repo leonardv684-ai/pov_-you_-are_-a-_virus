@@ -33,8 +33,8 @@ Dane.FAZY = {
 Dane.PRZERWA_FAZ = 5 -- sekundy odpoczynku przed faza
 Dane.NA_GRACZA = 0.5 -- kazdy nastepny gracz: +50% wirusow
 
--- Usta: te same bakterie przeszkadzaja w szukaniu mlotka (MlotekBakterieSerwer)
-Dane.MLOTEK = {
+-- Usta: te same bakterie przeszkadzaja w szukaniu skrobaka (SkrobakBakterieSerwer)
+Dane.SKROBAK = {
 	Naraz = 4, -- tyle najwyzej naraz przy jednym graczu
 	Co = 4, -- co tyle sekund wychodzi nastepna
 	ZoltaCo = { Min = 4, Max = 6 }, -- co ktora bakteria jest z drugiego poziomu

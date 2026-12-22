@@ -6,7 +6,7 @@ tags: [plan, błędy]
 ## Do sprawdzenia przez Was
 - [ ] Kupno zębów w opublikowanej grze po zmianie zapisu
 - [ ] Podniesienie miecza promptem
-- [ ] Deski w 2 osoby: czy znikają u obu
+- [ ] [[Kamień nazębny]] w 2 osoby: czy znika u obu
 - [ ] Trudność wirusa lvl 2, bo bije teraz o połowę słabiej
 
 - [ ] Ślizganie: czy wirus stoi w miejscu na zboczach w naczyniu i w nosie ([[Postać wirusa]])

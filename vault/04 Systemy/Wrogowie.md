@@ -20,7 +20,7 @@ tags: [system]
 Pięć rodzajów, osobny system: [[Walka w nosie]].
 
 ## Bakterie w ustach
-Niebieskie i czasem żółte z nosa, przy szukaniu młotka: [[Bakterie w ustach]].
+Niebieskie i czasem żółte z nosa, przy szukaniu haka dentystycznego: [[Bakterie w ustach]].
 
 ## Wrogowie w płucach
 Makrofag (nie do zabicia) i białe krwinki obrońcy: [[Level w płucach]].

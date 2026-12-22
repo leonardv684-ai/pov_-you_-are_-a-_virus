@@ -7,7 +7,7 @@ status: zbudowany, czeka na test
 ---
 # 04 Krwiobieg
 
-**Skąd:** [[01 Usta]] (za deskami) **Dokąd:** [[02 Nos]]
+**Skąd:** [[01 Usta]] (za [[Kamień nazębny|kamieniem nazębnym]]) **Dokąd:** [[02 Nos]]
 
 ## Stan w naszej grze (20.12.2026)
 Naczynie prowadzi z ust do nosa. Wcześniej było krótką otwartą rynną (`Zjezdzalnia zyly`, ok. 330 studów). Teraz środek zastąpiło **zamknięte naczynie z pętlą na zachód**, a cała trasa ma ok. 1130 studów. Początek i koniec rynny zostały na miejscu.
