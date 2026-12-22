@@ -48,7 +48,7 @@ tags: [plan, aktualne]
 - [x] Potki poziomów 1–5 w otwartych boksach na zielonej arenie: [[Potki]] (wygląd do obejrzenia)
 
 - [x] Usta: hak dentystyczny i kamień nazębny zamiast młotka i desek, nowy napis na starcie: [[Kamień nazębny]] (czeka na test)
-- [x] Hak dentystyczny syczy zamiast „wuf”: [[Narzędzia]] (czeka na test)
+- [x] Hak dentystyczny: syczenie głośniejsze, trafienie brzmi jak kopanie: [[Narzędzia]] (czeka na test)
 
 ## Propozycja najbliższych kroków
 - [ ] Przejść level w płucach i ocenić, co zostaje: [[Level w płucach]]

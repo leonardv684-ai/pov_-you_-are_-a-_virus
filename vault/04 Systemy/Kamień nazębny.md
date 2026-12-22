@@ -24,7 +24,8 @@ Przeszkoda w [[01 Usta|ustach]] przed wejściem do [[04 Krwiobieg|krwiobiegu]]. 
 ## Do sprawdzenia w grze
 - [ ] Czy każde skrobnięcie odrywa kawałki i czy po 9 da się przejść
 - [ ] Czy hak dobrze wygląda w ręce i przy ruchu
-- [ ] Czy syczący dźwięk haka pasuje i nie jest za głośny
+- [x] Syczący dźwięk haka pasuje (był za cichy, podgłośniony)
+- [ ] Czy trafienie w kamień brzmi jak kopanie i czy głośność obu dźwięków jest dobra
 - [ ] Czy napisy mieszczą się na telefonie
 - [ ] Czy po śmierci można wziąć hak jeszcze raz
 - [ ] We dwóch: czy kamień znika u obu

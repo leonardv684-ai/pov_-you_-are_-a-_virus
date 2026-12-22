@@ -18,7 +18,8 @@ tags: [system]
 
 ## Dźwięk machania
 - Ma go tylko hak dentystyczny (wcześniej młotek), i tylko gdy gracz trzyma go w ręce.
-- Hak nie robi już „wuf” jak młotek, tylko syczący zgrzyt metalu (`Handle.Machniecie`, dźwięk 9113450682, szybkość 1,25). Dźwięk wybrał Claude, do oceny (22.12.2026).
+- Hak nie robi już „wuf” jak młotek, tylko syczący zgrzyt metalu (`Handle.Machniecie`, dźwięk 9113450682, szybkość 1,25, głośność 0,8). Po teście: dźwięk dobry, podgłośniony z 0,5 (22.12.2026).
+- Trafienie w [[Kamień nazębny]] brzmi jak kopanie w gruzie, a nie w drewnie (`Handle.Trafienie`, dźwięk 9118691819, głośność 0,8). Dźwięk wybrał Claude, do oceny.
 - Wcześniej skrypt młotka reagował na każde kliknięcie, także gdy młotek był schowany w ekwipunku, więc dźwięk było słychać przy każdym przedmiocie.
 - Z miecza ten dźwięk usunięty. Został mu dźwięk uderzenia (`hit`).
 
