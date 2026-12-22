@@ -198,4 +198,18 @@ for nr, k in Dane.KALUZE do
 	g.Parent = kaluze
 end
 kaluze.Parent = level
+-- z kazdej kaluzy musi dac sie wyjsc bez skakania: gdzie jest za ciasno, znika garb
+local wszystko = RaycastParams.new()
+wszystko.RespectCanCollide = true
+for nr, k in Dane.KALUZE do
+	local g = kaluze[("%02d"):format(nr)]
+	local function przejscie()
+		for i = 1, 16 do
+			local a = i / 16 * math.pi * 2
+			if not workspace:Spherecast(k.p + V(0, 2.6, 0), 1.6, V(math.cos(a), 0, math.sin(a)) * 10, wszystko) then return true end
+		end
+		return false
+	end
+	while not przejscie() and g:FindFirstChild("garb") do g.garb:Destroy() end
+end
 return ("wzory %d, kaluze %d, garby %d, czesci %d"):format(#wzory:GetChildren(), #kaluze:GetChildren(), garby, #kaluze:GetDescendants())
