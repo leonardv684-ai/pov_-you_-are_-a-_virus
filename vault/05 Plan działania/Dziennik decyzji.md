@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Na środku u góry ma być przycisk do latania przez ściany, drugie kliknięcie wyłącza: [[Teleport do leveli]].
 - Szukanie kałuż w brzuchu ma być trochę łatwiejsze, ale level dalej na ok. 25 minut. Gdy gracz nie znajdzie kwasu przez 2 minuty, kałuża się podświetla: [[Level w brzuchu]].
 - Tabletka i inne wydarzenia w brzuchu mają zabierać trochę więcej HP, a przy wrzeniu jeziora ma atakować mniej wirusów. Nie za trudno: [[Level w brzuchu]].
 - W brzuchu pojawiają się tylko kałuże do obecnego przepisu, następne dopiero po jego zrobieniu: [[Level w brzuchu]].

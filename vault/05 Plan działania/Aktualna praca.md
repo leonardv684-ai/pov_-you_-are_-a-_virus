@@ -52,6 +52,7 @@ tags: [plan, aktualne]
 - [x] Dźwięk machania tylko na młotku trzymanym w ręce: [[Narzędzia]] (czeka na test)
 - [x] Bakterie z nosa przeszkadzają w szukaniu młotka w ustach: [[Bakterie w ustach]] (czeka na test)
 - [x] Panel „Teleport to levels” z pomijaniem leveli, tylko dla twórcy gry: [[Teleport do leveli]] (czeka na test)
+- [x] Przycisk FLY na środku u góry: latanie przez ściany, tylko dla twórcy gry: [[Teleport do leveli]] (czeka na test)
 
 - [x] Makrofag w płucach osłabiony (25 → 10 HP, u palacza 35 → 15): [[Level w płucach]] (czeka na test)
 - [x] Każdy przedmiot można upuścić i podnieść jeszcze raz: [[Upuszczanie przedmiotów]] (czeka na test)

@@ -796,7 +796,7 @@ for nr, lista in Dane.SMUGI do
 		przycisk.Parent = c
 		przycisk.Triggered:Connect(function()
 			local root, hum = mojaPostac()
-			if root and not jazda then lec(root, hum, s.punkty, 1) end
+			if root and not jazda and not root.Parent:GetAttribute("Lata") then lec(root, hum, s.punkty, 1) end
 		end)
 		table.insert(smugi, { nr = nr, smuga = s, emiter = e, napis = g, przycisk = przycisk })
 	end

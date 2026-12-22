@@ -31,3 +31,11 @@ Pominięcie całego levelu dotyczy tylko tego gracza. Pominięcie pokoju, fazy a
 
 ## Nowy level
 Dopisać go w `LEVELE` i w funkcji `gdzie` w `TeleportSerwer` oraz w `LISTA` w `TeleportKlient`. Pomijanie kawałka: `BindableFunction` w skrypcie levelu (np. `PominPokoj`) i `pominEtap` w `TeleportSerwer`.
+
+## Latanie (przycisk FLY)
+Przycisk **FLY** na środku u góry ekranu, na wysokości paska Roblox. Skrypt: `FlyKlient` w `TeleportGui` (kopia: `skrypty/teleport/FlyKlient.lua`), więc ma go tylko twórca gry.
+
+- Pierwsze kliknięcie: wirus lata i przenika przez ściany, przycisk robi się zielony (**FLY: ON**). Drugie: wszystko wraca do normy.
+- Leci tam, gdzie patrzy kamera, 60 studów na sekundę (`PREDKOSC`). Spacja: w górę, lewy Ctrl: w dół.
+- Latanie nie daje nieśmiertelności: wrogowie i kwas dalej zabierają HP. Śmierć wyłącza latanie.
+- W czasie latania nie działa przycisk wiatru w płucach, a w czasie lotu z wiatrem nie da się włączyć FLY.
