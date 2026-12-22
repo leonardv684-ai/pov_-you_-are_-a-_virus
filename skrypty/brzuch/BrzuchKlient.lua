@@ -1,5 +1,5 @@
 -- StarterPlayer.StarterPlayerScripts.BrzuchKlient (LocalScript)
--- Level w brzuchu "The Gum", strona gracza: przepis, znaczniki, spadajace jedzenie, kwas i balony z gumy, licznik burgerow.
+-- Level w brzuchu "The Gum", strona gracza: przepis, znaczniki, spadajace jedzenie, wydarzenia, kwas i balony z gumy, licznik burgerow.
 -- Obrazenia i postep liczy BrzuchSerwer. Liczby i teksty: ReplicatedStorage.BrzuchDane.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +15,7 @@ local level = workspace:WaitForChild("BrzuchLevel")
 local gracz = Players.LocalPlayer
 local PLASKO = Vector3.new(1, 0, 1)
 local LEZY = CFrame.Angles(0, 0, math.pi / 2)
+local WODA = Color3.fromRGB(95, 175, 235)
 local ZIELONY, ROZOWY = Color3.fromRGB(140, 255, 60), Color3.fromRGB(255, 120, 185)
 
 local efekty = Instance.new("Folder")
@@ -76,28 +77,95 @@ local function rozprysk(punkt, kolor, ile, zasieg, rozmiar)
 	end
 end
 
+----------------------------------------------------------------- odrzut, wiatr i spowolnienie wlasnego gracza
+
+local wBrzuchu = false
+local trzesie = 0
+local rzutV, rzutDo = Vector3.zero, 0
+local wiatrV, wiatrDo = Vector3.zero, 0
+local lepkiDo = 0
+
+local function rzuc(v)
+	local root = mojaPostac()
+	if not root or root.Anchored then return end
+	root.Parent:FindFirstChildOfClass("Humanoid"):ChangeState(Enum.HumanoidStateType.Jumping) -- inaczej BezSlizgania zatrzyma lot
+	rzutV, rzutDo = v, os.clock() + 0.12
+end
+
+RunService.PreSimulation:Connect(function()
+	local teraz = os.clock()
+	if teraz > rzutDo and teraz > wiatrDo then return end
+	local root = mojaPostac()
+	if not root or root.Anchored then return end
+	if teraz < rzutDo then
+		root.AssemblyLinearVelocity = rzutV
+	else
+		local ruch = root.Parent:FindFirstChildOfClass("Humanoid").MoveDirection * 9
+		root.AssemblyLinearVelocity = Vector3.new(wiatrV.X + ruch.X, root.AssemblyLinearVelocity.Y, wiatrV.Z + ruch.Z)
+	end
+end)
+
+-- wolniejszy krok: klej, lod i zalana podloga
+local zwolniony -- { hum, baza, nasza }
+local function ustawTempo(ile)
+	if zwolniony then
+		local z = zwolniony
+		if z.ile == ile and z.hum.Parent and z.hum.WalkSpeed == z.nasza then return end
+		if z.hum.WalkSpeed == z.nasza then z.hum.WalkSpeed = z.baza end -- potka mogla ja zmienic
+		zwolniony = nil
+	end
+	local root = mojaPostac()
+	if ile >= 1 or not root then return end
+	local hum = root.Parent:FindFirstChildOfClass("Humanoid")
+	zwolniony = { hum = hum, baza = hum.WalkSpeed, nasza = hum.WalkSpeed * ile, ile = ile }
+	hum.WalkSpeed = zwolniony.nasza
+	zwolniony.nasza = hum.WalkSpeed
+end
+
 ----------------------------------------------------------------- spadajace jedzenie i rzuty
 
-local spada, leci = {}, {}
-local trzesie = 0
-local wBrzuchu = false
+local spada, leci, kawalki = {}, {}, {}
 
-local KOLOR_JEDZENIA = {
-	burger = Color3.fromRGB(214, 146, 72), winogrono = Color3.fromRGB(120, 50, 150), pizza = Color3.fromRGB(250, 200, 85),
-	paczek = Color3.fromRGB(255, 130, 180), jablko = Color3.fromRGB(210, 35, 40), cytryna = Color3.fromRGB(255, 232, 60),
-	papryczka = Color3.fromRGB(225, 30, 20), cola = Color3.fromRGB(120, 40, 25),
-}
-
-local function zacznijSpadac(wzor, punkt, wys, czas, r, zostaje)
+local function zacznijSpadac(wzor, punkt, wys, czas, skala, r)
 	local model = wzory:WaitForChild(wzor):Clone()
+	model:ScaleTo(skala)
 	local pol = model:GetExtentsSize().Y / 2
 	model:PivotTo(CFrame.new(punkt + Vector3.new(0, wys, 0)))
 	model.Parent = efekty
 	table.insert(spada, {
-		model = model, punkt = punkt, wys = wys, czas = czas, r = r, pol = pol, zostaje = zostaje, wzor = wzor, t = 0,
-		obrot = CFrame.Angles(0, math.random() * 6, 0), krec = (math.random() - 0.5) * 5,
-		cien = krag(punkt, 0.4, Color3.fromRGB(70, 0, 10), 0.35), obrys = krag(punkt - Vector3.new(0, 0.05, 0), r, Color3.fromRGB(255, 60, 40), 0.75),
+		model = model, punkt = punkt, wys = wys, czas = czas, r = r, pol = pol, t = 0,
+		obrot = CFrame.Angles(0, math.random() * 6, 0), krec = (math.random() - 0.5) * 6,
 	})
+end
+
+-- po upadku odpryskuja prawdziwe kawalki tego jedzenia
+local function odprysnij(s)
+	local czesci = s.model:GetChildren()
+	for _ = 1, 7 do
+		local wzor = czesci[math.random(#czesci)]
+		if #kawalki >= 70 or not wzor:IsA("BasePart") then continue end
+		local c = wzor:Clone()
+		local najw = math.max(c.Size.X, c.Size.Y, c.Size.Z)
+		c.Size *= math.min(0.4, 1.6 / najw)
+		c.Position = s.punkt + Vector3.new(0, 1.5, 0)
+		c.Parent = efekty
+		local kat = math.random() * 6.28
+		table.insert(kawalki, { czesc = c, dol = s.punkt.Y + 0.3, t = 0,
+			v = Vector3.new(math.cos(kat) * (10 + math.random() * 14), 20 + math.random() * 18, math.sin(kat) * (10 + math.random() * 14)) })
+	end
+end
+local function ruszajKawalki(dt)
+	for i = #kawalki, 1, -1 do
+		local k = kawalki[i]
+		k.t += dt
+		if k.t > 1.4 then
+			k.czesc:Destroy()
+			table.remove(kawalki, i)
+		elseif k.czesc.Position.Y > k.dol or k.v.Y > 0 then
+			k.v -= Vector3.new(0, 95 * dt, 0)
+			k.czesc.CFrame = (k.czesc.CFrame + k.v * dt) * CFrame.Angles(7 * dt, 4 * dt, 0)
+		end
+	end
 end
 
 local function ruszajSpadajace(dt)
@@ -106,25 +174,17 @@ local function ruszajSpadajace(dt)
 		s.t += dt
 		local a = s.t / s.czas
 		if a < 1 then
-			local d = 0.8 + (s.r * 2 - 0.8) * a
-			s.cien.Size = Vector3.new(0.15, d, d)
 			local y = s.pol + s.wys * (1 - a * a)
 			s.model:PivotTo(CFrame.new(s.punkt + Vector3.new(0, y, 0)) * s.obrot * CFrame.Angles(s.krec * (1 - a), 0, 0))
 		elseif not s.lezy then
 			s.lezy = true
-			s.cien:Destroy()
-			s.obrys:Destroy()
 			s.model:PivotTo(CFrame.new(s.punkt + Vector3.new(0, s.pol - 0.3, 0)) * s.obrot)
-			rozprysk(s.punkt + Vector3.new(0, 0.5, 0), KOLOR_JEDZENIA[s.wzor] or ZIELONY, 6, s.r, 0.7)
-			dzwSpadl(0.7, 0.7 + math.random() * 0.2, s.punkt)
+			odprysnij(s)
+			dzwSpadl(0.9, 0.5 + math.random() * 0.15, s.punkt)
 			local root = mojaPostac()
-			if root then trzesie = math.max(trzesie, 0.35 * math.clamp(1 - (root.Position - s.punkt).Magnitude / 25, 0, 1)) end
-			if s.zostaje then -- lezacy skladnik pokazuje juz serwer
-				s.model:Destroy()
-				table.remove(spada, i)
-			end
-		elseif s.t > s.czas + 2.5 then -- wsiaka w podloge
-			local w = (s.t - s.czas - 2.5) / 0.7
+			if root then trzesie = math.max(trzesie, 0.6 * math.clamp(1 - (root.Position - s.punkt).Magnitude / 25, 0, 1)) end
+		elseif s.t > s.czas + 0.9 then -- wsiaka w podloge
+			local w = (s.t - s.czas - 0.9) / 0.5
 			if w >= 1 then
 				s.model:Destroy()
 				table.remove(spada, i)
@@ -141,7 +201,6 @@ local function ruszajSpadajace(dt)
 			rozprysk(l.dokad + Vector3.new(0, 0.5, 0), l.kolor, 9, l.r, 0.8)
 			dzwPlusk(0.6, if l.rodzaj == "guma" then 0.6 else 1.2, l.dokad)
 			l.kula:Destroy()
-			l.obrys:Destroy()
 			table.remove(leci, i)
 		else
 			l.kula.Position = l.skad:Lerp(l.dokad, a) + Vector3.new(0, math.sin(a * math.pi) * l.luk, 0)
@@ -149,10 +208,122 @@ local function ruszajSpadajace(dt)
 	end
 end
 
-local function kaluza(punkt, r, czas)
-	local k = krag(punkt, r, ZIELONY, 0.25)
+local function kaluza(punkt, r, czas, rodzaj)
+	local ogien = rodzaj == "ogien"
+	local k = krag(punkt, r, if ogien then Color3.fromRGB(255, 110, 20) else ZIELONY, if ogien then 0.45 else 0.25)
+	if ogien then
+		k.Material = Enum.Material.Neon
+		local f = Instance.new("Fire")
+		f.Size, f.Heat = r * 1.6, 6
+		f.Parent = k
+	end
 	TweenService:Create(k, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, math.max(czas - 0.4, 0)), { Transparency = 1 }):Play()
 	task.delay(czas, k.Destroy, k)
+end
+
+----------------------------------------------------------------- wydarzenia
+
+local function slup(punkt, r, wys, kolor, przezr)
+	return czesc(Enum.PartType.Cylinder, Vector3.new(wys, r * 2, r * 2), CFrame.new(punkt + Vector3.new(0, wys / 2, 0)) * LEZY, kolor, przezr)
+end
+
+-- woda leci z sufitu slupem i leje sie jeszcze chwile
+local function wodospad(punkt, wys, czas, r)
+	local s = slup(punkt + Vector3.new(0, wys - 1, 0), r * 0.8, 1, WODA, 0.3)
+	local rdzen = slup(punkt + Vector3.new(0, wys - 1, 0), r * 0.45, 1, Color3.fromRGB(205, 235, 255), 0.35)
+	for _, p in { s, rdzen } do
+		TweenService:Create(p, TweenInfo.new(czas, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Size = Vector3.new(wys, p.Size.Y, p.Size.Z), Position = punkt + Vector3.new(0, wys / 2, 0),
+		}):Play()
+		task.delay(czas + 1, function()
+			TweenService:Create(p, TweenInfo.new(0.35), { Size = Vector3.new(1, p.Size.Y, p.Size.Z), Position = punkt, Transparency = 1 }):Play()
+			task.delay(0.35, p.Destroy, p)
+		end)
+	end
+	task.delay(czas, function()
+		dzwPlusk(1, 0.6, punkt)
+		rozprysk(punkt + Vector3.new(0, 1, 0), WODA, 10, r * 1.6, 1.2)
+	end)
+end
+
+local function gejzer(punkt, czas, r)
+	local babelki = Color3.fromRGB(150, 85, 45)
+	for i = 0, 5 do -- najpierw bulgocze pod nogami
+		task.delay(i * czas / 6, rozprysk, punkt + Vector3.new((math.random() - 0.5) * r, 0.2, (math.random() - 0.5) * r), babelki, 2, 1.5, 0.7)
+	end
+	task.delay(czas, function()
+		local s = slup(punkt, r * 0.6, 2, babelki, 0.25)
+		TweenService:Create(s, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(18, r * 1.2, r * 1.2), Position = punkt + Vector3.new(0, 9, 0) }):Play()
+		task.delay(0.35, function()
+			TweenService:Create(s, TweenInfo.new(0.4), { Transparency = 1 }):Play()
+			task.delay(0.4, s.Destroy, s)
+		end)
+		rozprysk(punkt + Vector3.new(0, 3, 0), Color3.fromRGB(245, 225, 195), 10, r * 1.5, 1.4)
+		dzwPlusk(0.9, 1.3, punkt)
+	end)
+end
+
+local function smugi(v, czas) -- zielone smugi pokazuja, w ktora strone wieje
+	for i = 0, 11 do
+		task.delay(i * czas / 12, function()
+			local root = mojaPostac()
+			if not root then return end
+			local od = root.Position - v.Unit * 16 + Vector3.new(math.random(-14, 14), math.random(0, 9), math.random(-14, 14))
+			local p = czesc(Enum.PartType.Block, Vector3.new(0.25, 0.25, 7), CFrame.lookAlong(od, v.Unit), Color3.fromRGB(190, 225, 120), 0.45)
+			TweenService:Create(p, TweenInfo.new(0.5, Enum.EasingStyle.Linear), { CFrame = p.CFrame + v.Unit * 40, Transparency = 1 }):Play()
+			task.delay(0.5, p.Destroy, p)
+		end)
+	end
+end
+
+local function fala(punkt, kolor) -- krag leku rozchodzi sie po podlodze
+	local k = krag(punkt - Vector3.new(0, 4, 0), 4, kolor, 0.4)
+	TweenService:Create(k, TweenInfo.new(1.2), { Size = Vector3.new(0.15, 130, 130), Transparency = 1 }):Play()
+	task.delay(1.2, k.Destroy, k)
+end
+
+-- zalany pokoj: woda podnosi sie w pokoju, w ktorym stoi gracz
+local powodz = czesc(Enum.PartType.Block, Vector3.one, CFrame.new(0, -1000, 0), WODA, 1)
+powodz.Name = "Powodz"
+local poziom = 0
+local function rysujPowodz(dt)
+	local cel = if stan:GetAttribute("Zdarzenie") == "woda" then Dane.WYDARZENIA.woda.Wysoko else 0
+	poziom += math.clamp(cel - poziom, -1.2 * dt, 0.8 * dt)
+	local root = mojaPostac()
+	local nr = root and Pluca.brzuch(root.Position)
+	if poziom < 0.05 or not nr then
+		powodz.Transparency = 1
+		return
+	end
+	local b = Pluca.BRZUCH[nr]
+	powodz.Transparency = 0.45
+	powodz.Size = Vector3.new(b.x1 - b.x0, 0.2, b.z1 - b.z0)
+	powodz.Position = Vector3.new((b.x0 + b.x1) / 2, Dane.PODLOGA[nr] + poziom + math.sin(os.clock() * 2) * 0.12, (b.z0 + b.z1) / 2)
+end
+
+-- kwas leci z buzi do jeziora
+local function wyplujDoJeziora(od, cel, nr)
+	local kolor = Dane.KWASY[nr].kolor
+	for i = 0, 17 do
+		task.delay(i * 0.02, function()
+			local p = czesc(Enum.PartType.Ball, Vector3.one * (0.6 + math.random() * 0.8), CFrame.new(od), kolor)
+			local t, koniec = 0, cel + Vector3.new(math.random() - 0.5, 0, math.random() - 0.5) * 4
+			local polaczenie
+			polaczenie = RunService.RenderStepped:Connect(function(dt)
+				t += dt / 0.55
+				if t >= 1 then
+					polaczenie:Disconnect()
+					p:Destroy()
+				else
+					p.Position = od:Lerp(koniec, t) + Vector3.new(0, math.sin(t * math.pi) * 5, 0)
+				end
+			end)
+		end)
+	end
+	task.delay(0.6, function()
+		dzwPlusk(1, 0.7, cel)
+		for i = 0, 3 do task.delay(i * 0.2, rozprysk, cel, kolor, 9, 8, 1.6) end
+	end)
 end
 
 ----------------------------------------------------------------- ekran
@@ -189,7 +360,7 @@ local panel = Instance.new("Frame")
 panel.Name = "Przepis"
 panel.AnchorPoint = Vector2.new(0, 0.5)
 panel.Position = UDim2.new(0, 12, 0.42, 0)
-panel.Size = UDim2.fromOffset(236, 38 + WIERSZ * #Dane.SKLADNIKI)
+panel.Size = UDim2.fromOffset(236, 38 + WIERSZ * Dane.NA_RUNDE)
 panel.BackgroundColor3 = Color3.fromRGB(45, 10, 18)
 panel.BackgroundTransparency = 0.35
 panel.BorderSizePixel = 0
@@ -199,13 +370,12 @@ rog.CornerRadius = UDim.new(0, 12)
 rog.Parent = panel
 local skala = Instance.new("UIScale")
 skala.Parent = panel
-napis(panel, UDim2.new(1, -20, 0, 24), UDim2.fromOffset(10, 6), 20).Text = "SUPER ACID RECIPE"
+local tytul = napis(panel, UDim2.new(1, -20, 0, 24), UDim2.fromOffset(10, 6), 20)
 local wiersze = {}
-for nr, s in Dane.SKLADNIKI do
+for nr = 1, Dane.NA_RUNDE do
 	local y = 32 + (nr - 1) * WIERSZ
 	local kropka = Instance.new("Frame")
 	kropka.Size, kropka.Position = UDim2.fromOffset(16, 16), UDim2.fromOffset(12, y + 4)
-	kropka.BackgroundColor3 = s.kolor
 	kropka.BorderSizePixel = 0
 	local r = Instance.new("UICorner")
 	r.CornerRadius = UDim.new(0.5, 0)
@@ -216,7 +386,7 @@ for nr, s in Dane.SKLADNIKI do
 	kropka.Parent = panel
 	local l = napis(panel, UDim2.new(1, -44, 0, 22), UDim2.fromOffset(36, y + 1), 16)
 	l.TextXAlignment = Enum.TextXAlignment.Left
-	wiersze[nr] = l
+	wiersze[nr] = { l = l, kropka = kropka }
 end
 gui.Parent = gracz:WaitForChild("PlayerGui")
 
@@ -234,10 +404,16 @@ local function znacznik(tekst, kolor, zawsze, zasieg)
 	g.Parent = gracz.PlayerGui
 	return g
 end
-local znaczniki = {}
-for nr, s in Dane.SKLADNIKI do znaczniki[nr] = znacznik(string.upper(s.nazwa), s.kolor:Lerp(Color3.new(1, 1, 1), 0.3), false, 90) end
-local doJeziora = znacznik("POUR IT HERE", Color3.fromRGB(255, 240, 120), true, 1000)
+-- strzalka do najblizszej potrzebnej kaluzy, gdy dlugo nikt nic nie znalazl
+local wskazowka = Instance.new("Part")
+wskazowka.Size, wskazowka.Transparency, wskazowka.Anchored = Vector3.one, 1, true
+wskazowka.CanCollide, wskazowka.CanTouch, wskazowka.CanQuery = false, false, false
+wskazowka.Parent = efekty
+local podpowiedz = znacznik("", Color3.new(1, 1, 1), true, 1000)
+podpowiedz.Adornee = wskazowka
+local doJeziora = znacznik("SPIT IT HERE", Color3.fromRGB(255, 240, 120), true, 1000)
 local doGumy = znacznik("SHOOT THE GUM", ROZOWY, true, 1000)
+local doTabletki = znacznik("SHOOT THE PILL", Color3.fromRGB(255, 120, 120), true, 1000)
 
 -- pasek HP gumy
 local pasekGumy = Instance.new("BillboardGui")
@@ -294,7 +470,6 @@ if level:FindFirstChild("Guma") then pilnujGumy(level.Guma) end
 
 ----------------------------------------------------------------- zdarzenia z serwera
 
-local lepkiDo = 0
 zdarzenie.OnClientEvent:Connect(function(co, a, b, c, d, e, f)
 	if co == "Spada" then
 		zacznijSpadac(a, b, c, d, e, f)
@@ -303,22 +478,35 @@ zdarzenie.OnClientEvent:Connect(function(co, a, b, c, d, e, f)
 		table.insert(leci, {
 			rodzaj = a, skad = b, dokad = c, czas = d, r = e, t = 0, kolor = kolor, luk = math.clamp((c - b).Magnitude * 0.3, 2, 9),
 			kula = czesc(Enum.PartType.Ball, Vector3.one * (if a == "guma" then 3.4 else 1.8), CFrame.new(b), kolor, 0.1),
-			obrys = krag(c, e, kolor, 0.6),
 		})
 	elseif co == "Kaluza" then
-		kaluza(a, b, c)
+		kaluza(a, b, c, d)
 	elseif co == "Trafiony" then
 		trzesie = 0.9
-	elseif co == "Lepki" then
-		lepkiDo = os.clock() + a
-	elseif co == "Wlane" then
-		local s = Dane.SKLADNIKI[a]
-		dzwPlusk(1, 0.7, Dane.JEZIORO)
-		for i = 0, 4 do
-			task.delay(i * 0.25, function()
-				rozprysk(Dane.JEZIORO + Vector3.new(math.random(-14, 14), 0, math.random(-14, 14)), s.kolor, 10, 9, 1.8)
-			end)
-		end
+		if a then lepkiDo = os.clock() + a end
+	elseif co == "Rzut" then
+		trzesie = 0.6
+		rzuc(a)
+	elseif co == "Wodospad" then
+		wodospad(a, b, c, d)
+	elseif co == "Gejzer" then
+		gejzer(a, b, c)
+	elseif co == "Wiatr" then
+		wiatrV, wiatrDo = a, os.clock() + b
+		trzesie = 0.7
+		smugi(a, b)
+		dzwPeka(0.7, 0.35)
+	elseif co == "Czkawka" then
+		trzesie = 0.8
+		dzwPeka(0.6, 1.5)
+		rzuc(Vector3.new((math.random() - 0.5) * 24, a, (math.random() - 0.5) * 24))
+	elseif co == "Lek" then
+		fala(a, Color3.fromRGB(235, 255, 255))
+	elseif co == "Pekla" then
+		rozprysk(a, Color3.new(1, 1, 1), 22, 12, 2)
+		dzwPeka(0.9, 0.9, a)
+	elseif co == "Wypluj" then
+		wyplujDoJeziora(a, b, c)
 	end
 end)
 
@@ -338,40 +526,62 @@ local function odswiez()
 		if wlej then wlej.Enabled = niose ~= nil and faza == "gra" end
 		if nabierz then nabierz.Enabled = faza == "guma" and ladunki < Dane.LADUNKI end
 	end
+	local teraz = workspace:GetServerTimeNow()
+	local co = stan:GetAttribute("Zdarzenie")
+	ustawTempo(if not wBrzuchu then 1 elseif os.clock() < lepkiDo then 0.35 elseif co == "woda" then Dane.WYDARZENIA.woda.Wolniej else 1)
 	doJeziora.Adornee = jezioro
 	doJeziora.Enabled = wBrzuchu and jezioro ~= nil and ((faza == "gra" and niose ~= nil) or (faza == "guma" and ladunki == 0))
-	doJeziora:FindFirstChildOfClass("TextLabel").Text = if faza == "guma" then "FILL UP HERE" else "POUR IT HERE"
+	doJeziora:FindFirstChildOfClass("TextLabel").Text = if faza == "guma" then "FILL UP HERE" else "SPIT IT HERE"
 	local guma = level:FindFirstChild("Guma")
 	doGumy.Adornee = guma and guma.PrimaryPart
 	doGumy.Enabled = wBrzuchu and guma ~= nil and faza == "guma" and ladunki > 0
-	for nr, z in znaczniki do
-		local miejsce = level:FindFirstChild("Skladnik " .. nr)
-		local pr = miejsce and miejsce:FindFirstChild("Wez")
-		z.Adornee = miejsce
-		z.Enabled = wBrzuchu and pr ~= nil and pr.Enabled and faza == "gra"
+	local tabletka = level:FindFirstChild("Tabletka")
+	doTabletki.Adornee = tabletka and tabletka.PrimaryPart
+	doTabletki.Enabled = wBrzuchu and tabletka ~= nil
+	podpowiedz.Enabled = false
+	local pierwszy = ((stan:GetAttribute("Runda") or 1) - 1) * Dane.NA_RUNDE
+	if root and wBrzuchu and faza == "gra" and not niose and teraz > (stan:GetAttribute("PodpowiedzOd") or math.huge) then
+		local najblizej = math.huge
+		for k, m in Dane.KALUZE do
+			local nr = stan:GetAttribute("K" .. k) or 0
+			local d = (m.p - root.Position).Magnitude
+			if nr > pierwszy and nr <= pierwszy + Dane.NA_RUNDE and not stan:GetAttribute("S" .. nr) and d < najblizej then
+				najblizej = d
+				wskazowka.Position = m.p
+				podpowiedz.Enabled = true
+				local l = podpowiedz:FindFirstChildOfClass("TextLabel")
+				l.Text, l.TextColor3 = string.upper(Dane.KWASY[nr].nazwa), Dane.KWASY[nr].kolor:Lerp(Color3.new(1, 1, 1), 0.35)
+			end
+		end
 	end
 	if not wBrzuchu then return end
 
 	local ekran = workspace.CurrentCamera.ViewportSize
 	skala.Scale = math.clamp(ekran.Y / 850, 0.6, 1)
 	panel.Visible = faza == "gra"
-	for nr, l in wiersze do
-		local s = Dane.SKLADNIKI[nr]
+	tytul.Text = ("RECIPE %d OF %d"):format(stan:GetAttribute("Runda") or 1, Dane.RUNDY)
+	for i, w in wiersze do
+		local nr = pierwszy + i
+		local s = Dane.KWASY[nr]
+		if not s then continue end
 		local jest = stan:GetAttribute("S" .. nr) == true
-		l.Text = if jest then s.nazwa .. ": done" elseif niose == nr then s.nazwa .. ": in your hands" else s.nazwa .. " (" .. s.skad .. ")"
-		l.TextColor3 = if jest then Color3.fromRGB(130, 255, 130) elseif niose == nr then Color3.fromRGB(255, 240, 120) else Color3.new(1, 1, 1)
+		w.kropka.BackgroundColor3 = s.kolor
+		w.l.Text = if jest then s.nazwa .. ": done" elseif niose == nr then s.nazwa .. ": in your mouth" else s.nazwa
+		w.l.TextColor3 = if jest then Color3.fromRGB(130, 255, 130) elseif niose == nr then Color3.fromRGB(255, 240, 120) else Color3.new(1, 1, 1)
 	end
 	if faza == "gra" then
-		zadanie.Text = if niose then "Carry it to the acid lake and pour it in"
-			else "Find the ingredients. You can carry only one at a time"
+		zadanie.Text = if niose then "Your mouth is full! Spit it into the big acid lake"
+			else "Find the small hidden puddles with these colors"
+	elseif faza == "wrzenie" then
+		zadanie.Text = ("The acid is boiling. Survive! %d"):format(math.max(math.ceil((stan:GetAttribute("WrzenieDo") or teraz) - teraz), 0))
 	elseif faza == "guma" then
-		zadanie.Text = if ladunki > 0 then ("Super acid shots: %d. Shoot the gum at the exit!"):format(ladunki) else "Fill up with super acid at the lake"
+		zadanie.Text = if ladunki > 0 then ("Super acid shots: %d. Shoot the gum at the exit!"):format(ladunki) else "Take a mouthful of super acid at the lake"
 	else
-		zadanie.Text = "Go through the open exit to the intestines"
+		zadanie.Text = "Go through the open exit and infect the intestines"
 	end
-	local od = stan:GetAttribute("DeszczOd")
-	local a = od and (workspace:GetServerTimeNow() - od) / Dane.DESZCZ.Trwa
-	licznik.Text = if a then Dane.TEKST.Licznik:format(math.floor(math.clamp(a, 0, 1) * Dane.DESZCZ.Ile), Dane.DESZCZ.Ile) else ""
+	local od = stan:GetAttribute("BurgeryOd")
+	local a = od and (teraz - od) / Dane.BURGERY.Trwa
+	licznik.Text = if a then Dane.TEKST.Licznik:format(math.floor(math.clamp(a, 0, 1) * Dane.BURGERY.Ile), Dane.BURGERY.Ile) else ""
 end
 
 local odswiezOd = 0
@@ -382,20 +592,12 @@ RunService:BindToRenderStep("BrzuchKlient", Enum.RenderPriority.Camera.Value + 2
 		odswiez()
 	end
 	ruszajSpadajace(dt)
+	ruszajKawalki(dt)
+	rysujPowodz(dt)
 	if not wBrzuchu then return end
 	rysujGume(dt)
 	if trzesie > 0.02 then
 		trzesie *= math.exp(-5 * dt)
 		workspace.CurrentCamera.CFrame *= CFrame.new((math.random() - 0.5) * trzesie, (math.random() - 0.5) * trzesie, 0)
 	end
-end)
-
--- guma na nogach: gracz ledwo idzie
-RunService.PreSimulation:Connect(function()
-	if os.clock() > lepkiDo then return end
-	local root = mojaPostac()
-	if not root or root.Anchored then return end
-	local v = root.AssemblyLinearVelocity
-	local bok = v * PLASKO
-	if bok.Magnitude > 4 then root.AssemblyLinearVelocity = bok.Unit * 4 + Vector3.new(0, math.min(v.Y, 12), 0) end
 end)

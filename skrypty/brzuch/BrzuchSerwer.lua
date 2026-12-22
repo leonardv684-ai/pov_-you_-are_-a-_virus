@@ -1,6 +1,7 @@
 -- ServerScriptService.BrzuchSerwer (Script)
--- Level w brzuchu "The Gum": skladniki, jezioro, wrogowie, spadajace jedzenie, deszcz burgerow, guma i wyjscie.
+-- Level w brzuchu "The Gum": kaluze z kwasem, jezioro, wrogowie, spadajace jedzenie, wydarzenia, guma i wyjscie.
 -- Liczby i teksty: ReplicatedStorage.BrzuchDane. Wyglad i napisy: BrzuchKlient. Odrodzenie w brzuchu: PlucaSerwer.
+-- Fazy: gra (szukanie kwasow) -> wrzenie (przetrwac) -> nastepna runda ... -> guma -> koniec.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,7 +14,9 @@ local Dane = require(ReplicatedStorage:WaitForChild("BrzuchDane"))
 local Pluca = require(ReplicatedStorage:WaitForChild("PlucaDane"))
 local Nos = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
 local Ruch = require(ServerScriptService:WaitForChild("BakterieRuch"))
-local stan = ReplicatedStorage:WaitForChild("BrzuchStan") -- atrybuty dla klienta: Faza, S1-S6, Ile, DeszczOd
+-- atrybuty dla klienta: Faza, Runda, S1-S12 (kwas wypluty do jeziora), K1-K35 (numer kwasu w kaluzy),
+-- PodpowiedzOd, WrzenieDo, BurgeryOd, Zdarzenie
+local stan = ReplicatedStorage:WaitForChild("BrzuchStan")
 local zdarzenie = ReplicatedStorage:WaitForChild("BrzuchZdarzenie")
 local napisy = ReplicatedStorage:WaitForChild("PlucaZdarzenie") -- duzy napis na ekranie rysuje PlucaKlient
 local wzory = ReplicatedStorage:WaitForChild("BrzuchWzory")
@@ -71,154 +74,56 @@ local function wKole(punkt, r, funkcja)
 	end
 end
 
+-- punkt na podlodze, w ktorym gracz bedzie za "czas" sekund, albo nil
+local function przewidz(g, czas)
+	local v = g.root.AssemblyLinearVelocity * PLASKO
+	if v.Magnitude > 24 then v = v.Unit * 24 end
+	local start, d = g.root.Position + Vector3.new(0, 1, 0), v * czas
+	if d.Magnitude > 0.5 then
+		local sciana = workspace:Raycast(start, d.Unit * (d.Magnitude + 2), sciany)
+		if sciana then d = d.Unit * math.max(sciana.Distance - 2, 0) end
+	end
+	local ziemia = workspace:Raycast(start + d, Vector3.new(0, -30, 0), sciany)
+	return ziemia and ziemia.Position
+end
+-- losowy punkt na podlodze kolo gracza, widoczny dla niego, albo nil
+local function obok(g, rozrzut)
+	local kat, od = los:NextNumber(0, 2 * math.pi), math.sqrt(los:NextNumber()) * rozrzut
+	local start, d = g.root.Position + Vector3.new(0, 2, 0), Vector3.new(math.cos(kat) * od, 0, math.sin(kat) * od)
+	if d.Magnitude > 0.1 and workspace:Raycast(start, d, sciany) then return nil end
+	local ziemia = workspace:Raycast(start + d, Vector3.new(0, -25, 0), sciany)
+	return if ziemia and ziemia.Normal.Y > 0.5 then ziemia.Position else nil
+end
+local function podSufit(punkt)
+	local sufit = workspace:Raycast(punkt + Vector3.new(0, 1, 0), Vector3.new(0, 80, 0), sciany)
+	return math.clamp((if sufit then sufit.Distance else 40) - 4, 6, 45)
+end
+
 ----------------------------------------------------------------- spadajace jedzenie
 
--- wzor spada na punkt podlogi; klient rysuje cien i model, serwer sprawdza, kto pod nim stoi
-local function zrzuc(wzor, punkt, cfg, zostaje)
-	local sufit = workspace:Raycast(punkt + Vector3.new(0, 1, 0), Vector3.new(0, 80, 0), sciany)
-	local wys = math.clamp((if sufit then sufit.Distance else 40) - 5, 6, 45)
-	pokaz("Spada", wzor, punkt, wys, cfg.Czas, cfg.R, zostaje == true)
+-- Klient rysuje model bez cienia, serwer sprawdza, kto pod nim stoi. poTym(punkt, teraz) dziala po upadku.
+local function zrzuc(g, wzor, cfg, poTym)
+	local punkt
+	if los:NextNumber() < cfg.Celnie then punkt = przewidz(g, cfg.Czas) else punkt = obok(g, cfg.Rozrzut) end
+	if not punkt then return end
+	pokaz("Spada", wzor, punkt, podSufit(punkt), cfg.Czas, cfg.Skala, cfg.R)
 	task.delay(cfg.Czas, function()
 		local teraz = os.clock()
-		wKole(punkt, cfg.R, function(gracz, g)
-			if zran(gracz, g, cfg.Boli, teraz) then zdarzenie:FireClient(gracz, "Trafiony") end
+		wKole(punkt, cfg.R, function(gracz, gg)
+			if zran(gracz, gg, cfg.Boli, teraz) then zdarzenie:FireClient(gracz, "Trafiony", cfg.Klei) end
 		end)
+		if poTym then poTym(punkt, teraz) end
 	end)
 end
-
-local function zrzucKolo(g, wzor, cfg)
-	local kat, od = los:NextNumber(0, 2 * math.pi), math.sqrt(los:NextNumber()) * cfg.Rozrzut
-	local nad = g.root.Position + Vector3.new(math.cos(kat) * od, 2, math.sin(kat) * od)
-	if workspace:Raycast(g.root.Position + Vector3.new(0, 2, 0), nad - g.root.Position - Vector3.new(0, 2, 0), sciany) then return end -- za sciana
-	local ziemia = workspace:Raycast(nad, Vector3.new(0, -25, 0), sciany)
-	if ziemia and ziemia.Normal.Y > 0.5 then zrzuc(wzor, ziemia.Position, cfg) end
-end
-
------------------------------------------------------------------ skladniki
-
-local niesie = {} -- [gracz] = { nr, model }
-local skladniki = {} -- [nr] = { cfg, prompt, model (jedzenie na podlodze), spadl }
-local faza = "gra" -- gra, guma, koniec
-local kwas = brzuch["05 jezioro kwasu"].kulki.kwas
-local kwasKolor, kwasMaterial = kwas.Color, kwas.Material
-local wzorGumy = level:WaitForChild("Guma"):Clone()
-local guma
-
-local function ustawFaze(nowa)
-	faza = nowa
-	stan:SetAttribute("Faza", nowa)
-end
-
-local function niewidzialna(nazwa, poz)
-	local p = Instance.new("Part")
-	p.Name = nazwa
-	p.Size = Vector3.one
-	p.Position = poz
-	p.Transparency = 1
-	p.Anchored = true
-	p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
-	p.Parent = level
-	return p
-end
-local function przycisk(czesc, nazwa, akcja, obiekt, sekundy, zasieg)
-	local pr = Instance.new("ProximityPrompt")
-	pr.Name = nazwa
-	pr.ActionText, pr.ObjectText = akcja, obiekt
-	pr.HoldDuration = sekundy
-	pr.MaxActivationDistance = zasieg
-	pr.RequiresLineOfSight = false
-	pr.Parent = czesc
-	return pr
-end
-
-local function pomalujPorcje(model, cfg)
-	for _, c in model:GetDescendants() do
-		if c:IsA("BasePart") and c.Name == "plyn" then c.Color = cfg.kolor end
-	end
-end
-
--- jedzenie spada na swoje miejsce i dopiero wtedy mozna je wziac
-local function polozJedzenie(s)
-	if not s.cfg.gdzie or s.kladzie or s.model.Parent then return end
-	s.kladzie = true
-	local ziemia = workspace:Raycast(s.cfg.gdzie + Vector3.new(0, 4, 0), Vector3.new(0, -12, 0), sciany)
-	zrzuc(s.cfg.wzor, if ziemia then ziemia.Position else s.cfg.gdzie, Dane.JEDZENIE, true)
-	task.delay(Dane.JEDZENIE.Czas, function()
-		s.kladzie = false
-		if stan:GetAttribute("S" .. s.nr) then return end
-		for _, n in niesie do if n.nr == s.nr then return end end
-		s.model.Parent = level
-		s.prompt.Enabled = true
-	end)
-end
-
-local function zabierz(gracz) -- gracz juz nic nie niesie; zwraca numer skladnika
-	local n = niesie[gracz]
-	if not n then return nil end
-	niesie[gracz] = nil
-	n.model:Destroy()
-	gracz:SetAttribute("NiesieSkladnik", nil)
-	return n.nr
-end
-local function upusc(gracz)
-	local nr = zabierz(gracz)
-	local s = nr and skladniki[nr]
-	if not s or stan:GetAttribute("S" .. nr) then return end
-	task.delay(Dane.POWROT, function()
-		if faza ~= "gra" or stan:GetAttribute("S" .. nr) then return end
-		for _, n in niesie do if n.nr == nr then return end end
-		if s.cfg.gdzie then polozJedzenie(s) else s.prompt.Enabled = true end
-	end)
-end
-
-local function wez(gracz, s)
-	local root, _, postac = zywy(gracz)
-	if not root or faza ~= "gra" or not gracze[gracz] or stan:GetAttribute("S" .. s.nr) or not s.prompt.Enabled then return end
-	if niesie[gracz] then return powiedz(gracz, Dane.TEKST.Rece) end
-	s.prompt.Enabled = false
-	if s.cfg.gdzie then s.model.Parent = nil end
-	local model = wzory[s.cfg.wzor]:Clone()
-	model.Name = "Skladnik"
-	pomalujPorcje(model, s.cfg)
-	model:PivotTo(root.CFrame * CFrame.new(0, 3.6, 0))
-	for _, c in model:GetDescendants() do
-		if c:IsA("BasePart") then
-			c.Anchored, c.Massless = false, true
-			local spoina = Instance.new("WeldConstraint")
-			spoina.Part0, spoina.Part1 = root, c
-			spoina.Parent = c
-		end
-	end
-	model.Parent = postac
-	niesie[gracz] = { nr = s.nr, model = model }
-	gracz:SetAttribute("NiesieSkladnik", s.nr)
-end
-
-for nr, cfg in Dane.SKLADNIKI do
-	local s = { nr = nr, cfg = cfg }
-	local srodek
-	if cfg.gdzie then
-		s.model = wzory[cfg.wzor]:Clone()
-		s.model:PivotTo(CFrame.new(cfg.gdzie))
-		s.model.Name = cfg.nazwa
-		srodek = cfg.gdzie
-	else
-		for _, m in brzuch.kwasy:GetChildren() do
-			if m.Name:sub(1, #cfg.basenik) == cfg.basenik then srodek = m:WaitForChild("kwas").Position + Vector3.new(0, 1, 0) end
-		end
-	end
-	local czesc = niewidzialna("Skladnik " .. nr, srodek)
-	s.prompt = przycisk(czesc, "Wez", if cfg.gdzie then "Pick up" else "Scoop", cfg.nazwa, 0.6, cfg.zasieg)
-	s.prompt.Enabled = not cfg.gdzie
-	s.prompt.Triggered:Connect(function(gracz) wez(gracz, s) end)
-	skladniki[nr] = s
+local function zrzucJedzenie(g)
+	zrzuc(g, Dane.JEDZENIE.Wzory[los:NextInteger(1, #Dane.JEDZENIE.Wzory)], Dane.JEDZENIE)
 end
 
 ----------------------------------------------------------------- wrogowie
 
 local wrogowie = {} -- [model] = dane
-local kaluze = {} -- { punkt, r, doKiedy, tyk }
-local WYJSCIE = 0.8 -- tyle sekund wrog wychodzi z podlogi
+local kaluze = {} -- parzace miejsca: { punkt, r, doKiedy, tyk, boli }
+local WYJSCIE = 0.6 -- tyle sekund wrog wychodzi z podlogi
 
 local function peknij(model)
 	if not wrogowie[model] then return end
@@ -226,10 +131,13 @@ local function peknij(model)
 	model:SetAttribute("Martwy", true) -- klient pokazuje pekniecie
 	task.delay(0.3, model.Destroy, model)
 end
+local function wyczyscWrogow()
+	for model in table.clone(wrogowie) do peknij(model) end
+end
 
 -- jak w nosie: niewidzialna kula z HP, a wyglad (tag NosWirus) dorysowuje NosWalkaKlient
 local function stworz(rodzaj, ziemia, teraz)
-	local cfg = if rodzaj == "zoladkowy" then Dane.ZOLADKOWY else Nos.WIRUSY[rodzaj]
+	local cfg = table.clone(Dane.WIRUSY[rodzaj])
 	local r = cfg.Srednica / 2
 	local model = Instance.new("Model")
 	model.Name = if rodzaj == "zoladkowy" then "Stomach virus" else "Stomach bacteria " .. rodzaj
@@ -258,10 +166,10 @@ local function stworz(rodzaj, ziemia, teraz)
 		if hp <= 0 then peknij(model) end
 	end)
 	wrogowie[model] = {
-		model = model, root = root, cfg = cfg, rodzaj = rodzaj, r = r,
+		model = model, root = root, cfg = cfg, rodzaj = rodzaj, r = r, bieg = cfg.Predkosc,
 		poz = root.Position, zPoz = root.Position, naPoz = ziemia + Vector3.new(0, r + 0.2, 0),
 		strona = if los:NextNumber() < 0.5 then 1 else -1,
-		start = teraz, nastepny = teraz + WYJSCIE + 1, sprawdz = teraz + 5, bylo = root.Position,
+		start = teraz, nastepny = teraz + WYJSCIE + 0.5, sprawdz = teraz + 5, bylo = root.Position,
 	}
 	CollectionService:AddTag(model, "NosWirus")
 	model.Parent = folder
@@ -273,18 +181,20 @@ local function rzuc(rodzaj, skad, dokad, czas, r, trafienie)
 	task.delay(czas, function() trafienie(os.clock()) end)
 end
 
+-- pierwsza kula leci tam, gdzie gracz bedzie, druga tam, gdzie stoi, reszta kolo niego
 local function pluj(w, cel, teraz)
 	local P = Dane.PLUJE
-	local ziemia = workspace:Raycast(cel.root.Position, Vector3.new(0, -12, 0), sciany)
-	if not ziemia then return end
 	w.nastepny = teraz + w.cfg.Przerwa
 	w.model:SetAttribute("Zamach", workspace:GetServerTimeNow())
-	local punkt = ziemia.Position
-	rzuc("kwas", w.poz, punkt, P.CzasLotu, P.R, function(t)
-		wKole(punkt, P.R, function(gracz, g) zran(gracz, g, P.Boli, t) end)
-		table.insert(kaluze, { punkt = punkt, r = P.R, doKiedy = t + P.Kaluza, tyk = t + 0.5 })
-		pokaz("Kaluza", punkt, P.R, P.Kaluza)
-	end)
+	for i = 1, P.Strzaly do
+		local punkt = if i == 1 then przewidz(cel, P.CzasLotu) elseif i == 2 then przewidz(cel, 0) else obok(cel, 9)
+		if not punkt then continue end
+		rzuc("kwas", w.poz, punkt, P.CzasLotu, P.R, function(t)
+			wKole(punkt, P.R, function(gracz, g) zran(gracz, g, P.Boli, t) end)
+			table.insert(kaluze, { punkt = punkt, r = P.R, doKiedy = t + P.Kaluza, tyk = t + 0.5, boli = P.KaluzaBoli })
+			pokaz("Kaluza", punkt, P.R, P.Kaluza, "kwas")
+		end)
+	end
 end
 
 local function ruszaj(w, dt, teraz)
@@ -300,33 +210,40 @@ local function ruszaj(w, dt, teraz)
 		if d < dystans then cel, dystans = g, d end
 	end
 	if not cel then return end
-	if w.zamachDo then -- gryzie
+	local celPoz = cel.root.Position
+
+	if w.zamachDo then -- rzuca sie na gracza i gryzie, gdy go dosiegnie
+		if dystans > w.r + 1.5 then
+			w.cfg.Predkosc = w.cfg.Skok
+			Ruch.krok(w, celPoz, dt, teraz, sciany)
+			w.root.Position = w.poz
+		end
 		if teraz < w.zamachDo then return end
 		w.zamachDo = nil
+		w.cfg.Predkosc = w.bieg
 		w.nastepny = teraz + w.cfg.Przerwa
-		if dystans <= w.cfg.Zasieg + 1 then cel.hum:TakeDamage(Dane.WROGOWIE.Obrazenia[w.rodzaj]) end
+		if (celPoz - w.poz).Magnitude <= w.cfg.Zasieg then cel.hum:TakeDamage(w.cfg.Obrazenia) end
 		return
 	end
 	-- zgubiony albo zaklinowany znika, nastepny wyjdzie blizej gracza
-	local blisko = if w.rodzaj == "zoladkowy" then Dane.PLUJE.Od else w.cfg.Zasieg
+	local blisko = w.cfg.Zasieg
 	if dystans > Dane.WROGOWIE.Zgubiony then return peknij(w.model) end
 	if teraz >= w.sprawdz then
 		if dystans > blisko + 2 and (w.poz - w.bylo).Magnitude < 3 then return peknij(w.model) end
 		w.sprawdz, w.bylo = teraz + 5, w.poz
 	end
 
-	local celPoz = cel.root.Position
 	local widzi = dystans <= blisko and not workspace:Raycast(w.poz, celPoz - w.poz, sciany)
 	if widzi and w.rodzaj == "zoladkowy" then
 		if teraz >= w.nastepny then pluj(w, cel, teraz) end
-		return -- trzyma sie z daleka
+		if dystans < 18 then return end -- trzyma sie z daleka
 	elseif widzi then
 		if teraz >= w.nastepny then
 			w.zamachDo = teraz + Nos.ZAMACH
 			w.model:SetAttribute("Zamach", workspace:GetServerTimeNow())
 			return
 		end
-		if dystans <= w.cfg.Zasieg * 0.8 then return end
+		if dystans <= w.r + 2.5 then return end
 	end
 	Ruch.krok(w, celPoz + Vector3.new(0, w.r - 1.5, 0), dt, teraz, sciany)
 	for _, inny in wrogowie do -- nie wchodza w siebie
@@ -339,31 +256,38 @@ local function ruszaj(w, dt, teraz)
 	w.root.Position = w.poz
 end
 
+local faza = "gra"
 local kolejny, nastepnyWrog = 0, 0
+local dodatkowi, tempo, tempoDo = 0, 0, 0 -- przez chwile wiecej wrogow (wrzenie, rojowisko, zla guma)
+local function wiecejWrogow(ilu, co, naIle)
+	dodatkowi, tempo, tempoDo = ilu, co, os.clock() + naIle
+	nastepnyWrog = 0
+end
+
 local function wypuszczaj(teraz)
 	local W = Dane.WROGOWIE
-	if faza == "koniec" or stan:GetAttribute("DeszczOd") or teraz < nastepnyWrog then return end
+	if faza == "koniec" or stan:GetAttribute("BurgeryOd") or teraz < nastepnyWrog then return end
 	local cele = {}
 	for _, g in gracze do
 		if teraz >= g.spokojDo then table.insert(cele, g) end
 	end
 	if #cele == 0 then return end
+	local szybko = teraz < tempoDo
 	local ile = 0
 	for _ in wrogowie do ile += 1 end
-	if ile >= W.Naraz + W.NaGracza * (ileGraczy() - 1) then
-		nastepnyWrog = teraz + W.Co / 2 -- po zabiciu chwila oddechu
+	if ile >= W.Naraz + W.NaGracza * (ileGraczy() - 1) + (if szybko then dodatkowi else 0) then
+		nastepnyWrog = teraz + (if szybko then 1 else W.Co / 2) -- po zabiciu chwila oddechu
 		return
 	end
 	local rodzaj = W.Kolejnosc[kolejny % #W.Kolejnosc + 1]
-	local cfg = if rodzaj == "zoladkowy" then Dane.ZOLADKOWY else Nos.WIRUSY[rodzaj]
 	local cel = cele[los:NextInteger(1, #cele)]
-	local ziemia = Ruch.miejsce(cel.root.Position, cfg.Srednica, W.Od, W.Do, sciany, los, function(p)
+	local ziemia = Ruch.miejsce(cel.root.Position, Dane.WIRUSY[rodzaj].Srednica, W.Od, W.Do, sciany, los, function(p)
 		return Pluca.brzuch(p) ~= nil
 	end)
 	if not ziemia then return end -- ciasno: nastepna proba za chwile
 	stworz(rodzaj, ziemia, teraz)
 	kolejny += 1
-	nastepnyWrog = teraz + W.Co
+	nastepnyWrog = teraz + (if szybko then tempo else W.Co)
 end
 
 local function pilnujKaluz(teraz)
@@ -374,13 +298,173 @@ local function pilnujKaluz(teraz)
 		elseif teraz >= k.tyk then
 			k.tyk = teraz + 0.5
 			wKole(k.punkt, k.r - 0.6, function(_, g)
-				if g.root.Position.Y - k.punkt.Y < 4 then g.hum:TakeDamage(Dane.PLUJE.KaluzaBoli) end
+				if g.root.Position.Y - k.punkt.Y < 4 then g.hum:TakeDamage(k.boli) end
 			end)
 		end
 	end
 end
 
+----------------------------------------------------------------- wydarzenia
+
+local W = Dane.WYDARZENIA
+local wydarzenie -- { nazwa, od, doKiedy, tyk }
+local worek = {} -- wylosowana kolejnosc
+local nastepneWydarzenie = math.huge
+local tabletka
+
+local function usunTabletke()
+	if tabletka then tabletka:Destroy() end
+	tabletka = nil
+end
+
+local start = { -- raz, na poczatku wydarzenia
+	rojowisko = function(cfg) wiecejWrogow(cfg.Wrogowie, cfg.Co, cfg.Trwa) end,
+	tabletka = function(cfg)
+		usunTabletke()
+		local t = wzory.Tabletka:Clone()
+		local hum = t:FindFirstChildOfClass("Humanoid")
+		hum.MaxHealth = cfg.HP + cfg.NaGracza * math.max(ileGraczy() - 1, 0)
+		hum.Health = hum.MaxHealth
+		t:PivotTo(CFrame.new(cfg.Miejsce) * CFrame.Angles(0, 0.6, 0))
+		t.Parent = level
+		tabletka = t
+		hum.HealthChanged:Connect(function(hp)
+			if hp > 0 or tabletka ~= t then return end
+			pokaz("Pekla", t:GetPivot().Position)
+			usunTabletke()
+			for _, g in gracze do g.hum.Health = math.min(g.hum.Health + cfg.Leczy, g.hum.MaxHealth) end
+			oglos(Dane.TEKST.Tabletka)
+			if wydarzenie and wydarzenie.nazwa == "tabletka" then wydarzenie.doKiedy = 0 end
+		end)
+	end,
+}
+local tyk = { -- co cfg.Co sekund
+	woda = function(cfg)
+		for _, g in gracze do
+			local punkt = przewidz(g, cfg.Czas + 0.3)
+			if not punkt then continue end
+			pokaz("Wodospad", punkt, podSufit(punkt), cfg.Czas, cfg.R)
+			for i = 0, 2 do -- woda leje sie jeszcze chwile
+				task.delay(cfg.Czas + i * 0.4, function()
+					wKole(punkt, cfg.R, function(gracz, gg)
+						if not zran(gracz, gg, cfg.Boli, os.clock()) then return end
+						local bok = (gg.root.Position - punkt) * PLASKO
+						bok = if bok.Magnitude > 0.2 then bok.Unit else Vector3.xAxis
+						zdarzenie:FireClient(gracz, "Rzut", bok * 40 + Vector3.new(0, 30, 0))
+					end)
+				end)
+			end
+		end
+	end,
+	napoj = function(cfg)
+		for _, g in gracze do
+			local punkt = przewidz(g, cfg.Czas)
+			if not punkt then continue end
+			pokaz("Gejzer", punkt, cfg.Czas, cfg.R)
+			task.delay(cfg.Czas, function()
+				wKole(punkt, cfg.R, function(gracz, gg)
+					if zran(gracz, gg, cfg.Boli, os.clock()) then zdarzenie:FireClient(gracz, "Rzut", Vector3.new(0, cfg.Wyrzut, 0)) end
+				end)
+			end)
+		end
+	end,
+	chili = function(cfg)
+		for _, g in gracze do
+			zrzuc(g, "papryczka", cfg, function(punkt, t)
+				table.insert(kaluze, { punkt = punkt, r = cfg.R, doKiedy = t + cfg.Ogien, tyk = t + 0.6, boli = cfg.OgienBoli })
+				pokaz("Kaluza", punkt, cfg.R, cfg.Ogien, "ogien")
+			end)
+		end
+	end,
+	bekniecie = function(cfg)
+		local kat = los:NextNumber(0, 2 * math.pi)
+		pokaz("Wiatr", Vector3.new(math.cos(kat), 0, math.sin(kat)) * cfg.Sila, cfg.Dmucha)
+	end,
+	czkawka = function(cfg) pokaz("Czkawka", cfg.Wyrzut) end,
+	tabletka = function(cfg)
+		if not tabletka then return end
+		pokaz("Lek", tabletka:GetPivot().Position)
+		for _, g in gracze do g.hum:TakeDamage(cfg.Boli) end
+	end,
+	obiad = function()
+		for _, g in gracze do zrzucJedzenie(g) end
+	end,
+	lod = function(cfg)
+		for _, g in gracze do zrzuc(g, "lod", cfg) end
+	end,
+}
+
+local function zakonczWydarzenie(teraz)
+	if wydarzenie then
+		wydarzenie = nil
+		stan:SetAttribute("Zdarzenie", nil)
+		usunTabletke()
+	end
+	nastepneWydarzenie = teraz + los:NextNumber(Dane.PRZERWA[1], Dane.PRZERWA[2])
+end
+
+local function pilnujWydarzen(teraz)
+	if wydarzenie then
+		local cfg = W[wydarzenie.nazwa]
+		if teraz > wydarzenie.doKiedy then
+			zakonczWydarzenie(teraz)
+		elseif teraz >= wydarzenie.od then
+			if not wydarzenie.ruszylo then
+				wydarzenie.ruszylo = true
+				stan:SetAttribute("Zdarzenie", wydarzenie.nazwa)
+				if start[wydarzenie.nazwa] then start[wydarzenie.nazwa](cfg) end
+			end
+			if teraz >= wydarzenie.tyk then
+				wydarzenie.tyk = teraz + cfg.Co
+				if tyk[wydarzenie.nazwa] then tyk[wydarzenie.nazwa](cfg) end
+			end
+		end
+		return
+	end
+	if teraz < nastepneWydarzenie or (faza ~= "gra" and faza ~= "guma") or not next(gracze) then return end
+	if #worek == 0 then
+		for nazwa in W do table.insert(worek, nazwa) end
+		table.sort(worek)
+		los:Shuffle(worek)
+	end
+	local nazwa = table.remove(worek)
+	if nazwa == "tabletka" and faza == "guma" then return end -- za daleko od gumy
+	local od = teraz + Dane.ZAPOWIEDZ
+	wydarzenie = { nazwa = nazwa, od = od, doKiedy = od + W[nazwa].Trwa, tyk = od }
+	oglos(W[nazwa].Napis)
+end
+
+----------------------------------------------------------------- deszcz burgerow
+
+local burgeryDo, nastepnyBurger
+local function zacznijBurgery(teraz)
+	oglos(Dane.TEKST.Burgery)
+	nastepnyBurger = teraz + 5
+	burgeryDo = nastepnyBurger + Dane.BURGERY.Trwa
+	stan:SetAttribute("BurgeryOd", workspace:GetServerTimeNow() + 5)
+end
+local function koniecBurgerow()
+	burgeryDo = nil
+	stan:SetAttribute("BurgeryOd", nil)
+end
+local function pilnujBurgerow(teraz)
+	if not burgeryDo or teraz < nastepnyBurger then return end
+	if teraz > burgeryDo then return koniecBurgerow() end
+	nastepnyBurger = teraz + Dane.BURGERY.Co
+	for _, g in gracze do zrzuc(g, "burger", Dane.BURGERY) end
+end
+
 ----------------------------------------------------------------- guma i wyjscie do jelit
+
+local kwas = brzuch["05 jezioro kwasu"].kulki.kwas
+local kwasKolor, kwasMaterial = kwas.Color, kwas.Material
+local wzorGumy = level:WaitForChild("Guma"):Clone()
+local guma
+
+local function ustawFaze(nowa)
+	faza = nowa
+	stan:SetAttribute("Faza", nowa)
+end
 
 local zwieracz = {} -- [kulka] = CFrame zamkniety
 for _, k in brzuch["10 odzwiernik"].kulki:GetChildren() do
@@ -398,31 +482,37 @@ local function ustawZwieracz(otwarty)
 	end
 end
 
-local deszczBedzie, nastepnyBurger = nil, 0 -- deszczBedzie: od kiedy leca burgery
-
 local function koniec()
 	if faza == "koniec" then return end
 	ustawFaze("koniec")
-	deszczBedzie = nil
-	stan:SetAttribute("DeszczOd", nil)
+	koniecBurgerow()
+	zakonczWydarzenie(os.clock())
 	guma:SetAttribute("Pekla", true) -- klient pokazuje wybuch
 	local stara = guma
 	task.delay(0.4, stara.Destroy, stara)
 	ustawZwieracz(true)
-	for _, w in table.clone(wrogowie) do peknij(w.model) end
+	wyczyscWrogow()
 	for gracz in gracze do gracz:SetAttribute("PrzeszedlBrzuch", true) end
 	oglos(Dane.TEKST.Koniec)
 end
 
+local zlosc = 0
 local function postawGume()
 	if level:FindFirstChild("Guma") then level.Guma:Destroy() end
 	guma = wzorGumy:Clone()
 	guma:SetAttribute("SuperObrazenia", Dane.GUMA.Obrazenia)
+	zlosc = 0
 	local hum = guma:FindFirstChildOfClass("Humanoid")
 	hum.MaxHealth = Dane.GUMA.HP
 	hum.Health = Dane.GUMA.HP
 	hum.HealthChanged:Connect(function(hp)
-		if hp <= 0 then koniec() end
+		if hp <= 0 then return koniec() end
+		local prog = Dane.GUMA.Zlosc[zlosc + 1]
+		if faza == "guma" and prog and hp < hum.MaxHealth * prog then
+			zlosc += 1
+			oglos(Dane.TEKST.Zla)
+			wiecejWrogow(2, 1.5, 12)
+		end
 	end)
 	guma.Parent = level
 end
@@ -431,112 +521,232 @@ local nastepnyBalon = 0
 local function gumaRzuca(teraz)
 	local G = Dane.GUMA
 	if faza ~= "guma" or teraz < nastepnyBalon then return end
-	local cele = {}
-	for _, g in gracze do
-		if g.pokoj == 10 then table.insert(cele, g) end
+	nastepnyBalon = teraz + G.Co
+	for _, cel in gracze do
+		if cel.pokoj ~= 10 then continue end
+		for i = 0, zlosc do
+			local punkt = if i == 0 then przewidz(cel, G.CzasLotu) else obok(cel, 10)
+			if not punkt then continue end
+			rzuc("guma", G.Miejsce, punkt, G.CzasLotu, G.R, function(t)
+				wKole(punkt, G.R, function(gracz, g)
+					if zran(gracz, g, G.Boli, t) then zdarzenie:FireClient(gracz, "Trafiony", G.Klei) end
+				end)
+			end)
+		end
 	end
-	if #cele == 0 then
-		nastepnyBalon = teraz + G.Co
-		return
-	end
-	nastepnyBalon = teraz + G.Co / (1 + 0.25 * (#cele - 1))
-	local cel = cele[los:NextInteger(1, #cele)]
-	local ziemia = workspace:Raycast(cel.root.Position, Vector3.new(0, -12, 0), sciany)
-	if not ziemia then return end
-	local punkt = ziemia.Position
-	rzuc("guma", G.Miejsce, punkt, G.CzasLotu, G.R, function(t)
-		wKole(punkt, G.R, function(gracz, g)
-			if zran(gracz, g, G.Boli, t) then zdarzenie:FireClient(gracz, "Lepki", G.Klei) end
-		end)
-	end)
 end
 
------------------------------------------------------------------ jezioro
+----------------------------------------------------------------- kwas w buzi
 
+local buzia = {} -- [gracz] = { nr, model }
+local kaluzyModele = level:WaitForChild("Kaluze")
+local runda = 1
+local wrzenieDo
 
-local function zacznijDeszcz()
-	if faza == "koniec" then return end
-	deszczBedzie = os.clock() + Dane.DESZCZ.Ostrzezenie
-	oglos(Dane.TEKST.Deszcz)
-	stan:SetAttribute("DeszczOd", workspace:GetServerTimeNow() + Dane.DESZCZ.Ostrzezenie)
-end
-local function deszcz(teraz)
-	if not deszczBedzie or teraz < deszczBedzie then return end
-	if teraz > deszczBedzie + Dane.DESZCZ.Trwa then
-		deszczBedzie = nil
-		stan:SetAttribute("DeszczOd", nil)
-		nastepnyWrog = teraz + 5
-		if faza == "gra" then oglos(Dane.TEKST.PoDeszczu) end
-		return
-	end
-	if teraz < nastepnyBurger then return end
-	nastepnyBurger = teraz + Dane.DESZCZ.Co
-	for _, g in gracze do zrzucKolo(g, "burger", Dane.DESZCZ) end
+local function przycisk(czesc, nazwa, akcja, obiekt, sekundy, zasieg)
+	local pr = Instance.new("ProximityPrompt")
+	pr.Name = nazwa
+	pr.ActionText, pr.ObjectText = akcja, obiekt
+	pr.HoldDuration = sekundy
+	pr.MaxActivationDistance = zasieg
+	pr.RequiresLineOfSight = false
+	pr.Parent = czesc
+	return pr
 end
 
-local function wlej(nr)
-	if stan:GetAttribute("S" .. nr) then return end
-	stan:SetAttribute("S" .. nr, true)
-	skladniki[nr].prompt.Enabled = false
-	if skladniki[nr].model then skladniki[nr].model.Parent = nil end
-	local ile = (stan:GetAttribute("Ile") or 0) + 1
-	stan:SetAttribute("Ile", ile)
-	pokaz("Wlane", nr)
-	TweenService:Create(kwas, TweenInfo.new(1.5), { Color = Dane.SKLADNIKI[nr].kolor }):Play()
-	if ile < #Dane.SKLADNIKI then
-		if ile == Dane.DESZCZ.PoSkladniku then task.delay(4, zacznijDeszcz) end
-		oglos({ string.upper(Dane.SKLADNIKI[nr].nazwa) .. " ADDED!", ("%d of %d ingredients in the lake"):format(ile, #Dane.SKLADNIKI) })
-		return
+local function potrzebny(nr)
+	return faza == "gra" and math.ceil(nr / Dane.NA_RUNDE) == runda and not stan:GetAttribute("S" .. nr)
+end
+
+local function oproznij(gracz) -- buzia pusta; zwraca numer kwasu
+	local b = buzia[gracz]
+	if not b then return nil end
+	buzia[gracz] = nil
+	b.model:Destroy()
+	gracz:SetAttribute("NiesieSkladnik", nil)
+	return b.nr
+end
+
+-- wypchane policzki w kolorze kwasu, z ktorych kapie
+local function policzki(postac, root, kolor)
+	local model = Instance.new("Model")
+	model.Name = "KwasWBuzi"
+	for s = -1, 1, 2 do
+		local p = Instance.new("Part")
+		p.Shape = Enum.PartType.Ball
+		p.Size = Vector3.one * 1.3
+		p.Color = kolor
+		p.Material = Enum.Material.SmoothPlastic
+		p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = false, false, false, true
+		p.CFrame = root.CFrame * CFrame.new(s * 0.75, 0, -1.6)
+		local spoina = Instance.new("WeldConstraint")
+		spoina.Part0, spoina.Part1 = root, p
+		spoina.Parent = p
+		p.Parent = model
 	end
-	-- wszystko w jeziorze: super kwas
+	local krople = Instance.new("ParticleEmitter")
+	krople.Color = ColorSequence.new(kolor)
+	krople.Size = NumberSequence.new(0.35, 0.1)
+	krople.Lifetime = NumberRange.new(0.6)
+	krople.Rate = 14
+	krople.Speed = NumberRange.new(1, 2)
+	krople.Acceleration = Vector3.new(0, -30, 0)
+	krople.LightEmission = 0
+	krople.Parent = model:FindFirstChildOfClass("Part")
+	model.Parent = postac
+	return model
+end
+
+local kolorKaluzy = {} -- [nr kaluzy] = nr kwasu
+local przyciski = {}
+local function wezDoBuzi(gracz, k)
+	local root, _, postac = zywy(gracz)
+	local nr = kolorKaluzy[k]
+	if not root or not gracze[gracz] or not potrzebny(nr) then return end
+	if buzia[gracz] then return powiedz(gracz, Dane.TEKST.Buzia) end
+	for _, b in buzia do
+		if b.nr == nr then return powiedz(gracz, Dane.TEKST.Kolega) end
+	end
+	buzia[gracz] = { nr = nr, model = policzki(postac, root, Dane.KWASY[nr].kolor) }
+	gracz:SetAttribute("NiesieSkladnik", nr)
+end
+for k in Dane.KALUZE do
+	local model = kaluzyModele:WaitForChild(("%02d"):format(k))
+	przyciski[k] = przycisk(model.PrimaryPart, "Wez", "Take in your mouth", "Acid", 0.7, 9)
+	przyciski[k].Triggered:Connect(function(gracz) wezDoBuzi(gracz, k) end)
+end
+
+local function odswiezKaluze()
+	for k, pr in przyciski do pr.Enabled = potrzebny(kolorKaluzy[k]) end
+end
+local function pomalujKaluze()
+	local kolejnosc = {}
+	for k in Dane.KALUZE do table.insert(kolejnosc, k) end
+	los:Shuffle(kolejnosc)
+	for i, k in kolejnosc do
+		local nr = (i - 1) % #Dane.KWASY + 1
+		kolorKaluzy[k] = nr
+		stan:SetAttribute("K" .. k, nr)
+		przyciski[k].ObjectText = Dane.KWASY[nr].nazwa
+		for _, c in kaluzyModele[("%02d"):format(k)]:GetChildren() do
+			if c.Name == "plyn" then c.Color = Dane.KWASY[nr].kolor
+			elseif c.Name == "babel" then c.Color = Dane.KWASY[nr].kolor:Lerp(Color3.new(1, 1, 1), 0.45) end
+		end
+	end
+end
+local function podpowiedzZa() stan:SetAttribute("PodpowiedzOd", workspace:GetServerTimeNow() + Dane.PODPOWIEDZ) end
+
+local function zacznijRunde(nowa)
+	runda = nowa
+	stan:SetAttribute("Runda", nowa)
+	ustawFaze("gra")
+	podpowiedzZa()
+	odswiezKaluze()
+end
+
+local function superKwas()
 	ustawFaze("guma")
+	odswiezKaluze()
 	local hum = guma:FindFirstChildOfClass("Humanoid")
 	hum.MaxHealth = Dane.GUMA.HP + Dane.GUMA.NaGracza * math.max(ileGraczy() - 1, 0)
 	hum.Health = hum.MaxHealth
-	task.delay(1.6, function()
-		if faza ~= "guma" then return end
-		kwas.Material = Enum.Material.Neon
-		TweenService:Create(kwas, TweenInfo.new(1), { Color = Dane.SUPER_KOLOR }):Play()
-	end)
+	kwas.Material = Enum.Material.Neon
+	TweenService:Create(kwas, TweenInfo.new(1), { Color = Dane.SUPER_KOLOR }):Play()
 	oglos(Dane.TEKST.Gotowe)
+	nastepneWydarzenie = os.clock() + 40
 end
 
-local jezioro = niewidzialna("Jezioro", Dane.JEZIORO)
--- klient pokazuje ten przycisk tylko temu, kto cos niesie, a drugi tylko, gdy super kwas jest gotowy
-przycisk(jezioro, "Wlej", "Pour in", "Acid lake", 0.5, Dane.JEZIORO_R).Triggered:Connect(function(gracz)
+local function zacznijWrzenie()
+	local cfg, teraz = Dane.WRZENIE, os.clock()
+	local trwa = math.min(cfg.Trwa + cfg.NaGracza * math.max(ileGraczy() - 1, 0), cfg.Najwyzej)
+	ustawFaze("wrzenie")
+	for gracz in table.clone(buzia) do oproznij(gracz) end
+	odswiezKaluze()
+	zakonczWydarzenie(teraz)
+	wrzenieDo = teraz + trwa
+	stan:SetAttribute("WrzenieDo", workspace:GetServerTimeNow() + trwa)
+	oglos(Dane.TEKST.Wrzenie)
+	if runda == 2 then -- McBurgers, raz na level
+		task.delay(4, function()
+			if faza == "wrzenie" then zacznijBurgery(os.clock()) end
+		end)
+	else
+		wiecejWrogow(cfg.Wrogowie, cfg.Co, trwa)
+	end
+end
+local function koniecWrzenia()
+	wrzenieDo = nil
+	stan:SetAttribute("WrzenieDo", nil)
+	koniecBurgerow()
+	if runda >= Dane.RUNDY then return superKwas() end
+	zacznijRunde(runda + 1)
+	oglos({ Dane.TEKST.Runda[1]:format(runda, Dane.RUNDY), Dane.TEKST.Runda[2] })
+	nastepneWydarzenie = os.clock() + 25
+end
+
+local function wlej(nr)
+	if not potrzebny(nr) then return end
+	stan:SetAttribute("S" .. nr, true)
+	TweenService:Create(kwas, TweenInfo.new(1.5), { Color = Dane.KWASY[nr].kolor }):Play()
+	podpowiedzZa()
+	odswiezKaluze()
+	local brak = 0
+	for i in Dane.KWASY do
+		if potrzebny(i) then brak += 1 end
+	end
+	if brak == 0 then return zacznijWrzenie() end
+	oglos({ string.upper(Dane.KWASY[nr].nazwa) .. " ADDED!", if brak == 1 then "One more for this recipe" else brak .. " more for this recipe" })
+end
+
+local function blisko(gracz)
 	local root, hum = zywy(gracz)
-	if faza ~= "gra" or not root or not niesie[gracz] or (root.Position - Dane.JEZIORO).Magnitude > Dane.JEZIORO_R + 8 then return end
-	local nr = zabierz(gracz)
+	if not root or (root.Position - Dane.JEZIORO).Magnitude > Dane.JEZIORO_R + 6 then return nil end
+	return root, hum
+end
+local function wypluj(gracz)
+	local root, hum = blisko(gracz)
+	if not root or not buzia[gracz] then return end
+	local nr = oproznij(gracz)
 	hum.Health = hum.MaxHealth -- nagroda za doniesienie
-	wlej(nr)
+	local doSrodka = (Dane.JEZIORO - root.Position) * PLASKO
+	local cel = if doSrodka.Magnitude > 14 then root.Position * PLASKO + doSrodka.Unit * math.max(14, doSrodka.Magnitude - 22) else Dane.JEZIORO * PLASKO
+	pokaz("Wypluj", root.Position, cel + Vector3.new(0, kwas.Position.Y, 0), nr)
+	task.delay(0.9, wlej, nr)
+end
+
+local jezioro = Instance.new("Part")
+jezioro.Name = "Jezioro"
+jezioro.Size, jezioro.Position = Vector3.one, Dane.JEZIORO
+jezioro.Transparency, jezioro.Anchored = 1, true
+jezioro.CanCollide, jezioro.CanTouch, jezioro.CanQuery = false, false, false
+jezioro.Parent = level
+-- klient pokazuje ten przycisk tylko temu, kto ma pelna buzie, a drugi tylko, gdy super kwas jest gotowy
+przycisk(jezioro, "Wlej", "Spit out", "Acid lake", 0.4, Dane.JEZIORO_R).Triggered:Connect(wypluj)
+przycisk(jezioro, "Nabierz", "Take a mouthful", "Super acid", 0.8, Dane.JEZIORO_R).Triggered:Connect(function(gracz)
+	if faza == "guma" and blisko(gracz) then gracz:SetAttribute("SuperKwas", Dane.LADUNKI) end -- zuzywa go NosWalkaSerwer
 end)
-przycisk(jezioro, "Nabierz", "Fill up", "Super acid", 0.8, Dane.JEZIORO_R).Triggered:Connect(function(gracz)
-	local root = zywy(gracz)
-	if faza ~= "guma" or not root or (root.Position - Dane.JEZIORO).Magnitude > Dane.JEZIORO_R + 8 then return end
-	gracz:SetAttribute("SuperKwas", Dane.LADUNKI) -- zuzywa go NosWalkaSerwer
-end)
+-- zwykly przycisk plucia przy jeziorze tez wypluwa kwas z buzi
+ReplicatedStorage:WaitForChild("NosPlucie").OnServerEvent:Connect(wypluj)
 
 ----------------------------------------------------------------- start, reset, petla
 
 local function reset()
-	for gracz in table.clone(niesie) do zabierz(gracz) end
-	for _, w in table.clone(wrogowie) do peknij(w.model) end
+	for gracz in table.clone(buzia) do oproznij(gracz) end
+	wyczyscWrogow()
 	table.clear(kaluze)
 	table.clear(powitani)
-	deszczBedzie = nil
-	stan:SetAttribute("DeszczOd", nil)
-	stan:SetAttribute("Ile", 0)
-	for nr, s in skladniki do
-		stan:SetAttribute("S" .. nr, false)
-		if s.model then s.model.Parent = nil end
-		s.prompt.Enabled = not s.cfg.gdzie
-		s.spadl = false
-	end
+	koniecBurgerow()
+	zakonczWydarzenie(os.clock())
+	nastepneWydarzenie = math.huge -- odlicza sie od wejscia pierwszego gracza
+	wrzenieDo = nil
+	stan:SetAttribute("WrzenieDo", nil)
+	for nr in Dane.KWASY do stan:SetAttribute("S" .. nr, false) end
 	for _, gracz in Players:GetPlayers() do gracz:SetAttribute("SuperKwas", nil) end
 	kwas.Color, kwas.Material = kwasKolor, kwasMaterial
 	ustawZwieracz(false)
 	postawGume()
-	ustawFaze("gra")
+	pomalujKaluze()
+	zacznijRunde(1)
 end
 reset()
 
@@ -548,43 +758,35 @@ local function sprawdzGraczy(teraz)
 		local g = gracze[gracz]
 		if not pokoj then
 			gracze[gracz] = nil
-			if niesie[gracz] then upusc(gracz) end -- zginal albo wyszedl
+			oproznij(gracz) -- zginal albo wyszedl
 			continue
 		end
 		if not g or g.root ~= root then
+			if g then oproznij(gracz) end
 			g = { root = root, hum = hum, spokojDo = teraz + Dane.WROGOWIE.Spokoj }
 			gracze[gracz] = g
-			if not powitani[gracz] and faza == "gra" then
+			if not powitani[gracz] and (faza == "gra" or faza == "wrzenie") then
 				powitani[gracz] = true
-				task.delay(5, function() -- najpierw nazwa obszaru z ObszaryKlient
+				if nastepneWydarzenie == math.huge then
+					nastepneWydarzenie = teraz + 45
+					podpowiedzZa()
+				end
+				task.delay(4, function() -- najpierw nazwa obszaru z ObszaryKlient
 					if gracze[gracz] then powiedz(gracz, Dane.TEKST.Start) end
+				end)
+				task.delay(8.5, function()
+					if gracze[gracz] then powiedz(gracz, Dane.TEKST.Start2) end
 				end)
 			end
 		end
 		g.pokoj = pokoj
-	end
-	-- jedzenie do wziecia spada, gdy ktos pierwszy raz wejdzie do pokoju
-	if faza == "gra" then
-		for _, s in skladniki do
-			if s.cfg.gdzie and not s.spadl then
-				for _, g in gracze do
-					if g.pokoj == s.cfg.pokoj then
-						s.spadl = true
-						polozJedzenie(s)
-						break
-					end
-				end
-			end
-		end
 	end
 	if next(gracze) then
 		pustoOd = nil
 		return
 	end
 	pustoOd = pustoOd or teraz
-	if teraz - pustoOd > 2 and next(wrogowie) then
-		for _, w in table.clone(wrogowie) do peknij(w.model) end
-	end
+	if teraz - pustoOd > 2 and next(wrogowie) then wyczyscWrogow() end
 	if faza == "koniec" and teraz - pustoOd > Dane.RESET then reset() end
 end
 
@@ -598,21 +800,23 @@ stan:GetAttributeChangedSignal("Slabe"):Connect(function() -- ustawia NosWalkaSe
 end)
 
 Players.PlayerRemoving:Connect(function(gracz)
-	upusc(gracz)
+	oproznij(gracz)
 	gracze[gracz], powitani[gracz], nietykalnyDo[gracz] = nil, nil, nil
 end)
 
--- SKIP ROOM / PHASE z panelu tworcy (TeleportSerwer): najpierw gotowy super kwas, potem koniec gumy.
+-- SKIP ROOM / PHASE z panelu tworcy (TeleportSerwer): koniec rundy, potem koniec wrzenia, na koncu guma.
 local pomin = Instance.new("BindableFunction")
 pomin.Name = "PominBrzuch"
 pomin.OnInvoke = function()
 	if faza == "koniec" then return false end
 	if faza == "guma" then
 		koniec()
-		return true
+	elseif faza == "wrzenie" then
+		koniecWrzenia()
+	else
+		for gracz in table.clone(buzia) do oproznij(gracz) end
+		for nr in Dane.KWASY do wlej(nr) end
 	end
-	for gracz in table.clone(niesie) do zabierz(gracz) end
-	for nr in skladniki do wlej(nr) end
 	return true
 end
 pomin.Parent = ServerStorage
@@ -621,17 +825,19 @@ local zapas, sprawdzOd, jedzenieOd = 0, 0, 0
 RunService.Heartbeat:Connect(function(dt)
 	local teraz = os.clock()
 	if teraz >= sprawdzOd then
-		sprawdzOd = teraz + 0.15
+		sprawdzOd = teraz + 0.1
 		sprawdzGraczy(teraz)
+		if faza == "wrzenie" and wrzenieDo and teraz > wrzenieDo then koniecWrzenia() end
 		wypuszczaj(teraz)
 		pilnujKaluz(teraz)
 		gumaRzuca(teraz)
-		deszcz(teraz)
+		pilnujBurgerow(teraz)
+		pilnujWydarzen(teraz)
 		if teraz >= jedzenieOd then
 			jedzenieOd = teraz + Dane.JEDZENIE.Co
-			if faza ~= "koniec" and not stan:GetAttribute("DeszczOd") then
+			if faza ~= "koniec" and not burgeryDo and not wydarzenie then
 				for _, g in gracze do
-					if teraz >= g.spokojDo then zrzucKolo(g, Dane.JEDZENIE.Wzory[los:NextInteger(1, #Dane.JEDZENIE.Wzory)], Dane.JEDZENIE) end
+					if teraz >= g.spokojDo then zrzucJedzenie(g) end
 				end
 			end
 		end
