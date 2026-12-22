@@ -16,6 +16,12 @@ local MIEJSCA = {
 		p(-149.3, 19.4, 35.8), p(-203.4, 15.5, 77.8), p(-173.8, 15.5, 22.9), p(-95.2, 18.4, 150.7),
 		p(-132.5, 17.3, 59.8),
 	} },
+	-- stare miejsca haka dentystycznego: kazdy punkt losuje osobno, wiec zabkow moze byc kilka
+	{ nazwa = "stare miejsca haka", szansa = 0.25, kazdy = true, punkty = {
+		p(-199.7, 18.0, 57.5), p(-186.4, 15.5, 38.0), p(-92.0, 19.6, 63.7), p(-71.0, 15.5, 146.8),
+		p(-145.3, 31.2, 141.1), p(-140.7, 15.5, -1.4), p(-193.7, 32.8, 100.5), p(-134.7, 15.5, 76.5),
+		p(-71.0, 17.7, 107.6), p(-115.5, 15.5, 157.7), p(-159.6, 15.5, 17.4),
+	} },
 	{ nazwa = "krwiobieg", szansa = 0.2, punkty = {
 		p(-274.4, 25.3, 122.2), p(-316.2, 28.0, 120.4), p(-368.6, 32.5, 102.6), p(-395.0, 35.4, 70.7),
 		p(-427.8, 38.0, 25.7), p(-606.4, 47.8, 127.7), p(-580.8, 50.8, 158.7), p(-542.2, 52.4, 175.1),
@@ -71,7 +77,11 @@ local function postaw(punkt)
 end
 
 for _, miejsce in MIEJSCA do
-	if los:NextNumber() < miejsce.szansa then
+	if miejsce.kazdy then
+		for _, punkt in miejsce.punkty do
+			if los:NextNumber() < miejsce.szansa then postaw(punkt) end
+		end
+	elseif los:NextNumber() < miejsce.szansa then
 		postaw(miejsce.punkty[los:NextInteger(1, #miejsce.punkty)])
 	end
 end
