@@ -30,6 +30,7 @@ Dane.FAZY = {
 	{ Wirus = "4", Ile = 24, Naraz = 4, Co = 2, Napis = "The last guards" },
 	{ Wirus = "5", Ile = 10, Naraz = 4, Co = 2, Napis = "The final ten" },
 }
+Dane.WSTEP = 12 -- sekundy na przeczytanie instrukcji przed faza 1 (NosInstrukcja)
 Dane.PRZERWA_FAZ = 5 -- sekundy odpoczynku przed faza
 Dane.NA_GRACZA = 0.5 -- kazdy nastepny gracz: +50% wirusow
 

@@ -368,7 +368,7 @@ potkaOd = os.clock() + Dane.POTKA_CO
 
 for numer, faza in ipairs(Dane.FAZY) do
 	stan:SetAttribute("Zostalo", nil)
-	task.wait(if numer == 1 then 2 else Dane.PRZERWA_FAZ)
+	task.wait(if numer == 1 then Dane.WSTEP else Dane.PRZERWA_FAZ)
 	czekajNaGraczy()
 	stan:SetAttribute("Faza", numer)
 	oglos("PHASE " .. numer, faza.Napis)

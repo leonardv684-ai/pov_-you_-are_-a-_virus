@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- W nosie leci muzyka walki, a na początku instrukcja mówi, że dobre bakterie będą przeszkadzać i co trzeba zrobić: [[Walka w nosie]].
 - Po teście: syczący dźwięk haka zostaje, ale głośniejszy. Trafienie w kamień ma brzmieć jak kopanie, a nie jak drewno: [[Narzędzia]].
 - W drodze do brzucha na razie nic nie ma, jest zwykłe zejście na dół. Bez bramy i napisu „still closed”: [[Przejście do brzucha]].
 - Zamiast dźwięku wybuchu na końcu płuca ma być normalne kichnięcie: [[Level w płucach]].

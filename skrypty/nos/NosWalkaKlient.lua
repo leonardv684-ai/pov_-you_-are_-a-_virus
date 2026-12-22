@@ -496,7 +496,7 @@ end
 
 local numerNapisu = 0
 local function ogloszenie()
-	if not gui.Enabled then return end
+	if not gui.Enabled or gracz:GetAttribute("CzytaInstrukcje") then return end
 	numerNapisu += 1
 	local moj = numerNapisu
 	tytul.Text = stan:GetAttribute("Tytul") or ""

@@ -5,6 +5,10 @@ tags: [system, aktualne]
 
 Level z 5 fazami w [[02 Nos|nosie]]. Rusza, gdy gracz wejdzie na podest przy wylocie rury. Wrogowie wychodzą z 14 komór („iglo”). W historii gry to **dobre bakterie**, które bronią ciała, dlatego licznik pokazuje „5 good bacteria left”.
 
+**Początek:** gdy gracz wejdzie pierwszy raz, przez 11 sekund widzi kartę „THE GOOD BACTERIA WILL TRY TO STOP YOU! You need to win against them” z czterema krokami: strzelaj, zbieraj potki, pokonaj 5 faz, weź wykałaczkę. Faza 1 czeka, aż karta zniknie (`WSTEP` w `NosWalkaDane`). Skrypt: `NosInstrukcja`.
+
+**Muzyka:** podczas walki grają na zmianę trzy epickie utwory (APM Music, darmowe w Roblox), a po wygranej cichną. Każdy słyszy je tylko, gdy sam jest w nosie. Skrypt: `NosMuzyka`, głośność: `GLOSNOSC`.
+
 | Faza | Wróg | HP | Obrażenia | Ile |
 | --- | --- | --- | --- | --- |
 | 1 | turkusowe pałeczki | 20 | 4 | 20 |
@@ -43,6 +47,8 @@ Wyglądają jak prawdziwe bakterie pod mikroskopem: przezroczysta błona, w śro
 - [ ] Cała walka od fazy 1 do 5, sam i we dwóch
 - [ ] Przycisk ATTACK na komputerze i telefonie, też w ustach i krwiobiegu
 - [ ] Wygląd plucia: strumień zielonej wody, plusk przy trafieniu, plucie w biegu
+- [ ] Muzyka walki: głośność i czy pasuje
+- [ ] Karta z instrukcją przed fazą 1, też na telefonie
 - [ ] Powrót na podest po śmierci
 - [ ] Wykałaczka przy języku
 - [ ] Po wygranej stare potki znikają, a 2 nowe leżą obok wykałaczki
