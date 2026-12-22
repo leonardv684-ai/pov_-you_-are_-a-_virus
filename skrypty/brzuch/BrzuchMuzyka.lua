@@ -8,12 +8,12 @@ local TweenService = game:GetService("TweenService")
 local Dane = require(ReplicatedStorage:WaitForChild("PlucaDane"))
 local gracz = Players.LocalPlayer
 
-local GLOSNOSC = 0.3
+local GLOSNOSC = 0.5 -- nagrania sa cichsze niz to z pluc (tam 0.35)
 local WEJSCIE, WYJSCIE = 1.5, 2 -- sekundy pojawiania sie i cichniecia
 -- graja na zmiane (APM Music, darmowe w Roblox)
 local UTWORY = {
-	"rbxassetid://1842189132", -- Drifting Sky (a): spokojna, harmonijka i pianino
-	"rbxassetid://1839657030", -- Reasoning Mystery
+	"rbxassetid://9044410283", -- Out After Dark (Strings Only): ciche, skradajace sie smyczki
+	"rbxassetid://9044410290", -- Out After Dark (Underscore): to samo z mrocznym tlem
 }
 
 local folder = Instance.new("Folder")

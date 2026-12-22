@@ -36,7 +36,7 @@ status: zaczęty
 - Fałdy to teraz gładkie, wijące się wałki (`falda`, bez kolizji), a nie kanciaste płaty. Z płatów [[Ściana w nosie]] zostały ściany labiryntu, reszta to [[Kulki]].
 - Kolory według zdjęcia anatomicznego: każdy pokój ma własny odcień różu, brzoskwini albo bordo, światło jest prawie białe, na ścianach leży [[Tekstura ciała]].
 - **Kwasy żołądkowe** (sam model, nic nie robią): `Brzuch.kwasy`, 10 jeziorek w pokojach 2, 3, 4, 6, 7, 8 i 10, do tego bąble i strużki przy głównym jeziorze i kwas w kraterze. Płyn nie ma kolizji, wchodzi się do niecki. Co mają robić, powie zespół.
-- **Muzyka:** własna, inna niż w płucach, `BrzuchMuzyka` („Drifting Sky (a)” i „Reasoning Mystery” na zmianę).
+- **Muzyka:** własna, inna niż w płucach, `BrzuchMuzyka` („Out After Dark”, wersje Strings Only i Underscore na zmianę: ciche, skradające się smyczki. „Drifting Sky (a)” i „Reasoning Mystery” odrzucone po teście, brzmiały jak wesołe miasteczko).
 - Kto zginie, wraca do tego samego pokoju. Nazwy pokoi, zakresy i miejsca odrodzenia: `PlucaDane.BRZUCH`.
 - Budowa, w tej kolejności: `BudowaBrzucha`, `WygladBrzucha`, `KwasyBrzucha`, `FaldyBrzucha`, `WykonczenieBrzucha` (w `skrypty/brzuch`). **Ponowne uruchomienie kasuje cały `Workspace.Brzuch`**, razem z dołożonymi zadaniami.
 - Stara pusta sala: `ServerStorage."Stary zoladek (kopia)"`.
@@ -50,7 +50,7 @@ status: zaczęty
 - [ ] Wchodzenie do jeziorek kwasu i wychodzenie z nich
 
 ### Do potwierdzenia (wybrał Claude)
-Podział na te 10 pokoi, angielskie nazwy na ekranie, kolory i rozmieszczenie kwasów, wybór dwóch utworów (po nazwie i opisie, bez słuchania).
+Podział na te 10 pokoi, angielskie nazwy na ekranie, kolory i rozmieszczenie kwasów, wybór muzyki (po opisie i pomiarze brzmienia, bez słuchania).
 
 ## Nasze pomysły
 - _(dopisujemy tutaj)_
