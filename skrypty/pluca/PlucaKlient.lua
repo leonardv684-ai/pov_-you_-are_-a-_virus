@@ -59,15 +59,15 @@ local function dzwiek(plik)
 	w.SourceInstance = a
 	w.TargetInstance = glosnik
 	w.Parent = a
-	return function(glosnosc, szybkosc)
+	return function(glosnosc, szybkosc, od)
 		a.Volume = glosnosc
 		a.PlaybackSpeed = szybkosc
-		a.TimePosition = 0
+		a.TimePosition = od or 0
 		a:Play()
 	end
 end
 local dzwPowietrze = dzwiek("rbxasset://sounds/action_falling.ogg")
-local dzwKaszel = dzwiek("rbxasset://sounds/impact_explosion_03.mp3")
+local dzwKaszel = dzwiek("rbxassetid://9119304127") -- kichniecie (Pro Sound Effects), zaczyna sie w 0.88 s
 local dzwPlusk = dzwiek("rbxasset://sounds/impact_water.mp3")
 
 ----------------------------------------------------------------- popychanie, zawsze w bok
@@ -183,7 +183,7 @@ local function odswiezNapisy(nr, pokoj, f)
 		licznik.Text = "Lung infected!"
 		zadanie.Text = if stanAll:GetAttribute("DrogaDoBrzucha") then "Climb into the torn hole and drop down to the stomach" else "Climb into the torn hole. It leads to lung 2"
 	elseif faza == "kaszel" then
-		licznik.Text, zadanie.Text = "The lung is coughing!", ""
+		licznik.Text, zadanie.Text = "The body is sneezing!", ""
 	else
 		licznik.Text = ("Room %d/5   Infected: %d/%d"):format(pokoj, ile, cale)
 		zadanie.Text = if ile >= cale then DALEJ[pokoj] or "" else WSKAZOWKI[pokoj]
@@ -463,8 +463,8 @@ local function kaszlanie(root, nr, pokoj, czas)
 			trzesie = 0.6 * (1 - a / Dane.PODMUCH_TRWA)
 			if ostatniKaszel[nr] ~= od + i then
 				ostatniKaszel[nr] = od + i
-				dzwKaszel(0.8, 0.8)
-				dzwPowietrze(0.8, 1.2)
+				dzwKaszel(1, 1, 0.88)
+				dzwPowietrze(0.4, 1.2)
 				local d = pokoj == 5 and (Dane.lustro(nr, Dane.WYJSCIE) - root.Position) * PLASKO
 				if d and d.Magnitude > 8 then
 					pchnij(d.Unit * Dane.PODMUCH_SILA, math.min(Dane.PODMUCH_TRWA, (d.Magnitude - 6) / Dane.PODMUCH_SILA))
@@ -588,8 +588,6 @@ end
 -- Lot ma stala predkosc i prowadzi po punktach. W rurze gracz przenika sciany, wiec nie moze sie zaklinowac.
 -- Pod jezykiem wiatr czeka, az serwer podniesie jezyk, i wylatuje pod nim do ust.
 local jazda -- { postac, root, hum, punkty, i, doKiedy, kolizje }
-local uzbrojony = false -- kto dopiero wpadl przez otwor, tego skok nie zabiera od razu z powrotem
-local wracaZPluc = false -- zjezdzajacego pierwszy raz do pluc wiatr w rurze nie zawraca
 
 local function koniecLotu()
 	local j = jazda
@@ -657,56 +655,7 @@ local function smugaOtwarta(nr, s)
 	return b ~= nil and not b.CanCollide
 end
 
--- smuga, w ktorej stoi gracz
-local function mojaSmuga(p, nr, pokoj)
-	for _, s in Dane.SMUGI[nr] do
-		if s.pokoj == pokoj and ((p - s.punkty[1]) * PLASKO).Magnitude < (s.r or Dane.WIATR_R) and smugaOtwarta(nr, s) then return s end
-	end
-	return nil
-end
-
--- pluco i pokoj, a w przelyku jego numer i czesc: 1 = dol, 2 = szyb miedzy plucami
-local function strefa(p)
-	local nr, pokoj = Dane.gdzie(p)
-	if nr then return nr, pokoj end
-	pokoj = Dane.przelyk(p)
-	return if pokoj then Dane.PRZELYK else nil, pokoj
-end
-
-local ostatniNr, ostatniPokoj
-local function pilnujWiatru(root, hum, nr, pokoj)
-	if nr then
-		wracaZPluc = true
-	elseif root.Position.Y > 13 then
-		wracaZPluc = false
-	end
-	if nr ~= ostatniNr or pokoj ~= ostatniPokoj then
-		ostatniNr, ostatniPokoj = nr, pokoj
-		uzbrojony = false
-	end
-	if nr and not uzbrojony and hum.FloorMaterial ~= Enum.Material.Air and not mojaSmuga(root.Position, nr, pokoj) then
-		uzbrojony = true
-	end
-end
-
-UserInputService.JumpRequest:Connect(function()
-	local root, hum = mojaPostac()
-	if not root or jazda then return end
-	local p = root.Position
-	local nr, pokoj = strefa(p)
-	if nr then
-		local s = hum.FloorMaterial ~= Enum.Material.Air and mojaSmuga(p, nr, pokoj)
-		if s and (uzbrojony or s.odRazu) then lec(root, hum, s.punkty, 1) end
-	elseif wracaZPluc and p.Y < 10 and p.Y > -100 and math.abs(p.X + 130) < 12 and p.Z > 40 and p.Z < 125 then
-		-- juz w rurze: wiatr zabiera od miejsca, w ktorym gracz jest
-		local punkty = Dane.RURY[if p.Z > 91 then 1 else 2]
-		for i, punkt in punkty do
-			if punkt.Y > p.Y + 2 then return lec(root, hum, punkty, i) end
-		end
-	end
-end)
-
-local smugi = {} -- wyglad: { nr, smuga, czesc, emiter, napis }
+local smugi = {} -- wyglad: { nr, smuga, emiter, napis, przycisk }
 for nr, lista in Dane.SMUGI do
 	for _, s in lista do
 		local wys = s.punkty[1].Y - s.dol
@@ -748,7 +697,22 @@ for nr, lista in Dane.SMUGI do
 		obrys.Color = Color3.fromRGB(20, 40, 70)
 		obrys.Parent = l
 		g.Parent = gracz.PlayerGui
-		table.insert(smugi, { nr = nr, smuga = s, emiter = e, napis = g })
+		-- leci tylko ten, kto przytrzyma przycisk. Inny klawisz niz Infect, zeby sie nie pomylic.
+		local przycisk = Instance.new("ProximityPrompt")
+		przycisk.ActionText = s.akcja
+		przycisk.ObjectText = "Wind"
+		przycisk.KeyboardKeyCode = Enum.KeyCode.R
+		przycisk.GamepadKeyCode = Enum.KeyCode.ButtonY
+		przycisk.HoldDuration = 0.6
+		przycisk.MaxActivationDistance = (s.r or Dane.WIATR_R) + 2
+		przycisk.RequiresLineOfSight = false
+		przycisk.Enabled = false
+		przycisk.Parent = c
+		przycisk.Triggered:Connect(function()
+			local root, hum = mojaPostac()
+			if root and not jazda then lec(root, hum, s.punkty, 1) end
+		end)
+		table.insert(smugi, { nr = nr, smuga = s, emiter = e, napis = g, przycisk = przycisk })
 	end
 end
 local function odswiezSmugi(nr, pokoj)
@@ -756,6 +720,7 @@ local function odswiezSmugi(nr, pokoj)
 		local widac = w.nr == nr and w.smuga.pokoj == pokoj and smugaOtwarta(nr, w.smuga)
 		w.emiter.Enabled = widac
 		w.napis.Enabled = widac
+		w.przycisk.Enabled = widac and jazda == nil
 	end
 end
 
@@ -793,7 +758,6 @@ RunService.PreSimulation:Connect(function(dt)
 		wPowietrzuOd, uzyty = nil, false
 	end
 	local nr, pokoj = Dane.gdzie(root.Position)
-	pilnujWiatru(root, hum, strefa(root.Position))
 	local czas = workspace:GetServerTimeNow()
 	ustawSile(root, if nr then Dane.silaOddechu(nr, stany[nr]:GetAttribute("Z5") or 0, czas) else 0)
 	if not nr then return end
@@ -845,10 +809,10 @@ RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1,
 		odswiezSmugi(Dane.PRZELYK, przelyk)
 		if przelyk == 2 and not stanAll:GetAttribute("DrogaDoBrzucha") then
 			licznik.Text = "Between the lungs"
-			zadanie.Text = "Jump. The wind lifts you to lung 2"
+			zadanie.Text = "Hold the button and the wind lifts you to lung 2"
 		else
 			licznik.Text = "The way to the stomach"
-			zadanie.Text = "Slide down to the stomach gate. It is still closed"
+			zadanie.Text = ""
 		end
 	end
 	if not nr then return end

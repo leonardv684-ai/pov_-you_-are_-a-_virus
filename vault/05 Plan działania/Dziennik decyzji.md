@@ -6,6 +6,9 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- W drodze do brzucha na razie nic nie ma, jest zwykłe zejście na dół. Bez bramy i napisu „still closed”: [[Przejście do brzucha]].
+- Zamiast dźwięku wybuchu na końcu płuca ma być normalne kichnięcie: [[Level w płucach]].
+- Wiatr nie może porywać gracza przypadkiem: [[Level w płucach]].
 - Kulki do zakażania mają być w całości w środku pokoju. Nic nie może wystawać na zewnątrz ani wymagać klikania przez ścianę: [[Level w płucach]].
 - Hak dentystyczny ma robić inny dźwięk niż młotek, np. syczący: [[Narzędzia]].
 - Usta wyszły słabo: zamiast młotka ma być inne narzędzie, a zamiast desek coś sensownego do zniszczenia nim, żeby dostać się do krwiobiegu. Hak dentystyczny i kamień nazębny wymyślił Claude, do oceny: [[Kamień nazębny]].

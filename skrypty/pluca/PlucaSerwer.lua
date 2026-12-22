@@ -173,10 +173,10 @@ local function kaszel(s)
 	s.stan:SetAttribute("Faza", "kaszel")
 	s.stan:SetAttribute("Kaszel", workspace:GetServerTimeNow())
 	usunObroncow(s)
-	oglos(s.nr, "IT'S GOING TO COUGH!", "The air will blow you to the exit")
+	oglos(s.nr, "IT'S GOING TO SNEEZE!", "The air will blow you to the exit")
 	task.wait(Dane.PODMUCHY[#Dane.PODMUCHY] + 0.2)
 	if s.nr == 2 then -- oba pluca sa zakazone: jeszcze jeden, najwiekszy kaszel
-		oglos(s.nr, "THE BIGGEST COUGH EVER!", "Both lungs are coughing. Something is tearing...")
+		oglos(s.nr, "THE BIGGEST SNEEZE EVER!", "Something is tearing...")
 		s.stan:SetAttribute("Kaszel", workspace:GetServerTimeNow())
 		task.wait(Dane.PODMUCHY[#Dane.PODMUCHY] + 0.2)
 	end
@@ -186,9 +186,9 @@ local function kaszel(s)
 	if s.nr == 2 then
 		stany[1].zaliczone = true -- do pluca 2 bez pierwszego trafia tylko tworca gry, z panelu
 		stanAll:SetAttribute("DrogaDoBrzucha", true) -- zostaje do konca gry
-		oglos(s.nr, "THE COUGH TORE A HOLE!", "Climb in and drop down to the stomach")
+		oglos(s.nr, "THE SNEEZE TORE A HOLE!", "Climb in and drop down to the stomach")
 	else
-		oglos(s.nr, "LUNG 1 OF 2 INFECTED!", "The cough tore a hole in the wall. Climb in to reach lung 2")
+		oglos(s.nr, "LUNG 1 OF 2 INFECTED!", "The sneeze tore a hole in the wall. Climb in to reach lung 2")
 	end
 	ustawZamki()
 	ustawZatyczke(level["wyjscie " .. s.nr].blona, false)

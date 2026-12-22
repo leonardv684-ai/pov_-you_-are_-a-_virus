@@ -4,7 +4,7 @@
 local Dane = {}
 
 local ZWYKLE = {
-	Tytul = "MAKE THEM COUGH", Napis = "Infect every room of this lung",
+	Tytul = "MAKE THEM SNEEZE", Napis = "Infect every room of this lung",
 	Oddech = 1, -- mnoznik sily oddechu
 	FalaPredkosc = 7, FalaObrazenia = 5, WloskiObrazenia = 2,
 	MakrofagObrazenia = 8, MakrofagSpacer = 6, MakrofagPogon = 9,
@@ -141,7 +141,7 @@ function Dane.scisk(i, czas)
 end
 
 ----------------------------------------------------------------- pokoj 5: kaszel
-Dane.PODMUCHY = { 3, 5, 7 } -- sekundy od poczatku kaszlu
+Dane.PODMUCHY = { 3, 5, 7 } -- sekundy od poczatku, przy kazdym slychac kichniecie
 Dane.PODMUCH_TRWA = 0.8
 Dane.PODMUCH_SILA = 28 -- zawsze w bok, w strone wyjscia
 Dane.WYJSCIE = Vector3.new(-125.5, -189.5, 56)
@@ -149,7 +149,7 @@ Dane.WYJSCIE_KIERUNEK = Vector3.new(-0.6, -0.05, -0.8) -- do srodka pokoju
 Dane.RESET = 20 -- tyle sekund po wyjsciu ostatniego gracza pluco zdrowieje
 
 ----------------------------------------------------------------- wiatr w gore: droga powrotna z pluc
--- Gracz staje w smudze wiatru i skacze, a wiatr niesie go po punktach. Pierwszy punkt to srodek smugi.
+-- Gracz staje w smudze wiatru i przytrzymuje przycisk, a wiatr niesie go po punktach. Sam skok nic nie robi. Pierwszy punkt to srodek smugi.
 Dane.WIATR_PREDKOSC = 38
 Dane.WIATR_R = 5
 local function p(x, y, z) return Vector3.new(x, y, z) end
@@ -166,18 +166,18 @@ for _, rura in Dane.RURY do table.move(GARDLO, 1, #GARDLO, #rura + 1, rura) end
 -- smugi w kazdym plucu: pokoj, podloga, blona (musi byc otwarta), punkty
 Dane.SMUGI = { {}, {} }
 for nr, smugi in Dane.SMUGI do
-	table.insert(smugi, { pokoj = 1, dol = -141, napis = "WAY OUT\nJump here!", punkty = Dane.RURY[nr] })
-	table.insert(smugi, { pokoj = 2, dol = -174, blona = 1, napis = "BACK UP\nJump here!",
+	table.insert(smugi, { pokoj = 1, dol = -141, napis = "WAY OUT", akcja = "Fly out", punkty = Dane.RURY[nr] })
+	table.insert(smugi, { pokoj = 2, dol = -174, blona = 1, napis = "BACK UP", akcja = "Fly up",
 		punkty = { Dane.lustro(nr, p(-156.8, -137, 32.6)), Dane.lustro(nr, p(-144, -137, 33)) } })
-	table.insert(smugi, { pokoj = 4, dol = -198, blona = 3, napis = "BACK UP\nJump here!",
+	table.insert(smugi, { pokoj = 4, dol = -198, blona = 3, napis = "BACK UP", akcja = "Fly up",
 		punkty = { Dane.lustro(nr, p(-126.8, -169, 12.6)), Dane.lustro(nr, p(-133, -169, 25)) } })
 end
 
 ----------------------------------------------------------------- przejscie do brzucha (Workspace.Przelyk)
 -- Przelyk biegnie miedzy plucami jako pionowy szyb. Wszystko jest prawdziwym przejsciem, bez teleportow:
 -- pluco 1 (pokoj 5) -> dziura po kaszlu -> szyb -> wiatr w gore -> hol pluca 2,
--- pluco 2 (pokoj 5) -> dziura po kaszlu -> szyb -> dno peka -> zjazd do zamknietej bramy zoladka.
--- Gdy zoladek powstanie: usunac czesci "brama" i zbudowac go za nimi, w strone +X.
+-- pluco 2 (pokoj 5) -> dziura po kaszlu -> szyb -> dno peka -> zejscie na dol, gdzie na razie nic nie ma.
+-- Gdy powstanie zoladek: wyciac otwor w dolnej komorze i budowac dalej, w strone +X.
 Dane.PRZELYK = 3 -- numer strefy, pluca maja 1 i 2
 Dane.PRZELYK_START = p(-117, -243, 88)
 Dane.PRZELYK_DOL = p(-51, -316, 86) -- tu wraca, kto zginie w przelyku
@@ -221,9 +221,9 @@ local powrot = { p(-45, -309, 94.5), -- z boku, zeby nie zabieral kazdego, kto z
 	p(-132, -130, 88), p(-130, -80, 84.5), p(-130, -53, 87) }
 table.move(GARDLO, 1, #GARDLO, #powrot + 1, powrot)
 Dane.SMUGI[Dane.PRZELYK] = {
-	{ pokoj = 1, dol = -320, napis = "WAY OUT\nJump here!", punkty = powrot },
-	-- w szybie: z pluca 1 do pluca 2. Znika, gdy otworzy sie droga do brzucha. Dziala od razu, na calym dnie.
-	{ pokoj = 2, dol = -203, r = 8, odRazu = true, doDrogi = true, napis = "UP TO LUNG 2\nJump here!", punkty = {
+	{ pokoj = 1, dol = -320, napis = "WAY OUT", akcja = "Fly out", punkty = powrot },
+	-- w szybie: z pluca 1 do pluca 2. Znika, gdy otworzy sie droga do brzucha. Dziala na calym dnie.
+	{ pokoj = 2, dol = -203, r = 8, doDrogi = true, napis = "UP TO LUNG 2", akcja = "Fly to lung 2", punkty = {
 		p(-132, -188, 88), p(-132, -135.5, 88), Dane.WYRWY[2] + WYRWY_BOK[2] * 9, Dane.WYRWY[2] - WYRWY_BOK[2] * 5,
 	} },
 }
