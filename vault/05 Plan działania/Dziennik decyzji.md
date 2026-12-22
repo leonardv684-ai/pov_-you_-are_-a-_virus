@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- W ustach ma lecieć spokojna muzyka w stylu tej z płuc: [[01 Usta]].
 - Wejścia do brzucha nie trzeba szukać: idzie się na dół jedną drogą i tam jest wejście. Można wrócić do góry: [[Przejście do brzucha]].
 - Epicka muzyka „jak na wojnie” w nosie odrzucona. Ma być spokojniejsza: [[Walka w nosie]].
 - Panel twórcy ma też pomijać pojedyncze pokoje w płucach, fazy w nosie i etapy w ustach: [[Teleport do leveli]].

@@ -19,6 +19,8 @@ status: w budowie
 ## Stan w naszej grze
 Zbudowane i grywalne, dużo lepsze niż w planie: 18 zębów, ruchomy język, [[Kulki]] jako podłoże i sufit, [[Kamień nazębny]] do zdrapania hakiem dentystycznym. Szczegóły: [[Przebieg rozgrywki]], [[Język]].
 
+**Muzyka:** w ustach grają na zmianę „I Spy” i „Sneaky Peek” (ta sama co w [[03 Płuca|płucach]]), a po wyjściu cichną. Każdy słyszy je tylko u siebie. Utwory i głośność (0,3): `StarterPlayerScripts.UstaMuzyka`, kopia w `skrypty/usta/`. „I Spy” wybrał Claude, do oceny.
+
 ## Nasze pomysły
 - _(dopisujemy tutaj)_
 
