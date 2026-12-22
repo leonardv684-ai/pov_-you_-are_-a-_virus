@@ -156,9 +156,10 @@ Dane.TEKST = {
 	Topi = { "THE GUM IS MELTING!", "Nothing can stop super acid" },
 	Koniec = { "THE GUM IS GONE!", "Go to the end of the tunnel" },
 	Potka = { "A POTION APPEARED!", "Look around on the floor" },
-	Zamkniete = { "GO BACK TO THE NOSE!", "The intestines are closed. Break the way to the eyes at the top of the nose" },
-	Skrobak = { "DENTAL SCRAPER LEVEL 2!", "Go to the top of the nose and break the way to the eyes" },
-	Ulepszenie = { "YOUR VIRUS GOT AN UPGRADE!", "+15% damage and +15% health" },
+	Zamkniete = { "GO BACK TO THE NOSE!", "The intestines are closed. Break the way to the eyes at the top of the nose", 6 },
+	-- trzecia liczba: ile sekund widac napis (zwykle 3,5). Taki napis czeka na swoja kolej i zaden inny go nie przerywa.
+	Skrobak = { "YOUR SCRAPER GOT AN UPGRADE!", "Level 2: it can break the way to the eyes at the top of the nose", 8 },
+	Ulepszenie = { "YOUR VIRUS GOT AN UPGRADE!", "+15% damage and +15% health", 8 },
 }
 -- Najpierw trzeba przejsc oczy: po rozpuszczeniu gumy otwiera sie korytarz, ale na jego koncu stoi sciana (Workspace.Brzuch."zapora do jelit").
 -- true = droga do jelit otwiera sie razem z guma, jak wczesniej.

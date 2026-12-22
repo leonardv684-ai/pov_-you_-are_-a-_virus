@@ -173,7 +173,10 @@ local function pokazLeczenie()
 end
 
 local numerNapisu = 0
-local function ogloszenie(a, b)
+local waznyDo = 0 -- do tej chwili widac wazny napis (z podanym czasem), nastepne czekaja
+local function ogloszenie(a, b, ile)
+	while os.clock() < waznyDo do task.wait(0.1) end
+	if ile then waznyDo = os.clock() + ile end
 	numerNapisu += 1
 	local moj = numerNapisu
 	tytul.Text, podtytul.Text = a, b
@@ -183,13 +186,13 @@ local function ogloszenie(a, b)
 		for _, o in { tytulObrys, podtytulObrys } do TweenService:Create(o, info, { Transparency = cel }):Play() end
 	end
 	widac(0)
-	task.wait(3.5)
+	task.wait(ile or 3.5)
 	if moj == numerNapisu then widac(1) end
 end
 
-zdarzenie.OnClientEvent:Connect(function(co, a, b)
+zdarzenie.OnClientEvent:Connect(function(co, a, b, c)
 	if co == "Napis" then
-		ogloszenie(a, b)
+		ogloszenie(a, b, c)
 	elseif co == "Pchnij" then
 		pchnij(a, 0.45)
 		dzwPlusk(0.7, 0.7)

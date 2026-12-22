@@ -52,7 +52,7 @@ local function ileGraczy()
 	for _ in gracze do n += 1 end
 	return n
 end
-local function powiedz(gracz, tekst) napisy:FireClient(gracz, "Napis", tekst[1], tekst[2]) end
+local function powiedz(gracz, tekst) napisy:FireClient(gracz, "Napis", tekst[1], tekst[2], tekst[3]) end
 local function oglos(tekst)
 	for gracz in gracze do powiedz(gracz, tekst) end
 end
