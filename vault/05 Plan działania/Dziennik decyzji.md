@@ -6,6 +6,10 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Po teście brzucha: wirusy mają być mocniejsze i trafiać, jedzenie duże, bez cienia i trudniejsze do ominięcia, wyglądać jak normalne kawałki jedzenia: [[Level w brzuchu]].
+- Level w brzuchu ma trwać ok. 25 minut i być ciekawszy, ma się dziać coś więcej niż spadanie jedzenia, np. woda: [[Level w brzuchu]].
+- W brzuchu zbiera się tylko kwasy żołądkowe, żadnych innych przedmiotów. Są w wielu małych, schowanych miejscach z wodą. Bierze się je do buzi i wypluwa do jeziora: [[Level w brzuchu]].
+- Zamiast McDonald's jest McBurgers. Na początku napis, że guma blokuje przejście do jelit, które chcemy zarazić: [[Level w brzuchu]].
 - W brzuchu robimy „The Gum”: guma zatkała drogę do jelit, a my chcemy je zarazić. Atakują wirusy poziomu 2, czasem 3, i nowy wirus żołądkowy: [[Level w brzuchu]].
 - W brzuchu spada jedzenie, a raz jest deszcz burgerów: człowiek zamówił w Maku 1000 Big Maców i je zjadł: [[Level w brzuchu]].
 - Każdy basenik kwasu ma inny kolor, niektóre kwasy to składniki (np. w labiryncie). Można nieść tylko jedną rzecz naraz: [[Level w brzuchu]].

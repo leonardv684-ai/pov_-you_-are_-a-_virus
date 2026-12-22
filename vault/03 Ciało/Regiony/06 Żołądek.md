@@ -35,10 +35,10 @@ status: zaczęty
 - Każdy pokój to osobny model: `sciana`, `podloga`, `faldy` (bez kolizji), `kulki`, `swiatlo`. Rampy i wieńce są w `przejscia`.
 - Fałdy to teraz gładkie, wijące się wałki (`falda`, bez kolizji), a nie kanciaste płaty. Z płatów [[Ściana w nosie]] zostały ściany labiryntu, reszta to [[Kulki]].
 - Kolory według zdjęcia anatomicznego: każdy pokój ma własny odcień różu, brzoskwini albo bordo, światło jest prawie białe, na ścianach leży [[Tekstura ciała]].
-- **Kwasy żołądkowe** (nie parzą, trzy z nich to składniki): `Brzuch.kwasy`, każdy w innym kolorze, 10 jeziorek w pokojach 2, 3, 4, 6, 7, 8 i 10, do tego bąble i strużki przy głównym jeziorze i kwas w kraterze. Płyn nie ma kolizji, wchodzi się do niecki.
+- **Kwasy żołądkowe** (ozdoba, nie parzą; kwasy do zbierania są w małych kałużach): `Brzuch.kwasy`, każdy w innym kolorze, 10 jeziorek w pokojach 2, 3, 4, 6, 7, 8 i 10, do tego bąble i strużki przy głównym jeziorze i kwas w kraterze. Płyn nie ma kolizji, wchodzi się do niecki.
 - **Muzyka:** własna, inna niż w płucach, `BrzuchMuzyka` („Out After Dark”, wersje Strings Only i Underscore na zmianę: ciche, skradające się smyczki. „Drifting Sky (a)” i „Reasoning Mystery” odrzucone po teście, brzmiały jak wesołe miasteczko).
 - Kto zginie, wraca do tego samego pokoju. Nazwy pokoi, zakresy i miejsca odrodzenia: `PlucaDane.BRZUCH`.
-- Budowa, w tej kolejności: `BudowaBrzucha`, `WygladBrzucha`, `KwasyBrzucha`, `FaldyBrzucha`, `WykonczenieBrzucha`, `LevelBudowa` (w `skrypty/brzuch`). **Ponowne uruchomienie kasuje cały `Workspace.Brzuch`**, razem z dołożonymi zadaniami.
+- Budowa, w tej kolejności: `BudowaBrzucha`, `WygladBrzucha`, `KwasyBrzucha`, `FaldyBrzucha`, `WykonczenieBrzucha`, `LevelBudowa`, `LevelBudowa2` (w `skrypty/brzuch`). **Ponowne uruchomienie kasuje cały `Workspace.Brzuch`**, razem z dołożonymi zadaniami.
 - Stara pusta sala: `ServerStorage."Stary zoladek (kopia)"`.
 
 ### Do sprawdzenia w grze
