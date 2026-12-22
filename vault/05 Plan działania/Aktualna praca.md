@@ -24,7 +24,7 @@ tags: [plan, aktualne]
 - [x] Krwinki i naczynia jak prawdziwe, przejście ok. 3,5× dłuższe: [[04 Krwiobieg]], [[Krwinki]] (czeka na test)
 - [x] Ślizganie: poprawiony model wirusa, grawitacja i podłogi: [[Postać wirusa]] (czeka na test)
 - [x] Gładka podłoga w naczyniu, ściana z teksturą ciała wokół rury, naprawiony pierwszy skok (cała trasa czeka na test)
-- [x] Zasłonięta dziura z niebem przy dolnym końcu rynny, krwinki znikają przed ścianą: [[04 Krwiobieg]] (czeka na test)
+- [x] Okrągła sala wejściowa do krwiobiegu zamiast pustki z kulkami: [[04 Krwiobieg]] (czeka na test)
 - [x] Trzy potki poziomu 1 obok spawnu w ustach, zbierane do ekwipunku: [[Potki]] (czeka na test)
 - [x] Trzy potki poziomu 2 (+20%) po drugiej stronie spawnu: [[Potki]] (czeka na test)
 - [x] Potki poziomu 3, 4 i 5 (+40%, +75%, +100%) w ustach: [[Potki]] (czeka na test)

@@ -23,8 +23,8 @@ folder.Parent = workspace
 local OKNO = 170 -- krwinki istnieja tylko tyle studow od gracza wzdluz naczynia
 local ILE = UserInputService.PreferredInput == Enum.PreferredInput.Touch and 90 or 170
 local DALEKO = CFrame.new(0, -400, 0)
--- na dole rynny stoi sciana: krwinki gasna przed nia, zamiast przez nia przechodzic
-local GASNIE_OD, GASNIE_DO = 48, 30
+-- krwinki wyplywaja z rury na podjazd w sali wejsciowej i gasna, zanim dotra do podlogi
+local GASNIE_OD, GASNIE_DO = 112, 97
 local JASNA, CIEMNA = Color3.fromRGB(205, 30, 26), Color3.fromRGB(122, 16, 28) -- z tlenem / bez tlenu
 local kapDol, kapGora = D.Znacznik.kapilaraDol, D.Znacznik.kapilaraGora
 local rng = Random.new()

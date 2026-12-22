@@ -28,7 +28,8 @@ Gracz idzie **pod prąd**, więc mija części w kolejności odwrotnej do krwi:
 - **Skrzep ma być widoczny** (decyzja użytkownika): na odcinku s 541–583 nie ma wyglądu podłogi. Wierzch to martwe krwinki i nitki fibryny z `Krwiobieg."Skrzep wierzch"`, bez kolizji. Gracz idzie po niewidzialnej, równej drodze z `Krwiobieg.Podloga`.
 - Do nosa prowadzi tylko rura. Resztę zamykają widoczne ściany z teksturą ciała (`Krwiobieg."Sciany z ciala"`: wejście, nos, bok, zachód) z okrągłym otworem na rurę. Wygląd nie ma kolizji, zatrzymują niewidzialne bloki w `Krwiobieg.Zapory`, które zamykają nos także od góry i od dołu. Przy zmianie trasy trzeba przesunąć jedno i drugie.
 - Gracza nigdy nie cofamy na początek rury: decyzja użytkownika, blokuje tylko ściana.
-- Dolny koniec rynny zamyka ściana z teksturą ciała: stary `Floor` i dorobione `sciana za rynna`, `sciana za rynna dol`, `sciana za rynna tyl` w `Krwiobieg."Sciany z ciala"`. Krwinki gasną przed nią (`GASNIE_OD`, `GASNIE_DO` w `KrwiobiegKlient`), nie przelatują przez ścianę.
+- **Sala wejściowa** (`Krwiobieg."Sala wejsciowa"`): za kamieniem nazębnym jest krótki korytarz i okrągła sala z podjazdem do rury. Ozdoby: wieńce kulek, żyłki, świecące pęcherzyki, leżące krwinki. Krwinki z rury gasną na podjeździe (`GASNIE_OD`, `GASNIE_DO` w `KrwiobiegKlient`). Dolna część starej rynny jest pod podłogą sali i nikt jej nie widzi. Oryginały przyciętych elementów: `ServerStorage."Stary przedsionek (kopia)"`.
+- Przed wycinaniem czegokolwiek sprawdź, czy ten sam element nie jest podłogą gdzie indziej (wielkie kulki spod ust sięgają aż tutaj).
 - Ściany stojące w jednej płaszczyźnie muszą być odsunięte od siebie (co najmniej 0,5 studa). Gdy leżą dokładnie na sobie, obraz migocze i ściana wygląda, jakby się trzęsła.
 - W kulkach i płycie `Floor` z ust wycięty tunel na rurę. Oryginały: `ServerStorage."Stary krwiobieg (kopia)"`.
 
