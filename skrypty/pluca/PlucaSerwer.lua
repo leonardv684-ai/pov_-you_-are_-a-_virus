@@ -721,6 +721,26 @@ local function dodajGracza(gracz)
 end
 Players.PlayerAdded:Connect(dodajGracza)
 for _, gracz in Players:GetPlayers() do dodajGracza(gracz) end
+-- SKIP ROOM / PHASE z panelu tworcy (TeleportSerwer): zakaza caly pokoj i przenosi do nastepnego.
+-- Zwraca false, gdy nie ma czego pomijac.
+local pominPokoj = Instance.new("BindableFunction")
+pominPokoj.Name = "PominPokoj"
+pominPokoj.OnInvoke = function(gracz)
+	local g = gracze[gracz]
+	local s = g and stany[g.nr]
+	if not s then return false end
+	local pokoj, faza = g.pokoj, s.stan:GetAttribute("Faza")
+	if faza == "kaszel" then return true end -- zaraz otworzy sie dziura
+	if faza ~= "gra" then return false end
+	for _, k in s.komorki[pokoj] do zakaz(s, pokoj, k, gracz) end
+	if pokoj < 5 then
+		przenies(gracz, Dane.lustro(s.nr, Dane.ODRODZENIA[pokoj + 1]))
+		task.wait(0.5) -- serwer musi zobaczyc gracza w nowym pokoju
+	end
+	return true
+end
+pominPokoj.Parent = ServerStorage
+
 Players.PlayerRemoving:Connect(function(gracz)
 	gracze[gracz] = nil
 	ostatnieTrafienie[gracz] = nil

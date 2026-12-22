@@ -115,4 +115,22 @@ zdarzenie.OnServerEvent:Connect(function(gracz)
 	end
 end)
 
+-- SKIP ROOM / PHASE z panelu tworcy (TeleportSerwer): caly kamien odpada od razu.
+-- Zwraca false, gdy kamienia juz nie ma.
+local pominKamien = Instance.new("BindableFunction")
+pominKamien.Name = "PominKamien"
+pominKamien.OnInvoke = function()
+	if kamien:GetAttribute("Zdjety") then return false end
+	local odpada = table.clone(kawalki)
+	table.clear(kawalki)
+	zdarzenie:FireAllClients(odpada, blokada.Position, true)
+	for _, kawalek in odpada do task.delay(1, kawalek.Destroy, kawalek) end
+	kamien:SetAttribute("Uderzenia", UDERZENIA)
+	kamien:SetAttribute("Zdjety", true)
+	blokada.CanCollide = false
+	blokada.CanQuery = false
+	return true
+end
+pominKamien.Parent = game:GetService("ServerStorage")
+
 Players.PlayerRemoving:Connect(function(gracz) ostatnio[gracz] = nil end)

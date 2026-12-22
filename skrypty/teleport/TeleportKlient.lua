@@ -76,7 +76,10 @@ for i, level in LISTA do
 end
 
 -- okno zostaje otwarte, zeby mozna bylo pominac kilka leveli pod rzad
-local pomin = przycisk("SKIP THIS LEVEL >>", Color3.fromRGB(130, 70, 190), #LISTA + 1)
+local pominEtap = przycisk("SKIP ROOM / PHASE >", Color3.fromRGB(165, 95, 215), #LISTA + 1) -- pokoj, faza w nosie albo etap w ustach
+table.insert(srodek, pominEtap)
+pominEtap.Activated:Connect(function() zdarzenie:FireServer("PominEtap") end)
+local pomin = przycisk("SKIP THIS LEVEL >>", Color3.fromRGB(130, 70, 190), #LISTA + 2)
 table.insert(srodek, pomin)
 pomin.Activated:Connect(function() zdarzenie:FireServer("Pomin") end)
 

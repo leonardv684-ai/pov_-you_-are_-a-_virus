@@ -337,6 +337,23 @@ local function wypusc(rodzaj)
 	return stworz(rodzaj, cfg, cfg.HP, nastepnaKomora())
 end
 
+-- SKIP ROOM / PHASE z panelu tworcy (TeleportSerwer): konczy trwajaca faze, a w przerwie pomija nastepna.
+-- Zwraca false, gdy walka jest juz skonczona.
+local doPominiecia, poWalce = 0, false
+local pominFaze = Instance.new("BindableFunction")
+pominFaze.Name = "PominFaze"
+pominFaze.OnInvoke = function()
+	if poWalce then return false end
+	doPominiecia = 1
+	return true
+end
+pominFaze.Parent = ServerStorage
+
+local function czekaj(sekundy)
+	local koniec = os.clock() + sekundy
+	while os.clock() < koniec and doPominiecia == 0 do task.wait(0.1) end
+end
+
 local function fazaWirusow(faza)
 	local gracze = iluWalczy()
 	local mnoznik = 1 + Dane.NA_GRACZA * (gracze - 1)
@@ -344,6 +361,10 @@ local function fazaWirusow(faza)
 	local naraz = math.floor(faza.Naraz * mnoznik)
 	local wypuszczone, nastepny = 0, 0
 	repeat
+		if doPominiecia > 0 then
+			wypuszczone = ile
+			for _, w in table.clone(wrogowie) do w.hum.Health = 0 end
+		end
 		if wypuszczone < ile and iluZyje() < naraz and os.clock() >= nastepny and najblizszy(Dane.ODRODZENIE) then
 			wypusc(faza.Wirus)
 			wypuszczone += 1
@@ -368,15 +389,17 @@ potkaOd = os.clock() + Dane.POTKA_CO
 
 for numer, faza in ipairs(Dane.FAZY) do
 	stan:SetAttribute("Zostalo", nil)
-	task.wait(if numer == 1 then Dane.WSTEP else Dane.PRZERWA_FAZ)
+	czekaj(if numer == 1 then Dane.WSTEP else Dane.PRZERWA_FAZ)
 	czekajNaGraczy()
 	stan:SetAttribute("Faza", numer)
 	oglos("PHASE " .. numer, faza.Napis)
-	task.wait(3)
+	czekaj(3)
 	fazaWirusow(faza)
+	doPominiecia = 0
 end
 
 walka = false
+poWalce = true
 stan:SetAttribute("Walka", false)
 oglos("NOSE CLEARED!", "Pick up the toothpick and potions")
 nagroda:Fire("Toothpick", Dane.NAGRODA_WYKALACZKA)

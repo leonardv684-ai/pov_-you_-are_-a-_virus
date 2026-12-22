@@ -118,6 +118,40 @@ local function przenies(gracz, nazwa)
 	root.AssemblyLinearVelocity = Vector3.zero
 end
 
+local function pominLevel(gracz, nazwa)
+	local level = LEVELE[nazwa]
+	if level.nagroda then level.nagroda(gracz) end
+	przenies(gracz, level.nastepny)
+end
+
+----------------------------------------------------------------- pomijanie kawalka levelu
+
+local function maNarzedzie(gracz, nazwa)
+	local plecak = gracz:FindFirstChildOfClass("Backpack")
+	return (gracz.Character and gracz.Character:FindFirstChild(nazwa)) or (plecak and plecak:FindFirstChild(nazwa))
+end
+
+-- Funkcje tworza skrypty leveli. Zwracaja false, gdy w levelu nie ma juz czego pomijac.
+local function wywolaj(funkcja, gracz)
+	local f = ServerStorage:FindFirstChild(funkcja)
+	return f ~= nil and f:Invoke(gracz)
+end
+
+-- pokoj w plucach, faza w nosie, a w ustach po kolei: hak, potem kamien nazebny.
+-- W odroznieniu od calego levelu pokoj, faza i kamien koncza sie dla wszystkich na serwerze.
+local function pominEtap(gracz, nazwa)
+	if nazwa == "pluco1" or nazwa == "pluco2" then return wywolaj("PominPokoj", gracz) end
+	if nazwa == "nos" then return wywolaj("PominFaze", gracz) end
+	if nazwa == "usta" then
+		if not maNarzedzie(gracz, "Dental Scraper") then
+			poUstach(gracz)
+			return true
+		end
+		return wywolaj("PominKamien", gracz)
+	end
+	return false
+end
+
 ----------------------------------------------------------------- panel
 
 local zajety = {}
@@ -128,9 +162,10 @@ local function obsluz(gracz, co, nazwa)
 	if co == "Idz" then
 		if type(nazwa) == "string" and LEVELE[nazwa] then przenies(gracz, nazwa) end
 	elseif co == "Pomin" then
-		local level = LEVELE[gdzie(gracz, root.Position)]
-		if level.nagroda then level.nagroda(gracz) end
-		przenies(gracz, level.nastepny)
+		pominLevel(gracz, gdzie(gracz, root.Position))
+	elseif co == "PominEtap" then
+		local gdzieJest = gdzie(gracz, root.Position)
+		if not pominEtap(gracz, gdzieJest) then pominLevel(gracz, gdzieJest) end
 	end
 end
 

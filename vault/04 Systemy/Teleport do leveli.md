@@ -9,6 +9,12 @@ Panel do testowania, tylko dla twórcy gry. Skrypty: `ServerScriptService.Telepo
 - **Liver** jest na liście, ale szary: [[13 Wątroba]] nie jest jeszcze zbudowana.
 - **SKIP THIS LEVEL >>** pomija level, w którym stoi gracz, i przenosi do następnego: usta → krwiobieg → nos → płuco 1 → płuco 2 → przełyk → usta.
 
+- **SKIP ROOM / PHASE >** pomija tylko kawałek levelu, w którym stoi gracz:
+  - **Płuca:** cały pokój zostaje zakażony i gracz trafia do następnego. W pokoju 5 od razu zaczyna się kichanie.
+  - **Nos:** trwająca faza się kończy, a w przerwie pomija się następną. Po ostatniej jest zwykła nagroda.
+  - **Usta:** najpierw daje hak dentystyczny, potem usuwa cały kamień nazębny.
+  - Gdy nie ma już czego pomijać (i w krwiobiegu), działa jak SKIP THIS LEVEL.
+
 ## Co daje pominięcie
 | Level | Nagroda |
 | --- | --- |
@@ -16,7 +22,7 @@ Panel do testowania, tylko dla twórcy gry. Skrypty: `ServerScriptService.Telepo
 | Nos | wykałaczka, brązowy wirus, +10% HP, mocniejszy strzał, 2 losowe potki |
 | Płuco 2 | podwójny skok |
 
-Pominięcie dotyczy tylko tego gracza. Walka w nosie i zakażanie płuc dla innych trwają bez zmian.
+Pominięcie całego levelu dotyczy tylko tego gracza. Pominięcie pokoju, fazy albo kamienia działa dla wszystkich na serwerze.
 
 ## Kto ma panel
 - Lista `WLASCICIELE` w `TeleportSerwer`, po numerze konta (UserId), a nie po nazwie. Jest na niej tylko twórca gry.
@@ -24,4 +30,4 @@ Pominięcie dotyczy tylko tego gracza. Walka w nosie i zakażanie płuc dla inny
 - Teleport do nosa rusza walkę w nosie tak samo, jak zwykłe wejście.
 
 ## Nowy level
-Dopisać go w `LEVELE` i w funkcji `gdzie` w `TeleportSerwer` oraz w `LISTA` w `TeleportKlient`.
+Dopisać go w `LEVELE` i w funkcji `gdzie` w `TeleportSerwer` oraz w `LISTA` w `TeleportKlient`. Pomijanie kawałka: `BindableFunction` w skrypcie levelu (np. `PominPokoj`) i `pominEtap` w `TeleportSerwer`.
