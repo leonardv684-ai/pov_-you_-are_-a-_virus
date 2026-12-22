@@ -54,7 +54,7 @@ tags: [plan, aktualne]
 
 - [x] Usta: hak dentystyczny i kamień nazębny zamiast młotka i desek, nowy napis na starcie: [[Kamień nazębny]] (czeka na test)
 - [x] Hak dentystyczny: syczenie głośniejsze, trafienie brzmi jak kopanie: [[Narzędzia]] (czeka na test)
-- [x] Muzyka w ustach w stylu tej z płuc: [[01 Usta]] (czeka na test)
+- [x] Muzyka w ustach, ta sama co w płucach: [[01 Usta]] (czeka na test)
 
 - [x] Losowe ząbki w ustach, krwiobiegu, nosie i płucach: [[Zęby i sklep]] (czeka na test)
 - [x] Brzuch otwarty od środka: 10 połączonych pokoi zamiast pustego boksu, wejście z płuc i wyjście zostają: [[06 Żołądek]] (czeka na test)

@@ -1,5 +1,5 @@
 -- StarterPlayer.StarterPlayerScripts.UstaMuzyka (LocalScript)
--- Spokojna muzyka w ustach, w stylu tej z pluc. Cichnie po wejsciu do krwiobiegu, nosa, pluc i przelyku.
+-- Spokojna muzyka w ustach, ta sama co w plucach. Cichnie po wejsciu do krwiobiegu, nosa, pluc i przelyku.
 -- Kazdy slyszy ja tylko u siebie.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,9 +12,8 @@ local gracz = Players.LocalPlayer
 
 local GLOSNOSC = 0.3
 local WEJSCIE, WYJSCIE = 1.5, 2 -- sekundy pojawiania sie i cichniecia
--- graja na zmiane (APM Music, darmowe w Roblox)
+-- graja po kolei i od nowa
 local UTWORY = {
-	"rbxassetid://1839949260", -- I Spy: tajemnicza, zabawna, lekka
 	Pluca.MUZYKA, -- Sneaky Peek, ta sama co w plucach
 }
 -- wnetrze ust, tak jak w BakterieRuch
