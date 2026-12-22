@@ -62,6 +62,7 @@ tags: [plan, aktualne]
 - [x] Hak dentystyczny: syczenie głośniejsze, trafienie brzmi jak kopanie: [[Narzędzia]] (czeka na test)
 - [x] Muzyka w ustach, ta sama co w płucach: [[01 Usta]] (czeka na test)
 - [x] Hak dentystyczny trudniejszy do znalezienia: 8 schowanych grud, bez świecenia: [[Kamień nazębny]] (czeka na test)
+- [x] Hak nie pojawia się już w języku (2 z 8 miejsc przeniesione, tak samo 2 punkty ząbków) (czeka na test)
 - [x] Ząbki w starych miejscach haka, 25% w każdym: [[Zęby i sklep]] (czeka na test)
 
 - [x] Losowe ząbki w ustach, krwiobiegu, nosie i płucach: [[Zęby i sklep]] (czeka na test)

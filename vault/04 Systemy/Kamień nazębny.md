@@ -20,6 +20,7 @@ Przeszkoda w [[01 Usta|ustach]] przed wejściem do [[04 Krwiobieg|krwiobiegu]]. 
 - Miejsca wybrane tak, żeby było pusto dookoła i żeby dało się dojść od startu (sprawdzone wyszukiwaniem ścieżki).
 - Miejsca są w zakamarkach: hak widać z 4–34% buzi. Poprzednie 7 było za łatwe (5 z nich widać było z 60–72%).
 - Przy nowym miejscu sprawdzić `GetPartsInPart`, czy nie leży w środku dużej kulki. Promienie tego nie wykryją.
+- **Uwaga na język:** `JezykMesh` ma wyłączone `CanCollide` i `CanQuery`, więc nie widzi go ani promień, ani `GetPartsInPart`. Haka, grud i ząbków nie stawiać w obszarze x od -178 do -82, z od 69 do 116. Dwa miejsca haka były przez to w języku i tuż przy nim, przeniesione.
 - `ReplicatedStorage."Dental Scraper"` ze skryptem `SkrobakKlient`.
 - `ServerScriptService.KamienSerwer` (liczba skrobnięć: `UDERZENIA`), `StarterPlayerScripts.KamienKlient`. Kopie: `skrypty/usta/`.
 - Stary młotek, deski i ich skrypty: `ServerStorage."Stary mlotek i deski (kopia)"`.
