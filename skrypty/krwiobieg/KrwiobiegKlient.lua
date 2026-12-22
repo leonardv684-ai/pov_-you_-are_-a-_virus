@@ -23,6 +23,8 @@ folder.Parent = workspace
 local OKNO = 170 -- krwinki istnieja tylko tyle studow od gracza wzdluz naczynia
 local ILE = UserInputService.PreferredInput == Enum.PreferredInput.Touch and 90 or 170
 local DALEKO = CFrame.new(0, -400, 0)
+-- na dole rynny stoi sciana: krwinki gasna przed nia, zamiast przez nia przechodzic
+local GASNIE_OD, GASNIE_DO = 48, 30
 local JASNA, CIEMNA = Color3.fromRGB(205, 30, 26), Color3.fromRGB(122, 16, 28) -- z tlenem / bez tlenu
 local kapDol, kapGora = D.Znacznik.kapilaraDol, D.Znacznik.kapilaraGora
 local rng = Random.new()
@@ -77,12 +79,12 @@ end
 
 -- krwinka miedzy kamera a graczem robi sie przezroczysta
 local przezr = {}
-local function odslon(czesc, p, promien, kam, root)
-	local v = 0
+local function odslon(czesc, p, promien, kam, root, s)
+	local v = s and math.round(math.clamp((GASNIE_OD - s) / (GASNIE_OD - GASNIE_DO), 0, 1) * 20) / 20 or 0
 	if root then
 		local ab = root.Position - kam
 		local u = math.clamp((p - kam):Dot(ab) / math.max(ab:Dot(ab), 0.01), 0, 1)
-		if u < 0.95 and (kam + ab * u - p).Magnitude < promien + 1 then v = 0.8 end
+		if u < 0.95 and (kam + ab * u - p).Magnitude < promien + 1 then v = math.max(v, 0.8) end
 	end
 	if przezr[czesc] ~= v then
 		przezr[czesc] = v
@@ -114,7 +116,7 @@ local function ruszKrwinki(dt, t, sGracz, kam, root)
 		k.s = sGracz - OKNO + (k.s - sGracz + OKNO) % (2 * OKNO)
 		local s = k.s
 		local r = D.Promien(s)
-		if s <= 2 or s >= D.DLUGOSC - 2 or strefa == "kapilara" or k.los > math.max((r / 9) ^ 2, 0.25) then
+		if s <= GASNIE_DO or s >= D.DLUGOSC - 2 or strefa == "kapilara" or k.los > math.max((r / 9) ^ 2, 0.25) then
 			cele[i] = DALEKO
 		else
 			local zasieg = math.max(r - k.polowa - 0.4, 0) * k.ro
@@ -131,7 +133,7 @@ local function ruszKrwinki(dt, t, sGracz, kam, root)
 			end
 			k.obrot = CFrame.fromAxisAngle(k.os, k.tempo * (0.5 + puls) * dt) * k.obrot
 			cele[i] = CFrame.new(p) * k.obrot
-			odslon(czesci[i], p, k.polowa, kam, root)
+			odslon(czesci[i], p, k.polowa, kam, root, s)
 		end
 		if k.czerwona then
 			local stopien = math.round(tlen(s) * 4)

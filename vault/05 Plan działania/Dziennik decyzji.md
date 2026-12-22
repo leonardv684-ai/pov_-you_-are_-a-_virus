@@ -66,6 +66,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - Model wirusa ma być taki, żeby gracz się nie ślizgał: [[Postać wirusa]].
 - Podłoga w naczyniu ma być gładka, bez schodków, a gracz ma się na niej nie ślizgać.
 - Martwe krwinki i nitki w skrzepie mają być widoczne, nie przykryte podłogą: [[04 Krwiobieg]].
+- Krwinki znikają przed ścianą na końcu rynny, a w ścianach nie może być dziur na zewnątrz: [[04 Krwiobieg]].
 - Do nosa można dojść tylko przez całą rurę: [[04 Krwiobieg]]. Pilnuje tego prawdziwa ściana z teksturą ciała, a nie cofanie gracza.
 
 ## 20.12.2026
