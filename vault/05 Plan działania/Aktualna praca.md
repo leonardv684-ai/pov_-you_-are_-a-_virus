@@ -57,8 +57,10 @@ tags: [plan, aktualne]
 - [x] Muzyka w ustach w stylu tej z płuc: [[01 Usta]] (czeka na test)
 
 - [x] Losowe ząbki w ustach, krwiobiegu, nosie i płucach: [[Zęby i sklep]] (czeka na test)
+- [x] Brzuch otwarty od środka: 10 połączonych pokoi zamiast pustego boksu, wejście z płuc i wyjście zostają: [[06 Żołądek]] (czeka na test)
 
 ## Propozycja najbliższych kroków
+- [ ] Wymyślić zadania do pokoi w brzuchu (robi zespół): [[06 Żołądek]]
 - [ ] Przejść level w płucach i ocenić, co zostaje: [[Level w płucach]]
 - [ ] Przejść całą trasę usta → nos → gardło i spisać, gdzie gracz się blokuje
 - [ ] Zapisać gotowe elementy jako wzorce w jednym folderze

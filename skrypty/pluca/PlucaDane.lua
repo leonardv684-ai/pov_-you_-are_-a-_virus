@@ -188,7 +188,7 @@ end
 -- Przelyk biegnie miedzy plucami jako pionowy szyb. Wszystko jest prawdziwym przejsciem, bez teleportow:
 -- pluco 1 (pokoj 5) -> dziura po kaszlu -> szyb -> wiatr w gore -> hol pluca 2,
 -- pluco 2 (pokoj 5) -> dziura po kaszlu -> szyb -> dno peka -> zejscie na dol -> otwarte wejscie do zoladka.
--- Zoladek to na razie pusta sala (czesci "zoladek" i "podloga zoladka"). Prawdziwy budowac w jej miejscu, w strone +X.
+-- Zoladek: Workspace.Brzuch, pokoje w Dane.BRZUCH nizej.
 Dane.PRZELYK = 3 -- numer strefy, pluca maja 1 i 2
 Dane.PRZELYK_START = p(-117, -243, 88)
 Dane.PRZELYK_DOL = p(-51, -316, 86) -- tu wraca, kto zginie w przelyku
@@ -218,9 +218,32 @@ function Dane.wSzybie(q)
 	end
 	return false
 end
--- 1 = zejscie i komora na dole, 2 = szyb miedzy plucami, nil = nie w przelyku
+-- Pokoje zoladka: nazwa na ekranie, zakres x i z, miejsce odrodzenia. Te same zakresy ma skrypty/brzuch/BudowaBrzucha.lua.
+Dane.BRZUCH = {
+	{ nazwa = "Stomach entrance", x0 = -30, x1 = 50, z0 = 58, z1 = 118, odrodzenie = p(-8, -316, 88) },
+	{ nazwa = "The gas dome", x0 = -50, x1 = 50, z0 = 118, z1 = 218, odrodzenie = p(10, -329, 156) },
+	{ nazwa = "The gland cave", x0 = -50, x1 = 50, z0 = -42, z1 = 58, odrodzenie = p(10, -329, 20) },
+	{ nazwa = "The great hall", x0 = 50, x1 = 190, z0 = 28, z1 = 148, odrodzenie = p(120, -342, 98) },
+	{ nazwa = "The acid lake", x0 = 50, x1 = 190, z0 = 148, z1 = 238, odrodzenie = p(88, -342, 190) },
+	{ nazwa = "The fold maze", x0 = 50, x1 = 190, z0 = -62, z1 = 28, odrodzenie = p(120, -342, 8) },
+	{ nazwa = "The lower hall", x0 = 190, x1 = 280, z0 = 38, z1 = 138, odrodzenie = p(228, -354, 88) },
+	{ nazwa = "The pits", x0 = 190, x1 = 280, z0 = 138, z1 = 228, odrodzenie = p(235, -354, 180) },
+	{ nazwa = "The ulcer", x0 = 190, x1 = 280, z0 = -52, z1 = 38, odrodzenie = p(240, -354, 18) },
+	{ nazwa = "The locked exit", x0 = 280, x1 = 340, z0 = 58, z1 = 118, odrodzenie = p(304, -354, 88) },
+}
+-- numer pokoju w zoladku albo nil
+function Dane.brzuch(q)
+	if q.Y > -250 or q.Y < -375 then return nil end
+	for i, b in Dane.BRZUCH do
+		if q.X >= b.x0 and q.X < b.x1 and q.Z >= b.z0 and q.Z < b.z1 then return i end
+	end
+	return nil
+end
+-- 1 = zejscie i komora na dole, 2 = szyb miedzy plucami, 11-20 = pokoj zoladka + 10, nil = nie w przelyku
 function Dane.przelyk(q)
-	if q.X > -135 and q.X < 32 and q.Y > -335 and q.Y < -225 and q.Z > 66 and q.Z < 110 then return 1 end
+	local pokoj = Dane.brzuch(q)
+	if pokoj then return pokoj + 10 end
+	if q.X > -135 and q.X < -30 and q.Y > -335 and q.Y < -225 and q.Z > 66 and q.Z < 110 then return 1 end
 	return if Dane.wSzybie(q) then 2 else nil
 end
 function Dane.wPrzelyku(q)

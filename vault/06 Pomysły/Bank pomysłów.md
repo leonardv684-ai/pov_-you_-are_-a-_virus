@@ -46,3 +46,6 @@ Rozwija „Make them cough” z [[03 Płuca]]. Cel: zakazić płuco i uciec prze
 
 - [x] Pomysł użytkownika (21.12.2026): w płucach coś się dzieje i otwiera się przejście do brzucha. Zrobione: [[Przejście do brzucha]].
 - [ ] Wydłużyć level w płucach do 15 minut (odłożone).
+
+## Co po brzuchu (propozycja Claude'a, 22.12.2026)
+Brzuch → dwunastnica → woreczek żółciowy → [[13 Wątroba]]. Poboczne: [[14 Trzustka]], [[16 Śledziona]] (walka z białymi krwinkami), wyrostek jako ślepy zaułek ze skarbem. Czeka na decyzję zespołu.

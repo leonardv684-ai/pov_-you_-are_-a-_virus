@@ -95,7 +95,11 @@ local LEVELE = {
 	},
 	przelyk = {
 		cel = function() return CFrame.new(Pluca.PRZELYK_START) end,
-		nastepny = "usta", -- zoladek jeszcze nie istnieje
+		nastepny = "brzuch",
+	},
+	brzuch = {
+		cel = function() return CFrame.lookAlong(Pluca.BRZUCH[1].odrodzenie, Vector3.xAxis) end,
+		nastepny = "usta", -- dalszych leveli jeszcze nie ma
 	},
 }
 
@@ -103,6 +107,7 @@ local function gdzie(gracz, p)
 	if gracz:GetAttribute("WNosie") then return "nos" end -- ustawia NosWalkaSerwer
 	local nr = Pluca.gdzie(p)
 	if nr then return "pluco" .. nr end
+	if Pluca.brzuch(p) then return "brzuch" end
 	if Pluca.wPrzelyku(p) then return "przelyk" end
 	local s, odl = Krew.Najblizszy(p)
 	if s >= Krew.Znacznik.start and odl < Krew.Promien(s) + 1 then return "krwiobieg" end

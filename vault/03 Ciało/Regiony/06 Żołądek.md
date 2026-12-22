@@ -3,7 +3,7 @@ tags: [region]
 numer: 06
 id: Stomach
 typ: główna
-status: do zrobienia
+status: zaczęty
 ---
 # 06 Żołądek
 
@@ -16,7 +16,36 @@ status: do zrobienia
 - Przełyk u góry, platformy z jedzenia.
 
 ## Stan w naszej grze
-Jeszcze nie zbudowany. Jest już droga z płuc, na dole otwarte wejście i pusta sala: [[Przejście do brzucha]]. W planie AI była tylko zarezerwowana przestrzeń na przyszłe zagadki, wrogów i przedmioty.
+**Wnętrze zbudowane** (22.12.2026, czeka na test): 10 połączonych pomieszczeń w `Workspace.Brzuch`, na razie bez zadań. Zadania dokłada zespół. Wejście: [[Przejście do brzucha]].
+
+| Pokój | Co w nim jest | Dokąd dalej |
+| --- | --- | --- |
+| `01 wpust` | mała sala za napisem STOMACH | 2, 3, 4 |
+| `02 dno zoladka` | wysoka kopuła z bąblami gazu | 1, 5 |
+| `03 gruczoly` | gruczoły zwisają z sufitu | 1, 6 |
+| `04 trzon` | największa sala, rampa w dół | 1, 5, 6, 7 |
+| `05 jezioro kwasu` | jezioro z wyspami, kwas na razie nic nie robi | 2, 4, 8 |
+| `06 labirynt fald` | ściany z płatów | 3, 4, 9 |
+| `07 przedodzwiernik` | dolna sala | 4, 8, 9, 10 |
+| `08 dolki` | 5 wnęk w ścianach | 5, 7 |
+| `09 wrzod` | krater w podłodze | 6, 7 |
+| `10 odzwiernik` | zaciśnięty zwieracz, kiedyś droga do [[15 Jelita\|jelit]] | 7 |
+
+- Podłogi na wysokościach -320, -333, -346 i -358. Wszędzie prowadzą rampy, więc da się też wrócić.
+- Każdy pokój to osobny model: `sciana`, `podloga`, `faldy` (bez kolizji), `kulki`, `swiatlo`. Rampy i wieńce są w `przejscia`.
+- Fałdy to płaty [[Ściana w nosie]], reszta to [[Kulki]].
+- Kto zginie, wraca do tego samego pokoju. Nazwy pokoi, zakresy i miejsca odrodzenia: `PlucaDane.BRZUCH`.
+- Budowa: `skrypty/brzuch/BudowaBrzucha.lua`. **Ponowne uruchomienie kasuje cały `Workspace.Brzuch`**, razem z dołożonymi zadaniami.
+- Stara pusta sala: `ServerStorage."Stary zoladek (kopia)"`.
+
+### Do sprawdzenia w grze
+- [ ] Wejście z przełyku do sali 1 i powrót do smugi WAY OUT
+- [ ] Rampy w górę i w dół, wszystkie 10 pokoi
+- [ ] Odrodzenie w brzuchu
+- [ ] Jasność i płynność na telefonie
+
+### Do potwierdzenia (wybrał Claude)
+Podział na te 10 pokoi, ich wygląd i angielskie nazwy na ekranie.
 
 ## Nasze pomysły
 - _(dopisujemy tutaj)_

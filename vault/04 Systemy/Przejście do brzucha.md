@@ -3,7 +3,7 @@ tags: [system, aktualne]
 ---
 # Przejście do brzucha
 
-Droga z [[03 Płuca|płuc]] do [[06 Żołądek|żołądka]]. Samego żołądka jeszcze nie ma. Na dole jest jedno otwarte wejście z napisem „STOMACH”, a za nim na razie pusta sala. Wszystko to prawdziwe przejścia, **bez teleportów**.
+Droga z [[03 Płuca|płuc]] do [[06 Żołądek|żołądka]]. Na dole jest jedno otwarte wejście z napisem „STOMACH”, a za nim 10 pokoi żołądka. Wszystko to prawdziwe przejścia, **bez teleportów**.
 
 ## Jak to działa
 Przełyk biegnie między płucami jako pionowy szyb.
@@ -17,8 +17,8 @@ Przełyk biegnie między płucami jako pionowy szyb.
 - Kto zginie w szybie, wraca na jego dno, a po otwarciu drogi do dolnej komory.
 - Zamki są wspólne dla całego serwera: gdy ktoś zakazi płuco 1, płuco 2 otwiera się dla wszystkich.
 
-## Gdy powstanie żołądek
-Zbudować go w miejscu pustej sali (`zoladek`, `podloga zoladka` w `Workspace.Przelyk`), dalej w stronę +X.
+## Żołądek
+Stoi w `Workspace.Brzuch`, w miejscu dawnej pustej sali: [[06 Żołądek]].
 
 ## Gdzie to jest
 - `Workspace.Przelyk`: `przelyk` (zjazd), `szyb` (szyb i 4 tunele), `dno` (pęka po obu płucach).

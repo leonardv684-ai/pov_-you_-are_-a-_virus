@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Krew = require(ReplicatedStorage:WaitForChild("KrwiobiegDane"))
+local Pluca = require(ReplicatedStorage:WaitForChild("PlucaDane"))
 local gracz = Players.LocalPlayer
 
 local CZAS = 3.5 -- tyle sekund napis stoi na ekranie
@@ -19,6 +20,7 @@ local OBSZARY = {
 	krwiobieg = { nazwa = "THE BLOODSTREAM", kolor = Color3.fromRGB(255, 80, 80) },
 	nos = { nazwa = "THE NOSE", kolor = Color3.fromRGB(255, 225, 90) },
 	pluca = { nazwa = "THE LUNGS", kolor = Color3.fromRGB(130, 215, 255) },
+	brzuch = { nazwa = "THE STOMACH", kolor = Color3.fromRGB(215, 240, 80) },
 }
 
 -- wnetrze obu pluc (Workspace.Pluca), bez rur z gardla
@@ -28,6 +30,7 @@ local PLUCA_MIN, PLUCA_MAX = Vector3.new(-180, -217, -10), Vector3.new(-89, -98,
 local function obszar(p, wNosie)
 	if wNosie then return "nos" end -- atrybut WNosie ustawia NosWalkaSerwer
 	if p:Max(PLUCA_MIN) == p and p:Min(PLUCA_MAX) == p then return "pluca" end
+	if Pluca.brzuch(p) then return "brzuch" end
 	local s, odl = Krew.Najblizszy(p)
 	-- rynna to otwarty poczatek i koniec trasy: krwiobieg zaczyna sie w zamknietym naczyniu
 	if Krew.Strefa(s) ~= "rynna" and odl < Krew.Promien(s) + 1 then return "krwiobieg" end

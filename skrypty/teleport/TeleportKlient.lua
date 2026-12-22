@@ -11,6 +11,7 @@ local LISTA = {
 	{ klucz = "pluco1", napis = "LUNGS", kolor = Color3.fromRGB(45, 140, 195) },
 	{ klucz = "pluco2", napis = "SMOKER'S LUNG", kolor = Color3.fromRGB(85, 95, 115) },
 	{ klucz = "przelyk", napis = "WAY TO STOMACH", kolor = Color3.fromRGB(205, 115, 40) },
+	{ klucz = "brzuch", napis = "STOMACH", kolor = Color3.fromRGB(150, 165, 35) },
 	{ napis = "LIVER (NOT BUILT YET)", kolor = Color3.fromRGB(60, 50, 55) },
 }
 

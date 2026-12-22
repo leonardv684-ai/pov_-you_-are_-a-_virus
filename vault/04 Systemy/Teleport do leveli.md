@@ -5,9 +5,9 @@ tags: [system]
 
 Panel do testowania, tylko dla twórcy gry. Skrypty: `ServerScriptService.TeleportSerwer` i `TeleportKlient` w środku (kopie: `skrypty/teleport/`).
 
-- Przycisk **TELEPORT TO LEVELS** po lewej stronie ekranu otwiera listę: Mouth, Bloodstream, Nose, Lungs, Smoker's Lung, Way to Stomach.
+- Przycisk **TELEPORT TO LEVELS** po lewej stronie ekranu otwiera listę: Mouth, Bloodstream, Nose, Lungs, Smoker's Lung, Way to Stomach, Stomach.
 - **Liver** jest na liście, ale szary: [[13 Wątroba]] nie jest jeszcze zbudowana.
-- **SKIP THIS LEVEL >>** pomija level, w którym stoi gracz, i przenosi do następnego: usta → krwiobieg → nos → płuco 1 → płuco 2 → przełyk → usta.
+- **SKIP THIS LEVEL >>** pomija level, w którym stoi gracz, i przenosi do następnego: usta → krwiobieg → nos → płuco 1 → płuco 2 → przełyk → brzuch → usta.
 
 - **SKIP ROOM / PHASE >** pomija tylko kawałek levelu, w którym stoi gracz:
   - **Płuca:** cały pokój zostaje zakażony i gracz trafia do następnego. W pokoju 5 od razu zaczyna się kichanie.

@@ -898,7 +898,7 @@ RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1,
 			licznik.Text = "Between the lungs"
 			zadanie.Text = "Hold the button and the wind lifts you to lung 2"
 		else
-			licznik.Text = if root.Position.X > -30 then "The stomach" else "The way to the stomach"
+			licznik.Text = if przelyk > 10 then Dane.BRZUCH[przelyk - 10].nazwa else "The way to the stomach"
 			zadanie.Text = ""
 		end
 	end
