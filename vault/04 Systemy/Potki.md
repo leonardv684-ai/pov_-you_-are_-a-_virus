@@ -41,6 +41,9 @@ Na zdjęciu poziom 1:
 - Skrypty: `PotkiSerwer` (podnoszenie, picie, moc), `PotkiKlient` (kręcenie ikonki i licznik), `PotkiAnimacja` (animacja picia). Kod: `skrypty/potki/`.
 - Strefa `low 67 puca` w płucach uwzględnia potkę skoku.
 
+## Boksy na zielonej arenie
+Na zielonej arenie modelowania stoi 5 otwartych boksów (bez dachu i przodu) z napisami „POTION 1” do „POTION 5”: `Workspace."Boksy z potkami"`. W każdym są trzy potki jednego poziomu: Speed, Jump i Health. To działające kopie, a potki w `Workspace.Potki` zostały na swoich miejscach.
+
 ## Jak dodać następną
 Skopiuj model z `Workspace.Potki` i postaw gdziekolwiek. Tag `Potka` kopiuje się sam. Atrybuty modelu: `Moc`, `Poziom`, `Procent`, `Czas`, `Odnowienie`. `Poziom` to tylko oznaczenie, siłę ustawia `Procent`.
 

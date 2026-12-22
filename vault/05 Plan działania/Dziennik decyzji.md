@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Na zielonej arenie modelowania stoją wszystkie potki, pogrupowane poziomami w otwartych, podpisanych boksach: [[Potki]].
 - Wszystkie przedmioty w ciele można upuścić i podnieść jeszcze raz: [[Upuszczanie przedmiotów]].
 - Po przejściu obu płuc coś się dzieje i otwiera się wejście do brzucha. Na razie samo przejście, żołądek zbudujemy później: [[Przejście do brzucha]].
 - Po walce w nosie 2 potki z nagrody leżą obok wykałaczki, a nie trafiają od razu do ekwipunku: [[Walka w nosie]].
