@@ -21,12 +21,16 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 
 **Kropki:** żółta to komórka w zasięgu z podłogi, niebieska wymaga skoku.
 
-**Koniec płuca:** kaszel, trzy podmuchy w bok w stronę wyjścia, pęka błona i otwiera się czerwone naczynie.
+**Widoczność:** komórki i pęcherzyki z pokoju gracza mają poświatę widoczną nawet zza rury. Te wbite w ścianę są wysunięte.
 
-- Z pierwszego płuca naczynie prowadzi do drugiego, a po obu do przełyku: [[Przejście do brzucha]].
+**Paski HP** są nad białymi krwinkami.
+
+**Koniec płuca:** kaszel, trzy podmuchy w bok w stronę wyjścia i rozrywa się ściana w pokoju 5. Za dziurą jest prawdziwy tunel, bez teleportu.
+
+- **Kolejność:** najpierw płuco 1, płuco 2 (palacza) jest do tego czasu zamknięte. Z pierwszego dziura prowadzi do drugiego, a z drugiego w dół: [[Przejście do brzucha]].
 - **Płuco 2 to płuco palacza:** ciemniej, dym, smoła, mocniejszy oddech i trudniejsi wrogowie.
 - **Nagroda za oba płuca:** podwójny skok, działa w całej grze do wyjścia z serwera.
-- **Drużyna** może się podzielić na dwa płuca. Wtedy level trwa krócej.
+- **Drużyna** robi płuca razem, po kolei.
 - Kto zginie, wraca do pokoju, w którym zginął. Postęp zostaje, a przez 6 s chroni go tarcza. Serwer pilnuje, żeby nowa postać na pewno wróciła do płuc (do 3 prób).
 - Płuco zdrowieje 20 s po tym, jak wyjdzie z niego ostatni gracz (tylko ukończone).
 - Oddech nigdy nie jest silniejszy niż grawitacja, a wszystkie podmuchy pchają w bok, więc nic nie wyrzuca gracza w górę.
@@ -54,7 +58,8 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - [ ] Makrofag po osłabieniu: czy nie zabija za szybko, czy da się przed nim schować i czy nie blokuje się na naczyniach
 - [ ] Tunel: czy zwieracze nie wyrzucają gracza i czy widać, kiedy biec
 - [ ] Obrońcy: czy ATTACK ich trafia i czy nie jest za trudno
-- [ ] Kaszel, wejście do czerwonego naczynia, drugie płuco i [[Przejście do brzucha]]
+- [ ] Kaszel, dziura w ścianie i [[Przejście do brzucha]]
+- [ ] Poświata komórek i paski HP nad białymi krwinkami
 - [ ] Podwójny skok, też czy nie psuje innych części gry
 - [ ] Śmierć w każdym pokoju i powrót
 - [ ] Dźwięki i płynność na telefonie

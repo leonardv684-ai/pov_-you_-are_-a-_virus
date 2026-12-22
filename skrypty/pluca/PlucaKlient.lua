@@ -181,7 +181,7 @@ local function odswiezNapisy(nr, pokoj, f)
 	local ile, cale = s:GetAttribute("Z" .. pokoj) or 0, s:GetAttribute("N" .. pokoj) or 0
 	if faza == "wyjscie" then
 		licznik.Text = "Lung infected!"
-		zadanie.Text = if stanAll:GetAttribute("DrogaDoBrzucha") then "Jump into the glowing hole. It leads to the stomach" else "Jump into the red vessel to reach the other lung"
+		zadanie.Text = if stanAll:GetAttribute("DrogaDoBrzucha") then "Climb into the torn hole and drop down to the stomach" else "Climb into the torn hole. It leads to lung 2"
 	elseif faza == "kaszel" then
 		licznik.Text, zadanie.Text = "The lung is coughing!", ""
 	else
@@ -195,6 +195,7 @@ end
 ----------------------------------------------------------------- znaczniki nad komorkami w moim pokoju
 
 local znaczniki = {} -- [czesc] = BillboardGui
+local poswiaty = {} -- [czesc] = Highlight: komorke z mojego pokoju widac zawsze, tez zza rury
 local function znacznik(c, widac)
 	local g = znaczniki[c]
 	if not g then
@@ -218,19 +219,28 @@ local function znacznik(c, widac)
 		obrys.Parent = kropka
 		g.Parent = gracz.PlayerGui
 		znaczniki[c] = g
+		local h = Instance.new("Highlight")
+		h.FillColor = kropka.BackgroundColor3
+		h.FillTransparency = 0.55
+		h.OutlineColor = Color3.new(1, 1, 1)
+		h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		h.Adornee = c
+		h.Parent = efekty
+		poswiaty[c] = h
 	end
 	g.Enabled = widac
+	poswiaty[c].Enabled = widac
 end
 
 local function odswiezZnaczniki(nr, pokoj)
 	for c, g in znaczniki do
 		if not c.Parent then
 			g:Destroy()
-			znaczniki[c] = nil
-		else
-			g.Enabled = false
+			poswiaty[c]:Destroy()
+			znaczniki[c], poswiaty[c] = nil, nil
 		end
 	end
+	local moje = {}
 	for numer = 1, 2 do
 		local gra = numer == nr and stany[numer]:GetAttribute("Faza") == "gra"
 		for _, zrodlo in { pluca:FindFirstChild("puco " .. numer .. " pokoje"), level:FindFirstChild("komorki " .. numer) } do
@@ -241,10 +251,16 @@ local function odswiezZnaczniki(nr, pokoj)
 					local moja = gra and jego == pokoj and not c:GetAttribute("Zakazona")
 					-- przycisk tylko w moim pokoju, zeby nic nie bylo widac przez sciane
 					prompt.Enabled = moja
-					if moja then znacznik(c, true) end
+					if moja then
+						moje[c] = true
+						znacznik(c, true)
+					end
 				end
 			end
 		end
+	end
+	for c in znaczniki do
+		if not moje[c] then znacznik(c, false) end
 	end
 end
 
@@ -460,7 +476,7 @@ local function kaszlanie(root, nr, pokoj, czas)
 end
 
 local bylaBlona = { true, true }
-local function rysujWyjscie(nr, czas)
+local function rysujWyjscie(nr) -- strzepy, gdy kaszel rozrywa sciane. Otwiera ja serwer.
 	local model = level["wyjscie " .. nr]
 	local otwarte = stany[nr]:GetAttribute("Faza") == "wyjscie"
 	if otwarte and bylaBlona[nr] then
@@ -476,15 +492,43 @@ local function rysujWyjscie(nr, czas)
 		dzwPlusk(1, 0.6)
 	end
 	bylaBlona[nr] = not otwarte
-	model.blona.Transparency = if otwarte then 1 else 0
-	model.wir.PointLight.Enabled = otwarte
-	local puls = 0.5 + 0.5 * math.sin(czas * 5)
-	model.wir.Color = if stanAll:GetAttribute("DrogaDoBrzucha")
-		then Color3.fromRGB(200, 100, 20):Lerp(Color3.fromRGB(255, 180, 70), puls)
-		else Color3.fromRGB(150, 10, 20):Lerp(Color3.fromRGB(255, 60, 50), puls)
 end
 
 ----------------------------------------------------------------- wyglad makrofaga i obroncow
+
+-- pasek HP nad biala krwinka
+local function pasekHP(hum, wyglad)
+	local g = Instance.new("BillboardGui")
+	g.Name = "HP"
+	g.Size = UDim2.fromOffset(96, 18)
+	g.StudsOffsetWorldSpace = Vector3.new(0, Dane.OBRONCA_R + 1.4, 0)
+	g.AlwaysOnTop = true
+	g.Adornee = wyglad:FindFirstChildWhichIsA("BasePart", true)
+	local tlo = Instance.new("Frame")
+	tlo.Size = UDim2.fromScale(1, 1)
+	tlo.BackgroundColor3 = Color3.fromRGB(35, 10, 15)
+	tlo.BorderSizePixel = 0
+	tlo.Parent = g
+	local pelny = Instance.new("Frame")
+	pelny.BackgroundColor3 = Color3.fromRGB(235, 60, 60)
+	pelny.BorderSizePixel = 0
+	pelny.Parent = tlo
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.FredokaOne
+	l.TextSize = 15
+	l.TextColor3 = Color3.new(1, 1, 1)
+	l.Parent = tlo
+	local function odswiez()
+		local hp = math.max(hum.Health, 0)
+		pelny.Size = UDim2.fromScale(math.clamp(hp / hum.MaxHealth, 0, 1), 1)
+		l.Text = ("%d / %d HP"):format(math.ceil(hp), hum.MaxHealth)
+	end
+	hum.HealthChanged:Connect(odswiez)
+	odswiez()
+	g.Parent = wyglad
+end
 
 local wrogowie = {} -- [model serwera] = { root, wyglad, poz, faza }
 local function dodajWroga(model)
@@ -493,6 +537,12 @@ local function dodajWroga(model)
 	if not (wzor and root and model.Parent) or wrogowie[model] then return end
 	local wyglad = wzor:Clone()
 	wyglad.Parent = efekty
+	if model:GetAttribute("Wyglad") == "Obronca" then
+		task.spawn(function()
+			local hum = model:WaitForChild("Humanoid", 5)
+			if hum and wyglad.Parent then pasekHP(hum, wyglad) end
+		end)
+	end
 	wrogowie[model] = { root = root, wyglad = wyglad, poz = root.Position, faza = math.random() * 6, patrzy = Vector3.zAxis }
 end
 task.spawn(function()
@@ -592,9 +642,6 @@ local function krokLotu(dt)
 		if j.punkty[j.i] == Dane.POD_JEZYKIEM and not jezykOtwarty() then break end -- unosi sie pod jezykiem
 		j.i += 1
 		if j.i > #j.punkty then return koniecLotu() end
-		if j.punkty[j.i] == Dane.GARDLO_DOL then -- przelyk laczy sie tu z gardlem
-			j.postac:PivotTo(CFrame.new(Dane.GARDLO_DOL) * j.postac:GetPivot().Rotation)
-		end
 		d = j.punkty[j.i] - j.root.Position
 	end
 	local przenika = j.root.Position.Y < Dane.PRZENIKA_PONIZEJ
@@ -604,6 +651,7 @@ local function krokLotu(dt)
 end
 
 local function smugaOtwarta(nr, s)
+	if s.doDrogi and stanAll:GetAttribute("DrogaDoBrzucha") then return false end
 	if not s.blona then return true end
 	local b = level:FindFirstChild("blona " .. nr .. " " .. s.blona)
 	return b ~= nil and not b.CanCollide
@@ -612,16 +660,17 @@ end
 -- smuga, w ktorej stoi gracz
 local function mojaSmuga(p, nr, pokoj)
 	for _, s in Dane.SMUGI[nr] do
-		if s.pokoj == pokoj and ((p - s.punkty[1]) * PLASKO).Magnitude < Dane.WIATR_R and smugaOtwarta(nr, s) then return s end
+		if s.pokoj == pokoj and ((p - s.punkty[1]) * PLASKO).Magnitude < (s.r or Dane.WIATR_R) and smugaOtwarta(nr, s) then return s end
 	end
 	return nil
 end
 
--- pluco i pokoj, a w przelyku jego numer i 1
+-- pluco i pokoj, a w przelyku jego numer i czesc: 1 = dol, 2 = szyb miedzy plucami
 local function strefa(p)
 	local nr, pokoj = Dane.gdzie(p)
-	if not nr and Dane.wPrzelyku(p) then return Dane.PRZELYK, 1 end
-	return nr, pokoj
+	if nr then return nr, pokoj end
+	pokoj = Dane.przelyk(p)
+	return if pokoj then Dane.PRZELYK else nil, pokoj
 end
 
 local ostatniNr, ostatniPokoj
@@ -646,8 +695,8 @@ UserInputService.JumpRequest:Connect(function()
 	local p = root.Position
 	local nr, pokoj = strefa(p)
 	if nr then
-		local s = uzbrojony and hum.FloorMaterial ~= Enum.Material.Air and mojaSmuga(p, nr, pokoj)
-		if s then lec(root, hum, s.punkty, 1) end
+		local s = hum.FloorMaterial ~= Enum.Material.Air and mojaSmuga(p, nr, pokoj)
+		if s and (uzbrojony or s.odRazu) then lec(root, hum, s.punkty, 1) end
 	elseif wracaZPluc and p.Y < 10 and p.Y > -100 and math.abs(p.X + 130) < 12 and p.Z > 40 and p.Z < 125 then
 		-- juz w rurze: wiatr zabiera od miejsca, w ktorym gracz jest
 		local punkty = Dane.RURY[if p.Z > 91 then 1 else 2]
@@ -757,7 +806,7 @@ end)
 local bylo -- w ktorym plucu bylem
 local wydech = false
 local odswiezOd = 0
-local bylPrzelyk = false
+local bylPrzelyk -- czesc przelyku, w ktorej bylem
 -- po kamerze, zeby kaszel mogl nia potrzasnac
 RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	local root = mojaPostac()
@@ -783,16 +832,23 @@ RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1,
 			tunel(nil, nil, czas)
 		end
 	end
-	local przelyk = root ~= nil and not nr and Dane.wPrzelyku(root.Position)
+	local przelyk = if root and not nr then Dane.przelyk(root.Position) else nil
 	if przelyk ~= bylPrzelyk then
 		bylPrzelyk = przelyk
 		if not nr then
-			odswiezSmugi(if przelyk then Dane.PRZELYK else nil, 1)
+			odswiezSmugi(nil)
 			odswiezNapisy(nil)
-			if przelyk then
-				licznik.Text = "The way to the stomach"
-				zadanie.Text = "Slide down to the stomach gate. It is still closed"
-			end
+		end
+	end
+	if przelyk and os.clock() > odswiezOd then
+		odswiezOd = os.clock() + 0.25
+		odswiezSmugi(Dane.PRZELYK, przelyk)
+		if przelyk == 2 and not stanAll:GetAttribute("DrogaDoBrzucha") then
+			licznik.Text = "Between the lungs"
+			zadanie.Text = "Jump. The wind lifts you to lung 2"
+		else
+			licznik.Text = "The way to the stomach"
+			zadanie.Text = "Slide down to the stomach gate. It is still closed"
 		end
 	end
 	if not nr then return end
@@ -815,7 +871,7 @@ RunService:BindToRenderStep("PlucaKlient", Enum.RenderPriority.Camera.Value + 1,
 	rysujFale(nr, czas, stany[nr]:GetAttribute("Faza") ~= "wyjscie")
 	tunel(root, nr, czas)
 	rysujWrogow(dt, czas)
-	rysujWyjscie(nr, czas)
+	rysujWyjscie(nr)
 	local trzesie = kaszlanie(root, nr, pokoj, czas)
 	if trzesie > 0 then
 		local r = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * trzesie * 2

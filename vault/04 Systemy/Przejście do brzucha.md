@@ -3,32 +3,33 @@ tags: [system, aktualne]
 ---
 # Przejście do brzucha
 
-Droga z [[03 Płuca|płuc]] do [[06 Żołądek|żołądka]]. Samego żołądka jeszcze nie ma, na dole czeka **zamknięta brama**.
+Droga z [[03 Płuca|płuc]] do [[06 Żołądek|żołądka]]. Samego żołądka jeszcze nie ma, na dole czeka **zamknięta brama**. Wszystko to prawdziwe przejścia, **bez teleportów**.
 
-## Jak się otwiera
-1. Trzeba przejść [[Level w płucach|oba płuca]].
-2. Po drugim płucu jest jeszcze jeden, największy kaszel („THE BIGGEST COUGH EVER!”).
-3. Kaszel rozrywa ścianę („THE COUGH TORE A HOLE!”). Naczynie w pokoju 5 świeci na pomarańczowo i prowadzi do przełyku, a nie do ust.
-4. Świecąca dziura zostaje też w holu obu płuc do końca działania serwera, więc nie trzeba robić płuc jeszcze raz.
+## Jak to działa
+Przełyk biegnie między płucami jako pionowy szyb.
+1. Na początku otwarte jest tylko płuco 1. Rura z gardła do płuca 2 jest zatkana (napis „LOCKED”).
+2. Po zakażeniu płuca 1 kaszel rozrywa ścianę w pokoju 5. Gracz wchodzi w dziurę i trafia do szybu, a po skoku wiatr niesie go do holu płuca 2 („UP TO LUNG 2”). Otwiera się też rura z gardła do płuca 2.
+3. Po zakażeniu płuca 2 przychodzi największy kaszel. Dziura w pokoju 5 prowadzi do tego samego szybu, ale jego dno już pękło, więc zjeżdża się do bramy żołądka.
+4. Potem otwory w holach obu płuc zostają otwarte do końca działania serwera i też prowadzą w dół, do brzucha.
 
-## Przełyk
-- Zjeżdżalnia (ok. 7 s) kończy się małą komorą z bramą.
-- Powrót: smuga „WAY OUT, Jump here!” z boku komory niesie w górę do ust, tak jak w płucach.
-- Kto tam zginie, wraca do komory na dole.
+- Powrót: smuga „WAY OUT, Jump here!” z boku komory z bramą niesie szybem w górę do ust.
+- Kto zginie w szybie, wraca na jego dno, a po otwarciu drogi do komory z bramą.
+- Zamki są wspólne dla całego serwera: gdy ktoś zakazi płuco 1, płuco 2 otwiera się dla wszystkich.
 
 ## Gdy powstanie żołądek
 Usunąć z `Workspace.Przelyk` części o nazwie `brama`, wyciąć za nimi otwór w ścianie `przelyk` i budować dalej w stronę +X.
 
 ## Gdzie to jest
-- `Workspace.Przelyk`, wzory dziur: `ReplicatedStorage.PlucaWzory` („wyrwa 1”, „wyrwa 2”), liczby: koniec `PlucaDane`.
-- Skrypty: `PlucaSerwer` (`otworzDroge`, `uciekl`) i `PlucaKlient`.
+- `Workspace.Przelyk`: `przelyk` (zjazd), `szyb` (szyb i 4 tunele), `dno` (pęka po obu płucach).
+- `Workspace.Pluca.level`: `wyjscie 1/2`, `wyrwa 1/2` (otwory zakryte częścią `blona`), `rura 2 zamknieta`. Otwory są wycięte w ścianach `puco 1/2`.
+- Skrypty: `PlucaSerwer` (`ustawZamki`, `ustawZatyczke`), `PlucaKlient`, miejsca w `PlucaDane`.
 - Do testu bez przechodzenia płuc: przycisk WAY TO STOMACH w [[Teleport do leveli|panelu]].
 
 ## Do sprawdzenia w grze
-- [ ] Drugi kaszel i wejście w świecące naczynie
-- [ ] Dziury w holach
-- [ ] Zjazd: czy gracz się nie blokuje
-- [ ] Powrót do ust i odrodzenie na dole
+- [ ] Rura do płuca 2: zamknięta na początku, gracz zsuwa się do płuca 1 i nie blokuje się na zatyczce
+- [ ] Płuco 1 → dziura → wiatr → płuco 2
+- [ ] Płuco 2 → dziura → zjazd do bramy, bez zacinania
+- [ ] Powrót do ust i odrodzenie
 
 ## Do potwierdzenia (wybrał Claude)
-Kaszel jako powód otwarcia, przełyk jako droga, wygląd bramy, napisy, dziury zostające w holach.
+Kaszel jako powód otwarcia, przełyk jako droga, wygląd bramy, napisy, otwory w holach.

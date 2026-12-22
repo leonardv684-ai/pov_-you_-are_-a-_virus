@@ -85,9 +85,9 @@ end
 function Dane.odSciany(nr, p)
 	return (p - Dane.lustro(nr, Dane.SCIANA)):Dot(Dane.os(nr))
 end
--- zwraca numer pluca i pokoju albo nil
+-- zwraca numer pluca i pokoju albo nil (takze w szybie miedzy plucami)
 function Dane.gdzie(p)
-	if p:Max(MIN) ~= p or p:Min(MAX) ~= p then return nil end
+	if p:Max(MIN) ~= p or p:Min(MAX) ~= p or Dane.wSzybie(p) then return nil end
 	local nr = if p.Z > SRODEK_Z then 1 else 2
 	if p.Y > Dane.PODLOGA_GORA then return nr, 1 end
 	local u = Dane.odSciany(nr, p)
@@ -146,7 +146,6 @@ Dane.PODMUCH_TRWA = 0.8
 Dane.PODMUCH_SILA = 28 -- zawsze w bok, w strone wyjscia
 Dane.WYJSCIE = Vector3.new(-125.5, -189.5, 56)
 Dane.WYJSCIE_KIERUNEK = Vector3.new(-0.6, -0.05, -0.8) -- do srodka pokoju
-Dane.WYJSCIE_R = 5
 Dane.RESET = 20 -- tyle sekund po wyjsciu ostatniego gracza pluco zdrowieje
 
 ----------------------------------------------------------------- wiatr w gore: droga powrotna z pluc
@@ -175,22 +174,58 @@ for nr, smugi in Dane.SMUGI do
 end
 
 ----------------------------------------------------------------- przejscie do brzucha (Workspace.Przelyk)
--- Otwiera sie po obu plucach: ostatni kaszel rozrywa sciane do przelyku. Na dole jest zamknieta brama do zoladka.
+-- Przelyk biegnie miedzy plucami jako pionowy szyb. Wszystko jest prawdziwym przejsciem, bez teleportow:
+-- pluco 1 (pokoj 5) -> dziura po kaszlu -> szyb -> wiatr w gore -> hol pluca 2,
+-- pluco 2 (pokoj 5) -> dziura po kaszlu -> szyb -> dno peka -> zjazd do zamknietej bramy zoladka.
 -- Gdy zoladek powstanie: usunac czesci "brama" i zbudowac go za nimi, w strone +X.
 Dane.PRZELYK = 3 -- numer strefy, pluca maja 1 i 2
 Dane.PRZELYK_START = p(-117, -243, 88)
 Dane.PRZELYK_DOL = p(-51, -316, 86) -- tu wraca, kto zginie w przelyku
-Dane.WYRWY = { p(-148.1, -134.5, 119.2), p(-146.7, -134.5, 57.4) } -- dziury w holach, zostaja otwarte
-Dane.WYRWA_R = 6.5
-function Dane.wPrzelyku(q)
-	return q.X > -135 and q.X < -20 and q.Y > -335 and q.Y < -225 and q.Z > 70 and q.Z < 106
+Dane.SZYB_DOL = p(-132, -199, 88) -- dno szybu, dopoki jest zamkniete
+Dane.WYRWY = { p(-148.1, -134.5, 119.2), p(-146.7, -134.5, 57.4) } -- otwory w holach
+local WYRWY_BOK = { p(-0.4327, 0, -0.9015), p(-0.4327, 0, 0.9015) } -- w strone szybu
+-- odcinki szybu i tuneli: od, do, promien
+local ODCINKI = {
+	{ p(-120, -240, 88), p(-132, -204, 88), 8.2 },
+	{ p(-132, -204, 88), p(-132, -130, 88), 8.2 },
+	{ p(-132, -130, 88), p(-130, -80, 84.5), 6.5 },
+}
+for nr = 1, 2 do
+	local wyjscie, bok = Dane.lustro(nr, Dane.WYJSCIE), p(0.6, 0, if nr == 1 then -0.8 else 0.8)
+	table.insert(ODCINKI, { wyjscie + bok * 6, wyjscie + bok * 9, 5.8 })
+	table.insert(ODCINKI, { wyjscie + bok * 9, p(-132, -190.5, 88), 5.8 })
+	local hol = Dane.WYRWY[nr]
+	table.insert(ODCINKI, { hol + WYRWY_BOK[nr] * 6, hol + WYRWY_BOK[nr] * 9, 5.8 })
+	table.insert(ODCINKI, { hol + WYRWY_BOK[nr] * 9, p(-132, -135.5, 88), 5.8 })
 end
--- powrot: w gore przelyku, potem gardlem do ust
-Dane.PRZELYK_GORA = p(-118, -243, 88)
-Dane.GARDLO_DOL = p(-130, -50, 90) -- tu przelyk laczy sie z gardlem
+function Dane.wSzybie(q)
+	if math.abs(q.Z - SRODEK_Z) > 32 then return false end
+	for _, o in ODCINKI do
+		local d = o[2] - o[1]
+		local t = math.clamp((q - o[1]):Dot(d) / d:Dot(d), 0, 1)
+		if (q - o[1] - d * t).Magnitude < o[3] then return true end
+	end
+	return false
+end
+-- 1 = zjazd i brama na dole, 2 = szyb miedzy plucami, nil = nie w przelyku
+function Dane.przelyk(q)
+	if q.X > -135 and q.X < -20 and q.Y > -335 and q.Y < -225 and q.Z > 70 and q.Z < 106 then return 1 end
+	return if Dane.wSzybie(q) then 2 else nil
+end
+function Dane.wPrzelyku(q)
+	return Dane.przelyk(q) ~= nil
+end
+-- powrot: w gore przelyku i szybu, potem gardlem do ust
 local powrot = { p(-45, -309, 94.5), -- z boku, zeby nie zabieral kazdego, kto zjedzie
-	 p(-66, -300, 88), p(-98, -272, 88), Dane.PRZELYK_GORA, Dane.GARDLO_DOL }
+	 p(-66, -300, 88), p(-98, -272, 88), p(-120, -240, 88), p(-132, -204, 88),
+	p(-132, -130, 88), p(-130, -80, 84.5), p(-130, -53, 87) }
 table.move(GARDLO, 1, #GARDLO, #powrot + 1, powrot)
-Dane.SMUGI[Dane.PRZELYK] = { { pokoj = 1, dol = -320, napis = "WAY OUT\nJump here!", punkty = powrot } }
+Dane.SMUGI[Dane.PRZELYK] = {
+	{ pokoj = 1, dol = -320, napis = "WAY OUT\nJump here!", punkty = powrot },
+	-- w szybie: z pluca 1 do pluca 2. Znika, gdy otworzy sie droga do brzucha. Dziala od razu, na calym dnie.
+	{ pokoj = 2, dol = -203, r = 8, odRazu = true, doDrogi = true, napis = "UP TO LUNG 2\nJump here!", punkty = {
+		p(-132, -188, 88), p(-132, -135.5, 88), Dane.WYRWY[2] + WYRWY_BOK[2] * 9, Dane.WYRWY[2] - WYRWY_BOK[2] * 5,
+	} },
+}
 
 return Dane

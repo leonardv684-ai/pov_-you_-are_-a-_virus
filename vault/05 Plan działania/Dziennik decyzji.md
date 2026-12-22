@@ -6,6 +6,9 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Między płucami i do brzucha mają prowadzić prawdziwe przejścia, nie teleport: [[Przejście do brzucha]].
+- Najpierw trzeba przejść pierwsze płuco, nie można zacząć od drugiego: [[Level w płucach]].
+- Wszystkie komórki do zakażenia mają być widoczne, a białe krwinki mają pokazywać HP: [[Level w płucach]].
 - Na zielonej arenie modelowania stoją wszystkie potki, pogrupowane poziomami w otwartych, podpisanych boksach: [[Potki]].
 - Wszystkie przedmioty w ciele można upuścić i podnieść jeszcze raz: [[Upuszczanie przedmiotów]].
 - Po przejściu obu płuc coś się dzieje i otwiera się wejście do brzucha. Na razie samo przejście, żołądek zbudujemy później: [[Przejście do brzucha]].

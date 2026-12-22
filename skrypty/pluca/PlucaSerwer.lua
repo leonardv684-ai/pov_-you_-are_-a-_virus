@@ -85,6 +85,29 @@ local function ustawBlone(s, numer, zamknieta)
 	b.Transparency = if zamknieta then 0.1 else 1
 end
 
+-- zatyczka z tekstura ciala: tekstury gasi sie osobno, bo nie znikaja razem z czescia
+local function ustawZatyczke(b, zamknieta)
+	b.CanCollide = zamknieta
+	b.Transparency = if zamknieta then 0 else 1
+	for _, c in b:GetChildren() do
+		if c:IsA("Texture") then
+			c.Transparency = b.Transparency
+		elseif c:IsA("BillboardGui") then
+			c.Enabled = zamknieta
+		end
+	end
+end
+
+-- Drugie pluco otwiera sie dopiero po zakazeniu pierwszego, a brzuch po obu.
+local function ustawZamki()
+	local brzuch = stanAll:GetAttribute("DrogaDoBrzucha") == true
+	local drugie = brzuch or stany[1].zaliczone == true
+	ustawZatyczke(level:WaitForChild("rura 2 zamknieta"), not drugie)
+	ustawZatyczke(level:WaitForChild("wyrwa 2").blona, not drugie)
+	ustawZatyczke(level:WaitForChild("wyrwa 1").blona, not brzuch)
+	ustawZatyczke(workspace:WaitForChild("Przelyk"):WaitForChild("dno"), not brzuch)
+end
+
 local function usunObroncow(s)
 	for model in s.obroncy do model:Destroy() end
 	table.clear(s.obroncy)
@@ -102,6 +125,7 @@ local function reset(s)
 		s.stan:SetAttribute("Z" .. pokoj, 0)
 	end
 	for numer in s.blony do ustawBlone(s, numer, true) end
+	ustawZatyczke(level:WaitForChild("wyjscie " .. s.nr).blona, true)
 	s.pustoOd = nil
 	s.stan:SetAttribute("Kaszel", nil)
 	s.stan:SetAttribute("Faza", "gra")
@@ -145,36 +169,29 @@ local function stworzObronce(s)
 	model.Parent = folder
 end
 
--- oba pluca zakazone: kaszel rozerwal sciane do przelyku, dziury w holach zostaja do konca gry
-local function otworzDroge()
-	if stanAll:GetAttribute("DrogaDoBrzucha") then return end
-	stanAll:SetAttribute("DrogaDoBrzucha", true)
-	for nr = 1, 2 do
-		local dziura = ReplicatedStorage.PlucaWzory["wyrwa " .. nr]:Clone()
-		dziura.Parent = level
-	end
-end
-
 local function kaszel(s)
 	s.stan:SetAttribute("Faza", "kaszel")
 	s.stan:SetAttribute("Kaszel", workspace:GetServerTimeNow())
 	usunObroncow(s)
 	oglos(s.nr, "IT'S GOING TO COUGH!", "The air will blow you to the exit")
 	task.wait(Dane.PODMUCHY[#Dane.PODMUCHY] + 0.2)
-	if stany[3 - s.nr].zaliczone then -- drugie pluco tez jest zakazone: jeszcze jeden, najwiekszy kaszel
+	if s.nr == 2 then -- oba pluca sa zakazone: jeszcze jeden, najwiekszy kaszel
 		oglos(s.nr, "THE BIGGEST COUGH EVER!", "Both lungs are coughing. Something is tearing...")
 		s.stan:SetAttribute("Kaszel", workspace:GetServerTimeNow())
 		task.wait(Dane.PODMUCHY[#Dane.PODMUCHY] + 0.2)
 	end
 	ustawBlone(s, 5, false)
-	-- druzyna moze sie podzielic na dwa pluca, solo robi sie je po kolei
+	-- kaszel rozrywa sciane do szybu miedzy plucami
 	s.zaliczone = true
-	if stany[1].zaliczone and stany[2].zaliczone then
-		otworzDroge()
-		oglos(s.nr, "THE COUGH TORE A HOLE!", "It leads down to the stomach. Jump in!")
+	if s.nr == 2 then
+		stany[1].zaliczone = true -- do pluca 2 bez pierwszego trafia tylko tworca gry, z panelu
+		stanAll:SetAttribute("DrogaDoBrzucha", true) -- zostaje do konca gry
+		oglos(s.nr, "THE COUGH TORE A HOLE!", "Climb in and drop down to the stomach")
 	else
-		oglos(s.nr, "LUNG 1 OF 2 INFECTED!", "Jump into the red vessel to reach the other lung")
+		oglos(s.nr, "LUNG 1 OF 2 INFECTED!", "The cough tore a hole in the wall. Climb in to reach lung 2")
 	end
+	ustawZamki()
+	ustawZatyczke(level["wyjscie " .. s.nr].blona, false)
 	s.stan:SetAttribute("Faza", "wyjscie")
 	for gracz, g in gracze do
 		if g.nr == s.nr then gracz:SetAttribute("BylWPlucach", true) end
@@ -255,6 +272,7 @@ for nr, cfg in Dane.PLUCA do
 	stany[nr] = s
 	reset(s)
 end
+ustawZamki()
 
 ----------------------------------------------------------------- makrofag
 
@@ -623,21 +641,6 @@ local function przenies(gracz, cel)
 	if postac and postac.Parent then postac:PivotTo(CFrame.new(cel) * postac:GetPivot().Rotation) end
 end
 
--- z pierwszego pluca do drugiego, a gdy oba sa zakazone (albo przez dziure w holu), do przelyku
-local function uciekl(gracz, nr, przezDziure)
-	local drugie = 3 - nr
-	gracz:SetAttribute("PlucoUcieka", true)
-	if przezDziure or (stany[1].zaliczone and stany[2].zaliczone) then
-		gracze[gracz] = { nr = Dane.PRZELYK, pokoj = 1, postac = gracz.Character }
-		przenies(gracz, Dane.PRZELYK_START)
-	else
-		gracze[gracz] = { nr = drugie, pokoj = 1, postac = gracz.Character }
-		przenies(gracz, Dane.lustro(drugie, Dane.ODRODZENIA[1]))
-	end
-	task.wait(0.5)
-	gracz:SetAttribute("PlucoUcieka", nil)
-end
-
 -- pierwsze wejscie do pokoju 2-5 danego pluca daje pelne HP, kazdy pokoj tylko raz
 local zaPokoj = {} -- [gracz] = { ["nr pokoj"] = true }
 local function nowyPokoj(gracz, nr, pokoj)
@@ -660,23 +663,15 @@ local function sprawdzGraczy(teraz)
 		-- nowa postac czeka, az poOdrodzeniu przeniesie ja do pluc, inaczej serwer zapomnialby, ze tam byla
 		local g = gracze[gracz]
 		local czeka = g ~= nil and g.postac ~= gracz.Character
-		if root and not czeka and not gracz:GetAttribute("PlucoWraca") and not gracz:GetAttribute("PlucoUcieka") then
+		if root and not czeka and not gracz:GetAttribute("PlucoWraca") then
 			local nr, pokoj = Dane.gdzie(root.Position)
-			gracze[gracz] = if nr then { nr = nr, pokoj = pokoj, postac = gracz.Character } else nil
 			if nr then
 				nowyPokoj(gracz, nr, pokoj)
-			elseif Dane.wPrzelyku(root.Position) then
-				gracze[gracz] = { nr = Dane.PRZELYK, pokoj = 1, postac = gracz.Character }
+			else
+				pokoj = Dane.przelyk(root.Position)
+				nr = pokoj and Dane.PRZELYK
 			end
-			if nr and pokoj == 1 and stanAll:GetAttribute("DrogaDoBrzucha")
-				and (root.Position - Dane.WYRWY[nr]).Magnitude < Dane.WYRWA_R then
-				task.spawn(uciekl, gracz, nr, true)
-				continue
-			end
-			if nr and stany[nr].stan:GetAttribute("Faza") == "wyjscie"
-				and (root.Position - Dane.lustro(nr, Dane.WYJSCIE)).Magnitude < Dane.WYJSCIE_R + 0.5 then
-				task.spawn(uciekl, gracz, nr)
-			end
+			gracze[gracz] = if nr then { nr = nr, pokoj = pokoj, postac = gracz.Character } else nil
 		end
 	end
 	for nr, s in stany do
@@ -707,7 +702,9 @@ local function poOdrodzeniu(gracz, postac)
 		task.delay(6, tarcza.Destroy, tarcza)
 		for _ = 1, 3 do -- gdyby gra odstawila go z powrotem na start, probujemy jeszcze raz
 			if gracz.Character ~= postac then return end -- znow zginal, zajmie sie nim nastepne odrodzenie
-			przenies(gracz, if g.nr == Dane.PRZELYK then Dane.PRZELYK_DOL else Dane.lustro(g.nr, Dane.ODRODZENIA[g.pokoj]))
+			przenies(gracz, if g.nr ~= Dane.PRZELYK then Dane.lustro(g.nr, Dane.ODRODZENIA[g.pokoj])
+				elseif g.pokoj == 2 and not stanAll:GetAttribute("DrogaDoBrzucha") then Dane.SZYB_DOL
+				else Dane.PRZELYK_DOL)
 			task.wait(0.5)
 			if Dane.gdzie(root.Position) or Dane.wPrzelyku(root.Position) then break end
 		end
