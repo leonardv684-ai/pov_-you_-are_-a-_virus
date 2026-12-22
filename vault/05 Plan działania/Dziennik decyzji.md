@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Kamień przed oczami ma być mocno pomarańczowy, żeby było widać, że jest mocniejszy od tego w ustach: [[Kamień nazębny]].
 - Jelita mają wiele pomieszczeń w różnych kolorach i teksturach, na wzór zdjęcia. Zadania zespół wymyśli później: [[15 Jelita]].
 - Po rozpuszczeniu gumy skrobak ma poziom 2 i rozwala tkankę na górze nosa, do oczu. Tunel za nią na razie kończy się ścianą: [[Kamień nazębny]], [[02 Nos]].
 - Po nosie idziemy do wątroby. Co dostaje się w nosie, zespół wymyśli później: [[13 Wątroba]].

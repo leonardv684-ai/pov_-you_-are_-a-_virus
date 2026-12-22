@@ -15,7 +15,7 @@ Przeszkoda w [[01 Usta|ustach]] przed wejściem do [[04 Krwiobieg|krwiobiegu]]. 
 5. Nad kamieniem widać podpowiedź i licznik.
 
 ## Drugi kamień: wejście do oczu
-Na samej górze [[02 Nos|nosa]] stoi taki sam kamień (`Workspace.KamienOczy`), ale wymaga skrobaka **poziomu 2**.
+Na samej górze [[02 Nos|nosa]] stoi taki sam kamień (`Workspace.KamienOczy`), ale mocno pomarańczowy, żeby było widać, że jest mocniejszy. Wymaga skrobaka **poziomu 2**.
 - Przy kamieniu widać „You need Dental Scraper LEVEL 2”. Uderzenie skrobakiem poziomu 1 nic nie odrywa: słychać wyższy brzęk, a napis robi się czerwony i drży.
 - **Skrobak poziomu 2** dostaje każdy, kto jest w brzuchu, gdy guma się rozpuści (atrybut gracza `PoziomSkrobaka` = 2). Jest złoty z fioletowym uchwytem. Kto nie ma skrobaka, dostaje nowy, także po śmierci. Trwa do wyjścia z gry. 9 skrobnięć otwiera wejście dla wszystkich.
 
