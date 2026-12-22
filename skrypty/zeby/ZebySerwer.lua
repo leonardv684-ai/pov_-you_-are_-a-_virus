@@ -1,0 +1,77 @@
+-- ServerScriptService.ZebySerwer (Script)
+-- Losowe zabki do zebrania (+1 Teeth). Raz, na starcie serwera, kazde miejsce losuje, czy ma zabek i gdzie on lezy.
+-- Zabek jest wspolny: dostaje go ten, kto pierwszy go dotknie.
+-- Wzor: ServerStorage.TeethCollect (kreci sie sam, skrypt ANNIMACJA).
+local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
+
+local function p(x, y, z) return Vector3.new(x, y, z) end
+
+-- szansa: 0.25 = 25%. punkty: srodek zabka, 1.7 nad podloga (sprawdzone promieniami w Studio).
+local MIEJSCA = {
+	{ nazwa = "usta", szansa = 0.25, punkty = {
+		p(-87.4, 17.7, 82.8), -- tu lezal zawsze
+		p(-189.5, 15.5, 47.2), p(-71.8, 15.5, 139.8), p(-162.9, 34.9, 138.6), p(-108.6, 15.5, 62.7),
+		p(-134.0, 15.5, -3.8), p(-119.9, 15.5, 155.7), p(-150.7, 15.5, 76.6), p(-81.0, 18.2, 99.4),
+		p(-149.3, 19.4, 35.8), p(-203.4, 15.5, 77.8), p(-173.8, 15.5, 22.9), p(-95.2, 18.4, 150.7),
+		p(-132.5, 17.3, 59.8),
+	} },
+	{ nazwa = "krwiobieg", szansa = 0.2, punkty = {
+		p(-274.4, 25.3, 122.2), p(-316.2, 28.0, 120.4), p(-368.6, 32.5, 102.6), p(-395.0, 35.4, 70.7),
+		p(-427.8, 38.0, 25.7), p(-606.4, 47.8, 127.7), p(-580.8, 50.8, 158.7), p(-542.2, 52.4, 175.1),
+		p(-491.0, 49.8, 197.9), p(-436.9, 46.5, 209.7), p(-381.7, 42.1, 202.4), p(-315.3, 36.9, 181.5),
+		p(-264.7, 34.0, 158.5),
+	} },
+	{ nazwa = "nos", szansa = 0.2, punkty = {
+		p(-194.4, 53.3, 267.6), p(-101.9, 113.2, 362.5), p(-184.3, 26.1, 389.6), p(-81.7, 26.1, 291.6),
+		p(-227.6, 113.7, 351.3), p(-99.5, 26.1, 368.3), p(-160.3, 101.2, 217.1), p(-272.1, 89.2, 294.8),
+		p(-165.3, 76.0, 336.1), p(-170.4, 113.7, 282.1), p(-138.3, 26.1, 259.9), p(-170.9, 113.7, 383.3),
+		p(-137.3, 26.1, 319.3), p(-213.0, 113.7, 241.2), p(-84.0, 65.2, 331.7),
+	} },
+	{ nazwa = "pluco 1", szansa = 0.15, punkty = {
+		p(-149.7, -139.4, 154.2), p(-131.5, -202.4, 130.4), p(-120.3, -173.0, 163.2), p(-162.4, -172.4, 131.1),
+		p(-115.1, -139.4, 137.6), p(-159.5, -172.4, 163.4), p(-141.9, -139.4, 123.9), p(-150.8, -199.6, 152.1),
+		p(-125.3, -139.4, 159.4), p(-142.0, -172.4, 143.7), p(-114.8, -172.4, 142.9),
+	} },
+	{ nazwa = "pluco 2", szansa = 0.15, punkty = {
+		p(-149.6, -139.4, 41.8), p(-110.9, -193.0, 24.9), p(-153.0, -199.5, 36.4), p(-139.3, -172.4, 8.3),
+		p(-117.0, -139.4, 28.0), p(-166.6, -172.4, 23.4), p(-139.4, -172.4, 39.2), p(-128.9, -201.5, 46.3),
+		p(-143.8, -139.4, 16.6), p(-117.1, -172.4, 15.6), p(-160.4, -172.4, 45.5),
+	} },
+}
+
+local wzor = ServerStorage:WaitForChild("TeethCollect")
+local los = Random.new()
+
+local function postaw(punkt)
+	local zabek = wzor:Clone()
+	zabek:PivotTo(CFrame.new(punkt))
+
+	local zebrany = false
+	zabek.Touched:Connect(function(czesc)
+		if zebrany then return end
+		local postac = czesc:FindFirstAncestorOfClass("Model")
+		local gracz = postac and Players:GetPlayerFromCharacter(postac) -- wrogowie nie zbieraja
+		local hum = gracz and postac:FindFirstChildOfClass("Humanoid")
+		local ls = gracz and gracz:FindFirstChild("leaderstats")
+		local zeby = ls and ls:FindFirstChild("Teeth")
+		if not (zeby and hum and hum.Health > 0) then return end
+
+		zebrany = true
+		zeby.Value += 1
+		-- znika od razu, a obiekt zostaje, az skonczy sie dzwiek
+		zabek.Transparency = 1
+		for _, d in zabek:GetDescendants() do
+			if d:IsA("BasePart") then d.Transparency = 1 end
+		end
+		zabek.Zebranie:Play()
+		task.delay(3, zabek.Destroy, zabek)
+	end)
+	zabek.Parent = workspace
+end
+
+for _, miejsce in MIEJSCA do
+	if los:NextNumber() < miejsce.szansa then
+		postaw(miejsce.punkty[los:NextInteger(1, #miejsce.punkty)])
+	end
+end
