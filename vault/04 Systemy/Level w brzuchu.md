@@ -11,8 +11,8 @@ Zbudowany 22.12.2026, przerabiany po testach. Zespół przeszedł cały level w 
 1. **4 rundy po 3 kwasy.** Kwasy są w 35 małych kałużach schowanych za garbami przy ścianach (`BrzuchLevel.Kaluze`). Kolory losują się w każdej rundzie, każdy ma 2 kałuże w 2 różnych pokojach. Widać tylko kałuże do obecnego przepisu (6 naraz, w 35 możliwych miejscach). Garby stoją zawsze, więc nie zdradzają, gdzie jest kwas. Oddany kolor znika, a nowe kałuże pojawiają się z kolejnym przepisem. Przepis na ekranie pokazuje tylko kolory. Po 2 minutach bez nowego kwasu najbliższa kałuża każdego brakującego koloru się podświetla (słup światła i napis widoczny przez ściany).
 2. **Kwas bierze się do buzi**, tylko jeden naraz, i wypluwa do dużego jeziora (`05 jezioro kwasu`): przyciskiem przy jeziorze albo zwykłym pluciem. Daje to pełne HP.
 3. **Po każdej rundzie jezioro wrze 60 s** i trzeba przetrwać: więcej wirusów (4, 5, 5 i 6 naraz w kolejnych rundach, normalnie 3) i dalej spada jedzenie.
-4. **Guma:** 12 strzałów super kwasem na jedno nabranie, HP 1800. Nie robi się już zła, a przy niej są najwyżej 2 bakterie naraz, nowa co 12 s (`GUMA.Naraz`, `GUMA.Wychodzi`). Zwykłe plucie nic jej nie robi.
-5. Guma pęka, otwiera się tunel z napisem „THE INTESTINES, COMING SOON” ([[15 Jelita]]).
+4. **Guma:** raz nabierasz super kwasu z jeziora i raz wylewasz go na gumę (przycisk „Pour the super acid” albo zwykłe plucie). Guma rozpuszcza się 4 s i spływa. Nie jest zła, niczym nie rzuca i nie ma paska HP. Przy niej są najwyżej 2 bakterie naraz, nowa co 12 s (`GUMA.Naraz`, `GUMA.Wychodzi`). Zwykłe plucie bez super kwasu nic jej nie robi.
+5. Guma znika, otwiera się tunel z napisem „THE INTESTINES, COMING SOON” ([[15 Jelita]]).
 
 Żadnych innych przedmiotów do noszenia nie ma. Duże baseny są tylko ozdobą.
 
@@ -82,7 +82,7 @@ Modele `BuziaBrazowa` i `BuziaZielona` w `BrzuchWzory` (robi je `LevelBudowa2`):
 - [ ] Każde z 14 wydarzeń, start razem z napisem, wyrzucanie w górę i wiatr
 - [ ] Burgery w 3. rundzie po pierwszym kwasie
 - [ ] Czy przy gumie nie ma za dużo bakterii
-- [ ] Guma i tunel
+- [ ] Guma: jedno wylanie, rozpuszczanie i tunel
 - [ ] Telefon i gra we dwóch
 
 ## Do potwierdzenia (wybrał Claude)

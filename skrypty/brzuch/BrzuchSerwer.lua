@@ -584,34 +584,52 @@ local function koniec()
 	oglos(Dane.TEKST.Koniec)
 end
 
+-- super kwas trafil w gume: maleje, zielenieje i splywa na podloge, potem droga jest wolna
+local PODLOGA_GUMY = -357.6
+local function rozpusc()
+	if faza ~= "guma" or guma:GetAttribute("Topi") then return end
+	local ta = guma
+	ta:SetAttribute("Topi", true) -- klient pokazuje babelki
+	oglos(Dane.TEKST.Topi)
+	local info = TweenInfo.new(Dane.GUMA.Topi, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	for _, c in ta:GetDescendants() do
+		if c:IsA("BasePart") then
+			TweenService:Create(c, info, {
+				Size = c.Size * 0.12, Color = Dane.SUPER_KOLOR,
+				Position = Vector3.new(c.Position.X, PODLOGA_GUMY, c.Position.Z),
+			}):Play()
+		end
+	end
+	task.delay(Dane.GUMA.Topi, function()
+		if guma == ta then koniec() end
+	end)
+end
+
 local function postawGume()
 	if level:FindFirstChild("Guma") then level.Guma:Destroy() end
 	guma = wzorGumy:Clone()
-	guma:SetAttribute("SuperObrazenia", Dane.GUMA.Obrazenia)
+	guma:SetAttribute("SuperObrazenia", Dane.GUMA.HP) -- wystarczy raz
 	local hum = guma:FindFirstChildOfClass("Humanoid")
 	hum.MaxHealth = Dane.GUMA.HP
 	hum.Health = Dane.GUMA.HP
 	hum.HealthChanged:Connect(function(hp)
-		if hp <= 0 then koniec() end
+		if hp <= 0 then rozpusc() end
 	end)
+	-- przycisk widac tylko z super kwasem w buzi. Zwykle plucie w gume dziala tak samo (NosWalkaSerwer).
+	local pr = Instance.new("ProximityPrompt")
+	pr.Name, pr.ActionText, pr.ObjectText = "Wylej", "Pour the super acid", "Gum"
+	pr.HoldDuration, pr.MaxActivationDistance, pr.RequiresLineOfSight = 0.7, Dane.GUMA.Zasieg, false
+	pr.Enabled = false
+	pr.Triggered:Connect(function(gracz)
+		local root = zywy(gracz)
+		local cel = pr.Parent
+		if not root or not cel or faza ~= "guma" or (gracz:GetAttribute("SuperKwas") or 0) < 1 then return end
+		if (root.Position - cel.Position).Magnitude > Dane.GUMA.Zasieg + 6 then return end
+		gracz:SetAttribute("SuperKwas", 0)
+		rzuc("kwas", root.Position, cel.Position, 0.6, 6, function() hum.Health = 0 end)
+	end)
+	pr.Parent = guma.PrimaryPart
 	guma.Parent = level
-end
-
-local nastepnyBalon = 0
-local function gumaRzuca(teraz)
-	local G = Dane.GUMA
-	if faza ~= "guma" or teraz < nastepnyBalon then return end
-	nastepnyBalon = teraz + G.Co
-	for _, cel in gracze do
-		if cel.pokoj ~= 10 then continue end
-		local punkt = przewidz(cel, G.CzasLotu)
-		if not punkt then continue end
-		rzuc("guma", G.Miejsce, punkt, G.CzasLotu, G.R, function(t)
-			wKole(punkt, G.R, function(gracz, g)
-				if zran(gracz, g, G.Boli, t) then zdarzenie:FireClient(gracz, "Trafiony", G.Klei) end
-			end)
-		end)
-	end
 end
 
 ----------------------------------------------------------------- kwas w buzi
@@ -745,9 +763,6 @@ local function superKwas()
 	ustawFaze("guma")
 	odswiezKaluze()
 	wyczyscWrogow() -- zostaly po wrzeniu
-	local hum = guma:FindFirstChildOfClass("Humanoid")
-	hum.MaxHealth = Dane.GUMA.HP + Dane.GUMA.NaGracza * math.max(ileGraczy() - 1, 0)
-	hum.Health = hum.MaxHealth
 	kwas.Material = Enum.Material.Neon
 	TweenService:Create(kwas, TweenInfo.new(1), { Color = Dane.SUPER_KOLOR }):Play()
 	oglos(Dane.TEKST.Gotowe)
@@ -941,7 +956,6 @@ RunService.Heartbeat:Connect(function(dt)
 		if faza == "wrzenie" and wrzenieDo and teraz > wrzenieDo then koniecWrzenia() end
 		wypuszczaj(teraz)
 		pilnujKaluz(teraz)
-		gumaRzuca(teraz)
 		pilnujBurgerow(teraz)
 		pilnujWydarzen(teraz)
 		if teraz >= jedzenieOd then

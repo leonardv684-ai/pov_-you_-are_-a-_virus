@@ -1,5 +1,5 @@
 -- StarterPlayer.StarterPlayerScripts.BrzuchKlient (LocalScript)
--- Level w brzuchu "The Gum", strona gracza: przepis, znaczniki, spadajace jedzenie, wydarzenia, kwas i balony z gumy, licznik burgerow.
+-- Level w brzuchu "The Gum", strona gracza: przepis, znaczniki, spadajace jedzenie, wydarzenia, kwas, topnienie gumy, licznik burgerow.
 -- Obrazenia i postep liczy BrzuchSerwer. Liczby i teksty: ReplicatedStorage.BrzuchDane.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -206,7 +206,7 @@ local function ruszajSpadajace(dt)
 		local a = l.t / l.czas
 		if a >= 1 then
 			rozprysk(l.dokad + Vector3.new(0, 0.5, 0), l.kolor, 9, l.r, 0.8)
-			dzwPlusk(0.6, if l.rodzaj == "guma" then 0.6 else 1.2, l.dokad)
+			dzwPlusk(0.6, 1.2, l.dokad)
 			l.kula:Destroy()
 			table.remove(leci, i)
 		else
@@ -460,51 +460,22 @@ local function zaswiec(s, punkt, kwas) -- bez punktu gasi
 	napisKaluzy.Text, napisKaluzy.TextColor3 = string.upper(kwas.nazwa), kwas.kolor:Lerp(Color3.new(1, 1, 1), 0.35)
 end
 local doJeziora = znacznik("SPIT IT HERE", Color3.fromRGB(255, 240, 120), true, 1000)
-local doGumy = znacznik("SHOOT THE GUM", ROZOWY, true, 1000)
+local doGumy = znacznik("POUR IT ON THE GUM", ROZOWY, true, 1000)
 local doTabletki = znacznik("SHOOT THE PILL", Color3.fromRGB(255, 120, 120), true, 1000)
 
--- pasek HP gumy
-local pasekGumy = Instance.new("BillboardGui")
-pasekGumy.Size = UDim2.fromScale(14, 1.2)
-pasekGumy.StudsOffsetWorldSpace = Vector3.new(0, 12, 0)
-pasekGumy.MaxDistance = 120
-pasekGumy.ResetOnSpawn = false
-pasekGumy.Enabled = false
-local tlo = Instance.new("Frame")
-tlo.Size, tlo.BackgroundColor3, tlo.BorderSizePixel = UDim2.fromScale(1, 1), Color3.fromRGB(60, 10, 35), 0
-tlo.Parent = pasekGumy
-local hpGumy = Instance.new("Frame")
-hpGumy.Size, hpGumy.BackgroundColor3, hpGumy.BorderSizePixel = UDim2.fromScale(1, 1), ROZOWY, 0
-hpGumy.Parent = tlo
-pasekGumy.Parent = gracz.PlayerGui
-
------------------------------------------------------------------ guma: im mniej HP, tym wiekszy balon
-
-local balon -- { czesc, d }
-local function rysujGume(dt)
-	local guma = level:FindFirstChild("Guma")
-	local srodek = guma and guma.PrimaryPart
-	local hum = guma and guma:FindFirstChildOfClass("Humanoid")
-	local walka = stan:GetAttribute("Faza") == "guma" and srodek ~= nil and hum ~= nil
-	pasekGumy.Enabled = walka
-	if not walka then
-		if balon then
-			balon.czesc:Destroy()
-			balon = nil
-		end
-		return
-	end
-	local ile = math.clamp(hum.Health / hum.MaxHealth, 0, 1)
-	pasekGumy.Adornee = srodek
-	hpGumy.Size = UDim2.fromScale(ile, 1)
-	balon = balon or { czesc = czesc(Enum.PartType.Ball, Vector3.one, CFrame.new(srodek.Position), ROZOWY:Lerp(Color3.new(1, 1, 1), 0.25), 0.3), d = 1 }
-	local cel = 2 + (1 - ile) * 9 + math.sin(os.clock() * 3) * 0.4
-	balon.d += (cel - balon.d) * (1 - math.exp(-5 * dt))
-	balon.czesc.Size = Vector3.one * balon.d
-	balon.czesc.Position = srodek.Position + Vector3.new(-srodek.Size.X / 2 - balon.d * 0.35, 1, 0)
-end
+----------------------------------------------------------------- guma
 
 local function pilnujGumy(guma)
+	guma:GetAttributeChangedSignal("Topi"):Connect(function() -- syczy i babelkuje
+		local srodek = guma.PrimaryPart
+		while wBrzuchu and srodek and srodek.Parent and not guma:GetAttribute("Pekla") do
+			local r = srodek.Size.X / 2
+			local bok = Vector3.new(math.random() - 0.5, math.random() * 0.6, math.random() - 0.5).Unit
+			rozprysk(srodek.Position + bok * r, if math.random() < 0.5 then ROZOWY else Dane.SUPER_KOLOR, 6, 5, 1.2)
+			dzwPlusk(0.5, 1.4 + math.random() * 0.4, srodek.Position)
+			task.wait(0.25)
+		end
+	end)
 	guma:GetAttributeChangedSignal("Pekla"):Connect(function()
 		if not wBrzuchu then return end
 		local p = guma:GetPivot().Position
@@ -522,10 +493,9 @@ zdarzenie.OnClientEvent:Connect(function(co, a, b, c, d, e, f)
 	if co == "Spada" then
 		zacznijSpadac(a, b, c, d, e, f)
 	elseif co == "Lob" then
-		local kolor = if a == "guma" then ROZOWY else ZIELONY
 		table.insert(leci, {
-			rodzaj = a, skad = b, dokad = c, czas = d, r = e, t = 0, kolor = kolor, luk = math.clamp((c - b).Magnitude * 0.3, 2, 9),
-			kula = czesc(Enum.PartType.Ball, Vector3.one * (if a == "guma" then 3.4 else 1.8), CFrame.new(b), kolor, 0.1),
+			skad = b, dokad = c, czas = d, r = e, t = 0, kolor = ZIELONY, luk = math.clamp((c - b).Magnitude * 0.3, 2, 9),
+			kula = czesc(Enum.PartType.Ball, Vector3.one * 1.8, CFrame.new(b), ZIELONY, 0.1),
 		})
 	elseif co == "Kaluza" then
 		kaluza(a, b, c, d)
@@ -589,8 +559,12 @@ local function odswiez()
 	doJeziora.Enabled = wBrzuchu and jezioro ~= nil and ((faza == "gra" and niose ~= nil) or (faza == "guma" and ladunki == 0))
 	doJeziora:FindFirstChildOfClass("TextLabel").Text = if faza == "guma" then "FILL UP HERE" else "SPIT IT HERE"
 	local guma = level:FindFirstChild("Guma")
+	local topi = guma ~= nil and guma:GetAttribute("Topi") == true
+	if topi then doJeziora.Enabled = false end
 	doGumy.Adornee = guma and guma.PrimaryPart
-	doGumy.Enabled = wBrzuchu and guma ~= nil and faza == "guma" and ladunki > 0
+	doGumy.Enabled = wBrzuchu and guma ~= nil and faza == "guma" and ladunki > 0 and not topi
+	local wylej = guma and guma.PrimaryPart and guma.PrimaryPart:FindFirstChild("Wylej")
+	if wylej then wylej.Enabled = doGumy.Enabled end
 	local tabletka = level:FindFirstChild("Tabletka")
 	doTabletki.Adornee = tabletka and tabletka.PrimaryPart
 	doTabletki.Enabled = wBrzuchu and tabletka ~= nil
@@ -629,7 +603,9 @@ local function odswiez()
 	elseif faza == "wrzenie" then
 		zadanie.Text = ("The acid is boiling. Survive! %d"):format(math.max(math.ceil((stan:GetAttribute("WrzenieDo") or teraz) - teraz), 0))
 	elseif faza == "guma" then
-		zadanie.Text = if ladunki > 0 then ("Super acid shots: %d. Shoot the gum at the exit!"):format(ladunki) else "Take a mouthful of super acid at the lake"
+		zadanie.Text = if topi then "The gum is melting!"
+			elseif ladunki > 0 then "Pour the super acid on the gum at the exit!"
+			else "Take one mouthful of super acid at the lake"
 	else
 		zadanie.Text = "Go through the open exit and infect the intestines"
 	end
@@ -649,7 +625,6 @@ RunService:BindToRenderStep("BrzuchKlient", Enum.RenderPriority.Camera.Value + 2
 	ruszajKawalki(dt)
 	rysujPowodz(dt)
 	if not wBrzuchu then return end
-	rysujGume(dt)
 	if trzesie > 0.02 then
 		trzesie *= math.exp(-5 * dt)
 		workspace.CurrentCamera.CFrame *= CFrame.new((math.random() - 0.5) * trzesie, (math.random() - 0.5) * trzesie, 0)

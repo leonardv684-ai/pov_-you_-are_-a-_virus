@@ -47,19 +47,17 @@ Dane.PODLOGA = { -320, -333, -333, -346, -346, -346, -358, -358, -358, -358 }
 Dane.JEZIORO = p(135, -345, 193)
 Dane.JEZIORO_R = 36 -- z tak daleka od srodka mozna wypluc i nabrac
 Dane.SUPER_KOLOR = rgb(120, 255, 60)
-Dane.LADUNKI = 12 -- tyle strzalow super kwasem po jednym nabraniu
+Dane.LADUNKI = 1 -- jedna pelna buzia super kwasu
 
 -- Po kazdej rundzie jezioro wrze i trzeba przetrwac
 -- Wirusow jest wtedy wiecej niz zwykle: Naraz (po kolei w kazdej rundzie) i Co zamiast tych z WROGOWIE
 Dane.WRZENIE = { Trwa = 60, NaGracza = 20, Najwyzej = 120, Naraz = { 4, 5, 5, 6 }, Co = 3.5 }
 
--- Guma
+-- Guma nikogo nie atakuje. Jedna porcja super kwasu ja rozpuszcza.
 Dane.GUMA = {
-	HP = 1800, NaGracza = 1000, -- za kazdego nastepnego gracza w brzuchu
-	Obrazenia = 40, -- jeden strzal super kwasem
-	Co = 3.2, CzasLotu = 1.1, R = 4, Boli = 6, Klei = 1.5, -- klejace balony: co ile sekund, promien, obrazenia, sekundy klejenia
+	HP = 100, Topi = 4, -- tyle sekund sie rozpuszcza
+	Zasieg = 20, -- z tak daleka mozna wylac na nia kwas
 	Naraz = 2, Wychodzi = 12, -- przy gumie bakterii jest mniej: ile naraz i co ile sekund, zamiast tych z WROGOWIE
-	Miejsce = p(316, -349, 88), -- stad leca
 }
 
 -- Wrogowie. Gracz biega 16: da sie im uciec, ale z bliska rzucaja sie na gracza i trafiaja.
@@ -142,9 +140,10 @@ Dane.TEKST = {
 	Wrzenie = { "THE LAKE IS BOILING!", "Survive until it is ready" },
 	Burgery = { "THE HUMAN WENT TO McBURGERS!", "They ordered 1000 burgers and ate them ALL. Don't get crushed!" },
 	Licznik = "BURGERS EATEN: %d / %d",
-	Gotowe = { "SUPER ACID IS READY!", "Take a mouthful at the lake, then shoot the gum" },
+	Gotowe = { "SUPER ACID IS READY!", "Take one mouthful at the lake and pour it on the gum" },
 	Slabe = { "THE GUM IS TOO TOUGH!", "Only super acid from the lake can melt it" },
 	Tabletka = { "THE PILL IS BROKEN!", "The human stays sick. You feel better" },
+	Topi = { "THE GUM IS MELTING!", "The way to the intestines is opening" },
 	Koniec = { "THE GUM IS GONE!", "Go and infect the intestines" },
 }
 

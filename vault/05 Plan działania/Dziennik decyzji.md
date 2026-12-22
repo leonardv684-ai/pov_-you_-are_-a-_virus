@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Gumę w brzuchu rozpuszcza się jednym wylaniem super kwasu. Nie trzeba w nią strzelać wiele razy: [[Level w brzuchu]].
 - Level w brzuchu trwa ok. 25 minut i to jest dobrze (sprawdzone w grze): [[Level w brzuchu]].
 - Wydarzenia w brzuchu mają się zaczynać bez opóźnienia i ma być ich więcej: [[Level w brzuchu]].
 - Guma nie robi się zła, a przy niej wychodzi mniej dobrych bakterii: [[Level w brzuchu]].
