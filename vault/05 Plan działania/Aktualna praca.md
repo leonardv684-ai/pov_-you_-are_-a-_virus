@@ -73,6 +73,7 @@ tags: [plan, aktualne]
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
 - [x] Jelita: 23 kolorowe pokoje, bez zadań: [[15 Jelita]] (czeka na test)
 - [x] Droga do jelit zamknięta ścianą, dopóki gracz nie przejdzie oczu: [[15 Jelita]] (czeka na test)
+- [x] Ulepszenie wirusa po brzuchu (+15% HP i obrażeń) i rzadkie potki w brzuchu: [[Postać wirusa]], [[Level w brzuchu]] (czeka na test)
 - [ ] Otworzyć drogę do jelit po przejściu oczu, gdy będzie ten level: [[11 Oczy]]
 - [ ] Wymyślić level w jelitach, co jest za wejściem do oczu i co dostaje się w nosie (robi zespół): [[15 Jelita]], [[02 Nos]]
 - [ ] Droga z nosa do wątroby, później: [[13 Wątroba]]

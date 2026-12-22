@@ -250,6 +250,7 @@ plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel, chcePodwojnie)
 	ostatnie[gracz] = teraz
 
 	local obrazenia = cfg.Obrazenia + (if gracz:GetAttribute("PrzeszedlNos") then cfg.PoNosie else 0)
+	if gracz:GetAttribute("PrzeszedlBrzuch") then obrazenia *= cfg.PoBrzuchu end
 	-- klient liczy strzaly sam, a serwer pilnuje, zeby podwojny nie wypadl czesciej
 	odPodwojnego[gracz] = (odPodwojnego[gracz] or 0) + 1
 	local podwojnie = chcePodwojnie == true and gracz:GetAttribute("PodwojnePlucie") == true and odPodwojnego[gracz] >= cfg.PodwojneCo

@@ -305,6 +305,62 @@ local function ruszaj(w, dt, teraz)
 end
 
 local faza, runda = "gra", 1
+
+----------------------------------------------------------------- potki
+
+local wzoryPotek = {} -- kopie od razu na starcie, bo podniesiona potka znika z ziemi
+for _, potka in workspace:WaitForChild("Potki"):GetChildren() do wzoryPotek[potka.Name] = potka:Clone() end
+local potki = {} -- [potka] = kiedy znika
+local potkaOd
+
+local function usunPotki()
+	for potka in potki do potka:Destroy() end
+	table.clear(potki)
+	potkaOd = nil
+end
+
+local function pilnujPotek(teraz)
+	local P, lezy = Dane.POTKI, 0
+	for potka, znika in table.clone(potki) do
+		if not potka.Parent then
+			potki[potka] = nil -- ktos ja wzial
+		elseif teraz > znika then
+			potki[potka] = nil
+			potka:Destroy()
+		else
+			lezy += 1
+		end
+	end
+	if faza == "koniec" or not next(gracze) then return end
+	potkaOd = potkaOd or teraz + los:NextNumber(P.CoOd, P.CoDo)
+	if teraz < potkaOd or lezy >= P.Naraz then return end
+	local cele = {}
+	for _, g in gracze do table.insert(cele, g) end
+	local punkt = Ruch.miejsce(cele[los:NextInteger(1, #cele)].root.Position, 5, P.Od, P.Do, sciany, los, function(p)
+		return Pluca.brzuch(p) ~= nil
+	end)
+	punkt = wolneMiejsce(punkt, 4)
+	if not punkt then
+		potkaOd = teraz + 2 -- ciasno: nastepna proba za chwile
+		return
+	end
+	potkaOd = teraz + los:NextNumber(P.CoOd, P.CoDo)
+	local rzut, poziom = los:NextNumber(0, 100), 1
+	while poziom < #P.Szanse and rzut >= P.Szanse[poziom] do
+		rzut -= P.Szanse[poziom]
+		poziom += 1
+	end
+	local wzor = wzoryPotek["Potka" .. P.Moce[los:NextInteger(1, #P.Moce)] .. poziom]
+	if not wzor then return end
+	local potka = wzor:Clone()
+	potka:SetAttribute("Odnowienie", 1e9) -- po podniesieniu nie wraca
+	potka:PivotTo(CFrame.new(punkt + Vector3.new(0, 0.34 + 1.26 * wzor:GetScale(), 0)) * wzor:GetPivot().Rotation)
+	potki[potka] = teraz + P.Lezy
+	potka.Parent = folder
+end
+
+----------------------------------------------------------------- wypuszczanie wrogow
+
 local kolejny, nastepnyWrog = 0, 0
 local dodatkowi, tempo, tempoDo = 0, 0, 0 -- przez chwile wiecej wrogow (rojowisko, sen)
 local function wiecejWrogow(ilu, co, naIle)
@@ -591,7 +647,12 @@ local function koniec()
 	local nagrodzeni = table.clone(gracze)
 	for gracz in zginal do nagrodzeni[gracz] = true end -- kto akurat zginal, tez dostaje
 	for gracz in nagrodzeni do
-		gracz:SetAttribute("PrzeszedlBrzuch", true)
+		if not gracz:GetAttribute("PrzeszedlBrzuch") then
+			gracz:SetAttribute("PrzeszedlBrzuch", true) -- +15% HP (WirusPoNosie) i +15% obrazen (NosWalkaSerwer)
+			task.delay(9.5, function()
+				if gracz.Parent then powiedz(gracz, Dane.TEKST.Ulepszenie) end
+			end)
+		end
 		if (gracz:GetAttribute("PoziomSkrobaka") or 1) < 2 then
 			gracz:SetAttribute("PoziomSkrobaka", 2) -- skrobak daje i ulepsza KamienSerwer
 			task.delay(5, function()
@@ -863,6 +924,7 @@ ReplicatedStorage:WaitForChild("NosPlucie").OnServerEvent:Connect(wypluj)
 local function reset()
 	for gracz in table.clone(buzia) do oproznij(gracz) end
 	wyczyscWrogow()
+	usunPotki()
 	table.clear(kaluze)
 	table.clear(powitani)
 	koniecBurgerow()
@@ -983,6 +1045,7 @@ RunService.Heartbeat:Connect(function(dt)
 		pilnujKaluz(teraz)
 		pilnujBurgerow(teraz)
 		pilnujWydarzen(teraz)
+		pilnujPotek(teraz)
 		if teraz >= jedzenieOd then
 			jedzenieOd = teraz + Dane.JEDZENIE.Co
 			if faza ~= "koniec" and not burgeryDo and not wydarzenie then

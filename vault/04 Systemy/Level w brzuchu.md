@@ -12,7 +12,7 @@ Zbudowany 22.12.2026, przerabiany po testach. Zespół przeszedł cały level w 
 2. **Kwas bierze się do buzi**, tylko jeden naraz, i wypluwa do dużego jeziora (`05 jezioro kwasu`): przyciskiem przy jeziorze albo zwykłym pluciem. Daje to pełne HP.
 3. **Po każdej rundzie jezioro wrze 60 s** i trzeba przetrwać: więcej wirusów (4, 5, 5 i 6 naraz w kolejnych rundach, normalnie 3) i dalej spada jedzenie.
 4. **Guma:** raz nabierasz super kwasu z jeziora i raz wylewasz go na gumę (przycisk „Pour the super acid” albo zwykłe plucie). Guma rozpuszcza się 4 s i spływa. Nie jest zła, niczym nie rzuca i nie ma paska HP. Przy niej są najwyżej 2 bakterie naraz, nowa co 12 s (`GUMA.Naraz`, `GUMA.Wychodzi`). Zwykłe plucie bez super kwasu nic jej nie robi.
-5. Guma znika, droga do [[15 Jelita|jelit]] dalej jest zamknięta ścianą (najpierw [[11 Oczy|oczy]]), a Dental Scraper dostaje poziom 2 ([[Kamień nazębny]]).
+5. Guma znika, droga do [[15 Jelita|jelit]] dalej jest zamknięta ścianą (najpierw [[11 Oczy|oczy]]), a Dental Scraper dostaje poziom 2 ([[Kamień nazębny]]). Wirus dostaje +15% HP i +15% obrażeń: [[Postać wirusa]].
 
 Żadnych innych przedmiotów do noszenia nie ma. Duże baseny są tylko ozdobą.
 
@@ -46,6 +46,9 @@ Obrażenia: woda 7, bąble 5, papryczki 8 (ogień 3 co pół sekundy), lód 7, p
 - **Dobra bakteria brzucha** (`zoladkowy`, dawniej wirus żołądkowy): zielona, skręcona, z rzęskami i wiciami, w tym samym stylu co [[Walka w nosie|bakterie z nosa]]. Kształt nr 6 w `BudowaWirusow`. Pluje 2 kulami kwasu, pierwsza leci tam, gdzie gracz zaraz będzie.
 - Jedzenie jest duże, spada szybko i **bez cienia**, ok. 35% leci prosto w gracza, trafienie zabiera 8 HP. Rozpada się na kawałki.
 
+## Potki
+Co 90–150 s koło losowego gracza pojawia się jedna [[Potki|potka]] (Speed, Jump albo Health): poziom 1 w 75%, poziom 2 w 20%, poziom 3 w 5% przypadków. Najwyżej 2 naraz, niepodniesiona znika po 90 s. Liczby: `BrzuchDane.POTKI`. 5% dla poziomu 3 podał zespół, resztę wybrał Claude.
+
 ## Śmierć
 - Rundy i oddane kwasy zostają. Kwas w buzi też zostaje i wraca po odrodzeniu.
 - Gracz odradza się w tym samym pokoju. Gdy gra sam, wirusy w pobliżu znikają, a nowe czekają 10 s.
@@ -71,6 +74,8 @@ Tak samo widać zwykłe kwasy i super kwas (jasnozielony). Modele `BuziaBrazowa`
 - Garby i kałuże odsunięte od ścian, fałdy nie nakładają się idealnie (migotały).
 
 ## Do sprawdzenia w grze
+- [ ] 125 HP i mocniejsze plucie po gumie, także po śmierci
+- [ ] Czy potek nie jest za dużo albo za mało
 - [ ] Podświetlenie kałuż po 2 minutach
 - [x] Ile naprawdę trwa level: ok. 25 minut
 - [ ] Czy kałuże da się znaleźć, branie do buzi i wypluwanie

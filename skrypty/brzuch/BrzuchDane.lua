@@ -78,6 +78,16 @@ Dane.WROGOWIE = {
 	Od = 14, Do = 36, Zgubiony = 80,
 }
 
+-- Od czasu do czasu na podlodze kolo gracza pojawia sie jedna potka (Speed, Jump albo Health, losowo).
+Dane.POTKI = {
+	CoOd = 90, CoDo = 150, -- co tyle sekund nastepna
+	Lezy = 90, -- niepodniesiona znika po tylu sekundach
+	Naraz = 2, -- tyle moze lezec w calym brzuchu
+	Szanse = { 75, 20, 5 }, -- na poziom 1, 2 i 3, w procentach
+	Moce = { "Speed", "Jump", "Health" },
+	Od = 14, Do = 40,
+}
+
 -- Spadajace jedzenie: duze, szybkie i bez cienia. Skala: razy modele z BrzuchWzory. Celnie: jaka czesc leci prosto w gracza.
 Dane.JEDZENIE = {
 	Wzory = { "winogrono", "pizza", "paczek", "jablko", "hotdog", "frytki", "ser", "marchewka", "brokul", "kurczak", "arbuz" },
@@ -146,6 +156,7 @@ Dane.TEKST = {
 	Topi = { "THE GUM IS MELTING!", "Nothing can stop super acid" },
 	Koniec = { "THE GUM IS GONE!", "But the intestines are still closed. Get through the eyes first" },
 	Skrobak = { "DENTAL SCRAPER LEVEL 2!", "Go to the top of the nose and break the way to the eyes" },
+	Ulepszenie = { "YOUR VIRUS IS STRONGER!", "+15% damage and +15% health" },
 }
 -- Najpierw trzeba przejsc oczy: po rozpuszczeniu gumy zwieracz i sciana (Workspace.Brzuch."zapora do jelit") zostaja zamkniete.
 -- true = droga do jelit otwiera sie razem z guma, jak wczesniej.
