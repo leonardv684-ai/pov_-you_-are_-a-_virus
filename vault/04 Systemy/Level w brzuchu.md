@@ -12,7 +12,7 @@ Zbudowany 22.12.2026, przerabiany po testach. Zespół przeszedł cały level w 
 2. **Kwas bierze się do buzi**, tylko jeden naraz, i wypluwa do dużego jeziora (`05 jezioro kwasu`): przyciskiem przy jeziorze albo zwykłym pluciem. Daje to pełne HP.
 3. **Po każdej rundzie jezioro wrze 60 s** i trzeba przetrwać: więcej wirusów (4, 5, 5 i 6 naraz w kolejnych rundach, normalnie 3) i dalej spada jedzenie.
 4. **Guma:** raz nabierasz super kwasu z jeziora i raz wylewasz go na gumę (przycisk „Pour the super acid” albo zwykłe plucie). Guma rozpuszcza się 4 s i spływa. Nie jest zła, niczym nie rzuca i nie ma paska HP. Przy niej są najwyżej 2 bakterie naraz, nowa co 12 s (`GUMA.Naraz`, `GUMA.Wychodzi`). Zwykłe plucie bez super kwasu nic jej nie robi.
-5. Guma znika i otwiera się korytarz do [[15 Jelita|jelit]], ale na jego końcu stoi ściana (najpierw [[11 Oczy|oczy]]), a Dental Scraper dostaje poziom 2 ([[Kamień nazębny]]). Wirus dostaje +15% HP i +15% obrażeń: [[Postać wirusa]].
+5. Guma znika i otwiera się korytarz do [[15 Jelita|jelit]], ale na jego końcu stoi ściana (najpierw [[11 Oczy|oczy]]), a Dental Scraper dostaje poziom 2 ([[Kamień nazębny]]). Na końcu korytarza, przed ścianą, stoi ulepszenie wirusa (`Workspace.BrzuchLevel.Ulepszenie`): kto podejdzie, dostaje +15% HP i +15% obrażeń ([[Postać wirusa]]). Każdy bierze swoje.
 
 Żadnych innych przedmiotów do noszenia nie ma. Duże baseny są tylko ozdobą.
 

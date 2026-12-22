@@ -643,12 +643,6 @@ local function koniec()
 	local nagrodzeni = table.clone(gracze)
 	for gracz in zginal do nagrodzeni[gracz] = true end -- kto akurat zginal, tez dostaje
 	for gracz in nagrodzeni do
-		if not gracz:GetAttribute("PrzeszedlBrzuch") then
-			gracz:SetAttribute("PrzeszedlBrzuch", true) -- +15% HP (WirusPoNosie) i +15% obrazen (NosWalkaSerwer)
-			task.delay(9.5, function()
-				if gracz.Parent then powiedz(gracz, Dane.TEKST.Ulepszenie) end
-			end)
-		end
 		if (gracz:GetAttribute("PoziomSkrobaka") or 1) < 2 then
 			gracz:SetAttribute("PoziomSkrobaka", 2) -- skrobak daje i ulepsza KamienSerwer
 			task.delay(5, function()
@@ -656,6 +650,18 @@ local function koniec()
 			end)
 		end
 	end
+end
+
+-- ulepszenie na koncu korytarza za guma: kazdy dostaje swoje, wiec model nie znika (chowa go BrzuchKlient)
+local ulepszenie = level:WaitForChild("Ulepszenie"):GetPivot().Position
+local function sprawdzUlepszenie(gracz, root)
+	if gracz:GetAttribute("PrzeszedlBrzuch") or (root.Position - ulepszenie).Magnitude > Dane.ULEPSZENIE_R then return end
+	gracz:SetAttribute("PrzeszedlBrzuch", true) -- +15% HP (WirusPoNosie) i +15% obrazen (NosWalkaSerwer)
+	powiedz(gracz, Dane.TEKST.Ulepszenie)
+	if Dane.JELITA_OTWARTE then return end
+	task.delay(5, function()
+		if gracz.Parent then powiedz(gracz, Dane.TEKST.Zamkniete) end
+	end)
 end
 
 -- super kwas trafil w gume: maleje, zielenieje i splywa na podloge, potem droga jest wolna
@@ -989,6 +995,7 @@ local function sprawdzGraczy(teraz)
 			end
 		end
 		g.pokoj = pokoj
+		sprawdzUlepszenie(gracz, root)
 	end
 	if next(gracze) then
 		pustoOd = nil

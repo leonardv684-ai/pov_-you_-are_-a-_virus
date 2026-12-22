@@ -24,7 +24,7 @@ Model gracza: `StarterPlayer.StarterCharacter`. Wygląda jak wcześniej, ale od 
 ## Po przejściu nosa
 Po fazie 5 w [[Walka w nosie|nosie]] wirus zmienia się w brązowego: okrągłe ciało, wypustki z koronami i żarzącymi się końcówkami, świecące pęcherzyki i zadziorna buzia z kłami. Dostaje też **+10% HP** (100 → 110). Wygląd zostaje po śmierci, ale nie zapisuje się po wyjściu z gry.
 
-Po przejściu brzucha (guma rozpuszczona) wirus dostaje drugie ulepszenie: **+15% HP**, razem +25% (100 → 125), i **+15% obrażeń** plucia (20 → 23). Wygląd się nie zmienia, jest tylko błysk i napis. Zostaje po śmierci, ale nie zapisuje się po wyjściu z gry. Liczby: `WIECEJ_HP` w `WirusPoNosie` i `PLUCIE.PoBrzuchu` w `NosWalkaDane`.
+Na końcu korytarza za gumą w brzuchu wirus dostaje drugie ulepszenie: **+15% HP**, razem +25% (100 → 125), i **+15% obrażeń** plucia (20 → 23). Wygląd się nie zmienia, jest tylko błysk i napis. Zostaje po śmierci, ale nie zapisuje się po wyjściu z gry. Liczby: `WIECEJ_HP` w `WirusPoNosie` i `PLUCIE.PoBrzuchu` w `NosWalkaDane`.
 - Skrypt: `ServerScriptService.WirusPoNosie` (kod: `skrypty/wirus/WirusPoNosie.lua`), rusza od atrybutu gracza `PrzeszedlNos`.
 - Model: `ReplicatedStorage."Wirus po nosie"` (`Cialo`, `Korony`, `Blask`, `Buzia`), przód to -Z. Kod, który buduje model: `ServerStorage.BudowaWirusow` (`skrypty/wirus/BudowaWirusow.lua`). Zwykłe `Cialo` jest wtedy niewidoczne.
 

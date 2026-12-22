@@ -173,6 +173,18 @@ local function stworzObronce(s)
 	model.Parent = folder
 end
 
+local function ulepszPoPlucach(gracz, zaIle)
+	if gracz:GetAttribute("PodwojnePlucie") then return end
+	gracz:SetAttribute("BylWPlucach", true)
+	gracz:SetAttribute("PodwojnySkok", true)
+	gracz:SetAttribute("PodwojnePlucie", true) -- co trzeci strzal podwojny: NosWalkaKlient i NosWalkaSerwer
+	task.delay(zaIle, function()
+		if gracz.Parent then zdarzenie:FireClient(gracz, "Napis", "DOUBLE JUMP!", "Upgrade from the lungs. Jump again in the air") end
+		task.wait(4.5)
+		if gracz.Parent then zdarzenie:FireClient(gracz, "Napis", "DOUBLE SHOT!", "Upgrade: every 3rd attack fires two shots") end
+	end)
+end
+
 local function kaszel(s)
 	s.stan:SetAttribute("Faza", "kaszel")
 	s.stan:SetAttribute("Kaszel", workspace:GetServerTimeNow())
@@ -202,15 +214,7 @@ local function kaszel(s)
 	end
 	if not (stany[1].zaliczone and stany[2].zaliczone) then return end
 	for _, gracz in Players:GetPlayers() do
-		if gracz:GetAttribute("BylWPlucach") and not gracz:GetAttribute("PodwojnySkok") then
-			gracz:SetAttribute("PodwojnySkok", true)
-			gracz:SetAttribute("PodwojnePlucie", true) -- co trzeci strzal podwojny: NosWalkaKlient i NosWalkaSerwer
-			task.delay(4, function()
-				if gracz.Parent then zdarzenie:FireClient(gracz, "Napis", "DOUBLE JUMP!", "Both lungs infected. Jump again in the air") end
-				task.wait(4.5)
-				if gracz.Parent then zdarzenie:FireClient(gracz, "Napis", "DOUBLE SHOT!", "Upgrade: every 3rd attack fires two shots") end
-			end)
-		end
+		if gracz:GetAttribute("BylWPlucach") then ulepszPoPlucach(gracz, 4) end
 	end
 end
 
@@ -677,6 +681,8 @@ local function sprawdzGraczy(teraz)
 			else
 				pokoj = Dane.przelyk(root.Position)
 				nr = pokoj and Dane.PRZELYK
+				-- kto doszedl do brzucha, ma ulepszenie za pluca, nawet gdy cos ominal (FLY, teleport). Napisy po tych z brzucha.
+				if pokoj and pokoj > 10 then ulepszPoPlucach(gracz, 13) end
 			end
 			gracze[gracz] = if nr then { nr = nr, pokoj = pokoj, postac = gracz.Character } else nil
 		end

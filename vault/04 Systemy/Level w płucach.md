@@ -31,7 +31,7 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 
 - **Kolejność:** najpierw płuco 1, płuco 2 (palacza) jest do tego czasu zamknięte. Z pierwszego dziura prowadzi do drugiego, a z drugiego w dół: [[Przejście do brzucha]].
 - **Płuco 2 to płuco palacza:** ciemniej, dym, smoła, mocniejszy oddech i trudniejsi wrogowie.
-- **Nagroda za oba płuca:** podwójny skok i ulepszone plucie: co trzeci strzał to dwie plujki naraz, każda z pełnymi obrażeniami (`PodwojneCo` w `NosWalkaDane`). Działa w całej grze do wyjścia z serwera.
+- **Nagroda za oba płuca:** podwójny skok i ulepszone plucie: co trzeci strzał to dwie plujki naraz, każda z pełnymi obrażeniami (`PodwojneCo` w `NosWalkaDane`). Działa w całej grze do wyjścia z serwera. Kto ominął płuca (FLY, teleport), dostaje te ulepszenia po wejściu do brzucha (wybrał Claude).
 - **Drużyna** robi płuca razem, po kolei.
 - Kto zginie, wraca do pokoju, w którym zginął. Postęp zostaje, a przez 6 s chroni go tarcza. Serwer pilnuje, żeby nowa postać na pewno wróciła do płuc (do 3 prób).
 - Płuco zdrowieje 20 s po tym, jak wyjdzie z niego ostatni gracz (tylko ukończone).

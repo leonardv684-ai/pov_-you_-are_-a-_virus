@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Ulepszenie wirusa (+15%) stoi na końcu korytarza za gumą, a nie przychodzi samo po rozpuszczeniu gumy: [[Level w brzuchu]].
 - Po przejściu brzucha wirus zadaje o 15% więcej i ma o 15% więcej HP, razem +25% od zwykłego: [[Postać wirusa]].
 - W brzuchu czasem pojawiają się potki poziomu 1, rzadko 2 i w 5% przypadków 3: [[Level w brzuchu]].
 - Po rozpuszczeniu gumy idzie się korytarzem, a na jego końcu, przed samymi jelitami, stoi ściana. Najpierw trzeba przejść oczy: [[15 Jelita]], [[11 Oczy]].

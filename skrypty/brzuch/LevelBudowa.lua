@@ -250,6 +250,36 @@ do -- sciana na koncu korytarza: droga do jelit jest zamknieta, dopoki gracz nie
 	zapora.CanCollide, zapora.CanQuery, zapora.Reflectance, zapora.CastShadow = true, true, wzor.Reflectance, wzor.CastShadow
 	for _, t in wzor:GetChildren() do if t:IsA("Texture") then t:Clone().Parent = zapora end end
 end
+do -- ulepszenie wirusa na koncu korytarza: maly brazowy wirus w swiecacej bance (kreci nim BrzuchKlient, daje BrzuchSerwer)
+	local level = workspace.BrzuchLevel
+	if level:FindFirstChild("Ulepszenie") then level.Ulepszenie:Destroy() end
+	local m, P = game.ReplicatedStorage["Wirus po nosie"]:Clone(), V(376, -353, 88)
+	m.Name = "Ulepszenie"
+	local e = m:GetExtentsSize()
+	m:ScaleTo(m:GetScale() * 3.6 / math.max(e.X, e.Y, e.Z))
+	for _, c in m:GetDescendants() do
+		if c:IsA("BasePart") then c.Anchored, c.CanCollide, c.CanTouch, c.CanQuery, c.CastShadow = true, false, false, false, false end
+	end
+	m:PivotTo(CFrame.new(P))
+	local banka = cz(m, Enum.PartType.Ball, Vector3.one * 5.6, CFrame.new(P), rgb(150, 255, 120), "Banka")
+	banka.Material, banka.Transparency = Enum.Material.Neon, 0.72
+	local swiatlo = Instance.new("PointLight")
+	swiatlo.Color, swiatlo.Range, swiatlo.Brightness = rgb(170, 255, 130), 18, 1.5
+	swiatlo.Parent = banka
+	local g = Instance.new("BillboardGui")
+	g.Size, g.StudsOffsetWorldSpace, g.MaxDistance, g.LightInfluence = UDim2.fromScale(9, 2.4), V(0, 4.2, 0), 60, 0
+	local n = Instance.new("TextLabel")
+	n.Size, n.BackgroundTransparency, n.TextScaled, n.Font = UDim2.fromScale(1, 1), 1, true, Enum.Font.FredokaOne
+	n.Text, n.TextColor3 = "VIRUS UPGRADE\n+15% damage, +15% health", rgb(200, 255, 150)
+	local o = Instance.new("UIStroke")
+	o.Thickness, o.Color = 2, rgb(20, 60, 15)
+	o.Parent = n
+	n.Parent = g
+	g.Parent = banka
+	m.PrimaryPart = banka
+	m:SetAttribute("Miejsce", P)
+	m.Parent = level
+end
 do -- nitki gumy do scian i grudy przy podlodze
 	local guma, los = workspace.BrzuchLevel.Guma, Random.new(3)
 	local SR, ROZ, ROZ2 = Vector3.new(324, -349.5, 88), Color3.fromRGB(255, 120, 185), Color3.fromRGB(238, 88, 160)
