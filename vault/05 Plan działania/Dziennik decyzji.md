@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Hak dentystyczny ma robić inny dźwięk niż młotek, np. syczący: [[Narzędzia]].
 - Usta wyszły słabo: zamiast młotka ma być inne narzędzie, a zamiast desek coś sensownego do zniszczenia nim, żeby dostać się do krwiobiegu. Hak dentystyczny i kamień nazębny wymyślił Claude, do oceny: [[Kamień nazębny]].
 - Na starcie w ustach napis każe znaleźć narzędzie, „while the tiny good bacteria try to hunt you”: [[Napisy obszarów]].
 - Między płucami i do brzucha mają prowadzić prawdziwe przejścia, nie teleport: [[Przejście do brzucha]].
