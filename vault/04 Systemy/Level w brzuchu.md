@@ -51,7 +51,7 @@ Obrażenia: woda 7, bąble 5, papryczki 8 (ogień 3 co pół sekundy), lód 7, p
 - Gracz odradza się w tym samym pokoju. Gdy gra sam, wirusy w pobliżu znikają, a nowe czekają 10 s.
 
 ## Wygląd pełnej buzi
-Modele `BuziaBrazowa` i `BuziaZielona` w `BrzuchWzory` (robi je `LevelBudowa2`): kwas za kłami, wypchane policzki w kolorze skóry, strużki na brodzie i kapanie.
+Tak samo widać zwykłe kwasy i super kwas (jasnozielony). Modele `BuziaBrazowa` i `BuziaZielona` w `BrzuchWzory` (robi je `LevelBudowa2`): kwas za kłami, wypchane policzki w kolorze skóry, strużki na brodzie i kapanie.
 
 ## Skrypty (`skrypty/brzuch`)
 - `BrzuchDane`: wszystkie liczby, miejsca i teksty. **Trudność zmienia się tylko tutaj.**
@@ -82,6 +82,7 @@ Modele `BuziaBrazowa` i `BuziaZielona` w `BrzuchWzory` (robi je `LevelBudowa2`):
 - [ ] Każde z 14 wydarzeń, start razem z napisem, wyrzucanie w górę i wiatr
 - [ ] Burgery w 3. rundzie po pierwszym kwasie
 - [ ] Czy przy gumie nie ma za dużo bakterii
+- [ ] Super kwas widać w buzi od nabrania do wylania
 - [ ] Guma: jedno wylanie, rozpuszczanie i tunel
 - [ ] Telefon i gra we dwóch
 

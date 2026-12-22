@@ -634,6 +634,7 @@ end
 
 ----------------------------------------------------------------- kwas w buzi
 
+local SUPER = 0 -- "numer" super kwasu
 local buzia = {} -- [gracz] = { nr, model, root }. Po smierci kwas zostaje i wraca do buzi nowej postaci.
 local kaluzyModele = level:WaitForChild("Kaluze")
 local wrzenieDo
@@ -659,12 +660,13 @@ local function oproznij(gracz) -- buzia pusta; zwraca numer kwasu
 	buzia[gracz] = nil
 	b.model:Destroy()
 	gracz:SetAttribute("NiesieSkladnik", nil)
+	if b.nr == SUPER then gracz:SetAttribute("SuperKwas", nil) end
 	return b.nr
 end
 
 -- kwas w buzi, wypchane policzki i kapanie. Modele BuziaBrazowa i BuziaZielona robi LevelBudowa2.
 local function napelnijBuzie(gracz, postac, root, nr)
-	local kolor = Dane.KWASY[nr].kolor
+	local kolor = if nr == SUPER then Dane.SUPER_KOLOR else Dane.KWASY[nr].kolor
 	local model = wzory[if gracz:GetAttribute("PrzeszedlNos") then "BuziaBrazowa" else "BuziaZielona"]:Clone()
 	model.Name = "KwasWBuzi"
 	local kapie
@@ -813,7 +815,7 @@ local function blisko(gracz)
 end
 local function wypluj(gracz)
 	local root, hum = blisko(gracz)
-	if not root or not buzia[gracz] then return end
+	if not root or not buzia[gracz] or buzia[gracz].nr == SUPER then return end -- super kwas jest na gume
 	local nr = oproznij(gracz)
 	hum.Health = hum.MaxHealth -- nagroda za doniesienie
 	local doSrodka = (Dane.JEZIORO - root.Position) * PLASKO
@@ -831,7 +833,10 @@ jezioro.Parent = level
 -- klient pokazuje ten przycisk tylko temu, kto ma pelna buzie, a drugi tylko, gdy super kwas jest gotowy
 przycisk(jezioro, "Wlej", "Spit out", "Acid lake", 0.4, Dane.JEZIORO_R).Triggered:Connect(wypluj)
 przycisk(jezioro, "Nabierz", "Take a mouthful", "Super acid", 0.8, Dane.JEZIORO_R).Triggered:Connect(function(gracz)
-	if faza == "guma" and blisko(gracz) then gracz:SetAttribute("SuperKwas", Dane.LADUNKI) end -- zuzywa go NosWalkaSerwer
+	if faza ~= "guma" or guma:GetAttribute("Topi") or buzia[gracz] or not blisko(gracz) then return end
+	local root, _, postac = zywy(gracz)
+	napelnijBuzie(gracz, postac, root, SUPER)
+	gracz:SetAttribute("SuperKwas", Dane.LADUNKI) -- zuzywa go przycisk przy gumie albo NosWalkaSerwer, wtedy sprawdzGraczy oproznia buzie
 end)
 -- zwykly przycisk plucia przy jeziorze tez wypluwa kwas z buzi
 ReplicatedStorage:WaitForChild("NosPlucie").OnServerEvent:Connect(wypluj)
@@ -863,6 +868,8 @@ local POWROT = 15
 local function sprawdzGraczy(teraz)
 	for _, gracz in Players:GetPlayers() do
 		local root, hum, postac = zywy(gracz)
+		local pelna = buzia[gracz]
+		if pelna and pelna.nr == SUPER and (faza ~= "guma" or (gracz:GetAttribute("SuperKwas") or 0) < 1) then oproznij(gracz) end
 		local pokoj = root and Pluca.brzuch(root.Position)
 		local g = gracze[gracz]
 		if not pokoj then
