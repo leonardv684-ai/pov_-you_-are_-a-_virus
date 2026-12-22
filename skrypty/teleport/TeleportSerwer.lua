@@ -61,6 +61,7 @@ end
 local function poPlucach(gracz)
 	gracz:SetAttribute("BylWPlucach", true)
 	gracz:SetAttribute("PodwojnySkok", true)
+	gracz:SetAttribute("PodwojnePlucie", true)
 end
 
 ----------------------------------------------------------------- levele

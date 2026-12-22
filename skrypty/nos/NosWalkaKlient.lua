@@ -345,6 +345,15 @@ local function wypluj(od, kierunek, model, strzelec)
 	dzwiek("rbxasset://sounds/splat.wav", od, 0.35, 1.8)
 end
 
+-- dwie plujki leca obok siebie i schodza sie na celu
+local function wyplujStrzal(od, kierunek, model, strzelec, podwojnie)
+	if not podwojnie then return wypluj(od, kierunek, model, strzelec) end
+	local bok = kierunek:Cross(Vector3.yAxis)
+	bok = if bok.Magnitude > 0.05 then bok.Unit else Vector3.xAxis
+	wypluj(od + bok, kierunek, model, strzelec)
+	wypluj(od - bok, kierunek, model, strzelec)
+end
+
 -- kropla wychodzi z ust; zwraca false, gdy nie ma juz dokad leciec
 local function wypuscKrople(p)
 	local od = if p.strzelec and p.strzelec.Parent then p.strzelec.Position + p.przesuniecie else p.od
@@ -402,10 +411,10 @@ local function ruszajPociski(dt)
 	end
 end
 
-plucie.OnClientEvent:Connect(function(od, kierunek, model)
+plucie.OnClientEvent:Connect(function(od, kierunek, model, podwojnie)
 	local strzelec = najblizszaPostac(od)
 	if strzelec and (strzelec.Position - od).Magnitude > 8 then strzelec = nil end
-	wypluj(od, kierunek, model, strzelec)
+	wyplujStrzal(od, kierunek, model, strzelec, podwojnie)
 end)
 
 ----------------------------------------------------------------- ekran
@@ -598,6 +607,7 @@ local function wybierzCel(root)
 end
 
 local nastepny = 0
+local strzaly = 0 -- od ostatniego podwojnego
 local chceDo = 0 -- krotkie stukniecie tez strzela, nawet tuz przed koncem przerwy
 atak.Pressed:Connect(function() chceDo = os.clock() + Dane.PLUCIE.Przerwa end)
 
@@ -611,8 +621,11 @@ local function sprobujAtak()
 	chceDo = 0
 	nastepny = os.clock() + Dane.PLUCIE.Przerwa
 	local kierunek, model = wybierzCel(root)
-	wypluj(root.Position, kierunek, model, root)
-	plucie:FireServer(kierunek, model)
+	strzaly += 1
+	local podwojnie = gracz:GetAttribute("PodwojnePlucie") == true and strzaly >= Dane.PLUCIE.PodwojneCo
+	if podwojnie then strzaly = 0 end
+	wyplujStrzal(root.Position, kierunek, model, root, podwojnie)
+	plucie:FireServer(kierunek, model, podwojnie)
 	skalaPrzycisku.Scale = 0.85
 	TweenService:Create(skalaPrzycisku, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 end

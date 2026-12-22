@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Po przejściu obu płuc gracz dostaje ulepszenie: co trzeci strzał wylatują dwie plujki zamiast jednej: [[Level w płucach]].
 - Zamiast pustego boksu za wejściem do brzucha ma być prawdziwe wnętrze z wieloma pomieszczeniami, w których zespół zrobi potem zadania. Wyjście z płuc zostaje: [[06 Żołądek]].
 - W ustach ma lecieć spokojna muzyka w stylu tej z płuc: [[01 Usta]].
 - Po teście: muzyka w ustach ma być normalna, bez dziwnych „oi oi”: [[01 Usta]].

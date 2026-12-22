@@ -235,9 +235,13 @@ local function przeszkody(gracz, model)
 end
 
 local ostatnie = {}
-Players.PlayerRemoving:Connect(function(gracz) ostatnie[gracz] = nil end)
+local odPodwojnego = {} -- [gracz] = strzaly od ostatniego podwojnego
+Players.PlayerRemoving:Connect(function(gracz)
+	ostatnie[gracz] = nil
+	odPodwojnego[gracz] = nil
+end)
 
-plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel)
+plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel, chcePodwojnie)
 	local root = zywy(gracz)
 	if not root or typeof(kierunek) ~= "Vector3" or not (kierunek.Magnitude > 0.5 and kierunek.Magnitude < 2) then return end
 	local cfg = Dane.PLUCIE
@@ -246,6 +250,13 @@ plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel)
 	ostatnie[gracz] = teraz
 
 	local obrazenia = cfg.Obrazenia + (if gracz:GetAttribute("PrzeszedlNos") then cfg.PoNosie else 0)
+	-- klient liczy strzaly sam, a serwer pilnuje, zeby podwojny nie wypadl czesciej
+	odPodwojnego[gracz] = (odPodwojnego[gracz] or 0) + 1
+	local podwojnie = chcePodwojnie == true and gracz:GetAttribute("PodwojnePlucie") == true and odPodwojnego[gracz] >= cfg.PodwojneCo
+	if podwojnie then
+		odPodwojnego[gracz] = 0
+		obrazenia *= 2
+	end
 	local w = typeof(celModel) == "Instance" and (wrogowie[celModel] or innyWrog(celModel))
 	if w then
 		local droga = w.poz - root.Position
@@ -260,7 +271,7 @@ plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel)
 		end
 	end
 	for _, inny in Players:GetPlayers() do
-		if inny ~= gracz then plucie:FireClient(inny, root.Position, kierunek.Unit, w and celModel or nil) end
+		if inny ~= gracz then plucie:FireClient(inny, root.Position, kierunek.Unit, w and celModel or nil, podwojnie) end
 	end
 end)
 

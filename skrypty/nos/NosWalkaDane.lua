@@ -7,6 +7,7 @@ Dane.PLUCIE = {
 	Obrazenia = 10,
 	PoNosie = 10, -- o tyle wiecej zadaje brazowy wirus, czyli po przejsciu nosa
 	Przerwa = 0.4, -- sekundy miedzy strzalami
+	PodwojneCo = 3, -- po obu plucach (atrybut gracza PodwojnePlucie) co trzeci strzal to dwie plujki, kazda z pelnymi obrazeniami
 	Zasieg = 95,
 	Predkosc = 95,
 }

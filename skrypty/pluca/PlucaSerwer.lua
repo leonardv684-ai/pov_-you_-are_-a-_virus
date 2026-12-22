@@ -204,8 +204,11 @@ local function kaszel(s)
 	for _, gracz in Players:GetPlayers() do
 		if gracz:GetAttribute("BylWPlucach") and not gracz:GetAttribute("PodwojnySkok") then
 			gracz:SetAttribute("PodwojnySkok", true)
+			gracz:SetAttribute("PodwojnePlucie", true) -- co trzeci strzal podwojny: NosWalkaKlient i NosWalkaSerwer
 			task.delay(4, function()
 				if gracz.Parent then zdarzenie:FireClient(gracz, "Napis", "DOUBLE JUMP!", "Both lungs infected. Jump again in the air") end
+				task.wait(4.5)
+				if gracz.Parent then zdarzenie:FireClient(gracz, "Napis", "DOUBLE SHOT!", "Upgrade: every 3rd attack fires two shots") end
 			end)
 		end
 	end

@@ -44,6 +44,7 @@ tags: [plan, aktualne]
 - [x] Lot z płuc środkiem rur zamiast przez ściany, muzyka w płucach, dźwięk komórki, nowe kichnięcie: [[Level w płucach]] (czeka na test)
 - [x] Pomijanie pokoi w płucach, faz w nosie i etapów w ustach z panelu twórcy: [[Teleport do leveli]] (czeka na test)
 - [x] Jedno proste wejście na dół do żołądka (pusta sala) i kamera, która w locie nie wchodzi w ściany: [[Przejście do brzucha]] (czeka na test)
+- [x] Nagroda za oba płuca: co trzeci strzał to dwie plujki: [[Level w płucach]] (czeka na test)
 - [x] Dźwięk machania tylko na młotku trzymanym w ręce: [[Narzędzia]] (czeka na test)
 - [x] Bakterie z nosa przeszkadzają w szukaniu młotka w ustach: [[Bakterie w ustach]] (czeka na test)
 - [x] Panel „Teleport to levels” z pomijaniem leveli, tylko dla twórcy gry: [[Teleport do leveli]] (czeka na test)

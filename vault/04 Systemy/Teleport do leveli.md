@@ -20,7 +20,7 @@ Panel do testowania, tylko dla twórcy gry. Skrypty: `ServerScriptService.Telepo
 | --- | --- |
 | Usta | hak dentystyczny, bakterie dają spokój |
 | Nos | wykałaczka, brązowy wirus, +10% HP, mocniejszy strzał, 2 losowe potki |
-| Płuco 2 | podwójny skok |
+| Płuco 2 | podwójny skok, co trzeci strzał podwójny |
 
 Pominięcie całego levelu dotyczy tylko tego gracza. Pominięcie pokoju, fazy albo kamienia działa dla wszystkich na serwerze.
 
