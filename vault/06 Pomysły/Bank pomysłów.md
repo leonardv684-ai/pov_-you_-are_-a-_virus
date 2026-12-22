@@ -49,3 +49,11 @@ Rozwija „Make them cough” z [[03 Płuca]]. Cel: zakazić płuco i uciec prze
 
 ## Co po brzuchu (propozycja Claude'a, 22.12.2026)
 Brzuch → dwunastnica → woreczek żółciowy → [[13 Wątroba]]. Poboczne: [[14 Trzustka]], [[16 Śledziona]] (walka z białymi krwinkami), wyrostek jako ślepy zaułek ze skarbem. Czeka na decyzję zespołu.
+
+## Brzuch: „Dinner time” (propozycja Claude'a, 22.12.2026)
+Nic nie jest zbudowane, czeka na decyzję zespołu. Miejsce: [[06 Żołądek]].
+- **Cel:** wyjście (`10 odzwiernik`) otwiera się dopiero, gdy żołądek strawi posiłek. Gracz wpycha spadające jedzenie do kwasu, rośnie pasek DIGESTION, przy 100% zwieracz się otwiera.
+- **Rytm:** burczenie i cienie na podłodze → spada jedzenie → pchanie do kwasu → kwas się podnosi, trzeba stać na jedzeniu albo wyżej → kwas opada.
+- **Kwasy:** żółty parzy, zielony wybija w górę, bursztynowy klei, mleczny chroni przed kwasem przez chwilę.
+- **Jedzenie:** winogrono (toczy się samo), pizza (tratwa), lód (gasi kwas), papryczka (kwas wrze), cukierek musujący (wybuch piany).
+- **Posiłki:** śniadanie, obiad, kolacja, każdy trudniejszy. Finał: ogromny burger i wielkie beknięcie.
