@@ -58,7 +58,7 @@ Dane.GUMA = {
 	HP = 1800, NaGracza = 1000, -- za kazdego nastepnego gracza w brzuchu
 	Obrazenia = 40, -- jeden strzal super kwasem
 	Co = 3.2, CzasLotu = 1.1, R = 4, Boli = 6, Klei = 1.5, -- klejace balony: co ile sekund, promien, obrazenia, sekundy klejenia
-	Zlosc = { 0.66, 0.33 }, -- przy takiej czesci HP rzuca o jeden balon wiecej i wzywa wirusy
+	Naraz = 2, Wychodzi = 12, -- przy gumie bakterii jest mniej: ile naraz i co ile sekund, zamiast tych z WROGOWIE
 	Miejsce = p(316, -349, 88), -- stad leca
 }
 
@@ -69,7 +69,7 @@ Dane.WIRUSY = {
 	["3"] = { HP = 60, Obrazenia = 8, Predkosc = 14.5, Skok = 25, Srednica = 4.6, Zasieg = 6.2, Przerwa = 1.8 },
 	zoladkowy = { HP = 50, Obrazenia = 0, Predkosc = 11, Srednica = 4.4, Zasieg = 24, Przerwa = 4 },
 }
--- wirus zoladkowy celuje tam, gdzie gracz bedzie. Strzaly: ile kul kwasu naraz.
+-- zoladkowy: dobra bakteria brzucha. Celuje tam, gdzie gracz bedzie. Strzaly: ile kul kwasu naraz.
 Dane.PLUJE = { CzasLotu = 0.9, R = 3.4, Boli = 6, Strzaly = 2, Kaluza = 3, KaluzaBoli = 1.5 }
 Dane.WROGOWIE = {
 	Naraz = 3, NaGracza = 1, -- najwyzej tyle zywych w calym brzuchu
@@ -85,20 +85,20 @@ Dane.JEDZENIE = {
 	Wzory = { "winogrono", "pizza", "paczek", "jablko", "hotdog", "frytki", "ser", "marchewka", "brokul", "kurczak", "arbuz" },
 	Co = 7, Czas = 1.4, Skala = 1.5, R = 4.5, Boli = 8, Rozrzut = 16, Celnie = 0.35,
 }
-Dane.BURGERY = { Trwa = 40, Co = 0.6, Czas = 1.4, Skala = 1.4, R = 4.3, Boli = 8, Rozrzut = 20, Celnie = 0.2, Ile = 1000 }
+-- Burgery leca raz na level: w rundzie Runda, zaraz po oddaniu pierwszego kwasu
+Dane.BURGERY = { Runda = 3, Trwa = 40, Co = 0.6, Czas = 1.4, Skala = 1.4, R = 4.3, Boli = 8, Rozrzut = 20, Celnie = 0.2, Ile = 1000 }
 Dane.NIETYKALNY = 1.8 -- tyle sekund po trafieniu jedzeniem, woda albo kwasem nic nie boli
 
 -- Wydarzenia: co jakis czas czlowiek cos robi i w brzuchu cos sie dzieje.
 -- Kazda runda ma swoja grupe, w losowej kolejnosci. Czego gracze nie zdaza zobaczyc, to przepada razem z runda. Ostatnia grupa jest przy gumie.
 Dane.GRUPY = {
-	{ "obiad", "czkawka", "napoj" },
-	{ "woda", "lod", "bekniecie" },
-	{ "chili", "tabletka", "rojowisko" },
-	{ "woda", "napoj", "chili", "tabletka", "rojowisko" },
-	{ "obiad", "bekniecie", "lod", "czkawka" },
+	{ "obiad", "czkawka", "napoj", "popcorn" },
+	{ "woda", "lod", "bekniecie", "sen" },
+	{ "chili", "tabletka", "rojowisko", "mleko" },
+	{ "bieganie", "cukierki", "woda", "chili", "mleko" },
+	{ "obiad", "bekniecie", "lod", "bieganie", "mleko" },
 }
 Dane.PRZERWA = { 25, 38 } -- sekundy spokoju miedzy wydarzeniami
-Dane.ZAPOWIEDZ = 3 -- tyle sekund od napisu do poczatku
 Dane.WYDARZENIA = {
 	woda = { Trwa = 25, Co = 2.2, Czas = 0.9, R = 4.5, Boli = 7, Wysoko = 2.6, Wolniej = 0.75,
 		Napis = { "THE HUMAN DRINKS WATER!", "The stomach is flooding. Keep away from the waterfalls" } },
@@ -118,6 +118,17 @@ Dane.WYDARZENIA = {
 		Napis = { "DINNER TIME!", "The human eats without chewing" } },
 	lod = { Trwa = 22, Co = 1.6, Czas = 1.4, Skala = 1.4, R = 4.2, Boli = 7, Rozrzut = 14, Celnie = 0.3, Klei = 1.2,
 		Napis = { "ICE COLD DRINK!", "Ice cubes freeze your legs" } },
+	-- popcorn po upadku strzela i wyrzuca w gore
+	popcorn = { Trwa = 22, Co = 1.7, Czas = 1.2, Skala = 1.4, R = 4, Boli = 5, Rozrzut = 12, Celnie = 0.3, Wybuch = 0.8, WybuchR = 6, Wyrzut = 65,
+		Napis = { "MOVIE NIGHT!", "The popcorn is still popping. Keep away from it" } },
+	bieganie = { Trwa = 18, Co = 1.6, Sila = 26, Wyrzut = 22,
+		Napis = { "THE HUMAN IS RUNNING!", "The whole stomach shakes from side to side" } },
+	sen = { Trwa = 25, Co = 5, Wrogowie = 1,
+		Napis = { "THE HUMAN FELL ASLEEP!", "It is dark, and good bacteria are looking for you" } },
+	cukierki = { Trwa = 22, Co = 1.4, Czas = 1.4, Skala = 1.4, R = 3.8, Boli = 5, Rozrzut = 14, Celnie = 0.3, Szybciej = 1.4,
+		Napis = { "SUGAR RUSH!", "You run faster, but watch out for the candy" } },
+	mleko = { Trwa = 20, Co = 2, Czas = 1, R = 4.5, Leczy = 8, Rozrzut = 14,
+		Napis = { "THE HUMAN DRINKS MILK!", "Milk calms the acid. Stand under it to get HP back" } },
 }
 
 Dane.RESET = 25 -- tyle sekund po wyjsciu wszystkich ukonczony level zaczyna sie od nowa
@@ -133,7 +144,6 @@ Dane.TEKST = {
 	Licznik = "BURGERS EATEN: %d / %d",
 	Gotowe = { "SUPER ACID IS READY!", "Take a mouthful at the lake, then shoot the gum" },
 	Slabe = { "THE GUM IS TOO TOUGH!", "Only super acid from the lake can melt it" },
-	Zla = { "THE GUM IS ANGRY!", "It throws more bubbles and calls for help" },
 	Tabletka = { "THE PILL IS BROKEN!", "The human stays sick. You feel better" },
 	Koniec = { "THE GUM IS GONE!", "Go and infect the intestines" },
 }

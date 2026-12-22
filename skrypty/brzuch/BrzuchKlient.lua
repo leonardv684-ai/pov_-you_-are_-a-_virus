@@ -105,7 +105,7 @@ RunService.PreSimulation:Connect(function()
 	end
 end)
 
--- wolniejszy krok: klej, lod i zalana podloga
+-- wolniejszy krok: klej, lod i zalana podloga. Szybszy: cukierki.
 local zwolniony -- { hum, baza, nasza }
 local function ustawTempo(ile)
 	if zwolniony then
@@ -115,7 +115,7 @@ local function ustawTempo(ile)
 		zwolniony = nil
 	end
 	local root = mojaPostac()
-	if ile >= 1 or not root then return end
+	if ile == 1 or not root then return end
 	local hum = root.Parent:FindFirstChildOfClass("Humanoid")
 	zwolniony = { hum = hum, baza = hum.WalkSpeed, nasza = hum.WalkSpeed * ile, ile = ile }
 	hum.WalkSpeed = zwolniony.nasza
@@ -235,8 +235,9 @@ local function slup(punkt, r, wys, kolor, przezr)
 end
 
 -- woda leci z sufitu slupem i leje sie jeszcze chwile
-local function wodospad(punkt, wys, czas, r)
-	local s = slup(punkt + Vector3.new(0, wys - 1, 0), r * 0.8, 1, WODA, 0.3)
+local function wodospad(punkt, wys, czas, r, mleko)
+	local kolor = if mleko then Color3.fromRGB(255, 252, 240) else WODA
+	local s = slup(punkt + Vector3.new(0, wys - 1, 0), r * 0.8, 1, kolor, 0.3)
 	local rdzen = slup(punkt + Vector3.new(0, wys - 1, 0), r * 0.45, 1, Color3.fromRGB(205, 235, 255), 0.35)
 	for _, p in { s, rdzen } do
 		TweenService:Create(p, TweenInfo.new(czas, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
@@ -249,8 +250,30 @@ local function wodospad(punkt, wys, czas, r)
 	end
 	task.delay(czas, function()
 		dzwPlusk(1, 0.6, punkt)
-		rozprysk(punkt + Vector3.new(0, 1, 0), WODA, 10, r * 1.6, 1.2)
+		rozprysk(punkt + Vector3.new(0, 1, 0), kolor, 10, r * 1.6, 1.2)
 	end)
+end
+
+-- czlowiek spi: robi sie ciemno, a wirus gracza troche swieci
+local noc = Instance.new("ColorCorrectionEffect")
+noc.Name, noc.Enabled = "BrzuchNoc", false
+noc.Parent = game:GetService("Lighting")
+local lampka -- ginie razem z postacia, wtedy robi sie nowa
+local jestNoc = false
+local function ustawNoc(ma, root)
+	if lampka and not (ma and lampka.Parent == root) then
+		lampka:Destroy()
+		lampka = nil
+	end
+	if ma and root and not lampka then
+		lampka = Instance.new("PointLight")
+		lampka.Range, lampka.Brightness, lampka.Color = 26, 2.5, Color3.fromRGB(255, 225, 170)
+		lampka.Parent = root
+	end
+	if ma == jestNoc then return end
+	jestNoc = ma
+	noc.Enabled = true
+	TweenService:Create(noc, TweenInfo.new(1), if ma then { Brightness = -0.22, TintColor = Color3.fromRGB(120, 130, 190) } else { Brightness = 0, TintColor = Color3.new(1, 1, 1) }):Play()
 end
 
 local function gejzer(punkt, czas, r)
@@ -513,7 +536,14 @@ zdarzenie.OnClientEvent:Connect(function(co, a, b, c, d, e, f)
 		trzesie = 0.6
 		rzuc(a)
 	elseif co == "Wodospad" then
-		wodospad(a, b, c, d)
+		wodospad(a, b, c, d, e)
+	elseif co == "Popcorn" then
+		rozprysk(a + Vector3.new(0, 1.5, 0), Color3.fromRGB(255, 240, 190), 16, 9, 1.5)
+		dzwPeka(0.8, 1.7, a)
+	elseif co == "Krok" then
+		trzesie = 1
+		dzwSpadl(0.7, 0.35)
+		rzuc(a)
 	elseif co == "Gejzer" then
 		gejzer(a, b, c)
 	elseif co == "Wiatr" then
@@ -553,7 +583,8 @@ local function odswiez()
 	end
 	local teraz = workspace:GetServerTimeNow()
 	local co = stan:GetAttribute("Zdarzenie")
-	ustawTempo(if not wBrzuchu then 1 elseif os.clock() < lepkiDo then 0.35 elseif co == "woda" then Dane.WYDARZENIA.woda.Wolniej else 1)
+	ustawTempo(if not wBrzuchu then 1 elseif os.clock() < lepkiDo then 0.35 elseif co == "woda" then Dane.WYDARZENIA.woda.Wolniej elseif co == "cukierki" then Dane.WYDARZENIA.cukierki.Szybciej else 1)
+	ustawNoc(wBrzuchu and co == "sen", root)
 	doJeziora.Adornee = jezioro
 	doJeziora.Enabled = wBrzuchu and jezioro ~= nil and ((faza == "gra" and niose ~= nil) or (faza == "guma" and ladunki == 0))
 	doJeziora:FindFirstChildOfClass("TextLabel").Text = if faza == "guma" then "FILL UP HERE" else "SPIT IT HERE"

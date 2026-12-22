@@ -128,6 +128,7 @@ local KOLORY = { -- blona, wnetrze, rzeski
 	{ rgb(205, 105, 65), rgb(120, 40, 25), rgb(225, 150, 110) },
 	{ rgb(130, 85, 175), rgb(60, 25, 100), rgb(170, 130, 205) },
 	{ rgb(170, 45, 70), rgb(80, 10, 30), rgb(215, 100, 115) },
+	{ rgb(120, 205, 45), rgb(45, 95, 15), rgb(190, 235, 95) },
 }
 
 -- ksztalt: lista odcinkow { od, do, promien } blony, zbudowany pionowo; caly model jest potem pochylony do przodu
@@ -137,9 +138,10 @@ local KSZTALTY = {
 	{ { V(0, -2.4, 1), V(0, -0.9, 0.25), 1.55 }, { V(0, -0.9, 0.25), V(0, 0.8, 0.1), 1.6 }, { V(0, 0.8, 0.1), V(0, 2.2, 0), 1.65 } }, -- zgieta
 	{ { V(0, -2.5, 0), V(0, 0.4, 0), 1.35 }, { V(0, 0.4, 0), V(-1.75, 2.1, 0), 1.3 }, { V(0, 0.4, 0), V(1.75, 2.1, 0), 1.3 } }, -- bifidobakteria, ksztalt Y
 	{ { V(0, -1.9, 0), V(0, 1.8, 0), 2.1 } }, -- gruba paleczka
+	{ { V(0.9, -2.5, 0.3), V(-0.6, -1.2, 0), 1.35 }, { V(-0.6, -1.2, 0), V(0.6, 0.5, 0), 1.4 }, { V(0.6, 0.5, 0), V(0, 2.1, 0), 1.55 } }, -- skrecona, z brzucha
 }
-local OCZY = { V(0, 1.7, 0), V(0, 1.6, 0), V(0, 2.2, 0), V(0, 0.6, 0), V(0, 1.8, 0) } -- srodek kuli, na ktorej sa oczy
-local WICI = { 0, 0, 3, 2, 5 }
+local OCZY = { V(0, 1.7, 0), V(0, 1.6, 0), V(0, 2.2, 0), V(0, 0.6, 0), V(0, 1.8, 0), V(0, 2.1, 0) } -- srodek kuli, na ktorej sa oczy
+local WICI = { 0, 0, 3, 2, 5, 4 }
 local POCHYLENIE = math.rad(38)
 
 local function bakteria(k)
@@ -239,11 +241,11 @@ end
 
 local M = {}
 
--- "wirus" albo numer fazy 1-5. Kazda grupa czesci to jedna unia (limit 20 tys. trojkatow).
+-- "wirus", numer fazy 1-5 albo 6: bakteria z brzucha ("zoladkowy"). Kazda grupa czesci to jedna unia (limit 20 tys. trojkatow).
 function M.zbuduj(ktory)
 	local g = if ktory == "wirus" then wirus() else bakteria(ktory)
 	local model = Instance.new("Model")
-	model.Name = if ktory == "wirus" then "Wirus po nosie" else tostring(ktory)
+	model.Name = if ktory == "wirus" then "Wirus po nosie" elseif ktory == 6 then "zoladkowy" else tostring(ktory)
 	for nazwa, grupa in g do
 		grupa.Parent = workspace
 		local czesci = grupa:GetChildren()

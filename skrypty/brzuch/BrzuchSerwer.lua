@@ -177,7 +177,7 @@ local function stworz(rodzaj, ziemia, teraz)
 	local cfg = table.clone(Dane.WIRUSY[rodzaj])
 	local r = cfg.Srednica / 2
 	local model = Instance.new("Model")
-	model.Name = if rodzaj == "zoladkowy" then "Stomach virus" else "Stomach bacteria " .. rodzaj
+	model.Name = if rodzaj == "zoladkowy" then "Acid bacteria" else "Stomach bacteria " .. rodzaj
 	model:SetAttribute("Rodzaj", rodzaj)
 	local root = Instance.new("Part")
 	root.Name = "HumanoidRootPart"
@@ -305,7 +305,7 @@ end
 
 local faza, runda = "gra", 1
 local kolejny, nastepnyWrog = 0, 0
-local dodatkowi, tempo, tempoDo = 0, 0, 0 -- przez chwile wiecej wrogow (rojowisko, zla guma)
+local dodatkowi, tempo, tempoDo = 0, 0, 0 -- przez chwile wiecej wrogow (rojowisko, sen)
 local function wiecejWrogow(ilu, co, naIle)
 	dodatkowi, tempo, tempoDo = ilu, co, os.clock() + naIle
 	nastepnyWrog = 0
@@ -323,8 +323,8 @@ local function wypuszczaj(teraz)
 	local ile = 0
 	for _ in wrogowie do ile += 1 end
 	local wrze = faza == "wrzenie"
-	local co = if wrze then Dane.WRZENIE.Co else W.Co
-	local naraz = if wrze then Dane.WRZENIE.Naraz[runda] else W.Naraz
+	local co = if wrze then Dane.WRZENIE.Co elseif faza == "guma" then Dane.GUMA.Wychodzi else W.Co
+	local naraz = if wrze then Dane.WRZENIE.Naraz[runda] elseif faza == "guma" then Dane.GUMA.Naraz else W.Naraz
 	if stan:GetAttribute("BurgeryOd") then naraz = 2 end -- burgery i tak zajmuja graczy
 	if ile >= naraz + W.NaGracza * (ileGraczy() - 1) + (if szybko then dodatkowi else 0) then
 		nastepnyWrog = teraz + (if szybko then 1 else co / 2) -- po zabiciu chwila oddechu
@@ -363,7 +363,7 @@ end
 ----------------------------------------------------------------- wydarzenia
 
 local W = Dane.WYDARZENIA
-local wydarzenie -- { nazwa, od, doKiedy, tyk }
+local wydarzenie -- { nazwa, doKiedy, tyk }
 local worek = {} -- wylosowana kolejnosc wydarzen z grupy tej rundy
 local nastepneWydarzenie = math.huge
 local tabletka
@@ -375,6 +375,7 @@ end
 
 local start = { -- raz, na poczatku wydarzenia
 	rojowisko = function(cfg) wiecejWrogow(cfg.Wrogowie, cfg.Co, cfg.Trwa) end,
+	sen = function(cfg) wiecejWrogow(cfg.Wrogowie, cfg.Co, cfg.Trwa) end,
 	tabletka = function(cfg)
 		usunTabletke()
 		local t = wzory.Tabletka:Clone()
@@ -394,6 +395,7 @@ local start = { -- raz, na poczatku wydarzenia
 		end)
 	end,
 }
+local strona = 1
 local tyk = { -- co cfg.Co sekund
 	woda = function(cfg)
 		for _, g in gracze do
@@ -448,6 +450,35 @@ local tyk = { -- co cfg.Co sekund
 	lod = function(cfg)
 		for _, g in gracze do zrzuc(g, "lod", cfg) end
 	end,
+	popcorn = function(cfg)
+		for _, g in gracze do
+			zrzuc(g, "popcorn", cfg, function(punkt)
+				task.delay(cfg.Wybuch, function()
+					pokaz("Popcorn", punkt)
+					wKole(punkt, cfg.WybuchR, function(gracz) zdarzenie:FireClient(gracz, "Rzut", Vector3.new(0, cfg.Wyrzut, 0)) end)
+				end)
+			end)
+		end
+	end,
+	bieganie = function(cfg) -- raz w jedna, raz w druga strone
+		strona = -strona
+		pokaz("Krok", Vector3.new(strona * cfg.Sila, cfg.Wyrzut, 0))
+	end,
+	cukierki = function(cfg)
+		for _, g in gracze do zrzuc(g, "cukierek", cfg) end
+	end,
+	mleko = function(cfg)
+		for _, g in gracze do
+			local punkt, r = wolneMiejsce(obok(g, cfg.Rozrzut), cfg.R)
+			if not punkt then continue end
+			pokaz("Wodospad", punkt, podSufit(punkt), cfg.Czas, r, true)
+			for i = 0, 2 do
+				task.delay(cfg.Czas + i * 0.4, function()
+					wKole(punkt, r, function(_, gg) gg.hum.Health = math.min(gg.hum.Health + cfg.Leczy, gg.hum.MaxHealth) end)
+				end)
+			end
+		end
+	end,
 }
 
 local function zakonczWydarzenie(teraz)
@@ -459,16 +490,14 @@ local function zakonczWydarzenie(teraz)
 	nastepneWydarzenie = teraz + los:NextNumber(Dane.PRZERWA[1], Dane.PRZERWA[2])
 end
 
--- Deszcz burgerow jest zawsze, raz na level, w losowej rundzie i chwili. Gdy runda skonczy sie wczesniej, spadnie przy wrzeniu.
+-- Deszcz burgerow jest zawsze, raz na level: zaczyna go wlej() w rundzie BURGERY.Runda. Przerywa inne wydarzenie.
 local burgeryDo, nastepnyBurger
-local burgeryRunda, burgeryPo, burgeryByly = 1, 0, false -- burgeryPo: po tylu wydarzeniach w tej rundzie
-local ileWydarzen = 0
 local function zacznijBurgery(teraz)
-	burgeryByly = true
+	zakonczWydarzenie(teraz)
 	oglos(Dane.TEKST.Burgery)
-	nastepnyBurger = teraz + 5
-	burgeryDo = nastepnyBurger + Dane.BURGERY.Trwa
-	stan:SetAttribute("BurgeryOd", workspace:GetServerTimeNow() + 5)
+	nastepnyBurger = teraz
+	burgeryDo = teraz + Dane.BURGERY.Trwa
+	stan:SetAttribute("BurgeryOd", workspace:GetServerTimeNow())
 end
 local function koniecBurgerow()
 	if burgeryDo then nastepneWydarzenie = os.clock() + Dane.PRZERWA[1] end
@@ -486,7 +515,6 @@ end
 local function nowaGrupa(teraz)
 	zakonczWydarzenie(teraz)
 	table.clear(worek)
-	ileWydarzen = 0
 end
 
 local function pilnujWydarzen(teraz)
@@ -494,32 +522,24 @@ local function pilnujWydarzen(teraz)
 		local cfg = W[wydarzenie.nazwa]
 		if teraz > wydarzenie.doKiedy then
 			zakonczWydarzenie(teraz)
-		elseif teraz >= wydarzenie.od then
-			if not wydarzenie.ruszylo then
-				wydarzenie.ruszylo = true
-				stan:SetAttribute("Zdarzenie", wydarzenie.nazwa)
-				if start[wydarzenie.nazwa] then start[wydarzenie.nazwa](cfg) end
-			end
-			if teraz >= wydarzenie.tyk then
-				wydarzenie.tyk = teraz + cfg.Co
-				if tyk[wydarzenie.nazwa] then tyk[wydarzenie.nazwa](cfg) end
-			end
+		elseif teraz >= wydarzenie.tyk then
+			wydarzenie.tyk = teraz + cfg.Co
+			if tyk[wydarzenie.nazwa] then tyk[wydarzenie.nazwa](cfg) end
 		end
 		return
 	end
 	if burgeryDo or teraz < nastepneWydarzenie or (faza ~= "gra" and faza ~= "guma") or not next(gracze) then return end
-	if not burgeryByly and (runda > burgeryRunda or faza == "guma" or (runda == burgeryRunda and ileWydarzen >= burgeryPo)) then
-		return zacznijBurgery(teraz)
-	end
 	if #worek == 0 then
 		worek = table.clone(Dane.GRUPY[if faza == "guma" then #Dane.GRUPY else runda])
 		los:Shuffle(worek)
 	end
 	local nazwa = table.remove(worek)
-	ileWydarzen += 1
-	local od = teraz + Dane.ZAPOWIEDZ
-	wydarzenie = { nazwa = nazwa, od = od, doKiedy = od + W[nazwa].Trwa, tyk = od }
+	-- zaczyna sie razem z napisem
+	wydarzenie = { nazwa = nazwa, doKiedy = teraz + W[nazwa].Trwa, tyk = teraz + W[nazwa].Co }
 	oglos(W[nazwa].Napis)
+	stan:SetAttribute("Zdarzenie", nazwa)
+	if start[nazwa] then start[nazwa](W[nazwa]) end
+	if tyk[nazwa] then tyk[nazwa](W[nazwa]) end
 end
 
 ----------------------------------------------------------------- guma i wyjscie do jelit
@@ -564,23 +584,15 @@ local function koniec()
 	oglos(Dane.TEKST.Koniec)
 end
 
-local zlosc = 0
 local function postawGume()
 	if level:FindFirstChild("Guma") then level.Guma:Destroy() end
 	guma = wzorGumy:Clone()
 	guma:SetAttribute("SuperObrazenia", Dane.GUMA.Obrazenia)
-	zlosc = 0
 	local hum = guma:FindFirstChildOfClass("Humanoid")
 	hum.MaxHealth = Dane.GUMA.HP
 	hum.Health = Dane.GUMA.HP
 	hum.HealthChanged:Connect(function(hp)
-		if hp <= 0 then return koniec() end
-		local prog = Dane.GUMA.Zlosc[zlosc + 1]
-		if faza == "guma" and prog and hp < hum.MaxHealth * prog then
-			zlosc += 1
-			oglos(Dane.TEKST.Zla)
-			wiecejWrogow(2, 1.5, 12)
-		end
+		if hp <= 0 then koniec() end
 	end)
 	guma.Parent = level
 end
@@ -592,15 +604,13 @@ local function gumaRzuca(teraz)
 	nastepnyBalon = teraz + G.Co
 	for _, cel in gracze do
 		if cel.pokoj ~= 10 then continue end
-		for i = 0, zlosc do
-			local punkt = if i == 0 then przewidz(cel, G.CzasLotu) else obok(cel, 10)
-			if not punkt then continue end
-			rzuc("guma", G.Miejsce, punkt, G.CzasLotu, G.R, function(t)
-				wKole(punkt, G.R, function(gracz, g)
-					if zran(gracz, g, G.Boli, t) then zdarzenie:FireClient(gracz, "Trafiony", G.Klei) end
-				end)
+		local punkt = przewidz(cel, G.CzasLotu)
+		if not punkt then continue end
+		rzuc("guma", G.Miejsce, punkt, G.CzasLotu, G.R, function(t)
+			wKole(punkt, G.R, function(gracz, g)
+				if zran(gracz, g, G.Boli, t) then zdarzenie:FireClient(gracz, "Trafiony", G.Klei) end
 			end)
-		end
+		end)
 	end
 end
 
@@ -734,6 +744,7 @@ end
 local function superKwas()
 	ustawFaze("guma")
 	odswiezKaluze()
+	wyczyscWrogow() -- zostaly po wrzeniu
 	local hum = guma:FindFirstChildOfClass("Humanoid")
 	hum.MaxHealth = Dane.GUMA.HP + Dane.GUMA.NaGracza * math.max(ileGraczy() - 1, 0)
 	hum.Health = hum.MaxHealth
@@ -754,11 +765,6 @@ local function zacznijWrzenie()
 	wrzenieDo = teraz + trwa
 	stan:SetAttribute("WrzenieDo", workspace:GetServerTimeNow() + trwa)
 	oglos(Dane.TEKST.Wrzenie)
-	if not burgeryByly and runda >= burgeryRunda then
-		task.delay(4, function()
-			if faza == "wrzenie" and not burgeryByly then zacznijBurgery(os.clock()) end
-		end)
-	end
 end
 local function koniecWrzenia()
 	wrzenieDo = nil
@@ -781,6 +787,7 @@ local function wlej(nr)
 		if potrzebny(i) then brak += 1 end
 	end
 	if brak == 0 then return zacznijWrzenie() end
+	if runda == Dane.BURGERY.Runda and brak == Dane.NA_RUNDE - 1 then return zacznijBurgery(os.clock()) end
 	oglos({ string.upper(Dane.KWASY[nr].nazwa) .. " ADDED!", if brak == 1 then "One more for this recipe" else brak .. " more for this recipe" })
 end
 
@@ -823,7 +830,6 @@ local function reset()
 	table.clear(powitani)
 	koniecBurgerow()
 	nowaGrupa(os.clock())
-	burgeryRunda, burgeryPo, burgeryByly = los:NextInteger(1, Dane.RUNDY), los:NextInteger(0, 2), false
 	nastepneWydarzenie = math.huge -- odlicza sie od wejscia pierwszego gracza
 	wrzenieDo = nil
 	stan:SetAttribute("WrzenieDo", nil)
@@ -873,7 +879,7 @@ local function sprawdzGraczy(teraz)
 			if not powitani[gracz] and (faza == "gra" or faza == "wrzenie") then
 				powitani[gracz] = true
 				if nastepneWydarzenie == math.huge then
-					nastepneWydarzenie = teraz + 45
+					nastepneWydarzenie = teraz + 25
 					podpowiedzZa()
 				end
 				task.delay(4, function() -- najpierw nazwa obszaru z ObszaryKlient

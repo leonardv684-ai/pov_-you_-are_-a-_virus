@@ -6,6 +6,11 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Level w brzuchu trwa ok. 25 minut i to jest dobrze (sprawdzone w grze): [[Level w brzuchu]].
+- Wydarzenia w brzuchu mają się zaczynać bez opóźnienia i ma być ich więcej: [[Level w brzuchu]].
+- Guma nie robi się zła, a przy niej wychodzi mniej dobrych bakterii: [[Level w brzuchu]].
+- Wirus żołądkowy to teraz dobra bakteria brzucha, w stylu bakterii, które już mamy: [[Level w brzuchu]].
+- Deszcz burgerów zaczyna się w trzecim przepisie po dodaniu pierwszego kwasu (wcześniej: losowy moment): [[Level w brzuchu]].
 - Szukanie kałuż zrobiło się za łatwe, ma być trudniej, ale nie za trudno, a level ma trwać ok. 25 minut: [[Level w brzuchu]].
 - Wydarzenia w brzuchu są podzielone na grupy: każda część levelu ma swoje i po przejściu dalej się nie ciągną. Deszcz burgerów jest zawsze, w dowolnym momencie: [[Level w brzuchu]].
 - Przy wrzeniu jeziora ma być wyraźnie więcej wirusów: [[Level w brzuchu]].

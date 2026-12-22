@@ -3,7 +3,7 @@ tags: [system]
 ---
 # Level w brzuchu: „The Gum”
 
-Zbudowany 22.12.2026, tego samego dnia dwa razy przerobiony po testach (ostatnio: łatwiej, ładniejsza buzia). **Nowa wersja czeka na test.** Miejsce: [[06 Żołądek]].
+Zbudowany 22.12.2026, przerabiany po testach. Zespół przeszedł cały level w ok. 25 minut i czas jest dobry. **Ostatnie poprawki czekają na test.** Miejsce: [[06 Żołądek]].
 
 **Cel (decyzja zespołu):** chcemy zarazić jelita, ale połknięta guma do żucia blokuje przejście. Napis na początku to mówi. Trzeba zrobić super kwas i rozpuścić gumę. Level ma trwać ok. 25 minut.
 
@@ -11,15 +11,16 @@ Zbudowany 22.12.2026, tego samego dnia dwa razy przerobiony po testach (ostatnio
 1. **4 rundy po 3 kwasy.** Kwasy są w 35 małych kałużach schowanych za garbami przy ścianach (`BrzuchLevel.Kaluze`). Kolory losują się w każdej rundzie, każdy ma 2 kałuże w 2 różnych pokojach. Widać tylko kałuże do obecnego przepisu (6 naraz, w 35 możliwych miejscach). Garby stoją zawsze, więc nie zdradzają, gdzie jest kwas. Oddany kolor znika, a nowe kałuże pojawiają się z kolejnym przepisem. Przepis na ekranie pokazuje tylko kolory. Po 2 minutach bez nowego kwasu najbliższa kałuża każdego brakującego koloru się podświetla (słup światła i napis widoczny przez ściany).
 2. **Kwas bierze się do buzi**, tylko jeden naraz, i wypluwa do dużego jeziora (`05 jezioro kwasu`): przyciskiem przy jeziorze albo zwykłym pluciem. Daje to pełne HP.
 3. **Po każdej rundzie jezioro wrze 60 s** i trzeba przetrwać: więcej wirusów (4, 5, 5 i 6 naraz w kolejnych rundach, normalnie 3) i dalej spada jedzenie.
-4. **Guma:** 12 strzałów super kwasem na jedno nabranie, HP 1800, przy 66% i 33% robi się zła. Zwykłe plucie nic jej nie robi.
+4. **Guma:** 12 strzałów super kwasem na jedno nabranie, HP 1800. Nie robi się już zła, a przy niej są najwyżej 2 bakterie naraz, nowa co 12 s (`GUMA.Naraz`, `GUMA.Wychodzi`). Zwykłe plucie nic jej nie robi.
 5. Guma pęka, otwiera się tunel z napisem „THE INTESTINES, COMING SOON” ([[15 Jelita]]).
 
 Żadnych innych przedmiotów do noszenia nie ma. Duże baseny są tylko ozdobą.
 
 ## Wydarzenia (co 25–38 s)
 Każda runda ma swoją grupę w losowej kolejności (`Dane.GRUPY`). Czego gracze nie zdążą zobaczyć, przepada razem z rundą.
-- Runda 1: obiad, czkawka, bąble. Runda 2: woda, lód, beknięcie. Runda 3: papryczki, tabletka, rój. Runda 4: woda, bąble, papryczki, tabletka, rój. Guma: obiad, beknięcie, lód, czkawka.
-- **Deszcz burgerów jest zawsze, raz na level**, w losowej rundzie i chwili. Gdy runda skończy się wcześniej, spada przy wrzeniu. W jego czasie są najwyżej 2 wirusy naraz.
+- Wydarzenie zaczyna się razem z napisem, bez czekania.
+- Runda 1: obiad, czkawka, bąble, popcorn. Runda 2: woda, lód, beknięcie, sen. Runda 3: papryczki, tabletka, rój, mleko. Runda 4: bieganie, cukierki, woda, papryczki, mleko. Guma: obiad, beknięcie, lód, bieganie, mleko.
+- **Deszcz burgerów** zaczyna się zawsze w 3. rundzie, zaraz po oddaniu pierwszego kwasu, i przerywa inne wydarzenie. Trwa 40 s. W jego czasie są najwyżej 2 wrogowie naraz.
 
 | Nazwa | Co się dzieje |
 | --- | --- |
@@ -32,12 +33,17 @@ Każda runda ma swoją grupę w losowej kolejności (`Dane.GRUPY`). Czego gracze
 | `rojowisko` | dużo wirusów naraz |
 | `obiad` | dużo jedzenia naraz |
 | `lod` | kostki lodu spowalniają |
+| `popcorn` | popcorn po upadku strzela i wyrzuca w górę |
+| `bieganie` | człowiek biegnie, brzuch rzuca graczem na boki |
+| `sen` | robi się ciemno, gracz trochę świeci, wychodzi więcej bakterii |
+| `cukierki` | gracz biega 1,4 raza szybciej, spadają cukierki |
+| `mleko` | dobre wydarzenie: pod białym strumieniem wraca HP |
 
-Obrażenia: woda 7, bąble 5, papryczki 8 (ogień 3 co pół sekundy), lód 7, tabletka 3 co 3 s.
+Obrażenia: woda 7, bąble 5, papryczki 8 (ogień 3 co pół sekundy), lód 7, popcorn 5, cukierki 5, tabletka 3 co 3 s. Mleko leczy 8 do trzech razy na strumień.
 
 ## Wrogowie i jedzenie
 - Wirusy 2 i 3 są trochę wolniejsze od gracza (14 i 14,5, gracz 16), ale z bliska rzucają się i trafiają. Mają 40 i 60 HP, zabierają 5 i 8. Trójka jest co ósma.
-- **Wirus żołądkowy** pluje 2 kulami kwasu, pierwsza leci tam, gdzie gracz zaraz będzie.
+- **Dobra bakteria brzucha** (`zoladkowy`, dawniej wirus żołądkowy): zielona, skręcona, z rzęskami i wiciami, w tym samym stylu co [[Walka w nosie|bakterie z nosa]]. Kształt nr 6 w `BudowaWirusow`. Pluje 2 kulami kwasu, pierwsza leci tam, gdzie gracz zaraz będzie.
 - Jedzenie jest duże, spada szybko i **bez cienia**, ok. 35% leci prosto w gracza, trafienie zabiera 8 HP. Rozpada się na kawałki.
 
 ## Śmierć
@@ -66,16 +72,18 @@ Modele `BuziaBrazowa` i `BuziaZielona` w `BrzuchWzory` (robi je `LevelBudowa2`):
 
 ## Do sprawdzenia w grze
 - [ ] Podświetlenie kałuż po 2 minutach
-- [ ] Ile naprawdę trwa level (25 minut to szacunek)
+- [x] Ile naprawdę trwa level: ok. 25 minut
 - [ ] Czy kałuże da się znaleźć, branie do buzi i wypluwanie
 - [ ] Czy kałuże pojawiają się i znikają razem z przepisem
 - [ ] Czy trudność jest dobra: trochę trudniej niż w pierwszej wersji, ale da się przejść
 - [ ] Śmierć z kwasem w buzi: ten sam pokój, kwas dalej w buzi
 - [ ] Wygląd pełnej buzi w ruchu
 - [ ] Spadające jedzenie bez cienia
-- [ ] Każde z 9 wydarzeń, wyrzucanie w górę i wiatr
+- [ ] Każde z 14 wydarzeń, start razem z napisem, wyrzucanie w górę i wiatr
+- [ ] Burgery w 3. rundzie po pierwszym kwasie
+- [ ] Czy przy gumie nie ma za dużo bakterii
 - [ ] Guma i tunel
 - [ ] Telefon i gra we dwóch
 
 ## Do potwierdzenia (wybrał Claude)
-Lista wydarzeń, podział na rundy, 12 kolorów kwasów, wszystkie liczby, wygląd wirusa żołądkowego.
+Lista wydarzeń, podział na rundy, 12 kolorów kwasów, wszystkie liczby, wygląd dobrej bakterii brzucha, 5 nowych wydarzeń (popcorn, bieganie, sen, cukierki, mleko).

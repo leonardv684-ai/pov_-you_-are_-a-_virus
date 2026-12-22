@@ -137,33 +137,9 @@ for i = 1, 5 do
 end
 wzory.Parent = RS
 
------------------------------------------------------------------ wirus zoladkowy (srednica 8, przod to -Z)
+----------------------------------------------------------------- dobra bakteria brzucha: ksztalt nr 6 w BudowaWirusow
 if RS.NosWzory:FindFirstChild("zoladkowy") then RS.NosWzory.zoladkowy:Destroy() end
-local w = Instance.new("Model")
-w.Name = "zoladkowy"
-local CIALO, CIEMNE, KOLCE = rgb(168, 186, 48), rgb(92, 104, 28), rgb(236, 140, 40)
-local cialo = kula(w, 5.8, Vector3.zero, CIALO)
-cialo.Name = "Cialo"
-w.PrimaryPart = cialo
-for i = 0, 25 do
-	local y = 1 - 2 * (i + 0.5) / 26
-	local r, a = math.sqrt(1 - y * y), i * 2.39996
-	local d = V(math.cos(a) * r, y, math.sin(a) * r)
-	if d.Z < -0.55 and math.abs(d.Y) < 0.6 then continue end
-	kula(w, 1.5, d * 2.6, CIEMNE)
-	pret(w, 0.5, d * 2.8, d * 3.7, KOLCE)
-	kula(w, 0.95, d * 3.8, KOLCE)
-end
-for s = -1, 1, 2 do -- zle oczy
-	kula(w, 1.5, V(s * 1.05, 0.7, -2.35), rgb(255, 250, 215))
-	kula(w, 0.75, V(s * 0.95, 0.6, -2.95), rgb(150, 20, 20))
-	pret(w, 0.4, V(s * 0.35, 1.05, -3.05), V(s * 1.8, 1.75, -2.6), CIEMNE)
-end
-jajo(w, V(1.9, 1.1, 0.8), CFrame.new(0, -1, -2.65), rgb(60, 25, 20))
-for i, x in { -0.55, 0.05, 0.6 } do -- cieknacy kwas
-	pret(w, 0.35, V(x, -1.3, -2.95), V(x, -1.9 - i % 2 * 0.6, -2.85), rgb(140, 255, 60))
-end
-w.Parent = RS.NosWzory
+require(game.ServerStorage.BudowaWirusow:Clone()).zbuduj(6).Parent = RS.NosWzory
 
 ----------------------------------------------------------------- zdarzenie i stan
 if not RS:FindFirstChild("BrzuchZdarzenie") then
