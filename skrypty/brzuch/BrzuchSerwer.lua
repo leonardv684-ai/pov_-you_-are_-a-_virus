@@ -31,7 +31,7 @@ folder.Parent = workspace
 
 local sciany = RaycastParams.new()
 sciany.FilterType = Enum.RaycastFilterType.Include
-sciany.FilterDescendantsInstances = { brzuch }
+sciany.FilterDescendantsInstances = { brzuch, level:WaitForChild("Kaluze") } -- w Kaluze sa garby
 sciany.RespectCanCollide = true
 
 ----------------------------------------------------------------- gracze
@@ -94,9 +94,41 @@ local function obok(g, rozrzut)
 	local ziemia = workspace:Raycast(start + d, Vector3.new(0, -25, 0), sciany)
 	return if ziemia and ziemia.Normal.Y > 0.5 then ziemia.Position else nil
 end
-local function podSufit(punkt)
-	local sufit = workspace:Raycast(punkt + Vector3.new(0, 1, 0), Vector3.new(0, 80, 0), sciany)
-	return math.clamp((if sufit then sufit.Distance else 40) - 4, 6, 45)
+local BOKI = {}
+for i = 1, 8 do BOKI[i] = Vector3.new(math.cos(i * math.pi / 4), 0, math.sin(i * math.pi / 4)) end
+-- Odsuwa punkt na podlodze od scian i garbow, zeby nic nie wchodzilo w sciane.
+-- Zwraca nowy punkt i ile jest wokol niego miejsca (najwyzej r), albo nil, gdy jest za ciasno.
+local function wolneMiejsce(punkt, r)
+	if not punkt then return nil end
+	local luz
+	for proba = 1, 4 do
+		luz = r
+		local pchnij = Vector3.zero
+		for _, bok in BOKI do
+			for wys = 3, 8, 5 do
+				local h = workspace:Raycast(punkt + Vector3.new(0, wys, 0), bok * r, sciany)
+				if h then
+					luz = math.min(luz, h.Distance)
+					pchnij -= bok * (r - h.Distance) * 0.5
+				end
+			end
+		end
+		if luz >= r or proba == 4 then break end
+		if pchnij.Magnitude > 4 then pchnij = pchnij.Unit * 4 end
+		punkt += pchnij
+	end
+	local ziemia = workspace:Raycast(punkt + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), sciany)
+	if luz < 2.5 or not ziemia or ziemia.Normal.Y < 0.8 then return nil end
+	return ziemia.Position, luz
+end
+local function podSufit(punkt, r)
+	local wys = 40
+	for i = 0, 8, 2 do
+		local bok = if i == 0 then Vector3.zero else BOKI[i] * (r or 0)
+		local sufit = workspace:Raycast(punkt + bok + Vector3.new(0, 1, 0), Vector3.new(0, 80, 0), sciany)
+		if sufit then wys = math.min(wys, sufit.Distance) end
+	end
+	return math.clamp(wys - 8, 6, 45)
 end
 
 ----------------------------------------------------------------- spadajace jedzenie
@@ -105,11 +137,16 @@ end
 local function zrzuc(g, wzor, cfg, poTym)
 	local punkt
 	if los:NextNumber() < cfg.Celnie then punkt = przewidz(g, cfg.Czas) else punkt = obok(g, cfg.Rozrzut) end
+	local chce = cfg.R + 1.5 -- tyle miejsca zajmuje cale jedzenie
+	local luz
+	punkt, luz = wolneMiejsce(punkt, chce)
 	if not punkt then return end
-	pokaz("Spada", wzor, punkt, podSufit(punkt), cfg.Czas, cfg.Skala, cfg.R)
+	local mniej = luz / chce -- w ciasnym miejscu spada mniejsze
+	local r = cfg.R * mniej
+	pokaz("Spada", wzor, punkt, podSufit(punkt, r), cfg.Czas, cfg.Skala * mniej, r)
 	task.delay(cfg.Czas, function()
 		local teraz = os.clock()
-		wKole(punkt, cfg.R, function(gracz, gg)
+		wKole(punkt, r, function(gracz, gg)
 			if zran(gracz, gg, cfg.Boli, teraz) then zdarzenie:FireClient(gracz, "Trafiony", cfg.Klei) end
 		end)
 		if poTym then poTym(punkt, teraz) end
@@ -197,6 +234,14 @@ local function pluj(w, cel, teraz)
 	end
 end
 
+-- Ruch.krok patrzy tylko przed siebie, wiec bokiem wirus wchodzil w sciane
+local function odScian(w)
+	for _, bok in BOKI do
+		local h = workspace:Raycast(w.poz, bok * (w.r + 0.3), sciany)
+		if h then w.poz -= bok * (w.r + 0.3 - h.Distance) * 0.5 end
+	end
+end
+
 local function ruszaj(w, dt, teraz)
 	local wyszedl = (teraz - w.start) / WYJSCIE
 	if wyszedl < 1 then
@@ -216,6 +261,7 @@ local function ruszaj(w, dt, teraz)
 		if dystans > w.r + 1.5 then
 			w.cfg.Predkosc = w.cfg.Skok
 			Ruch.krok(w, celPoz, dt, teraz, sciany)
+			odScian(w)
 			w.root.Position = w.poz
 		end
 		if teraz < w.zamachDo then return end
@@ -253,10 +299,11 @@ local function ruszaj(w, dt, teraz)
 			w.poz += od.Unit * math.min(brak, 6 * dt)
 		end
 	end
+	odScian(w)
 	w.root.Position = w.poz
 end
 
-local faza = "gra"
+local faza, runda = "gra", 1
 local kolejny, nastepnyWrog = 0, 0
 local dodatkowi, tempo, tempoDo = 0, 0, 0 -- przez chwile wiecej wrogow (rojowisko, zla guma)
 local function wiecejWrogow(ilu, co, naIle)
@@ -266,7 +313,7 @@ end
 
 local function wypuszczaj(teraz)
 	local W = Dane.WROGOWIE
-	if faza == "koniec" or stan:GetAttribute("BurgeryOd") or teraz < nastepnyWrog then return end
+	if faza == "koniec" or teraz < nastepnyWrog then return end
 	local cele = {}
 	for _, g in gracze do
 		if teraz >= g.spokojDo then table.insert(cele, g) end
@@ -275,16 +322,23 @@ local function wypuszczaj(teraz)
 	local szybko = teraz < tempoDo
 	local ile = 0
 	for _ in wrogowie do ile += 1 end
-	local spokojniej = faza == "wrzenie"
-	local co = if spokojniej then Dane.WRZENIE.Co else W.Co
-	if ile >= (if spokojniej then Dane.WRZENIE.Naraz else W.Naraz) + W.NaGracza * (ileGraczy() - 1) + (if szybko then dodatkowi else 0) then
+	local wrze = faza == "wrzenie"
+	local co = if wrze then Dane.WRZENIE.Co else W.Co
+	local naraz = if wrze then Dane.WRZENIE.Naraz[runda] else W.Naraz
+	if stan:GetAttribute("BurgeryOd") then naraz = 2 end -- burgery i tak zajmuja graczy
+	if ile >= naraz + W.NaGracza * (ileGraczy() - 1) + (if szybko then dodatkowi else 0) then
 		nastepnyWrog = teraz + (if szybko then 1 else co / 2) -- po zabiciu chwila oddechu
 		return
 	end
 	local rodzaj = W.Kolejnosc[kolejny % #W.Kolejnosc + 1]
 	local cel = cele[los:NextInteger(1, #cele)]
-	local ziemia = Ruch.miejsce(cel.root.Position, Dane.WIRUSY[rodzaj].Srednica, W.Od, W.Do, sciany, los, function(p)
-		return Pluca.brzuch(p) ~= nil
+	local srednica = Dane.WIRUSY[rodzaj].Srednica
+	local ziemia = Ruch.miejsce(cel.root.Position, srednica, W.Od, W.Do, sciany, los, function(p)
+		if not Pluca.brzuch(p) then return false end
+		for _, bok in BOKI do -- caly musi sie zmiescic
+			if workspace:Raycast(p + Vector3.new(0, srednica / 2, 0), bok * (srednica / 2 + 1), sciany) then return false end
+		end
+		return true
 	end)
 	if not ziemia then return end -- ciasno: nastepna proba za chwile
 	stworz(rodzaj, ziemia, teraz)
@@ -310,7 +364,7 @@ end
 
 local W = Dane.WYDARZENIA
 local wydarzenie -- { nazwa, od, doKiedy, tyk }
-local worek = {} -- wylosowana kolejnosc
+local worek = {} -- wylosowana kolejnosc wydarzen z grupy tej rundy
 local nastepneWydarzenie = math.huge
 local tabletka
 
@@ -343,12 +397,12 @@ local start = { -- raz, na poczatku wydarzenia
 local tyk = { -- co cfg.Co sekund
 	woda = function(cfg)
 		for _, g in gracze do
-			local punkt = przewidz(g, cfg.Czas + 0.3)
+			local punkt, r = wolneMiejsce(przewidz(g, cfg.Czas + 0.3), cfg.R)
 			if not punkt then continue end
-			pokaz("Wodospad", punkt, podSufit(punkt), cfg.Czas, cfg.R)
+			pokaz("Wodospad", punkt, podSufit(punkt), cfg.Czas, r)
 			for i = 0, 2 do -- woda leje sie jeszcze chwile
 				task.delay(cfg.Czas + i * 0.4, function()
-					wKole(punkt, cfg.R, function(gracz, gg)
+					wKole(punkt, r, function(gracz, gg)
 						if not zran(gracz, gg, cfg.Boli, os.clock()) then return end
 						local bok = (gg.root.Position - punkt) * PLASKO
 						bok = if bok.Magnitude > 0.2 then bok.Unit else Vector3.xAxis
@@ -360,11 +414,11 @@ local tyk = { -- co cfg.Co sekund
 	end,
 	napoj = function(cfg)
 		for _, g in gracze do
-			local punkt = przewidz(g, cfg.Czas)
+			local punkt, r = wolneMiejsce(przewidz(g, cfg.Czas), cfg.R)
 			if not punkt then continue end
-			pokaz("Gejzer", punkt, cfg.Czas, cfg.R)
+			pokaz("Gejzer", punkt, cfg.Czas, r)
 			task.delay(cfg.Czas, function()
-				wKole(punkt, cfg.R, function(gracz, gg)
+				wKole(punkt, r, function(gracz, gg)
 					if zran(gracz, gg, cfg.Boli, os.clock()) then zdarzenie:FireClient(gracz, "Rzut", Vector3.new(0, cfg.Wyrzut, 0)) end
 				end)
 			end)
@@ -405,6 +459,36 @@ local function zakonczWydarzenie(teraz)
 	nastepneWydarzenie = teraz + los:NextNumber(Dane.PRZERWA[1], Dane.PRZERWA[2])
 end
 
+-- Deszcz burgerow jest zawsze, raz na level, w losowej rundzie i chwili. Gdy runda skonczy sie wczesniej, spadnie przy wrzeniu.
+local burgeryDo, nastepnyBurger
+local burgeryRunda, burgeryPo, burgeryByly = 1, 0, false -- burgeryPo: po tylu wydarzeniach w tej rundzie
+local ileWydarzen = 0
+local function zacznijBurgery(teraz)
+	burgeryByly = true
+	oglos(Dane.TEKST.Burgery)
+	nastepnyBurger = teraz + 5
+	burgeryDo = nastepnyBurger + Dane.BURGERY.Trwa
+	stan:SetAttribute("BurgeryOd", workspace:GetServerTimeNow() + 5)
+end
+local function koniecBurgerow()
+	if burgeryDo then nastepneWydarzenie = os.clock() + Dane.PRZERWA[1] end
+	burgeryDo = nil
+	stan:SetAttribute("BurgeryOd", nil)
+end
+local function pilnujBurgerow(teraz)
+	if not burgeryDo or teraz < nastepnyBurger then return end
+	if teraz > burgeryDo then return koniecBurgerow() end
+	nastepnyBurger = teraz + Dane.BURGERY.Co
+	for _, g in gracze do zrzuc(g, "burger", Dane.BURGERY) end
+end
+
+-- nowa runda albo guma: stare wydarzenie sie konczy, a reszta jego grupy przepada
+local function nowaGrupa(teraz)
+	zakonczWydarzenie(teraz)
+	table.clear(worek)
+	ileWydarzen = 0
+end
+
 local function pilnujWydarzen(teraz)
 	if wydarzenie then
 		local cfg = W[wydarzenie.nazwa]
@@ -423,37 +507,19 @@ local function pilnujWydarzen(teraz)
 		end
 		return
 	end
-	if teraz < nastepneWydarzenie or (faza ~= "gra" and faza ~= "guma") or not next(gracze) then return end
+	if burgeryDo or teraz < nastepneWydarzenie or (faza ~= "gra" and faza ~= "guma") or not next(gracze) then return end
+	if not burgeryByly and (runda > burgeryRunda or faza == "guma" or (runda == burgeryRunda and ileWydarzen >= burgeryPo)) then
+		return zacznijBurgery(teraz)
+	end
 	if #worek == 0 then
-		for nazwa in W do table.insert(worek, nazwa) end
-		table.sort(worek)
+		worek = table.clone(Dane.GRUPY[if faza == "guma" then #Dane.GRUPY else runda])
 		los:Shuffle(worek)
 	end
 	local nazwa = table.remove(worek)
-	if nazwa == "tabletka" and faza == "guma" then return end -- za daleko od gumy
+	ileWydarzen += 1
 	local od = teraz + Dane.ZAPOWIEDZ
 	wydarzenie = { nazwa = nazwa, od = od, doKiedy = od + W[nazwa].Trwa, tyk = od }
 	oglos(W[nazwa].Napis)
-end
-
------------------------------------------------------------------ deszcz burgerow
-
-local burgeryDo, nastepnyBurger
-local function zacznijBurgery(teraz)
-	oglos(Dane.TEKST.Burgery)
-	nastepnyBurger = teraz + 5
-	burgeryDo = nastepnyBurger + Dane.BURGERY.Trwa
-	stan:SetAttribute("BurgeryOd", workspace:GetServerTimeNow() + 5)
-end
-local function koniecBurgerow()
-	burgeryDo = nil
-	stan:SetAttribute("BurgeryOd", nil)
-end
-local function pilnujBurgerow(teraz)
-	if not burgeryDo or teraz < nastepnyBurger then return end
-	if teraz > burgeryDo then return koniecBurgerow() end
-	nastepnyBurger = teraz + Dane.BURGERY.Co
-	for _, g in gracze do zrzuc(g, "burger", Dane.BURGERY) end
 end
 
 ----------------------------------------------------------------- guma i wyjscie do jelit
@@ -542,7 +608,6 @@ end
 
 local buzia = {} -- [gracz] = { nr, model, root }. Po smierci kwas zostaje i wraca do buzi nowej postaci.
 local kaluzyModele = level:WaitForChild("Kaluze")
-local runda = 1
 local wrzenieDo
 
 local function przycisk(czesc, nazwa, akcja, obiekt, sekundy, zasieg)
@@ -628,7 +693,7 @@ local function odswiezKaluze()
 		if widoczna[k] == tak then continue end
 		widoczna[k] = tak
 		for _, c in kaluzyModele[("%02d"):format(k)]:GetChildren() do
-			if c:IsA("BasePart") then
+			if c:IsA("BasePart") and c.Name ~= "garb" then -- garby stoja zawsze, wiec nie zdradzaja, gdzie jest kwas
 				TweenService:Create(c, WSIAKANIE, { Transparency = if tak then 0 else 1 }):Play()
 			end
 		end
@@ -684,14 +749,14 @@ local function zacznijWrzenie()
 	ustawFaze("wrzenie")
 	for gracz in table.clone(buzia) do oproznij(gracz) end
 	odswiezKaluze()
-	zakonczWydarzenie(teraz)
-	tempoDo = 0 -- roj sie konczy
+	nowaGrupa(teraz)
+	tempoDo, nastepnyWrog = 0, 0 -- roj sie konczy, zaczynaja sie wirusy wrzenia
 	wrzenieDo = teraz + trwa
 	stan:SetAttribute("WrzenieDo", workspace:GetServerTimeNow() + trwa)
 	oglos(Dane.TEKST.Wrzenie)
-	if runda == 2 then -- McBurgers, raz na level
+	if not burgeryByly and runda >= burgeryRunda then
 		task.delay(4, function()
-			if faza == "wrzenie" then zacznijBurgery(os.clock()) end
+			if faza == "wrzenie" and not burgeryByly then zacznijBurgery(os.clock()) end
 		end)
 	end
 end
@@ -757,7 +822,8 @@ local function reset()
 	table.clear(kaluze)
 	table.clear(powitani)
 	koniecBurgerow()
-	zakonczWydarzenie(os.clock())
+	nowaGrupa(os.clock())
+	burgeryRunda, burgeryPo, burgeryByly = los:NextInteger(1, Dane.RUNDY), los:NextInteger(0, 2), false
 	nastepneWydarzenie = math.huge -- odlicza sie od wejscia pierwszego gracza
 	wrzenieDo = nil
 	stan:SetAttribute("WrzenieDo", nil)

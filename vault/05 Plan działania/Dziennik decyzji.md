@@ -6,6 +6,9 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Szukanie kałuż zrobiło się za łatwe, ma być trudniej, ale nie za trudno, a level ma trwać ok. 25 minut: [[Level w brzuchu]].
+- Wydarzenia w brzuchu są podzielone na grupy: każda część levelu ma swoje i po przejściu dalej się nie ciągną. Deszcz burgerów jest zawsze, w dowolnym momencie: [[Level w brzuchu]].
+- Przy wrzeniu jeziora ma być wyraźnie więcej wirusów: [[Level w brzuchu]].
 - Po teście: hak dentystyczny pojawiał się w języku. Naprawione: [[Kamień nazębny]].
 - Na środku u góry ma być przycisk do latania przez ściany, drugie kliknięcie wyłącza: [[Teleport do leveli]].
 - Szukanie kałuż w brzuchu ma być trochę łatwiejsze, ale level dalej na ok. 25 minut. Gdy gracz nie znajdzie kwasu przez 2 minuty, kałuża się podświetla: [[Level w brzuchu]].

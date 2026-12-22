@@ -8,15 +8,19 @@ Zbudowany 22.12.2026, tego samego dnia dwa razy przerobiony po testach (ostatnio
 **Cel (decyzja zespołu):** chcemy zarazić jelita, ale połknięta guma do żucia blokuje przejście. Napis na początku to mówi. Trzeba zrobić super kwas i rozpuścić gumę. Level ma trwać ok. 25 minut.
 
 ## Przebieg
-1. **4 rundy po 3 kwasy.** Kwasy są w 35 małych kałużach schowanych za garbami przy ścianach (`BrzuchLevel.Kaluze`). Kolory losują się w każdej rundzie, każdy ma 5 kałuż w 5 różnych pokojach. Widać tylko kałuże do obecnego przepisu (15 naraz). Oddany kolor znika, a nowe kałuże pojawiają się z kolejnym przepisem. Przepis na ekranie pokazuje tylko kolory. Po 2 minutach bez nowego kwasu najbliższa kałuża każdego brakującego koloru się podświetla (słup światła i napis widoczny przez ściany).
+1. **4 rundy po 3 kwasy.** Kwasy są w 35 małych kałużach schowanych za garbami przy ścianach (`BrzuchLevel.Kaluze`). Kolory losują się w każdej rundzie, każdy ma 2 kałuże w 2 różnych pokojach. Widać tylko kałuże do obecnego przepisu (6 naraz, w 35 możliwych miejscach). Garby stoją zawsze, więc nie zdradzają, gdzie jest kwas. Oddany kolor znika, a nowe kałuże pojawiają się z kolejnym przepisem. Przepis na ekranie pokazuje tylko kolory. Po 2 minutach bez nowego kwasu najbliższa kałuża każdego brakującego koloru się podświetla (słup światła i napis widoczny przez ściany).
 2. **Kwas bierze się do buzi**, tylko jeden naraz, i wypluwa do dużego jeziora (`05 jezioro kwasu`): przyciskiem przy jeziorze albo zwykłym pluciem. Daje to pełne HP.
-3. **Po każdej rundzie jezioro wrze 60 s** i trzeba przetrwać. Wirusów jest wtedy mniej niż zwykle (2 naraz), dalej spada jedzenie, a po 2. rundzie deszcz burgerów z McBurgers z licznikiem do 1000.
+3. **Po każdej rundzie jezioro wrze 60 s** i trzeba przetrwać: więcej wirusów (4, 5, 5 i 6 naraz w kolejnych rundach, normalnie 3) i dalej spada jedzenie.
 4. **Guma:** 12 strzałów super kwasem na jedno nabranie, HP 1800, przy 66% i 33% robi się zła. Zwykłe plucie nic jej nie robi.
 5. Guma pęka, otwiera się tunel z napisem „THE INTESTINES, COMING SOON” ([[15 Jelita]]).
 
 Żadnych innych przedmiotów do noszenia nie ma. Duże baseny są tylko ozdobą.
 
-## Wydarzenia (co ok. 40 s, losowo, bez powtórek)
+## Wydarzenia (co 25–38 s)
+Każda runda ma swoją grupę w losowej kolejności (`Dane.GRUPY`). Czego gracze nie zdążą zobaczyć, przepada razem z rundą.
+- Runda 1: obiad, czkawka, bąble. Runda 2: woda, lód, beknięcie. Runda 3: papryczki, tabletka, rój. Runda 4: woda, bąble, papryczki, tabletka, rój. Guma: obiad, beknięcie, lód, czkawka.
+- **Deszcz burgerów jest zawsze, raz na level**, w losowej rundzie i chwili. Gdy runda skończy się wcześniej, spada przy wrzeniu. W jego czasie są najwyżej 2 wirusy naraz.
+
 | Nazwa | Co się dzieje |
 | --- | --- |
 | `woda` | zalana podłoga, wolniejszy krok, wodospady z sufitu |
@@ -53,6 +57,12 @@ Modele `BuziaBrazowa` i `BuziaZielona` w `BrzuchWzory` (robi je `LevelBudowa2`):
 
 ## Naprawiony błąd: kałuże za ścianą
 19 z 35 kałuż stało za ścianami żołądka i nie dało się do nich dojść. Mają nowe miejsca. Wszystkie 35 sprawdzone w Studio przejściem kratka po kratce od wejścia. Nowe miejsca kałuż zawsze trzeba tak sprawdzić.
+
+## Naprawione: rzeczy w ścianach
+- Garby znikających kałuż były niewidzialne, ale dalej blokowały drogę. Teraz stoją zawsze.
+- Jedzenie, wodospady i bąble odsuwają się od ścian i garbów, w ciasnym miejscu jedzenie jest mniejsze.
+- Wirusy nie wchodzą bokiem w ściany i omijają garby.
+- Garby i kałuże odsunięte od ścian, fałdy nie nakładają się idealnie (migotały).
 
 ## Do sprawdzenia w grze
 - [ ] Podświetlenie kałuż po 2 minutach

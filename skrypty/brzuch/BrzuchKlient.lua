@@ -125,6 +125,10 @@ end
 ----------------------------------------------------------------- spadajace jedzenie i rzuty
 
 local spada, leci, kawalki = {}, {}, {}
+local sciany = RaycastParams.new()
+sciany.FilterType = Enum.RaycastFilterType.Include
+sciany.FilterDescendantsInstances = { workspace:WaitForChild("Brzuch"), level }
+sciany.RespectCanCollide = true
 
 local function zacznijSpadac(wzor, punkt, wys, czas, skala, r)
 	local model = wzory:WaitForChild(wzor):Clone()
@@ -150,8 +154,11 @@ local function odprysnij(s)
 		c.Position = s.punkt + Vector3.new(0, 1.5, 0)
 		c.Parent = efekty
 		local kat = math.random() * 6.28
+		local bok = Vector3.new(math.cos(kat), 0, math.sin(kat))
+		local sciana = workspace:Raycast(c.Position, bok * 22, sciany)
+		local szybko = math.min(10 + math.random() * 14, if sciana then math.max(sciana.Distance - 1.5, 0) / 0.9 else 24) -- nie wleci w sciane
 		table.insert(kawalki, { czesc = c, dol = s.punkt.Y + 0.3, t = 0,
-			v = Vector3.new(math.cos(kat) * (10 + math.random() * 14), 20 + math.random() * 18, math.sin(kat) * (10 + math.random() * 14)) })
+			v = bok * szybko + Vector3.new(0, 20 + math.random() * 18, 0) })
 	end
 end
 local function ruszajKawalki(dt)

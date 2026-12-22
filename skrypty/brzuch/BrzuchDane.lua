@@ -27,17 +27,17 @@ Dane.RUNDY = #Dane.KWASY / Dane.NA_RUNDE
 -- Male schowane kaluze: { x, z, w ktora strone jest sciana }, po 5 w pokoju. Kazde miejsce sprawdzone: da sie dojsc od wejscia. Kolory losuja sie w kazdej rundzie.
 Dane.KALUZE = {}
 for _, g in {
-	{ -333, { 32, 150, 330 }, { -8, 132, 255 }, { 38, 192, 90 }, { -14, 202, 120 }, { -35, 166, 180 } }, -- gas dome
-	{ -333, { -4, 42, 105 }, { 36, -14, 270 }, { -11, -21, 240 }, { 28, 21, 30 }, { -32, 15, 180 } }, -- gland cave
-	{ -346, { 88, 46, 240 }, { 170, 110, 30 }, { 132, 136, 90 }, { 172, 70, 330 }, { 101, 103, 240 } }, -- great hall
-	{ -346, { 178, -18, 345 }, { 92, -2, 255 }, { 143, 16, 120 }, { 95, -50, 0 }, { 140, -50, 270 } }, -- fold maze
-	{ -358, { 226, 120, 105 }, { 246, 56, 300 }, { 208, 68, 210 }, { 265, 101, 30 }, { 268, 76, 330 } }, -- lower hall
-	{ -358, { 262, 186, 60 }, { 240, 208, 45 }, { 258, 158, 255 }, { 211, 207, 210 }, { 229, 162, 240 } }, -- pits
+	{ -333, { 32, 150, 330 }, { -8, 132.5, 255 }, { 38, 191.5, 90 }, { -14, 202, 120 }, { -35, 166, 180 } }, -- gas dome
+	{ -333, { -4, 41.5, 105 }, { 36, -13.5, 270 }, { -9.5, -21.5, 240 }, { 28, 21, 30 }, { -32, 15, 180 } }, -- gland cave
+	{ -346, { 88, 46, 240 }, { 170, 110, 30 }, { 131.5, 134.5, 90 }, { 172, 70, 330 }, { 101, 103, 240 } }, -- great hall
+	{ -346, { 178, -18, 345 }, { 92, -2, 255 }, { 143, 16, 120 }, { 96, -51.5, 0 }, { 140, -50, 270 } }, -- fold maze
+	{ -358, { 226, 120, 105 }, { 246, 56, 300 }, { 208, 68, 210 }, { 265, 101, 30 }, { 267, 76, 330 } }, -- lower hall
+	{ -358, { 262, 186, 60 }, { 240, 208, 45 }, { 256.5, 158.5, 255 }, { 211.5, 206, 210 }, { 229, 162, 240 } }, -- pits
 	{ -358, { 256, 14, 45 }, { 264, -6, 15 }, { 256, -28, 330 }, { 214, 14, 120 }, { 226, -31, 240 } }, -- ulcer
 } do
 	for i = 2, #g do table.insert(Dane.KALUZE, { p = p(g[i][1], g[1], g[i][2]), kat = g[i][3] }) end
 end
-Dane.NA_KOLOR = 5 -- tyle kaluz ma kazdy kolor z obecnego przepisu, kazda w innym pokoju
+Dane.NA_KOLOR = 2 -- tyle kaluz ma kazdy kolor z obecnego przepisu, kazda w innym pokoju
 Dane.PODPOWIEDZ = 120 -- po tylu sekundach bez nowego kwasu podswietlaja sie najblizsze potrzebne kaluze
 
 -- wysokosc podlogi w kazdym pokoju
@@ -50,8 +50,8 @@ Dane.SUPER_KOLOR = rgb(120, 255, 60)
 Dane.LADUNKI = 12 -- tyle strzalow super kwasem po jednym nabraniu
 
 -- Po kazdej rundzie jezioro wrze i trzeba przetrwac
--- Wirusow jest wtedy mniej niz zwykle: Naraz i Co zamiast tych z WROGOWIE
-Dane.WRZENIE = { Trwa = 60, NaGracza = 20, Najwyzej = 120, Naraz = 2, Co = 9 }
+-- Wirusow jest wtedy wiecej niz zwykle: Naraz (po kolei w kazdej rundzie) i Co zamiast tych z WROGOWIE
+Dane.WRZENIE = { Trwa = 60, NaGracza = 20, Najwyzej = 120, Naraz = { 4, 5, 5, 6 }, Co = 3.5 }
 
 -- Guma
 Dane.GUMA = {
@@ -88,8 +88,16 @@ Dane.JEDZENIE = {
 Dane.BURGERY = { Trwa = 40, Co = 0.6, Czas = 1.4, Skala = 1.4, R = 4.3, Boli = 8, Rozrzut = 20, Celnie = 0.2, Ile = 1000 }
 Dane.NIETYKALNY = 1.8 -- tyle sekund po trafieniu jedzeniem, woda albo kwasem nic nie boli
 
--- Wydarzenia: co jakis czas czlowiek cos robi i w brzuchu cos sie dzieje. Kolejnosc jest losowa, bez powtorek.
-Dane.PRZERWA = { 35, 50 } -- sekundy spokoju miedzy wydarzeniami
+-- Wydarzenia: co jakis czas czlowiek cos robi i w brzuchu cos sie dzieje.
+-- Kazda runda ma swoja grupe, w losowej kolejnosci. Czego gracze nie zdaza zobaczyc, to przepada razem z runda. Ostatnia grupa jest przy gumie.
+Dane.GRUPY = {
+	{ "obiad", "czkawka", "napoj" },
+	{ "woda", "lod", "bekniecie" },
+	{ "chili", "tabletka", "rojowisko" },
+	{ "woda", "napoj", "chili", "tabletka", "rojowisko" },
+	{ "obiad", "bekniecie", "lod", "czkawka" },
+}
+Dane.PRZERWA = { 25, 38 } -- sekundy spokoju miedzy wydarzeniami
 Dane.ZAPOWIEDZ = 3 -- tyle sekund od napisu do poczatku
 Dane.WYDARZENIA = {
 	woda = { Trwa = 25, Co = 2.2, Czas = 0.9, R = 4.5, Boli = 7, Wysoko = 2.6, Wolniej = 0.75,

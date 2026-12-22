@@ -213,6 +213,39 @@ for nr, k in Dane.KALUZE do
 	end
 	while not przejscie() and g:FindFirstChild("garb") do g.garb:Destroy() end
 end
+-- garb nie moze siedziec w scianie: odsuwa sie, a gdy nie ma miejsca albo zaslonilby kwas, znika
+for _, g in kaluze:GetChildren() do
+	for _, c in g:GetChildren() do
+		if c.Name ~= "garb" then continue end
+		local r = c.Size.X / 2
+		local function luz()
+			local naj, kier = r, nil
+			for a = 0, 345, 15 do
+				local d = V(math.cos(math.rad(a)), 0, math.sin(math.rad(a)))
+				for _, wys in { 0, 1.5 } do
+					local h = workspace:Raycast(c.Position + V(0, wys, 0), d * r, rp)
+					if h and h.Distance < naj then naj, kier = h.Distance, d end
+				end
+			end
+			return naj, kier
+		end
+		for _ = 1, 12 do
+			local n, d = luz()
+			if n >= r - 0.2 then break end
+			c.Position -= d * (r - n) * 0.6
+		end
+		if luz() < r - 0.4 or ((c.Position - g.plyn.Position) * V(1, 0, 1)).Magnitude < r + 2 then c:Destroy() end
+	end
+end
+-- faldy na siebie zachodza i migotaly, wiec kazda czesc jest minimalnie innej wielkosci (raz)
+local ktora = 0
+for _, c in brzuch:GetDescendants() do
+	if c:IsA("BasePart") and c.Name == "falda" and not c:GetAttribute("BezMigania") then
+		ktora += 1
+		c.Size += Vector3.one * (ktora % 7) * 0.035
+		c:SetAttribute("BezMigania", true)
+	end
+end
 -- Pelna buzia wirusa: kwas miedzy zebami, wypchane policzki w kolorze skory i struzka z kacika. Srodek modelu to srodek wirusa, przod to -Z.
 do
 	local V, rgb = Vector3.new, Color3.fromRGB
