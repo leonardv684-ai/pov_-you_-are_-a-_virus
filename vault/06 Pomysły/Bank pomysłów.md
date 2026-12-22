@@ -59,7 +59,7 @@ Nic nie jest zbudowane, czeka na decyzję zespołu. Miejsce: [[06 Żołądek]].
 - **Posiłki:** śniadanie, obiad, kolacja, każdy trudniejszy. Finał: ogromny burger i wielkie beknięcie.
 
 ## Brzuch, wersja 2: „The Gum” (propozycja Claude'a, 22.12.2026)
-Nic nie jest zbudowane, czeka na decyzję zespołu. Pierwsza wersja: „Dinner time” wyżej.
+**Przyjęte i zbudowane 22.12.2026** ze zmianami zespołu: [[Level w brzuchu]]. Niżej pierwotny pomysł.
 - **Problem:** człowiek połknął gumę do żucia i zatkała wyjście (`10 odzwiernik`). Zwykłe plucie jej nie rusza.
 - **Cel:** zrobić w jeziorze (`05`) super kwas z trzech składników, które spadają z jedzeniem: cytryna (labirynt), papryczka (przy wrzodzie), cola (dołki).
 - **Niesienie:** ze składnikiem idzie się wolniej i nie można pluć, więc drużyna osłania. Co jakiś czas burczenie, cienie i spadające jedzenie.

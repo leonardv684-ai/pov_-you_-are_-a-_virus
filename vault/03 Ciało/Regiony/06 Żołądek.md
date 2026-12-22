@@ -16,7 +16,7 @@ status: zaczęty
 - Przełyk u góry, platformy z jedzenia.
 
 ## Stan w naszej grze
-**Wnętrze zbudowane** (22.12.2026, czeka na test): 10 połączonych pomieszczeń w `Workspace.Brzuch`, na razie bez zadań. Zadania dokłada zespół. Wejście: [[Przejście do brzucha]].
+**Wnętrze zbudowane** (22.12.2026, czeka na test): 10 połączonych pomieszczeń w `Workspace.Brzuch`, a w nich level „The Gum”: [[Level w brzuchu]]. Wejście: [[Przejście do brzucha]].
 
 | Pokój | Co w nim jest | Dokąd dalej |
 | --- | --- | --- |
@@ -24,21 +24,21 @@ status: zaczęty
 | `02 dno zoladka` | wysoka kopuła z bąblami gazu | 1, 5 |
 | `03 gruczoly` | gruczoły zwisają z sufitu | 1, 6 |
 | `04 trzon` | największa sala, rampa w dół | 1, 5, 6, 7 |
-| `05 jezioro kwasu` | jezioro z wyspami, kwas na razie nic nie robi | 2, 4, 8 |
+| `05 jezioro kwasu` | jezioro z wyspami, tu miesza się super kwas | 2, 4, 8 |
 | `06 labirynt fald` | ściany z płatów | 3, 4, 9 |
 | `07 przedodzwiernik` | dolna sala | 4, 8, 9, 10 |
 | `08 dolki` | 5 wnęk w ścianach | 5, 7 |
 | `09 wrzod` | krater w podłodze | 6, 7 |
-| `10 odzwiernik` | zaciśnięty zwieracz, kiedyś droga do [[15 Jelita\|jelit]] | 7 |
+| `10 odzwiernik` | guma i zwieracz, za nimi droga do [[15 Jelita\|jelit]] | 7 |
 
 - Podłogi na wysokościach -320, -333, -346 i -358. Wszędzie prowadzą rampy, więc da się też wrócić.
 - Każdy pokój to osobny model: `sciana`, `podloga`, `faldy` (bez kolizji), `kulki`, `swiatlo`. Rampy i wieńce są w `przejscia`.
 - Fałdy to teraz gładkie, wijące się wałki (`falda`, bez kolizji), a nie kanciaste płaty. Z płatów [[Ściana w nosie]] zostały ściany labiryntu, reszta to [[Kulki]].
 - Kolory według zdjęcia anatomicznego: każdy pokój ma własny odcień różu, brzoskwini albo bordo, światło jest prawie białe, na ścianach leży [[Tekstura ciała]].
-- **Kwasy żołądkowe** (sam model, nic nie robią): `Brzuch.kwasy`, 10 jeziorek w pokojach 2, 3, 4, 6, 7, 8 i 10, do tego bąble i strużki przy głównym jeziorze i kwas w kraterze. Płyn nie ma kolizji, wchodzi się do niecki. Co mają robić, powie zespół.
+- **Kwasy żołądkowe** (nie parzą, trzy z nich to składniki): `Brzuch.kwasy`, każdy w innym kolorze, 10 jeziorek w pokojach 2, 3, 4, 6, 7, 8 i 10, do tego bąble i strużki przy głównym jeziorze i kwas w kraterze. Płyn nie ma kolizji, wchodzi się do niecki.
 - **Muzyka:** własna, inna niż w płucach, `BrzuchMuzyka` („Out After Dark”, wersje Strings Only i Underscore na zmianę: ciche, skradające się smyczki. „Drifting Sky (a)” i „Reasoning Mystery” odrzucone po teście, brzmiały jak wesołe miasteczko).
 - Kto zginie, wraca do tego samego pokoju. Nazwy pokoi, zakresy i miejsca odrodzenia: `PlucaDane.BRZUCH`.
-- Budowa, w tej kolejności: `BudowaBrzucha`, `WygladBrzucha`, `KwasyBrzucha`, `FaldyBrzucha`, `WykonczenieBrzucha` (w `skrypty/brzuch`). **Ponowne uruchomienie kasuje cały `Workspace.Brzuch`**, razem z dołożonymi zadaniami.
+- Budowa, w tej kolejności: `BudowaBrzucha`, `WygladBrzucha`, `KwasyBrzucha`, `FaldyBrzucha`, `WykonczenieBrzucha`, `LevelBudowa` (w `skrypty/brzuch`). **Ponowne uruchomienie kasuje cały `Workspace.Brzuch`**, razem z dołożonymi zadaniami.
 - Stara pusta sala: `ServerStorage."Stary zoladek (kopia)"`.
 
 ### Do sprawdzenia w grze

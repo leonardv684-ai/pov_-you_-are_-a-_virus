@@ -148,6 +148,7 @@ end
 local function pominEtap(gracz, nazwa)
 	if nazwa == "pluco1" or nazwa == "pluco2" then return wywolaj("PominPokoj", gracz) end
 	if nazwa == "nos" then return wywolaj("PominFaze", gracz) end
+	if nazwa == "brzuch" then return wywolaj("PominBrzuch", gracz) end
 	if nazwa == "usta" then
 		if not maNarzedzie(gracz, "Dental Scraper") then
 			poUstach(gracz)

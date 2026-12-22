@@ -6,6 +6,9 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- W brzuchu robimy „The Gum”: guma zatkała drogę do jelit, a my chcemy je zarazić. Atakują wirusy poziomu 2, czasem 3, i nowy wirus żołądkowy: [[Level w brzuchu]].
+- W brzuchu spada jedzenie, a raz jest deszcz burgerów: człowiek zamówił w Maku 1000 Big Maców i je zjadł: [[Level w brzuchu]].
+- Każdy basenik kwasu ma inny kolor, niektóre kwasy to składniki (np. w labiryncie). Można nieść tylko jedną rzecz naraz: [[Level w brzuchu]].
 - Jesteśmy złym wirusem: w brzuchu gracz ma szkodzić ciału, a nie mu pomagać. Pomysły „Dinner time” i „The Gum” w tej postaci odpadają: [[Bank pomysłów]].
 - Po teście: hak dentystyczny było za łatwo znaleźć, ma być trudniej: [[Kamień nazębny]].
 - Po teście: muzyka w brzuchu brzmiała jak wesołe miasteczko. Ma być w stylu tej z płuc, ale inna: [[06 Żołądek]].

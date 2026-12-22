@@ -265,6 +265,17 @@ plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel, chcePodwojnie)
 		if dystans > cfg.Zasieg or (sciana and sciana.Distance < dystans - 1) then
 			w = nil
 		else
+			-- guma w brzuchu: rozpuszcza ja tylko super kwas (atrybut gracza SuperKwas, daje go BrzuchSerwer)
+			if celModel:GetAttribute("TylkoSuper") then
+				local ladunki = gracz:GetAttribute("SuperKwas") or 0
+				if ladunki > 0 then
+					gracz:SetAttribute("SuperKwas", ladunki - 1)
+					obrazenia = (celModel:GetAttribute("SuperObrazenia") or 0) * (if podwojnie then 2 else 1)
+				else
+					obrazenia = 0
+					ReplicatedStorage.BrzuchStan:SetAttribute("Slabe", workspace:GetServerTimeNow())
+				end
+			end
 			task.delay(dystans / cfg.Predkosc, function()
 				if w.hum.Health > 0 then w.hum:TakeDamage(obrazenia) end
 			end)

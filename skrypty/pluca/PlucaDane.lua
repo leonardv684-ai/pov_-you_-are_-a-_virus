@@ -229,7 +229,7 @@ Dane.BRZUCH = {
 	{ nazwa = "The lower hall", x0 = 190, x1 = 280, z0 = 38, z1 = 138, odrodzenie = p(228, -354, 88) },
 	{ nazwa = "The pits", x0 = 190, x1 = 280, z0 = 138, z1 = 228, odrodzenie = p(235, -354, 180) },
 	{ nazwa = "The ulcer", x0 = 190, x1 = 280, z0 = -52, z1 = 38, odrodzenie = p(240, -354, 18) },
-	{ nazwa = "The locked exit", x0 = 280, x1 = 340, z0 = 58, z1 = 118, odrodzenie = p(304, -354, 88) },
+	{ nazwa = "The locked exit", x0 = 280, x1 = 395, z0 = 58, z1 = 118, odrodzenie = p(304, -354, 88) },
 }
 -- numer pokoju w zoladku albo nil
 function Dane.brzuch(q)
