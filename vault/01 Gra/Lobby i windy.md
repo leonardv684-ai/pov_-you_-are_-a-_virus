@@ -18,6 +18,7 @@ Miejsce „pov:Jesteś wirusem”. Styl: neonowe wnętrze organizmu, z żyłkami
 ## Wystrój
 - Ściany, podłoga i sufit „żyją”: żyłki pulsują, serce bije, krew płynie.
 - Budki sprzedawców: „I sell TEETH for Robux” i „I sell CLASSES for teeth”. Zobacz [[Zęby i sklep]].
+- Na środku lobby nie ma już drugiej kopii białego handlarza (usunięta 22.12.2026). Został ten w budce z zębami.
 
 ## Do posprzątania
 - `LobbyMatchmaking` to stara kolejka z przykładowym Place ID 1818, nadal włączona.

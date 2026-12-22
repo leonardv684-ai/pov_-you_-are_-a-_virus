@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 22.12.2026
+- Handlarz stojący na środku lobby usunięty, bo nic tam nie robił: [[Lobby i windy]].
 - W jelitach leci muzyka podobna do tej z płuc, ale inna: [[15 Jelita]].
 - Za kamieniem na górze nosa są oczy, od środka, na wzór przekroju oka ze zdjęcia. Mają być ogromne, z wieloma równymi pomieszczeniami, bo zespół zrobi z nich level: [[11 Oczy]]. Liczbę i tematy mniejszych pokoi wybrał Claude.
 - Gdy wirus ulepsza się po nosie, przez 5 sekund widać napis o ulepszeniu i +10% HP: [[Walka w nosie]].
