@@ -65,10 +65,16 @@ local function miedzy(p, q) -- dwa male pokoje
 	local d = (b - a).Unit
 	table.insert(TUNELE, { a + d * promien(p), b - d * promien(q), PROM })
 end
-miedzy(P[1], P[2]) miedzy(P[2], P[3]) miedzy(P[3], P[4]) miedzy(P[4], P[5]) miedzy(P[5], P[6])
-miedzy(P[7], P[8]) miedzy(P[8], P[9]) miedzy(P[10], P[11]) miedzy(P[11], P[12])
+-- sasiedzi w tym samym rzedzie i w sasiednich rzedach po tej samej stronie
 for i, p in P do
-	if i < 3 or i == 6 then continue end
+	for j = i + 1, #P do
+		local q = P[j]
+		if (p.w == q.w and math.abs(p.u - q.u) < 80) or (p.u == q.u and p.w ~= q.w and math.abs(p.w - q.w) < 80) then miedzy(p, q) end
+	end
+end
+miedzy(P[1], P[2])
+for i, p in P do
+	if i < 3 or i == 6 or p.u > 230 or math.abs(p.w) > 300 then continue end
 	for _, s in if p.w == 0 then { 1, -1 } else { math.sign(p.w) } do
 		local doSrodka = if p.w == 0 then s else -s
 		local a = p.srodek + V(0, WYS, doSrodka * promien(p))
@@ -122,7 +128,7 @@ local function plyta(x0, x1, z0, z1, nazwa, kolor)
 	local p = czesc(Enum.PartType.Block, V(math.abs(x1 - x0), 8, z1 - z0), CFrame.new((x0 + x1) / 2, F - 4, (z0 + z1) / 2), kolor)
 	p.Name, p.MaterialVariant, p.Parent = nazwa, TK, przejscia
 end
-plyta(-405, -762, 303 - 330, 303 + 330, "podloga", rgb(232, 176, 142))
+plyta(-405, -762, 303 - 400, 303 + 400, "podloga", rgb(232, 176, 142))
 plyta(-308, -406, 303 - 32, 303 + 32, "podloga", rgb(238, 160, 142))
 
 ----------------------------------------------------------------- oczodoly: cztery bloki na oko, w srodku jama z kul

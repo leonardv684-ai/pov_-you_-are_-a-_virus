@@ -33,6 +33,16 @@ Dane.POKOJE = {
 	{ id = "09 nerwy", nazwa = "The nerve room", u = 64, w = -294, r = 31, sc = rgb(170, 140, 206), po = rgb(160, 136, 190), styl = "nerwy" },
 	{ id = "10 barwnik", nazwa = "The brown room", u = 130, w = -294, r = 31, sc = rgb(176, 116, 76), po = rgb(160, 112, 80), styl = "kulki" },
 	{ id = "11 noc", nazwa = "The night room", u = 196, w = -294, r = 31, sc = rgb(92, 108, 170), po = rgb(92, 106, 156), styl = "preciki" },
+	{ id = "12 miod", nazwa = "The honey room", u = 262, w = 294, r = 31, sc = rgb(244, 176, 60), po = rgb(236, 170, 76), styl = "krople" },
+	{ id = "13 galazki", nazwa = "The branch room", u = 64, w = 362, r = 31, sc = rgb(250, 150, 176), po = rgb(236, 150, 170), styl = "naczynia" },
+	{ id = "14 wezly", nazwa = "The knot room", u = 130, w = 362, r = 31, sc = rgb(90, 180, 170), po = rgb(100, 170, 160), styl = "nerwy" },
+	{ id = "15 zielen", nazwa = "The green room", u = 196, w = 362, r = 31, sc = rgb(120, 186, 96), po = rgb(120, 170, 100), styl = "preciki" },
+	{ id = "16 perly", nazwa = "The pearl room", u = 262, w = 362, r = 31, sc = rgb(226, 222, 240), po = rgb(214, 208, 228), styl = "kulki" },
+	{ id = "17 sol", nazwa = "The salt room", u = 262, w = -294, r = 31, sc = rgb(160, 222, 214), po = rgb(160, 208, 202), styl = "krople" },
+	{ id = "18 fiolet", nazwa = "The violet room", u = 64, w = -362, r = 31, sc = rgb(190, 96, 200), po = rgb(170, 96, 180), styl = "naczynia" },
+	{ id = "19 rdza", nazwa = "The rust room", u = 130, w = -362, r = 31, sc = rgb(200, 100, 60), po = rgb(184, 100, 66), styl = "wlokna" },
+	{ id = "20 teczowka", nazwa = "The iris room", u = 196, w = -362, r = 31, sc = rgb(70, 140, 210), po = rgb(84, 140, 196), styl = "czopki" },
+	{ id = "21 cisza", nazwa = "The quiet room", u = 262, w = -362, r = 31, sc = rgb(150, 160, 176), po = rgb(146, 154, 168), styl = "kulki" },
 }
 for _, p in Dane.POKOJE do p.srodek = Dane.punkt(p.u, p.w) end
 
@@ -42,7 +52,7 @@ Dane.ODRODZENIE = Dane.SALA + Vector3.new(24, 4, 0)
 function Dane.wOczach(q)
 	if q.X > -300 or q.X < -765 or q.Y < 95 or q.Y > 262 then return false end
 	if q.X > -405 then return math.abs(q.Z - 303) < 32 end
-	return math.abs(q.Z - 303) < 330
+	return math.abs(q.Z - 303) < 400
 end
 
 -- nazwa miejsca: maly pokoj, wnetrze galki, przednia komora albo oczodol. nil = przejscie miedzy pokojami
