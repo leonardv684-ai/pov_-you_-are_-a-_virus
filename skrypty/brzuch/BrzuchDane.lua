@@ -158,7 +158,7 @@ Dane.TEKST = {
 	Skrobak = { "DENTAL SCRAPER LEVEL 2!", "Go to the top of the nose and break the way to the eyes" },
 	Ulepszenie = { "YOUR VIRUS IS STRONGER!", "+15% damage and +15% health" },
 }
--- Najpierw trzeba przejsc oczy: po rozpuszczeniu gumy zwieracz i sciana (Workspace.Brzuch."zapora do jelit") zostaja zamkniete.
+-- Najpierw trzeba przejsc oczy: po rozpuszczeniu gumy otwiera sie korytarz, ale na jego koncu stoi sciana (Workspace.Brzuch."zapora do jelit").
 -- true = droga do jelit otwiera sie razem z guma, jak wczesniej.
 Dane.JELITA_OTWARTE = false
 

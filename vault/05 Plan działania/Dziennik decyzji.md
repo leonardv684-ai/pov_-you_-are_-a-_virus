@@ -8,7 +8,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 ## 22.12.2026
 - Po przejściu brzucha wirus zadaje o 15% więcej i ma o 15% więcej HP, razem +25% od zwykłego: [[Postać wirusa]].
 - W brzuchu czasem pojawiają się potki poziomu 1, rzadko 2 i w 5% przypadków 3: [[Level w brzuchu]].
-- Po rozpuszczeniu gumy droga do jelit jest dalej zamknięta ścianą, bez dziury. Najpierw trzeba przejść oczy: [[15 Jelita]], [[11 Oczy]].
+- Po rozpuszczeniu gumy idzie się korytarzem, a na jego końcu, przed samymi jelitami, stoi ściana. Najpierw trzeba przejść oczy: [[15 Jelita]], [[11 Oczy]].
 - Kamień przed oczami ma być mocno pomarańczowy, żeby było widać, że jest mocniejszy od tego w ustach: [[Kamień nazębny]].
 - Jelita mają wiele pomieszczeń w różnych kolorach i teksturach, na wzór zdjęcia. Zadania zespół wymyśli później: [[15 Jelita]].
 - Po rozpuszczeniu gumy skrobak ma poziom 2 i rozwala tkankę na górze nosa, do oczu.: [[Kamień nazębny]], [[02 Nos]].

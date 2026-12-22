@@ -617,12 +617,8 @@ for _, k in brzuch["10 odzwiernik"].kulki:GetChildren() do
 end
 local OS = Vector3.new(0, -352, 88) -- srodek otworu do jelit
 local zapora = brzuch:WaitForChild("zapora do jelit")
+if Dane.JELITA_OTWARTE then zapora:Destroy() end -- sciana na koncu korytarza za guma
 local function ustawZwieracz(otwarty)
-	zapora.CanCollide = not otwarty
-	zapora.Transparency = if otwarty then 1 else 0
-	for _, t in zapora:GetChildren() do
-		if t:IsA("Texture") then t.Transparency = if otwarty then 1 else 0.5 end
-	end
 	for k, cf in zwieracz do
 		local p = cf.Position
 		local bok = Vector3.new(0, p.Y - OS.Y, p.Z - OS.Z)
@@ -641,7 +637,7 @@ local function koniec()
 	guma:SetAttribute("Pekla", true) -- klient pokazuje wybuch
 	local stara = guma
 	task.delay(0.4, stara.Destroy, stara)
-	if Dane.JELITA_OTWARTE then ustawZwieracz(true) end
+	ustawZwieracz(true)
 	wyczyscWrogow()
 	oglos(Dane.TEKST.Koniec)
 	local nagrodzeni = table.clone(gracze)
