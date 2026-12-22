@@ -185,6 +185,7 @@ local function oko(s, m)
 	plaska(0, 0, 4.4, 2.8, rgb(255, 238, 186), "tarcza nerwu")
 	plaska(0.62, math.pi / 2, 6.5, 1.8, rgb(206, 74, 40), "plamka")
 	plaska(0.62, math.pi / 2, 2.4, 2.3, rgb(150, 40, 26), "dolek srodkowy")
+	local function wew(p) return qv(C + (p - C) * 0.983) end -- odrobine przed sciana, zeby zylki w niej nie tonely
 	local function naczynie(th, fi, dfi, gr, kolor, glebokosc)
 		local poprz = naKuli(th, fi)
 		while th < 1.95 and gr > 0.28 do
@@ -192,8 +193,8 @@ local function oko(s, m)
 			fi += (dfi + los:NextNumber(-0.09, 0.09)) / math.max(math.sin(th), 0.35) * 0.55
 			local p = naKuli(th, fi)
 			if p.Y < 0.5 or (math.abs(p.Z) < 7 and p.Y < 11 and p.X < 70) then return end -- podloga i wejscie
-			pret(siatka, gr, qv(poprz), qv(p), kolor, "naczynie")
-			kula(siatka, gr, qv(p), kolor, "naczynie")
+			pret(siatka, gr, wew(poprz), wew(p), kolor, "naczynie")
+			kula(siatka, gr, wew(p), kolor, "naczynie")
 			poprz = p
 			gr *= 0.93
 			if glebokosc < 2 and los:NextNumber() < 0.36 then
@@ -293,7 +294,7 @@ for _, p in Dane.POKOJE do
 		for i = 1, 14 do
 			local k, wys, t = i / 14 * math.pi * 2, 1, {}
 			while wys > GORA - 0.06 do
-				table.insert(t, (na(wys, k)))
+				table.insert(t, c + (na(wys, k) - c) * 0.965)
 				wys -= 0.05
 				k += los:NextNumber(-0.16, 0.16)
 			end
