@@ -32,7 +32,7 @@ Wyglądają jak prawdziwe bakterie pod mikroskopem: przezroczysta błona, w śro
 - Przez wirusy nie da się przejść: odpychają gracza.
 
 ## Nagroda
-- **Nowy wygląd:** wirus gracza robi się brązowy, ma buzię i +10% HP: [[Postać wirusa]].
+- **Nowy wygląd:** wirus gracza robi się brązowy, ma buzię i +10% HP: [[Postać wirusa]]. Przez 5 sekund widać napis „YOUR VIRUS GOT AN UPGRADE! +10% HEALTH” (`skrypty/wirus/UlepszenieKlient.lua`), a „NOSE CLEARED!” pojawia się zaraz po nim.
 - **Potki:** po wygranej wszystkie potki znikają (z ekwipunku i z podłogi nosa), a obok wykałaczki leżą 2 losowe, różne potki poziomu 1 na każdego walczącego. Trzeba je podnieść. Są jednorazowe i wspólne: kto pierwszy, ten bierze.
 - **Toothpick:** podnosi i zamyka język, droga do płuc: [[Narzędzia]], [[Język]].
 - Zostaje na miejscu, każdy gracz bierze swoją. Po wygranej walka nie zaczyna się drugi raz na tym samym serwerze.
@@ -53,6 +53,7 @@ Wyglądają jak prawdziwe bakterie pod mikroskopem: przezroczysta błona, w śro
 - [ ] Wykałaczka przy języku
 - [ ] Po wygranej stare potki znikają, a 2 nowe leżą obok wykałaczki
 - [ ] Nowe bakterie i +10% HP po wygranej
+- [ ] Napis o ulepszeniu wirusa przez 5 sekund
 - [ ] Brązowy wirus z oczami po wygranej i po śmierci
 
 ## Do potwierdzenia (wybrał Claude)

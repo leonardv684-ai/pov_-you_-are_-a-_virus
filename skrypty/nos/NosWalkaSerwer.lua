@@ -424,7 +424,8 @@ end
 walka = false
 poWalce = true
 stan:SetAttribute("Walka", false)
-oglos("NOSE CLEARED!", "Pick up the toothpick and potions")
+-- najpierw widac napis o ulepszeniu wirusa (UlepszenieKlient, ok. 5,7 s)
+task.delay(6, oglos, "NOSE CLEARED!", "Pick up the toothpick and potions")
 nagroda:Fire("Toothpick", Dane.NAGRODA_WYKALACZKA)
 
 -- potki, ktorych nikt nie podniosl, znikaja z podlogi

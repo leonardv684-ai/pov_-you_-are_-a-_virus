@@ -17,6 +17,7 @@ tags: [plan, aktualne]
 - [x] 2 potki z nagrody leżą obok wykałaczki w nosie: [[Walka w nosie]] (czeka na test)
 - [x] Potki na ziemi mniejsze o 25%: [[Potki]] (czeka na test)
 - [x] Bakterie podobne do prawdziwych i nowy, świecący brązowy wirus, +10% HP, potki znikają z podłogi po walce: [[Walka w nosie]] (czeka na test)
+- [x] Napis o ulepszeniu wirusa po nosie, 5 sekund: [[Walka w nosie]] (czeka na test)
 - [x] Plucie wygląda jak strumień zielonej wody zamiast kulki: [[Walka w nosie]] (czeka na test)
 - [x] Przejście do gardła zaczęte (10 elementów)
 - [x] Naprawione błędy w skryptach: [[Błędy do naprawy]]
