@@ -18,6 +18,8 @@ Gotowy panel w miejscu „ludzkie ciało”: `ServerScriptService.AdminPanel`. O
 ## Stan na 23.12.2026
 Wszystkie stare strony i opcje są usunięte. Działa ikonka na górnym pasku, klawisz F2, krzyżyk i przesuwanie okna. Nową zakładkę dodaje `mainTabs.add(nazwa)` w `AdminPanelClient`.
 
+Gdy okno jest otwarte, nie da się wybierać przedmiotów: pasek z przedmiotami i klawisze 1, 2, 3 są wyłączone. Przedmiot trzymany w ręce zostaje. Po zamknięciu okna wszystko wraca. Czeka na test.
+
 Nadal działają rzeczy spoza okna: licznik FPS i ping, podpisy ról nad głowami i sprawdzanie banów przy wejściu.
 
 ## Przełączniki (zakładka Main, prawy dolny róg)

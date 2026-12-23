@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
@@ -847,7 +848,22 @@ local function build(level, cfg, startOpen)
 			TweenService:Create(pop, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 		end
 	end
+	-- While the window is open, items can't be picked: the item bar and its keys (1, 2, 3...) are off.
+	-- The item already in the hand stays there.
+	local itemsLocked = false
+	local function lockItems(on)
+		if on == itemsLocked then
+			return
+		end
+		if on and not StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Backpack) then
+			return -- something else has already hidden the bar, so leave it alone
+		end
+		itemsLocked = on
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, not on)
+	end
+
 	track(main:GetPropertyChangedSignal("Visible"):Connect(function()
+		lockItems(main.Visible)
 		if onVisibility then
 			onVisibility(main.Visible)
 		end
@@ -886,6 +902,7 @@ local function build(level, cfg, startOpen)
 			end
 			stopFly()
 			stopNoclip()
+			lockItems(false)
 			gui:Destroy()
 		end,
 	}
