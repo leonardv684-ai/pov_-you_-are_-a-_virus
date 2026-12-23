@@ -15,7 +15,7 @@ local Oczy = require(ReplicatedStorage:WaitForChild("OczyDane"))
 local Nos = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
 local Ruch = require(ServerScriptService:WaitForChild("BakterieRuch"))
 -- atrybuty dla klienta: Faza, Etap (skradzione kolory + 1), Wyrwane, C1-C5 (gdzie stoja czopki), PodpowiedzOd, Mrugniecie, LzyOd,
--- DoktorOd, KropleDo (czas serwera), Sygnaly (ile przeniesiono), SzefHP, SzefMax. Atrybut gracza NiesieObraz: z ktorego oka niesie obraz (1 albo 2).
+-- KropleDo (czas serwera), Sygnaly (ile przeniesiono), SzefHP, SzefMax. Atrybut gracza NiesieObraz: z ktorego oka niesie obraz (1 albo 2).
 local stan = ReplicatedStorage:WaitForChild("OczyStan")
 local zdarzenie = ReplicatedStorage:WaitForChild("OczyZdarzenie")
 local napisy = ReplicatedStorage:WaitForChild("PlucaZdarzenie") -- duzy napis na ekranie rysuje PlucaKlient
@@ -68,7 +68,7 @@ end
 ----------------------------------------------------------------- krople: kolko na podlodze ostrzega, potem spada kropla
 
 -- K: { Czas, R, Boli, Rozrzut, kolor }. celnie: tam, gdzie gracz bedzie, inaczej losowo kolo niego.
-local function kropla(g, celnie, K)
+local function kropla(g, celnie, K, spadla)
 	local start = g.root.Position + Vector3.new(0, 1, 0)
 	local d
 	if celnie then
@@ -83,7 +83,7 @@ local function kropla(g, celnie, K)
 		if sciana then d = d.Unit * math.max(sciana.Distance - 2, 0) end
 	end
 	local punkt = Vector3.new(start.X + d.X, Oczy.PODLOGA, start.Z + d.Z)
-	for gracz in gracze do zdarzenie:FireClient(gracz, "Kropla", punkt, K.Czas, K.R, K.kolor) end
+	for gracz in gracze do zdarzenie:FireClient(gracz, K.Rodzaj or "Kropla", punkt, K.Czas, K.R, K.kolor) end
 	task.delay(K.Czas, function()
 		local teraz = os.clock()
 		for _, gg in gracze do
@@ -93,6 +93,7 @@ local function kropla(g, celnie, K)
 				gg.hum:TakeDamage(K.Boli)
 			end
 		end
+		if spadla then spadla(punkt) end
 	end)
 end
 
@@ -100,7 +101,6 @@ end
 
 local szef -- model straznika
 local poSmierciSzefa -- nizej
-local stojaDo = 0 -- lekarz swieci: do tej chwili bakterie tez stoja
 local wrogowie = {} -- [model] = dane
 local WYJSCIE = 0.6 -- tyle sekund wrog wychodzi z podlogi
 local BOKI = {}
@@ -185,7 +185,7 @@ local function ruszaj(w, dt, teraz)
 		local d = (g.root.Position - w.poz).Magnitude
 		if d < dystans then cel, celGracz, dystans = g, gracz, d end
 	end
-	if not cel or teraz < stojaDo then return end
+	if not cel then return end
 	local celPoz = cel.root.Position
 	if w.model == szef then
 		local S = Dane.STRAZNIK
@@ -248,7 +248,7 @@ local WALCZA = { kolory = true, sygnal = true, krople = true, straznik = true, s
 local kolejny, nastepnyWrog = 0, 0
 local function wypuszczaj(teraz)
 	local W = Dane.WROGOWIE
-	if not WALCZA[faza] or teraz < nastepnyWrog or teraz < stojaDo then return end
+	if not WALCZA[faza] or teraz < nastepnyWrog then return end
 	local cele, ilu = {}, 0
 	for _, g in gracze do
 		ilu += 1
@@ -569,21 +569,19 @@ local function powtarzaj(razy, co, funkcja)
 end
 
 local wydarz = {}
--- lekarz swieci w oko: kto sie rusza, traci HP. Bakterie tez stoja.
-function wydarz.doktor()
-	local D = Dane.WYDARZENIA.doktor
-	oglos(Dane.TEKST.doktor)
-	stan:SetAttribute("DoktorOd", serwer() + D.Ostrzega)
-	task.delay(D.Ostrzega, function()
-		if faza ~= "kolory" then return end
-		stojaDo = os.clock() + D.Trwa
-		task.wait(0.6) -- chwila na zatrzymanie sie i opoznienie sieci
-		powtarzaj(math.floor((D.Trwa - 0.6) / D.Co), D.Co, function()
-			for gracz, g in gracze do
-				if g.root.Parent and (g.root.AssemblyLinearVelocity * PLASKO).Magnitude > D.Predkosc and os.clock() >= g.spokojDo then
-					g.hum:TakeDamage(D.Boli)
-					zdarzenie:FireClient(gracz, "Rozmaz", 0.6)
-				end
+-- oczy swedza i czlowiek je trze: z gory wciskaja sie wielkie palce. Zgniataja tez bakterie, oprocz straznika.
+function wydarz.tarcie()
+	local K = Dane.WYDARZENIA.tarcie
+	oglos(Dane.TEKST.tarcie)
+	local function zgniec(punkt)
+		for model, w in table.clone(wrogowie) do
+			if model ~= szef and ((w.poz - punkt) * PLASKO).Magnitude < K.R + w.r then peknij(model) end
+		end
+	end
+	task.delay(2.5, function()
+		powtarzaj(K.Palce, K.Co, function()
+			for _, g in gracze do
+				if os.clock() >= g.spokojDo then kropla(g, los:NextNumber() < K.Celnie, K, zgniec) end
 			end
 		end)
 	end)
@@ -775,9 +773,8 @@ local function reset()
 	usunSygnal()
 	usunStraznika()
 	table.clear(worek)
-	kolejny, nastepnyWrog, wydarzenieOd, stojaDo = 0, 0, math.huge, 0
+	kolejny, nastepnyWrog, wydarzenieOd = 0, 0, math.huge
 	stan:SetAttribute("KropleDo", nil)
-	stan:SetAttribute("DoktorOd", nil)
 	stan:SetAttribute("LzyOd", nil)
 	stan:SetAttribute("Mrugniecie", nil)
 	zacznijEtap(1)

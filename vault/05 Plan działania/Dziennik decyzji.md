@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Z oczu znika lekarz („DON'T MOVE”), bo nie miał sensu. Ma być coś innego. Tarcie oczu wielkimi palcami to pomysł Claude'a, do potwierdzenia: [[Level w oczach]].
 - W jelitach umiera się, gdy z kupy nic nie zostanie albo gdy na końcu jest za mała: [[Level w jelitach]].
 - Płuca mają własne wydarzenia, pasujące do płuc: [[Level w płucach]].
 - Za przejście oczu gracz dostaje ulepszenie plucia: zawsze podwójne, czerwone i mocniejsze. Tym pluciem rozwala przejście z brzucha do jelit: [[Level w oczach]], [[Level w brzuchu]].

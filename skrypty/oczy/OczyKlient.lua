@@ -86,8 +86,6 @@ local function napis(wys, y, maks)
 end
 local licznik = napis(0.05, 0.01, 28)
 local zadanie = napis(0.04, 0.062, 22)
-local stoj = napis(0.14, 0.4, 90) -- lekarz swieci w oko
-stoj.TextColor3 = Color3.fromRGB(255, 70, 60)
 
 -- pasek HP straznika
 local pasek = Instance.new("Frame")
@@ -120,8 +118,6 @@ gorna.Size, dolna.Size = UDim2.fromScale(1, 0.51), UDim2.fromScale(1, 0.51)
 dolna.AnchorPoint = Vector2.new(0, 1)
 local podWoda = plama(WODA)
 podWoda.Size = UDim2.fromScale(1, 1)
-local swiatlo = plama(Color3.fromRGB(255, 252, 230))
-swiatlo.Size = UDim2.fromScale(1, 1)
 
 -- 0 = oczy otwarte, 1 = zamkniete
 local function powieki(ile)
@@ -137,16 +133,6 @@ local function rysujMrugniecie(wSrodku)
 	if t < M.Zamyka then return powieki(t / M.Zamyka) end
 	t -= M.Zamyka + M.Ciemno
 	powieki(if t < 0 then 1 else math.max(1 - t / M.Otwiera, 0))
-end
-
--- lekarz swieci: ekran robi sie jasny i trzeba stac
-local function rysujDoktora(wSrodku)
-	local od = stan:GetAttribute("DoktorOd")
-	local t = od and workspace:GetServerTimeNow() - od
-	local tak = wSrodku and t and t > 0 and t < Dane.WYDARZENIA.doktor.Trwa and stan:GetAttribute("Faza") == "kolory"
-	swiatlo.Visible = tak == true
-	stoj.Text = if tak then "DON'T MOVE!" else ""
-	if tak then swiatlo.BackgroundTransparency = 0.62 + math.sin(os.clock() * 9) * 0.06 end
 end
 
 ----------------------------------------------------------------- znaczniki czopkow i swiatla
@@ -370,6 +356,60 @@ local function kropla(punkt, czas, r, kolor)
 	if root and (root.Position - punkt).Magnitude < 40 then dzwPlusk(0.35, 1.3) end
 end
 
+-- czlowiek trze oko: na podlodze rosnie cien, a z sufitu wciska sie wielki palec i zaraz sie cofa
+local trzesDo = 0
+local function palec(punkt, czas, r, kolor)
+	local PION = CFrame.Angles(0, 0, math.pi / 2)
+	local function czesc(ksztalt, rozmiar, cf, barwa, przezroczyste)
+		local p = Instance.new("Part")
+		p.Shape, p.Size, p.CFrame, p.Color, p.Material, p.Transparency = ksztalt, rozmiar, cf, barwa, Enum.Material.SmoothPlastic, przezroczyste
+		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+		p.Parent = kotwice
+		return p
+	end
+	local obwod = czesc(Enum.PartType.Cylinder, Vector3.new(0.15, r * 2, r * 2), CFrame.new(punkt + Vector3.new(0, 0.25, 0)) * PION, Color3.fromRGB(255, 70, 50), 0.6)
+	obwod.Material = Enum.Material.Neon
+	local cien = czesc(Enum.PartType.Cylinder, Vector3.new(0.2, 1, 1), CFrame.new(punkt + Vector3.new(0, 0.3, 0)) * PION, Color3.fromRGB(45, 12, 18), 0.35)
+	TweenService:Create(cien, TweenInfo.new(czas, Enum.EasingStyle.Linear), { Size = Vector3.new(0.2, r * 2, r * 2) }):Play()
+	local gr = r * 1.7 -- grubosc palca
+	local obrot = CFrame.Angles(0, math.random() * 2 * math.pi, 0)
+	local czesci = {
+		{ czesc(Enum.PartType.Ball, Vector3.one * gr, CFrame.new(), kolor, 0), CFrame.new(0, gr / 2, 0) },
+		{ czesc(Enum.PartType.Cylinder, Vector3.new(70, gr, gr), CFrame.new(), kolor, 0), CFrame.new(0, gr / 2 + 35, 0) * PION },
+		{ czesc(Enum.PartType.Ball, Vector3.one, CFrame.new(), Color3.fromRGB(255, 226, 214), 0), CFrame.new(0, gr * 0.62, -gr * 0.42) }, -- paznokiec
+	}
+	local siatka = Instance.new("SpecialMesh")
+	siatka.MeshType, siatka.Scale = Enum.MeshType.Sphere, Vector3.new(gr * 0.62, gr * 0.8, gr * 0.3)
+	siatka.Parent = czesci[3][1]
+	for k = 1, 2 do -- zgiecia palca
+		table.insert(czesci, { czesc(Enum.PartType.Cylinder, Vector3.new(0.7, gr * 1.03, gr * 1.03), CFrame.new(), kolor:Lerp(Color3.fromRGB(150, 70, 60), 0.35), 0), CFrame.new(0, gr * (1.35 + k * 0.13), 0) * PION })
+	end
+	local function ustaw(wys, sekundy, styl, kierunek)
+		local baza = CFrame.new(punkt + Vector3.new(0, wys, 0)) * obrot
+		for _, c in czesci do
+			if sekundy then TweenService:Create(c[1], TweenInfo.new(sekundy, styl, kierunek), { CFrame = baza * c[2] }):Play() else c[1].CFrame = baza * c[2] end
+		end
+	end
+	ustaw(95)
+	ustaw(0.2, czas, Enum.EasingStyle.Cubic, Enum.EasingDirection.In)
+	task.wait(czas)
+	obwod:Destroy()
+	cien:Destroy()
+	local root = mojRoot()
+	if root and (root.Position - punkt).Magnitude < 60 then
+		trzesDo = os.clock() + 0.45
+		dzwPlusk(0.8, 0.55)
+	end
+	task.wait(0.35)
+	ustaw(95, 0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.wait(0.8)
+	for _, c in czesci do c[1]:Destroy() end
+end
+local function rysujTrzesienie()
+	local ile = (trzesDo - os.clock()) / 0.45
+	if ile > 0 then workspace.CurrentCamera.CFrame *= CFrame.new((math.random() - 0.5) * ile * 1.4, (math.random() - 0.5) * ile * 1.4, 0) end
+end
+
 -- oko sie obraca: gracz zjezdza w bok, ale nie przez sciany
 local pchniecie, pchajDo = Vector3.zero, 0
 local SCIANY = RaycastParams.new()
@@ -398,6 +438,8 @@ zdarzenie.OnClientEvent:Connect(function(co, a, b, c, d)
 		if moj == numerRozmazania then TweenService:Create(mgla, TweenInfo.new(a * 0.6), { Size = 0 }):Play() end
 	elseif co == "Kropla" then
 		kropla(a, b, c, d)
+	elseif co == "Palec" then
+		palec(a, b, c, d)
 	elseif co == "Spojrz" then
 		pchniecie, pchajDo = a, os.clock() + b
 	elseif co == "Splyw" then
@@ -413,7 +455,7 @@ RunService.RenderStepped:Connect(function(dt)
 	local root = mojRoot()
 	local wSrodku = root ~= nil and Oczy.wOczach(root.Position)
 	rysujMrugniecie(wSrodku)
-	rysujDoktora(wSrodku)
+	rysujTrzesienie()
 	rysujSpojrzenie(root, wSrodku, dt)
 	rysujLzy(root, wSrodku, dt)
 	local teraz = os.clock()
