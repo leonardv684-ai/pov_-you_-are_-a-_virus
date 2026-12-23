@@ -99,7 +99,7 @@ tags: [plan, aktualne]
 
 - [x] Panel admina: zakładka Teleport do wszystkich gotowych leveli: [[Panel admina]] (czeka na publikację i test)
 
-- [x] Język nie zamyka się, gdy pod nim jest gracz: [[Język]] (czeka na publikację i test)
+- [x] Język nie zamyka się, gdy pod nim jest gracz: [[Język]] (przetestowane na 2 graczy w Studio, czeka na publikację; zostało: stanie na języku, czubek, płuca)
 
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
