@@ -8,7 +8,7 @@
 	Tab "Give Admin": makes someone an admin (level 2) by username. Only for level 3 (Owner).
 	Tab "Give": gives a player any tool or potion of the game. Only for level 2 (Admin) and up.
 	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
-	A new tab: mainTabs.add(name) inside build() returns its empty page.
+	A new tab: mainTabs.add(name, fill) inside build(). fill(page) builds the page when the tab is first opened.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
 ]]
@@ -351,6 +351,7 @@ local function build(level, cfg, startOpen)
 
 	-- Tabs ----------------------------------------------------------------------
 	-- A row of tabs at the top of `parent`, each with its own page below. Also used for tabs inside a tab.
+	-- A page is built by its fill(page) when it is opened for the first time, so unopened tabs cost nothing.
 	local function makeTabs(parent, height, color)
 		local bar = new("Frame", {
 			Name = "Tabs",
@@ -364,9 +365,14 @@ local function build(level, cfg, startOpen)
 				SortOrder = Enum.SortOrder.LayoutOrder,
 			}),
 		})
-		local list = {} -- in order: { button, page }
+		local list = {} -- in order: { button, page, fill }
 
 		local function show(index)
+			local fill = list[index].fill
+			if fill then
+				list[index].fill = nil
+				fill(list[index].page)
+			end
 			for i, t in list do
 				t.page.Visible = i == index
 				t.button.BackgroundColor3 = i == index and color or C.panel
@@ -374,7 +380,7 @@ local function build(level, cfg, startOpen)
 			end
 		end
 
-		local function add(name)
+		local function add(name, fill)
 			local index = #list + 1
 			local tabBtn = new("TextButton", {
 				Name = name,
@@ -394,7 +400,7 @@ local function build(level, cfg, startOpen)
 				BackgroundTransparency = 1,
 				Parent = parent,
 			})
-			list[index] = { button = tabBtn, page = page }
+			list[index] = { button = tabBtn, page = page, fill = fill }
 			tabBtn.Activated:Connect(function()
 				show(index)
 			end)
@@ -409,8 +415,6 @@ local function build(level, cfg, startOpen)
 
 	-- Bans: two tabs inside, Ban and Unban. The player does not have to be online. ----
 	if level >= 2 then
-		local banTabs = makeTabs(mainTabs.add("Bans"), 34, C.accent2)
-
 		local function inputBox(form, name, placeholder, y)
 			return new("TextBox", {
 				Name = name,
@@ -558,21 +562,29 @@ local function build(level, cfg, startOpen)
 			return form
 		end
 
-		nameForm(banTabs.add("Ban"), "ban", "BAN", C.danger, true)
-		nameForm(banTabs.add("Unban"), "unban", "UNBAN", C.good, false)
-		banTabs.show(1)
+		mainTabs.add("Bans", function(page)
+			local banTabs = makeTabs(page, 34, C.accent2)
+			banTabs.add("Ban", function(banPage)
+				nameForm(banPage, "ban", "BAN", C.danger, true)
+			end)
+			banTabs.add("Unban", function(unbanPage)
+				nameForm(unbanPage, "unban", "UNBAN", C.good, false)
+			end)
+			banTabs.show(1)
+		end)
 
 		-- Give Admin: the username at the top left, the button under it. ----
 		if level >= 3 then
-			local form = nameForm(mainTabs.add("Give Admin"), "giveadmin", "GIVE ADMIN", C.good, false)
-			form.AnchorPoint = Vector2.zero
-			form.Position = UDim2.fromOffset(4, 8)
+			mainTabs.add("Give Admin", function(page)
+				local form = nameForm(page, "giveadmin", "GIVE ADMIN", C.good, false)
+				form.AnchorPoint = Vector2.zero
+				form.Position = UDim2.fromOffset(4, 8)
+			end)
 		end
 
 		-- Give: the username at the top left, below it a row per item. ----
 		-- One level: a click gives it. More levels: a click shows them next to it (built only then).
-		do
-			local page = mainTabs.add("Give")
+		mainTabs.add("Give", function(page)
 			local form = new("Frame", {
 				Name = "Form",
 				Position = UDim2.fromOffset(4, 8),
@@ -666,11 +678,11 @@ local function build(level, cfg, startOpen)
 					end
 				end, { Size = UDim2.new(0, 260, 1, 0) }).TextSize = 16
 			end
-		end
+		end)
 	end
 
 	-- Players: everyone on this server and their teeth (leaderstats.Teeth, the value the game saves). Live. ----
-	do
+	mainTabs.add("Players", function(page)
 		local list = new("ScrollingFrame", {
 			Name = "List",
 			Size = UDim2.fromScale(1, 1),
@@ -681,7 +693,7 @@ local function build(level, cfg, startOpen)
 			ScrollingDirection = Enum.ScrollingDirection.Y,
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
-			Parent = mainTabs.add("Players"),
+			Parent = page,
 		}, {
 			new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.Name }),
 			-- room for the outlines and the scroll bar
@@ -769,10 +781,10 @@ local function build(level, cfg, startOpen)
 		for _, p in Players:GetPlayers() do
 			addRow(p)
 		end
-	end
+	end)
 
 	-- Teleport: one button per level, in the order of the journey. ----
-	do
+	mainTabs.add("Teleport", function(page)
 		local LEVELS = { -- { key in TeleportSerwer, text }
 			{ "usta", "Mouth" },
 			{ "krwiobieg", "Bloodstream" },
@@ -784,7 +796,6 @@ local function build(level, cfg, startOpen)
 			{ "oczy", "Eyes" },
 			{ "jelita", "Intestines" },
 		}
-		local page = mainTabs.add("Teleport")
 		local grid = new("Frame", {
 			Name = "Levels",
 			Position = UDim2.fromOffset(4, 8),
@@ -818,7 +829,7 @@ local function build(level, cfg, startOpen)
 				busy = false
 			end, { LayoutOrder = i }).TextSize = 16
 		end
-	end
+	end)
 	mainTabs.show(1)
 
 	-- Switches: Fly / Noclip / Invisibility / God Mode ------------------------
@@ -888,6 +899,7 @@ local function build(level, cfg, startOpen)
 	local FLY_SPEED = 60
 	local fly -- { char, hum, root, velocity, turn, extras }
 	local paintFly
+	local updateLoop -- the per-frame work runs only while Fly or Noclip is on
 
 	-- Shift means "down" while flying, so it must not switch Shift Lock. Only the server may change that setting.
 	local function blockShiftLock(on)
@@ -900,6 +912,7 @@ local function build(level, cfg, startOpen)
 			return
 		end
 		fly = nil
+		updateLoop()
 		for _, o in f.extras do
 			o:Destroy()
 		end
@@ -949,6 +962,7 @@ local function build(level, cfg, startOpen)
 			turn = turn,
 			extras = { velocity, turn, att },
 		}
+		updateLoop()
 		paintFly(true)
 		blockShiftLock(true)
 	end
@@ -962,35 +976,59 @@ local function build(level, cfg, startOpen)
 	end)
 
 	-- Noclip: turns collisions of your own character off, and gives them back when switched off.
-	local noclip -- [part] = true for every part that had collisions
+	local noclip -- { parts = every part of the character, off = parts that had collisions, conns }
 	local paintNoclip
 
 	local function stopNoclip()
-		if not noclip then
+		local n = noclip
+		if not n then
 			return
 		end
-		for part in noclip do
+		noclip = nil
+		updateLoop()
+		for _, c in n.conns do
+			c:Disconnect()
+		end
+		for part in n.off do
 			part.CanCollide = true
 		end
-		noclip = nil
 		paintNoclip(false)
+	end
+
+	local function startNoclip(char)
+		local n = { parts = {}, off = {}, conns = {} }
+		local function add(d)
+			if d:IsA("BasePart") then
+				n.parts[d] = true
+			end
+		end
+		-- tools and a new look can come and go at any time
+		n.conns[1] = char.DescendantAdded:Connect(add)
+		n.conns[2] = char.DescendantRemoving:Connect(function(d)
+			n.parts[d] = nil
+		end)
+		for _, d in char:GetDescendants() do
+			add(d)
+		end
+		noclip = n
+		updateLoop()
+		paintNoclip(true)
 	end
 
 	paintNoclip = switch(2, "Noclip", function()
 		if noclip then
 			stopNoclip()
 		elseif player.Character then
-			noclip = {}
-			paintNoclip(true)
+			startNoclip(player.Character)
 		end
 	end)
 
-	track(RunService.PreSimulation:Connect(function()
-		if noclip and player.Character then
-			-- every frame: the Humanoid restores collisions, and tools can be added at any time
-			for _, part in player.Character:GetDescendants() do
-				if part:IsA("BasePart") and part.CanCollide then
-					noclip[part] = true
+	local function step()
+		if noclip then
+			-- every frame, because the Humanoid keeps restoring collisions
+			for part in noclip.parts do
+				if part.CanCollide then
+					noclip.off[part] = true
 					part.CanCollide = false
 				end
 			end
@@ -1034,7 +1072,18 @@ local function build(level, cfg, startOpen)
 		end
 		f.velocity.VectorVelocity = dir * FLY_SPEED
 		f.turn.CFrame = CFrame.lookAlong(Vector3.zero, forward)
-	end))
+	end
+
+	local loopConn
+	function updateLoop()
+		local needed = fly ~= nil or noclip ~= nil
+		if needed and not loopConn then
+			loopConn = RunService.PreSimulation:Connect(step)
+		elseif not needed and loopConn then
+			loopConn:Disconnect()
+			loopConn = nil
+		end
+	end
 
 	-- Invisibility: done by the server, so every player sees it. The state is an attribute on the character.
 	local invisibleBusy = false
@@ -1225,25 +1274,28 @@ local function build(level, cfg, startOpen)
 
 	-- Dragging (grab the header) ---------------------------------------------
 	do
-		local dragging, dragStart, startPos
+		local moveConn -- listens to the mouse only while the window is being dragged
 		header.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				dragging = true
-				dragStart = input.Position
-				startPos = main.Position
-				input.Changed:Connect(function()
-					if input.UserInputState == Enum.UserInputState.End then
-						dragging = false
-					end
-				end)
+			if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+				return
 			end
+			if moveConn then
+				moveConn:Disconnect()
+			end
+			local dragStart, startPos = input.Position, main.Position
+			local conn = UserInputService.InputChanged:Connect(function(moved)
+				if moved.UserInputType == Enum.UserInputType.MouseMovement or moved.UserInputType == Enum.UserInputType.Touch then
+					local d = (moved.Position - dragStart) / (pop.Scale * rootScale.Scale)
+					main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+				end
+			end)
+			moveConn = conn
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					conn:Disconnect()
+				end
+			end)
 		end)
-		track(UserInputService.InputChanged:Connect(function(input)
-			if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-				local d = (input.Position - dragStart) / (pop.Scale * rootScale.Scale)
-				main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
-			end
-		end))
 	end
 
 	---------------------------------------------------------------------
