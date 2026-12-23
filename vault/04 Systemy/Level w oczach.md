@@ -34,7 +34,6 @@ Liczby, teksty, po 4 czopki na kolor, rozmazanie obrazu po ugryzieniu, wygląd b
 - `ServerScriptService.OczySerwer`, `StarterPlayerScripts.OczyKlient`, atrybuty w `ReplicatedStorage.OczyStan`.
 - `Workspace.OczyLevel`: ekrany i światła, a w grze także czopki. Bakteria: `ReplicatedStorage.NosWzory.oczowa`. Buduje je `skrypty/oczy/LevelOczuBudowa.lua`.
 - `skrypty/oczy/DrzwiGalki.lua` poprawia kolizję wejść do gałek. Uruchomić po każdym `BudowaOczu`.
-- SKIP z panelu twórcy kończy po kolei etapy: [[Teleport do leveli]].
 
 ## Żeby wszystko się pojawiało
 Mapa wczytuje się kawałkami (StreamingEnabled). `NosWalkaKlient` czeka na część bakterii tylko 10 s, więc bakteria utworzona daleko od gracza mogła zostać niewidzialna na zawsze. Tutaj ekrany, czopki i bakterie mają `ModelStreamingMode = Persistent`, czyli są u każdego od razu. W nosie i brzuchu tego jeszcze nie ma.

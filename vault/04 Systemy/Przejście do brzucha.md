@@ -24,7 +24,7 @@ Stoi w `Workspace.Brzuch`, w miejscu dawnej pustej sali: [[06 Żołądek]].
 - `Workspace.Przelyk`: `przelyk` (zjazd), `szyb` (szyb i 4 tunele), `dno` (pęka po obu płucach).
 - `Workspace.Pluca.level`: `wyjscie 1/2`, `wyrwa 1/2` (otwory zakryte częścią `blona`), `rura 2 zamknieta`, `zejscie` (otwór między szybem a rurą gardła). Otwory są wycięte w ścianach `puco 1/2`.
 - Skrypty: `PlucaSerwer` (`ustawZamki`, `ustawZatyczke`), `PlucaKlient`, miejsca w `PlucaDane`.
-- Do testu bez przechodzenia płuc: przycisk WAY TO STOMACH w [[Teleport do leveli|panelu]].
+- Do testu bez przechodzenia płuc: Esophagus w zakładce Teleport w [[Panel admina|panelu admina]].
 
 ## Do sprawdzenia w grze
 - [ ] Rura do płuca 2: zamknięta na początku, gracz zsuwa się do płuca 1 i nie blokuje się na zatyczce

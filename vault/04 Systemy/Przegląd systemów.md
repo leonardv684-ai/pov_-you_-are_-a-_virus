@@ -25,7 +25,7 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `JelitaDane` | moduł | pokoje jelit ([[15 Jelita]]) |
 | `JelitaMuzyka` | StarterPlayerScripts | muzyka w jelitach ([[15 Jelita]]) |
 | `UstaMuzyka` | StarterPlayerScripts | muzyka w ustach ([[01 Usta]]) |
-| `TeleportSerwer`, `TeleportKlient` | ServerScriptService | teleport i pomijanie leveli, tylko dla twórcy gry ([[Teleport do leveli]]) |
+| `TeleportSerwer` | ServerScriptService | teleport do leveli z panelu admina ([[Teleport do leveli]]) |
 | `player collision` | ServerScriptService | gracze w grupie kolizji `players` |
 | `AdminPanel` | ServerScriptService | gotowy panel admina, klawisz F2 ([[Panel admina]]) |
 | `low 67 puca` | Workspace | strefa niskiej grawitacji ([[03 Płuca]]) |

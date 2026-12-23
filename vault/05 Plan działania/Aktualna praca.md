@@ -49,15 +49,12 @@ tags: [plan, aktualne]
 - [x] Płuca po kolei (drugie zamknięte), prawdziwe przejścia zamiast teleportów, wszystkie komórki w środku pokoi, paski HP białych krwinek: [[Przejście do brzucha]], [[Level w płucach]] (czeka na test)
 - [x] Wiatr w płucach tylko po przytrzymaniu przycisku, kichnięcie zamiast wybuchu: [[Level w płucach]] (czeka na test)
 - [x] Lot z płuc środkiem rur zamiast przez ściany, muzyka w płucach, dźwięk komórki, nowe kichnięcie: [[Level w płucach]] (czeka na test)
-- [x] Pomijanie pokoi w płucach, faz w nosie i etapów w ustach z panelu twórcy: [[Teleport do leveli]] (czeka na test)
 - [x] Jedno proste wejście na dół do żołądka (pusta sala) i kamera, która w locie nie wchodzi w ściany: [[Przejście do brzucha]] (czeka na test)
 - [x] Brzuch: kolory i fałdy jak na zdjęciu, 10 jeziorek kwasu (sam model), własna muzyka: [[06 Żołądek]] (czeka na test)
 - [x] Brzuch: level „The Gum” na ok. 25 minut (35 schowanych kałuż, kwas noszony w buzi, 14 wydarzeń, McBurgers, celne wirusy; potem łatwiej, ładniejsza buzia i kwas zostaje po śmierci, kałuże tylko do obecnego przepisu, mniej wirusów przy wrzeniu, naprawione kałuże za ścianą, podświetlenie po 2 minutach, grupy wydarzeń, nic nie wchodzi w ściany, wydarzenia bez opóźnienia, dobra bakteria brzucha): [[Level w brzuchu]] (czeka na test)
 - [x] Nagroda za oba płuca: co trzeci strzał to dwie plujki: [[Level w płucach]] (czeka na test)
 - [x] Dźwięk machania tylko na młotku trzymanym w ręce: [[Narzędzia]] (czeka na test)
 - [x] Bakterie z nosa przeszkadzają w szukaniu młotka w ustach: [[Bakterie w ustach]] (czeka na test)
-- [x] Panel „Teleport to levels” z pomijaniem leveli, tylko dla twórcy gry: [[Teleport do leveli]] (czeka na test)
-- [x] Przycisk FLY na środku u góry: latanie przez ściany, tylko dla twórcy gry: [[Teleport do leveli]] (czeka na test)
 
 - [x] Makrofag w płucach osłabiony (25 → 10 HP, u palacza 35 → 15): [[Level w płucach]] (czeka na test)
 - [x] Każdy przedmiot można upuścić i podnieść jeszcze raz: [[Upuszczanie przedmiotów]] (czeka na test)
@@ -104,6 +101,8 @@ tags: [plan, aktualne]
 - [x] Panel admina: zakładka Messages, wiadomość do wybranych albo do wszystkich graczy: [[Panel admina]] (czeka na publikację i test)
 
 - [x] Panel admina: zakładka Games, lista wszystkich trwających gier z graczami: [[Panel admina]] (czeka na publikację i test)
+
+- [x] Usunięte przyciski FLY i TELEPORT TO LEVELS z ekranu twórcy gry: [[Teleport do leveli]] (czeka na publikację i test)
 
 - [x] Język nie zamyka się, gdy pod nim jest gracz: [[Język]] (przetestowane na 2 graczy w Studio, czeka na publikację; zostało: stanie na języku, czubek, płuca)
 

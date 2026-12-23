@@ -30,7 +30,7 @@ Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło
 - **Invisibility:** inni gracze nie widzą nic: ani wirusa, ani jego światła, narzędzia w ręce, nazwy, ani podpisu roli. Robi to serwer (`selfinvisible` w `AdminService`). Tylko admin, na swoim ekranie, widzi siebie lekko (`GHOST_TRANSPARENCY` = 0,7) z białym obrysem, żeby wiedzieć, co robi. Obrys ma tylko korpus, a oprócz niego lekko widać narzędzie w ręce, bo obrys całego ulepszonego wirusa lagował ([[Postać wirusa]]). Wrogowie dalej atakują, a plucie i dźwięki nadal widać i słychać u innych. Czeka na test w 2 osoby.
 - **God Mode:** na samym dole listy. Nic nie zabiera HP, włączenie leczy do pełna, a pasek HP znika z ekranu. Robi to serwer (`selfgod` w `AdminService`) niewidzialną tarczą `ForceField`, która blokuje `TakeDamage`, czyli wszystkie obrażenia w grze. Wrogowie dalej atakują i odpychają. Reset postaci i spadnięcie pod mapę nadal zabijają. Czeka na test.
 
-Śmierć wyłącza wszystkie cztery. Fly nie włączy się, gdy gracza niesie wiatr w płucach albo działa osobny przycisk FLY: [[Teleport do leveli]].
+Śmierć wyłącza wszystkie cztery. Fly nie włączy się, gdy gracza niesie wiatr w płucach.
 
 ## Zakładka Bans
 W oknie jest osiem zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give**, **Messages**, **Players**, **Games** i **Teleport**. Czeka na test w opublikowanej grze.
@@ -84,7 +84,7 @@ Przewijana lista wszystkich gier, które teraz trwają. Każda grupa z windy tra
 ## Zakładka Teleport
 Przenosi Ciebie na początek levelu: Mouth (zwykły spawn), Bloodstream (za kamieniem nazębnym), Nose, Lung 1, Lung 2, Esophagus, Stomach, Eyes, Intestines. Widzi ją każdy admin. Czeka na test.
 
-- Miejsca są w tabeli `LEVELE` w `TeleportSerwer`, tej samej, której używa panel „TELEPORT TO LEVELS”. Panel admina prosi go przez `ServerStorage.PanelTeleport`.
+- Miejsca są w tabeli `LEVELE` w `TeleportSerwer` ([[Teleport do leveli]]). Panel admina prosi go przez `ServerStorage.PanelTeleport`.
 - Nowy level: dopisać w `TeleportSerwer` i w `LEVELS` w `AdminPanelClient`.
 - Teleport niczego nie zalicza i nie daje nagród.
 

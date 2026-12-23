@@ -38,7 +38,7 @@ Do gałki wchodzi się otworem pod nerwem, a do przedniej komory przejściem pod
 - Nazwy, środki i promienie pokoi: `ReplicatedStorage.OczyDane`. `Dane.gdzie(punkt)` mówi, w którym miejscu jest gracz, `Dane.punkt(u, w, y)` daje miejsce na mapie. Nazwy nie pokazują się jeszcze na ekranie.
 - Skrypty: `skrypty/oczy`. `BudowaOczu` **kasuje całe oczy** i buduje od nowa. `WygladOczu` odnawia same ozdoby (modele `ozdoby`).
 - Stara komora za kamieniem: `ServerStorage."Komora przed otwarciem oczu (kopia)"`.
-- Do testów: przycisk EYES w [[Teleport do leveli|panelu twórcy]].
+- Do testów: Eyes w zakładce Teleport w [[Panel admina|panelu admina]].
 - Niewidzialna blokada zaraz za kamieniem (zepsuta kolizja komory) jest usunięta.
 - Sprawdzone w Studio: do każdego pokoju da się dojść z nosa, brak dziur na zewnątrz.
 
