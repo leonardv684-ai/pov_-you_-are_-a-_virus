@@ -276,8 +276,8 @@ local function ustawNoc(ma, root)
 	TweenService:Create(noc, TweenInfo.new(1), if ma then { Brightness = -0.22, TintColor = Color3.fromRGB(120, 130, 190) } else { Brightness = 0, TintColor = Color3.new(1, 1, 1) }):Play()
 end
 
-local function gejzer(punkt, czas, r)
-	local babelki = Color3.fromRGB(150, 85, 45)
+local function gejzer(punkt, czas, r, kolor) -- bez koloru: cola
+	local babelki = kolor or Color3.fromRGB(150, 85, 45)
 	for i = 0, 5 do -- najpierw bulgocze pod nogami
 		task.delay(i * czas / 6, rozprysk, punkt + Vector3.new((math.random() - 0.5) * r, 0.2, (math.random() - 0.5) * r), babelki, 2, 1.5, 0.7)
 	end
@@ -515,7 +515,7 @@ zdarzenie.OnClientEvent:Connect(function(co, a, b, c, d, e, f)
 		dzwSpadl(0.7, 0.35)
 		rzuc(a)
 	elseif co == "Gejzer" then
-		gejzer(a, b, c)
+		gejzer(a, b, c, d)
 	elseif co == "Wiatr" then
 		wiatrV, wiatrDo = a, os.clock() + b
 		trzesie = 0.7

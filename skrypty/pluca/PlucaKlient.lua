@@ -174,8 +174,17 @@ end
 
 local numerNapisu = 0
 local waznyDo = 0 -- do tej chwili widac wazny napis (z podanym czasem), nastepne czekaja
+local function miejsce() -- brzuch, jelita, pluca albo nil
+	local root = mojaPostac()
+	if not root then return nil end
+	local q = root.Position
+	return if Dane.brzuch(q) then "brzuch" elseif Dane.JELITA.pokoj(q) then "jelita" elseif Dane.gdzie(q) then "pluca" else nil
+end
 local function ogloszenie(a, b, ile)
+	local skad = miejsce()
 	while os.clock() < waznyDo do task.wait(0.1) end
+	local tu = miejsce()
+	if skad and tu and skad ~= tu then return end -- napis czekal, a gracz jest juz w innej czesci ciala
 	if ile then waznyDo = os.clock() + ile end
 	numerNapisu += 1
 	local moj = numerNapisu

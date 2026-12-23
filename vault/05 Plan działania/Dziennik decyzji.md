@@ -8,6 +8,8 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 ## 23.12.2026
 - Admin może zbanować admina. Zbanowany nie wchodzi do gry wcale, nawet do lobby (wcześniejszy pomysł z ekranem w grze odpada): [[Panel admina]].
 - Voting to osobna zakładka obok Messages, z tymi samymi dwiema w środku (Some Players i Everyone), a nie część Messages: [[Panel admina]].
+- W jelitach umiera się, gdy z kupy nic nie zostanie albo gdy na końcu jest za mała: [[Level w jelitach]].
+- Płuca mają własne wydarzenia, pasujące do płuc: [[Level w płucach]].
 - Za przejście oczu gracz dostaje ulepszenie plucia: zawsze podwójne, czerwone i mocniejsze. Tym pluciem rozwala przejście z brzucha do jelit: [[Level w oczach]], [[Level w brzuchu]].
 - Admin może dać graczowi dowolną liczbę ząbków w zakładce Give: [[Panel admina]].
 - W panelu admina jest głosowanie dla wybranych albo wszystkich graczy, a w Main pomijanie fazy i organu: [[Panel admina]].

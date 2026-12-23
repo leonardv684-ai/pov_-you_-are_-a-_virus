@@ -531,9 +531,11 @@ local function wyczyscRzeczy()
 	table.clear(lezace)
 	rzeczy:ClearAllChildren()
 end
-local function ileLezy()
+local function ileLezy(wzor)
 	local n = 0
-	for _ in lezace do n += 1 end
+	for _, d in lezace do
+		if not wzor or d.wzor == wzor then n += 1 end
+	end
 	return n
 end
 
@@ -664,9 +666,9 @@ local function nakarm(m, d) -- rzecz leci do kupy
 	dodajPunkty(1)
 	dodaj(1)
 end
-local function coChwile(teraz, ile) -- dokladanie rzeczy: najwyzej Naraz, co Odstep sekund
+local function coChwile(teraz, ile, wzor) -- dokladanie rzeczy: najwyzej Naraz, co Odstep sekund
 	local e = przystanek()
-	if ileLezy() >= math.min(e.Naraz + ileGraczy() - 1, ile or math.huge) or teraz < (zad.nastepna or 0) then return false end
+	if ileLezy(wzor) >= math.min(e.Naraz + ileGraczy() - 1, ile or math.huge) or teraz < (zad.nastepna or 0) then return false end
 	zad.nastepna = teraz + e.Odstep
 	return true
 end
@@ -779,12 +781,12 @@ local tyk = { -- co 0,1 s
 	end,
 	babelki = function(teraz)
 		local e = przystanek()
-		if coChwile(teraz) then
+		if coChwile(teraz, nil, "babelek") then
 			local punkt = miejsceWPokoju(2)
 			if punkt then poloz("babelek", punkt, 2.8, { znika = teraz + e.Znika }) else zad.nastepna = 0 end
 		end
 		for m, d in table.clone(lezace) do
-			local gracz = dotyka(d, 4)
+			local gracz = d.wzor == "babelek" and dotyka(d, 4)
 			if gracz and zad then
 				pokaz("Pierd", d.punkt, 0.9, 1)
 				zabierz(m)
@@ -827,6 +829,23 @@ local tyk = { -- co 0,1 s
 }
 tyk.final = function(teraz)
 	tyk.babelki(teraz)
+	if not zad or zad.gotowe then return end
+	-- za mala kupa: w pokoju lezy tez jedzenie
+	local jedzenia = 0
+	for m, d in table.clone(lezace) do
+		if d.wzor == "babelek" then continue end
+		jedzenia += 1
+		if dotyka(d, 3.6) then
+			pokaz("Lot", d.wzor, d.punkt + Vector3.new(0, 1.6, 0))
+			zabierz(m)
+			dodajPunkty(Dane.KUPA.Resztka)
+		end
+	end
+	if punkty < Dane.KUPA.Final and jedzenia < 3 and teraz > (zad.jedzenieO or 0) then
+		zad.jedzenieO = teraz + 1.5
+		local punkt = miejsceWPokoju(1.2)
+		if punkt then poloz(RESZTKI[los:NextInteger(1, #RESZTKI)], punkt, 1.6, {}) end
+	end
 	if zad and not zad.gotowe then dodaj(przystanek().NaSekunde * 0.1) end
 end
 
@@ -889,7 +908,7 @@ local tykWydarzenia = {
 		for _, g in gracze do
 			local punkt, r = wolneMiejsce(przewidz(g, cfg.Czas), cfg.R)
 			if not punkt then continue end
-			efekt("Gejzer", punkt, cfg.Czas, r)
+			efekt("Gejzer", punkt, cfg.Czas, r, Color3.fromRGB(160, 235, 80))
 			task.delay(cfg.Czas, function()
 				wKole(punkt, r, function(gracz, gg)
 					if zran(gracz, gg, cfg.Boli, os.clock()) then brzuchEfekty:FireClient(gracz, "Rzut", Vector3.new(0, cfg.Wyrzut, 0)) end
@@ -926,6 +945,8 @@ end
 ----------------------------------------------------------------- przebieg
 
 local przyciskWsiadz
+local zacznijZadanie -- nizej
+local odS, odPunkty = 14, Dane.KUPA.Start -- skad i z iloma punktami ruszyla ostatnia jazda
 local odjazdO, bonkDo, bonkOd, zrywDo
 local finalDo
 
@@ -966,8 +987,31 @@ function sprawdzKoniec()
 	oglos(Dane.TEKST.Zakaz)
 end
 
+-- kupa sie rozpada: gina wszyscy, a po chwili jest nowa
+local function rozpad(tekst, potem)
+	ustawFaze("rozpad")
+	v, uv, zrywDo = 0, 0, nil
+	wyczyscRzeczy()
+	wyczyscWrogow()
+	pokaz("Rozpad")
+	oglos(tekst)
+	for gracz, g in table.clone(gracze) do
+		oddajNiesione(gracz)
+		zsiadz(gracz, g, true)
+		g.hum.Health = 0
+	end
+	task.delay(Dane.KUPA.Wraca, function()
+		if faza == "rozpad" then potem() end
+	end)
+end
+
 function koniecZadania()
 	local typ = zad.typ
+	if typ == "final" and punkty < Dane.KUPA.Final then
+		zad, wydarzenie = nil, nil
+		pokazPostep()
+		return rozpad(Dane.TEKST.Mala, function() zacznijZadanie(true) end)
+	end
 	stan:SetAttribute("Zaliczony", true)
 	zad = nil
 	pokazPostep()
@@ -987,7 +1031,7 @@ function koniecZadania()
 	if typ == "final" then oglos(Dane.TEKST.Final) end
 end
 
-local function zacznijZadanie()
+function zacznijZadanie(znowu) -- znowu: komorki sa juz zakazone
 	local e, teraz = przystanek(), os.clock()
 	local bonus = Dane.BONUS * math.clamp(punkty / Dane.ROZMIAR.Punkty, 0, 1)
 	if e.typ == "final" or e.typ == "kolonie" then bonus = 0 end
@@ -996,6 +1040,13 @@ local function zacznijZadanie()
 	local Z = Dane.ZAKAZANIE
 	zad.celZakaz = math.max(Z.Ile + Z.NaGracza * (ileGraczy() - 1) - math.min(zTrasy, Z.ZTrasy), 1)
 	zad.zakazone, zad.polozone, zad.komorkaO = 0, 0, teraz + 2
+	if znowu then zad.zakazone, zad.polozone = zad.celZakaz, zad.celZakaz end
+	if e.typ == "final" and punkty < Dane.KUPA.Final then
+		local ta = zad
+		task.delay(5, function()
+			if zad == ta then oglos(Dane.TEKST.Uwaga) end
+		end)
+	end
 	zTrasy = 0
 	ustawFaze("zadanie")
 	pokazPostep()
@@ -1015,6 +1066,7 @@ local function odjazd()
 		g.hum.Health = g.hum.MaxHealth
 	end
 	v, uv = 0, 0
+	odS, odPunkty = s, math.max(punkty, Dane.KUPA.Start)
 	if faza == "wsiadaj" and etap == #Dane.PRZYSTANKI and stan:GetAttribute("Wystrzal") then
 		ustawFaze("final")
 		ustawZwieracz(true)
@@ -1090,6 +1142,13 @@ local function jedz(dt, teraz)
 				elseif math.abs(d.s - s) < 4 and math.abs(d.u - u) < (if d.rodzaj == "pestka" then 4.6 else 5.4) then
 					if d.rodzaj == "pestka" then
 						dodajPunkty(J.Pestka)
+						if punkty <= 0 then
+							return rozpad(Dane.TEKST.Rozpad, function()
+								s, u = odS, 0
+								dodajPunkty(odPunkty)
+								wsiadajcie(J.Wsiadanie)
+							end)
+						end
 						v *= 0.35
 						zrywDo = nil
 						pokaz("Au", d.punkt)
@@ -1129,7 +1188,7 @@ local function reset()
 	for _, z in zatory do z:Clone().Parent = level.Zatory end
 	ustawZwieracz(false)
 	table.clear(powitani)
-	etap, punkty = 1, 0
+	etap, punkty = 1, Dane.KUPA.Start
 	s, u, v, uv = 14, 0, 0, 0
 	stan:SetAttribute("Etap", 1)
 	stan:SetAttribute("OdjazdO", nil)
@@ -1157,11 +1216,11 @@ end)
 
 local function rozbijAlboStrzelaj() -- koniec odliczania
 	if etap == #Dane.PRZYSTANKI then
-		stan:SetAttribute("Wystrzal", true)
+		if stan:GetAttribute("Zaliczony") then stan:SetAttribute("Wystrzal", true) end
 		odjazd()
 		return
 	end
-	if stan:GetAttribute("Ruszyl") then
+	if stan:GetAttribute("Ruszyl") and stan:GetAttribute("Zaliczony") then
 		if level.Zatory:FindFirstChild(tostring(etap)) then oglos(Dane.TEKST.Rozbity) end -- korek pekl juz wczesniej
 		rozbij(etap)
 		etap += 1
