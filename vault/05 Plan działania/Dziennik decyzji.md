@@ -11,6 +11,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - W prawym dolnym rogu panelu admina są osobne przełączniki ON/OFF: Fly, Noclip i Invisibility. Na razie bez klawiszy: [[Panel admina]].
 - W locie z panelu admina spacja to góra, Shift to dół, a WSAD to kierunki: [[Panel admina]].
 - Przełączniki w panelu admina działają po kliknięciu w dowolne miejsce wiersza, także w samo ON/OFF: [[Panel admina]].
+- Panel admina ma zakładkę z ban i unban po nicku, także dla graczy offline. Ban trwa do odbanowania. Bany na minuty (0 = na zawsze) będą później: [[Panel admina]].
 
 ## 22.12.2026
 - Handlarz stojący na środku lobby usunięty, bo nic tam nie robił: [[Lobby i windy]].

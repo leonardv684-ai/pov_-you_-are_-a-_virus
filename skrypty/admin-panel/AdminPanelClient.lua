@@ -3,8 +3,9 @@
 	Lives in StarterPlayerScripts (so it survives death / respawn).
 	It asks the server for your admin level and only builds the UI if you have one.
 
-	The window has only three switches (bottom right): Fly, Noclip and Invisibility. No hotkeys to switch them yet.
-	New content goes into the "Content" frame inside build().
+	Tab "Main": three switches (bottom right): Fly, Noclip and Invisibility. No hotkeys to switch them yet.
+	Tab "Bans": ban / unban by username, only for level 2 (Admin) and up.
+	A new tab: addTab(name) inside build() returns its empty page.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 ]]
 
@@ -224,7 +225,7 @@ local onVisibility -- set by the top bar button
 ---------------------------------------------------------------------
 -- The whole UI lives in build() so it can be rebuilt when your level changes
 ---------------------------------------------------------------------
-local function build(cfg, startOpen)
+local function build(level, cfg, startOpen)
 	local conns = {}
 	local function track(c)
 		table.insert(conns, c)
@@ -343,6 +344,117 @@ local function build(cfg, startOpen)
 		Parent = main,
 	})
 
+	-- Tabs ----------------------------------------------------------------------
+	local tabBar = new("Frame", {
+		Name = "Tabs",
+		Size = UDim2.new(1, 0, 0, 38),
+		BackgroundTransparency = 1,
+		Parent = content,
+	}, {
+		new("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			Padding = UDim.new(0, 8),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	})
+	local tabs = {} -- in order: { button, page }
+
+	local function showTab(index)
+		for i, t in tabs do
+			t.page.Visible = i == index
+			t.button.BackgroundColor3 = i == index and C.accent or C.panel
+			t.button.TextColor3 = i == index and textOn(C.accent) or C.sub
+		end
+	end
+
+	local function addTab(name)
+		local index = #tabs + 1
+		local tabBtn = new("TextButton", {
+			Name = name,
+			Text = name,
+			AutoButtonColor = false,
+			Font = Enum.Font.GothamBold,
+			TextSize = 15,
+			Size = UDim2.fromOffset(120, 38),
+			BorderSizePixel = 0,
+			LayoutOrder = index,
+			Parent = tabBar,
+		}, { corner(10), stroke(C.accent, 1, 0.45) })
+		local page = new("Frame", {
+			Name = name .. "Page",
+			Position = UDim2.new(0, 0, 0, 48),
+			Size = UDim2.new(1, 0, 1, -48),
+			BackgroundTransparency = 1,
+			Parent = content,
+		})
+		tabs[index] = { button = tabBtn, page = page }
+		tabBtn.Activated:Connect(function()
+			showTab(index)
+		end)
+		return page
+	end
+
+	local mainPage = addTab("Main")
+
+	-- Bans: type a username (the player does not have to be online) -----------------
+	if level >= 2 then
+		local banPage = addTab("Bans")
+		local form = new("Frame", {
+			Name = "BanForm",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 16),
+			Size = UDim2.new(1, -8, 0, 190),
+			BackgroundTransparency = 1,
+			Parent = banPage,
+		}, { new("UISizeConstraint", { MaxSize = Vector2.new(420, 190) }) })
+		label(form, "Player username (online or offline)", UDim2.new(1, 0, 0, 20), {
+			Font = Enum.Font.GothamBold,
+			TextSize = 14,
+			Color = C.text,
+		})
+		local nameBox = new("TextBox", {
+			Name = "Username",
+			PlaceholderText = "Username",
+			PlaceholderColor3 = C.sub,
+			Text = "",
+			TextColor3 = C.text,
+			Font = Enum.Font.Gotham,
+			TextSize = 16,
+			ClearTextOnFocus = false,
+			BackgroundColor3 = C.panel,
+			BorderSizePixel = 0,
+			Position = UDim2.fromOffset(0, 26),
+			Size = UDim2.new(1, 0, 0, 44),
+			Parent = form,
+		}, { corner(10), stroke(C.accent, 1, 0.45) })
+		local status = label(form, "", UDim2.new(1, 0, 0, 50), {
+			TextSize = 15,
+			Font = Enum.Font.GothamMedium,
+			Align = Enum.TextXAlignment.Center,
+			Position = UDim2.fromOffset(0, 136),
+		})
+		local busy = false
+		local function send(action)
+			if busy then
+				return
+			end
+			busy = true
+			status.TextColor3 = C.sub
+			status.Text = "Please wait..."
+			local ok, success, message = pcall(remote.InvokeServer, remote, action, nameBox.Text)
+			status.TextColor3 = ok and success and C.good or C.danger
+			status.Text = ok and tostring(message) or "Request failed. Try again."
+			busy = false
+		end
+		button(form, "BAN", C.danger, function()
+			send("ban")
+		end, { Size = UDim2.new(0.5, -4, 0, 44), Position = UDim2.fromOffset(0, 82) }).TextSize = 16
+		button(form, "UNBAN", C.good, function()
+			send("unban")
+		end, { Size = UDim2.new(0.5, -4, 0, 44), Position = UDim2.new(0.5, 4, 0, 82) }).TextSize = 16
+	end
+	showTab(1)
+
 	-- Switches: Fly / Noclip / Invisibility -----------------------------------
 	local switchBox = new("Frame", {
 		Name = "Switches",
@@ -350,7 +462,7 @@ local function build(cfg, startOpen)
 		Position = UDim2.new(1, -4, 1, -4),
 		Size = UDim2.fromOffset(250, 148),
 		BackgroundTransparency = 1,
-		Parent = content,
+		Parent = mainPage,
 	}, { new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
 
 	-- One row: the name on the left, ON / OFF on the right. Returns paint(on).
@@ -786,7 +898,7 @@ local function rebuild(level, cfg)
 		current = nil
 	end
 	if level >= 1 and lastCfg then
-		current = build(lastCfg, wasOpen)
+		current = build(level, lastCfg, wasOpen)
 		setupTopbarButton(lastCfg.topbarAlign)
 		topbarGui.Enabled = true
 	elseif topbarGui then

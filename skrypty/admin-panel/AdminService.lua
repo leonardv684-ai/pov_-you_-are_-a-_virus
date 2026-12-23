@@ -582,71 +582,84 @@ define("kick", 1, function(admin, query, reason)
 	end)
 end)
 
-define("ban", 2, function(admin, query, reason, minutes)
-	local userId, name, online, err = resolveUser(admin, str(query, 50))
+-- Ban / unban by exact username, online or offline. Uses Roblox's own ban system (Players:BanAsync), so it
+-- covers every place of the game, the lobby too, and removes the player from all servers at once.
+-- The old DataStore list ("Index") is no longer written to: checkBan still respects bans made before.
+-- Returns userId, name, errorMessage
+local function userFromName(query)
+	local name = string.match(str(query, 50), "^%s*@?([%w_]+)%s*$")
+	if not name then
+		return nil, nil, "Type the player's username first."
+	end
+	for _, p in Players:GetPlayers() do
+		if string.lower(p.Name) == string.lower(name) then
+			return p.UserId, p.Name
+		end
+	end
+	local ok, userId = pcall(Players.GetUserIdFromNameAsync, Players, name)
+	if not ok or type(userId) ~= "number" then
+		return nil, nil, "Player not found: " .. name
+	end
+	return userId, name
+end
+
+-- Roblox does not apply bans made in a Studio test to the real game.
+local STUDIO_NOTE = RunService:IsStudio() and " Studio test only: use the published game for a real ban/unban." or ""
+
+define("ban", 2, function(admin, query)
+	local userId, name, err = userFromName(query)
 	if not userId then
 		return false, err
 	end
-	reason = str(reason, 100)
-	if reason == "" then
-		reason = "No reason given"
-	end
-	minutes = num(minutes, 0, 525600 * 5) or 0
 
-	if online and (online == admin or not canTarget(admin, online)) then
-		return false, "You can't ban that player."
-	end
-	if userId == admin.UserId or (game.CreatorType == Enum.CreatorType.User and userId == game.CreatorId) then
-		return false, "You can't ban that player."
-	end
+	local online = Players:GetPlayerByUserId(userId)
 	local listed = Config.Admins[userId]
-	if listed and (listed == true and 2 or listed) >= getLevel(admin) then
-		return false, "You can't ban that player."
-	end
 	local theirRole = roleOf(userId)
-	if theirRole and (tonumber(theirRole.level) or 0) >= getLevel(admin) then
+	if
+		userId == admin.UserId
+		or (game.CreatorType == Enum.CreatorType.User and userId == game.CreatorId)
+		or (online and not canTarget(admin, online))
+		or (listed and (listed == true and 2 or listed) >= getLevel(admin))
+		or (theirRole and (tonumber(theirRole.level) or 0) >= getLevel(admin))
+	then
 		return false, "You can't ban that player."
 	end
 
-	local info = {
-		name = name,
-		reason = reason,
-		by = admin.Name,
-		time = os.time(),
-		expires = minutes > 0 and (os.time() + minutes * 60) or nil,
-	}
-	mutateBans(function(t)
-		t[tostring(userId)] = info
-	end)
-	if online then
-		online:Kick(banMessage(info))
+	local ok, problem = pcall(Players.BanAsync, Players, {
+		UserIds = { userId },
+		ApplyToUniverse = true,
+		Duration = -1, -- until someone unbans them
+		DisplayReason = "You are banned from this game.",
+		PrivateReason = "Admin panel, banned by " .. admin.Name,
+		ExcludeAltAccounts = true, -- only this one account
+	})
+	if not ok then
+		warn("[AdminPanel] Ban failed: " .. tostring(problem))
+		return false, "Roblox did not accept the ban. Try again."
 	end
-	log(admin, "Banned " .. name .. (minutes > 0 and (" for " .. minutes .. " min") or " permanently") .. " (" .. reason .. ")")
-	return true, "Banned " .. name .. "."
+	log(admin, "Banned " .. name)
+	return true, "Banned " .. name .. "." .. STUDIO_NOTE
 end)
 
 define("unban", 2, function(admin, query)
-	query = string.lower(str(query, 50))
-	if query == "" then
-		return false, "Enter a name or UserId."
+	local userId, name, err = userFromName(query)
+	if not userId then
+		return false, err
+	end
+	local ok, problem = pcall(Players.UnbanAsync, Players, { UserIds = { userId }, ApplyToUniverse = true })
+	if not ok then
+		warn("[AdminPanel] Unban failed: " .. tostring(problem))
+		return false, "Roblox did not accept the unban. Try again."
 	end
 	refreshBans(true)
-	local key
-	for k, info in banIndex do
-		if k == query or string.lower(info.name or "") == query then
-			key = k
-			break
-		end
+	local key = tostring(userId)
+	if banIndex[key] then -- a ban from the old list
+		mutateBans(function(t)
+			t[key] = nil
+		end)
 	end
-	if not key then
-		return false, "That player isn't banned."
-	end
-	local name = banIndex[key].name or key
-	mutateBans(function(t)
-		t[key] = nil
-	end)
 	log(admin, "Unbanned " .. name)
-	return true, "Unbanned " .. name .. "."
+	return true, "Unbanned " .. name .. "." .. STUDIO_NOTE
 end)
 
 define("banlist", 2, function()
