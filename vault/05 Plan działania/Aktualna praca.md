@@ -32,6 +32,7 @@ tags: [plan, aktualne]
 - [x] Bulgotanie w krwiobiegu od wejścia do wyjścia: [[04 Krwiobieg]] (czeka na test)
 - [x] Krwinki nie wchodzą w ściany i podłogę, także w wąskim wyjściu do nosa: [[04 Krwiobieg]] (czeka na test)
 - [x] Zatkana dziura nad rurą przy wyjściu do nosa: [[04 Krwiobieg]] (czeka na test)
+- [x] Nos wrócił na swoje miejsce, wylot rury znowu wolny: [[02 Nos]] (czeka na test)
 - [x] Trzy potki poziomu 1 obok spawnu w ustach, zbierane do ekwipunku: [[Potki]] (czeka na test)
 - [x] Trzy potki poziomu 2 (+20%) po drugiej stronie spawnu: [[Potki]] (czeka na test)
 - [x] Potki poziomu 3, 4 i 5 (+40%, +75%, +100%) w ustach: [[Potki]] (czeka na test)

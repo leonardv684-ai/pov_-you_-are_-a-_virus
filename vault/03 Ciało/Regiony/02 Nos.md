@@ -44,6 +44,7 @@ Komora ma ok. 190 studów wysokości (powiększona o 30% 21.12.2026): szeroka na
 - Stary nos: `ServerStorage."Stary nos (kopia)"` (45 części, atrybut `StaryRodzic` mówi, skąd są). Można usunąć, gdy nowy się przyjmie.
 - Zielony wirus lvl 2 stoi teraz daleko poza nosem. Walkę w nosie robią nowe wirusy: [[Walka w nosie]].
 - Sprawdzone promieniami w Studio: nos szczelny, wylot rury wolny, podłoga wszędzie.
+- **Położenie nosa:** `Nos:GetPivot()` ma być ok. (-173,4; 108,1; 283,0). 23.12.2026 cały model był przesunięty o (55; 22; -42), nie wiadomo jak, i ściany nosa zatkały wylot rury. Odstawiony według `ServerStorage."Nos przed wejsciami (kopia)"`. Gdy nie da się wejść do nosa, najpierw sprawdź to.
 
 ### Przejścia pod level
 Użytkownik chce zrobić z nosa level, więc drogi są równe i bez schodków:
