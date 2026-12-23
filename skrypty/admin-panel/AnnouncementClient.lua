@@ -1,5 +1,5 @@
 --[[
-	FPS + PING, MESSAGES and VOTING FROM ADMINS, BAN SCREEN (runs for every player)
+	FPS + PING, MESSAGES and VOTING FROM ADMINS (runs for every player)
 	Two counters in the top bar. The panel button itself is only created for admins (AdminPanelClient).
 	The old announcements, weather, pranks, sounds and polls are in the repo, commit 4f533c1.
 ]]
@@ -17,44 +17,6 @@ end
 player:SetAttribute("AdminAnnounceLoaded", true)
 
 local playerGui = player:WaitForChild("PlayerGui")
-
--- Banned players stay in the game, but see only this. AdminService sets the attribute and removes their character.
-local function banScreen()
-	if not player:GetAttribute("AdminBanned") or playerGui:FindFirstChild("AdminBanScreen") then
-		return
-	end
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "AdminBanScreen"
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 1000000 -- above everything
-	gui.ScreenInsets = Enum.ScreenInsets.None
-	local cover = Instance.new("TextButton") -- a button, so nothing under it can be clicked
-	cover.Name = "Cover"
-	cover.Text = ""
-	cover.AutoButtonColor = false
-	cover.Modal = true -- frees the mouse
-	cover.Size = UDim2.fromScale(1, 1)
-	cover.BackgroundColor3 = Color3.new(0, 0, 0)
-	cover.BorderSizePixel = 0
-	cover.Parent = gui
-	local text = Instance.new("TextLabel")
-	text.Name = "Text"
-	text.BackgroundTransparency = 1
-	text.AnchorPoint = Vector2.new(0.5, 0.5)
-	text.Position = UDim2.fromScale(0.5, 0.5)
-	text.Size = UDim2.fromScale(0.8, 0.2)
-	text.Font = Enum.Font.GothamBlack
-	text.TextScaled = true
-	text.TextColor3 = Color3.fromRGB(255, 59, 83)
-	text.Text = "YOU ARE BANNED"
-	text.Parent = cover
-	gui.Parent = playerGui
-	pcall(function()
-		game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All, false) -- chat, player list, backpack
-	end)
-end
-player:GetAttributeChangedSignal("AdminBanned"):Connect(banScreen)
-banScreen()
 
 local GAP, PILL_W = 8, 82
 local GREEN, ORANGE, RED = Color3.fromRGB(24, 224, 130), Color3.fromRGB(245, 166, 35), Color3.fromRGB(255, 59, 83)

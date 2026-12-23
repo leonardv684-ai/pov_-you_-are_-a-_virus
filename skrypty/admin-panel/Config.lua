@@ -58,7 +58,6 @@ Config.DefaultRoles = {
 Config.TopbarAlign = "Left"
 
 -- DataStores (change the name to reset everything)
-Config.BanDataStoreName = "AdminPanelBans_v1"
 Config.RolesDataStoreName = "AdminPanelRoles_v1"
 Config.PrefsDataStoreName = "AdminPanelPrefs_v1" -- saves each admin's theme / UI size
 

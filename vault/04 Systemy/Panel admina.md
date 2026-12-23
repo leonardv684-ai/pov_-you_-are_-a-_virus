@@ -45,12 +45,11 @@ W oknie jest dziewięć zakładek: **Main** (przełączniki), **Bans**, **Give A
 - Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
 - Pod nickiem jest **Time** z trzema tikami, zaznaczony może być jeden: **Days** (ile dni), **Months** (ile miesięcy, miesiąc to 30 dni) i **Till unban** (do ręcznego odbanowania, zaznaczone na starcie). Dzień to równe 24 godziny: ban o 12:00 na 1 dzień kończy się następnego dnia o 12:00. Najwięcej 3650 dni albo 120 miesięcy.
-- **Co się dzieje:** ban wyrzuca gracza z gry na każdym serwerze. Gdy wejdzie znowu, nie jest wyrzucany, tylko widzi czarny ekran **YOU ARE BANNED**. Nie ma wtedy postaci, czatu ani panelu admina.
-- Od 23.12.2026 to nasza własna lista (`AdminPanelBans_v1`, klucz `Index`), a nie system Robloxa (`Players:BanAsync`), bo tamten w ogóle nie wpuszcza do gry i nie dałoby się pokazać ekranu. Listę sprawdza `checkBan` w `AdminService` przy każdym wejściu, ekran rysuje `AnnouncementClient` (atrybut gracza `AdminBanned`), a inne serwery dowiadują się o banie przez `MessagingService`.
-- **Lobby** to osobne miejsce i ma własne skrypty: `BanSerwer` i `BanKlient` (`skrypty/lobby`). Czytają tę samą listę i pokazują ten sam ekran. **Czekają na wgranie do lobby w Studio**, do tego czasu zbanowany może chodzić po lobby.
-- Admin może zbanować innego admina. Nie da się zbanować siebie, twórcy gry ani Ownera. Zakładkę widzi poziom 2 (Admin) i wyższy. Zbanowany admin nie może sam się odbanować.
-- **Ban zrobiony w teście w Studio liczy się w prawdziwej grze**, bo lista jest wspólna. Ze Studio nie wyrzuca jednak z innych serwerów, ekran pojawi się przy następnym wejściu.
-- Po UNBAN gracz, który stoi na ekranie bana, musi wejść jeszcze raz. UNBAN zdejmuje też stare bany w systemie Robloxa.
+- **Co się dzieje:** ban od razu wyrzuca gracza ze wszystkich serwerów, a potem nie wpuszcza go nigdzie, nawet do lobby. Przy próbie wejścia widzi okienko Robloxa z tekstem **YOU ARE BANNED** (`BAN_TEXT` w `AdminService`). Wyglądu okienka nie da się zmienić.
+- To oficjalny system Robloxa (`Players:BanAsync`), działa na całą grę. Dotyczy tylko tego jednego konta, a końca bana pilnuje Roblox.
+- Admin może zbanować innego admina. Nie da się zbanować siebie, twórcy gry ani Ownera. Zakładkę widzi poziom 2 (Admin) i wyższy.
+- **Ban zrobiony w teście w Studio nie działa w prawdziwej grze.** Panel sam o tym przypomina.
+- Własna lista banów i czarny ekran w grze były tu przez chwilę 23.12.2026 i zostały usunięte, bo zbanowany mógł wejść do lobby.
 
 ## Zakładka Give Admin
 W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną), a pod spodem jest przycisk **GIVE ADMIN**. Gracz nie musi być online. Czeka na test.
