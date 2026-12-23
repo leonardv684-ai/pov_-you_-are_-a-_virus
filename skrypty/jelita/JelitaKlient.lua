@@ -246,8 +246,17 @@ local akcje = {
 	Au = function(punkt)
 		trzesie = 0.9
 		dzwPlask(0.9, 0.5, punkt)
-		rozprysk(punkt, { rgb(96, 88, 104), rgb(255, 120, 80) }, 12, 6, 1)
-		pokazTekst("OUCH!", rgb(255, 90, 80))
+		rozprysk(punkt, { rgb(96, 88, 104), rgb(255, 120, 80) }, 8, 6, 1)
+		rozprysk(punkt, { BRAZ, rgb(120, 70, 40) }, 16, 9, 2, 1) -- odpada kawalek kupy
+		pokazTekst(("OUCH! %d"):format(Dane.JAZDA.Pestka), rgb(255, 90, 80))
+	end,
+	Rozpad = function()
+		trzesie = 1.6
+		dzwPeka(1, 0.6)
+		dzwPlask(1, 0.4)
+		local p = gdzieKupa()
+		if p then rozprysk(p, { BRAZ, rgb(120, 70, 40), rgb(255, 214, 60), rgb(120, 205, 70) }, 45, 14, 2.4, 1.2) end
+		pokazTekst("SPLAT!", rgb(255, 90, 80))
 	end,
 	Zryw = function()
 		dzwBak(0.8, 1.35)
@@ -352,7 +361,9 @@ local function odswiez()
 	zakaz.Text = if maZ >= celZ then "Cells infected!" else ("Infect the pink cells: %d / %d"):format(maZ, celZ)
 	zakaz.TextColor3 = if maZ >= celZ then rgb(170, 255, 90) else rgb(255, 150, 200)
 	jelitaTekst.Text = ("INTESTINES INFECTED: %d%%"):format(stan:GetAttribute("Zakazenie") or 0)
-	rozmiar.Text = ("POOP SIZE: %d"):format(stan:GetAttribute("Punkty") or 0)
+	local duza = stan:GetAttribute("Punkty") or 0
+	rozmiar.Text = ("POOP SIZE: %d / %d"):format(duza, Dane.KUPA.Final) -- tyle musi miec na koncu
+	rozmiar.TextColor3 = if duza >= Dane.KUPA.Final then rgb(130, 255, 130) elseif duza <= 14 then rgb(255, 90, 80) else Color3.new(1, 1, 1)
 	droga.Text = ("STOP %d OF %d"):format(etap, #Dane.PRZYSTANKI)
 	droga.Visible = faza ~= "koniec"
 

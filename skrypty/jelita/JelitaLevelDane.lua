@@ -75,10 +75,13 @@ Dane.JAZDA = {
 	Skret = 13, Obrot = 0.35,
 	Zryw = 1.7, ZrywTrwa = 1.5, -- rozped po rozjechaniu i zakazeniu komorki
 	Co = 9, Resztek = 0.66, -- co tyle kratek cos lezy na trasie; jaka czesc to jedzenie, reszta to pestki
-	Resztka = 2, Pestka = -4, Plask = 3, -- punkty: jedzenie, pestka, rozjechany wrog
+	Resztka = 2, Pestka = -7, Plask = 3, -- punkty: jedzenie, pestka, rozjechany wrog
 	Wsiadanie = 8, PierwszeWsiadanie = 15,
 	Wystrzal = 70, -- predkosc w tunelu na koncu
 }
+-- Kupa rozbita do zera: wszyscy gina i wracaja na poprzedni przystanek z tyloma punktami, z iloma ruszyli.
+-- Na koncu musi miec co najmniej Final punktow, inaczej wystrzal ja rozrywa i ostatni przystanek zaczyna sie od nowa.
+Dane.KUPA = { Start = 20, Final = 60, Wraca = 4, Resztka = 3 } -- Resztka: tyle daje jedzenie lezace na ostatnim przystanku
 Dane.ROZMIAR = { Od = 0.75, Do = 1.45, Punkty = 100 } -- tyle razy wiekszy czubek kupy
 -- co dziwnego robi sie w czasie jazdy w tych pokojach
 Dane.POKOJE_JAZDY = {
@@ -153,12 +156,15 @@ Dane.WYDARZENIA = {
 
 Dane.TEKST = {
 	Start = { "WELCOME TO THE INTESTINES!", "Infect them all! Hop on the poop, it carries your virus", 5 },
-	Start2 = { "HOW TO RIDE", "Steer left and right. Hit the pink cells to infect them and the food to grow. Avoid spiky stones", 7 },
+	Start2 = { "HOW TO RIDE", "Steer left and right. Hit the pink cells to infect them and the food to grow. Spiky stones break pieces off. No poop left = you die!", 7 },
 	Bonk = { "BONK!", "A plug blocks the way" },
 	Zakaz = { "NOW INFECT THE PINK CELLS!", "The poop won't leave until this part is infected" },
 	Zakazone = { "THIS PART IS INFECTED!", "Now finish the task" },
 	Gotowe = { "THE POOP IS READY!", "Hop on! It leaves in %d seconds" },
 	Rozbity = { "SMASH!", "The way is open" },
+	Rozpad = { "NOTHING IS LEFT OF YOUR POOP!", "Spiky stones broke it piece by piece. Try again from the last stop", 5 },
+	Mala = { "THE POOP WAS TOO SMALL!", "The blast tore it apart. Make it bigger and try again", 5 },
+	Uwaga = { "YOUR POOP IS TOO SMALL FOR THE BLAST!", "Feed it: collect the food in this room before the gas is full", 6 },
 	Dogon = { "CATCH UP!", "Your friends are here" },
 	Final = { "HOLD ON TIGHT!", "The gas is going to blast you out" },
 	Koniec = { "YOU MADE IT OUT!", "The intestines are 100% infected by the fastest poop in history", 6 },

@@ -19,6 +19,13 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 
 **Dobre bakterie poziomu 2** (żółte z [[Walka w nosie|nosa]], 40 HP, gryzą za 4) przeszkadzają w pokojach 1–4: najwyżej 1 naraz na gracza, następna co 12 s. Pękają, gdy pokój jest zakażony. W pokoju 5 są już obrońcy.
 
+**Wydarzenia** (`PlucaWydarzenia`, propozycja Claude'a na prośbę zespołu): w pokojach 1, 2 i 5, pierwsze 20 s po wejściu, potem co 25–35 s:
+- **Kaszel:** podmuchy pchają w bok.
+- **Pył:** kłębki kurzu spadają na kółka na podłodze. U palacza jest to smoła i boli mocniej.
+- **Śluz:** bulgocze pod nogami i wybucha.
+
+W pokoju 3 ich nie ma, bo przy makrofagu trzeba stać cicho, a w 4 jest tunel ze zwieraczami. Wydarzenia z brzucha i jelit tu nie docierają.
+
 **Kropki:** żółta to komórka w zasięgu z podłogi, niebieska wymaga skoku.
 
 **Widoczność:** każda komórka i każdy pęcherzyk jest w całości wewnątrz pokoju, nie w ścianie ani za nią. Mają poświatę, która nie świeci przez ściany. Nowe kulki trzeba sprawdzać tak samo: cała kulka w miejscu, do którego gracz może dojść.
@@ -46,6 +53,7 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 - Wygląd wrogów i kulek: `ReplicatedStorage.PlucaWzory`.
 
 ## Do sprawdzenia w grze
+- [ ] Wydarzenia: kaszel, pył, smoła i śluz
 - [ ] Ile naprawdę trwa całość, solo i we dwóch
 - [ ] Czy zakażanie działa w każdym pokoju (naprawione: komórki były za wysoko, a trzymanie trwało 3 s)
 - [ ] Wiatr: czy z obu płuc wynosi do ust i czy nie zawraca przy wchodzeniu

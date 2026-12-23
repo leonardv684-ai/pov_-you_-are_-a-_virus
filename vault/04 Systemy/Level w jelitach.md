@@ -35,7 +35,9 @@ Duża kupa zmniejsza zadanie do 25%.
 - **Wydarzenia** na przystankach: pęd gazu (wiatr), jedzenie spadające z żołądka, gaz wybuchający z podłogi, „THE BODY FOUND YOU!” (dodatkowe bakterie).
 - **Na kupie podwójny skok nie działa** (`PlucaKlient`), wcześniej szarpał całą kupą.
 - **Sala żółci** jest śliska, w **suchej okrężnicy** kupa się kruszy.
-- **Śmierć:** gracz wraca do kupy. Kto zostanie daleko z tyłu, też.
+- **Kupa może się skończyć:** każda kolczasta pestka odłupuje kawałek (7 punktów). Gdy nic nie zostanie, wszyscy giną i zaczynają jazdę od ostatniego przystanku z tyloma punktami, z iloma ruszyli.
+- **Na końcu kupa musi mieć 60 punktów.** Za małą wystrzał rozrywa, wszyscy giną i ostatni przystanek zaczyna się od nowa. Kto ma za mało, znajdzie w ostatnim pokoju jedzenie. Decyzja zespołu, liczby wybrał Claude (`KUPA` w `JelitaLevelDane`).
+- **Zwykła śmierć:** gracz wraca do kupy. Kto zostanie daleko z tyłu, też.
 - Po przejściu gracz dostaje atrybut `PrzeszedlJelita`. Zatory nie odrastają, dopóki nie wejdzie do pustych jelit ktoś, kto levelu nie przeszedł. **Nagrody nie ma**, decyduje zespół.
 
 Zadania, liczby i kolejność zaproponował Claude, do oceny po teście.
