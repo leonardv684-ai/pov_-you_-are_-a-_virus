@@ -80,6 +80,7 @@ Przewijana lista wszystkich gier, które teraz trwają. Każda grupa z windy tra
 - **W Studio widać tylko grę testową**, bo Roblox oddziela dane Studia od prawdziwej gry.
 - Nie ma tu graczy, którzy stoją w lobby, bo panel jest tylko w miejscu „ludzkie ciało”.
 - **Wejście do gry:** kliknięcie w grę pokazuje na środku panelu pytanie „Teleport to Game …?” z YES i NO. YES przenosi admina do tej gry i zabiera go z obecnej. Gdy gra jest pełna albo już się skończyła, panel to napisze.
+- **Po wejściu Invisibility i God Mode włączają się same.** Niewidzialność działa od pierwszej chwili, więc gracze nie widzą admina na mapie. Można je wyłączyć w Main, a po śmierci wyłączają się jak zawsze. Dotyczy tylko przejścia z Games, nie wejścia z lobby ani zakładki Teleport.
 - Do prywatnego serwera wchodzi się przez jego `PrivateServerId` (`ReservedServerId` w `TeleportOptions`). Zna go tylko serwer, gracze go nie dostają. W Studio nie da się tego sprawdzić, bo nie widać tam innych gier.
 - Akcje `games` i `joingame` w `AdminService`. Nicki, czas i wygląd dodał Claude, do oceny.
 

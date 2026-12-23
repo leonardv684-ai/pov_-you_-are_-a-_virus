@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Admin, który przenosi się do czyjejś gry z listy Games, od razu ma God Mode i jest niewidzialny: [[Panel admina]].
 - Kliknięcie w grę na liście Games pyta na środku panelu, czy przenieść się do tej gry: [[Panel admina]].
 - Z ekranu Leonarda znikają osobne przyciski FLY i TELEPORT TO LEVELS: [[Teleport do leveli]].
 - Panel admina ma listę wszystkich trwających gier (każda grupa z lobby gra w osobnej) z liczbą osób w każdej: [[Panel admina]].

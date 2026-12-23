@@ -519,6 +519,7 @@ end)
 
 -- Invisibility switch in the panel: only for the admin who clicked it, ends on death.
 -- Also covers things added later (new virus look, tools, role tag) and gives back their look when they leave.
+local hideCharacter, showCharacter -- also used after a teleport from the Games tab (setup)
 do
 	local hidden = {} -- [character] = { saved = { [instance] = { property, old value } }, conns }
 
@@ -595,6 +596,8 @@ do
 		char:SetAttribute("AdminInvisible", true)
 	end
 
+	hideCharacter, showCharacter = hide, show
+
 	define("selfinvisible", 1, function(admin, on)
 		local char = admin.Character
 		if not char then
@@ -611,7 +614,7 @@ end
 
 -- God Mode switch in the panel: only for the admin who clicked it, ends on death.
 -- Everything in the game hurts players with Humanoid:TakeDamage, which a ForceField blocks completely.
-define("selfgod", 1, function(admin, on)
+local function setGod(admin, on)
 	local char, hum = admin.Character, getHum(admin)
 	if not (char and hum) or hum.Health <= 0 then
 		return false, "Your character isn't loaded."
@@ -633,7 +636,8 @@ define("selfgod", 1, function(admin, on)
 		char:SetAttribute("AdminGod", nil)
 	end
 	return true
-end)
+end
+define("selfgod", 1, setGod)
 
 -- Fly in the panel uses Shift for "down", so Shift Lock is off for that time.
 define("flyshift", 1, function(admin, flying)
@@ -1063,6 +1067,7 @@ do
 		else
 			options.ServerInstanceId = id
 		end
+		options:SetTeleportData({ AdminJoin = true }) -- there: Invisibility and God Mode on from the start (setup)
 		joining[admin] = true
 		local failed
 		local conn = TeleportService.TeleportInitFailed:Connect(function(p, result, message)
@@ -1178,10 +1183,31 @@ end
 ---------------------------------------------------------------------
 -- Player setup
 ---------------------------------------------------------------------
+-- True for someone who came here from the Games tab. A player could fake this, so God Mode waits for the level check.
+local function cameFromPanel(player)
+	local ok, data = pcall(function()
+		return player:GetJoinData().TeleportData
+	end)
+	return ok and type(data) == "table" and data.AdminJoin == true
+end
+
 local function setup(player)
-	player.CharacterAdded:Connect(function()
+	-- After a teleport from the Games tab the first character is hidden at once, so nobody sees the admin arrive.
+	local arriving = cameFromPanel(player)
+	local hideFirst = arriving
+	local function hideArriving(char)
+		if hideFirst then
+			hideFirst = false
+			hideCharacter(char)
+		end
+	end
+	player.CharacterAdded:Connect(function(char)
+		hideArriving(char)
 		task.spawn(applyTag, player)
 	end)
+	if player.Character then
+		hideArriving(player.Character)
+	end
 
 	task.spawn(function()
 		if checkBan(player) then
@@ -1195,6 +1221,18 @@ local function setup(player)
 			levelEvent:FireClient(player, after)
 		end
 		task.spawn(applyTag, player)
+
+		if arriving and after > 0 then
+			local char = player.Character or player.CharacterAdded:Wait()
+			if char:WaitForChild("Humanoid", 10) then
+				setGod(player, true)
+			end
+		elseif arriving then -- not an admin (any more)
+			hideFirst = false
+			if player.Character then
+				showCharacter(player.Character)
+			end
+		end
 	end)
 end
 
