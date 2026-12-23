@@ -27,7 +27,7 @@ Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło
 
 - **Fly:** WSAD leci tam, gdzie patrzy kamera, spacja w górę, Shift w dół, 60 studów na sekundę (`FLY_SPEED`). Na telefonie i padzie działa drążek, a w górę leci się, patrząc w górę. Na czas lotu serwer wyłącza Shift Lock (`flyshift` w `AdminService`), żeby Shift nie blokował kamery. LocalScript nie może tego zmienić, bo zgłasza błąd. Ściany zatrzymują.
 - **Noclip:** gracz przechodzi przez ściany. Z Fly daje latanie przez ściany.
-- **Invisibility:** inni gracze nie widzą wirusa, narzędzia w ręce, nazwy ani podpisu roli. Admin też siebie nie widzi. Robi to serwer (`selfinvisible` w `AdminService`). Wrogowie dalej atakują, a światło wirusa zostaje.
+- **Invisibility:** inni gracze nie widzą nic: ani wirusa, ani jego światła, narzędzia w ręce, nazwy, ani podpisu roli. Robi to serwer (`selfinvisible` w `AdminService`). Tylko admin, na swoim ekranie, widzi siebie lekko (`GHOST_TRANSPARENCY` = 0,7) z białym obrysem, żeby wiedzieć, co robi. Obrys ma tylko korpus, a oprócz niego lekko widać narzędzie w ręce, bo obrys całego ulepszonego wirusa lagował ([[Postać wirusa]]). Wrogowie dalej atakują, a plucie i dźwięki nadal widać i słychać u innych. Czeka na test w 2 osoby.
 
 Śmierć wyłącza wszystkie trzy. Fly nie włączy się, gdy gracza niesie wiatr w płucach albo działa osobny przycisk FLY: [[Teleport do leveli]].
 

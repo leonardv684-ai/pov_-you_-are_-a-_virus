@@ -851,7 +851,7 @@ do
 		local prop, off
 		if d:IsA("BasePart") or d:IsA("Decal") then
 			prop, off = "Transparency", 1
-		elseif d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") or d:IsA("Highlight") then
+		elseif d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") or d:IsA("Highlight") or d:IsA("Light") then
 			prop, off = "Enabled", false
 		elseif d:IsA("Humanoid") then
 			prop, off = "DisplayDistanceType", Enum.HumanoidDisplayDistanceType.None -- name and health bar
@@ -859,6 +859,10 @@ do
 			return
 		end
 		state.saved[d] = { prop, d[prop] }
+		-- The admin's own screen (AdminPanelClient) reads this to show a faint ghost. Must be set before the property.
+		if d:IsA("BasePart") or d:IsA("Light") then
+			d:SetAttribute("AdminOld", d[prop])
+		end
 		d[prop] = off
 	end
 
@@ -866,6 +870,7 @@ do
 		local old = state.saved[d]
 		if old then
 			state.saved[d] = nil
+			d:SetAttribute("AdminOld", nil) -- before the property, so the ghost lets go of it
 			d[old[1]] = old[2]
 		end
 	end
@@ -883,6 +888,7 @@ do
 		local body = char:FindFirstChild("NowyWyglad") and char:FindFirstChild("Cialo")
 		if body then
 			state.saved[body] = nil
+			body:SetAttribute("AdminOld", nil)
 		end
 		for d in table.clone(state.saved) do
 			showOne(state, d)

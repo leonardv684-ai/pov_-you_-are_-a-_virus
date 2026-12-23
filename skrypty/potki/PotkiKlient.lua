@@ -87,6 +87,8 @@ RunService.RenderStepped:Connect(function()
 		end
 	end
 	for _, tool in CollectionService:GetTagged("PotkaWRece") do
+		-- niewidzialny admin: animacja picia odslonilaby jego potke u innych graczy
+		if tool.Parent and tool.Parent ~= gracz.Character and tool.Parent:GetAttribute("AdminInvisible") then continue end
 		local szklo = tool:IsDescendantOf(workspace) and tool:FindFirstChild("Szklo")
 		if szklo and (szklo.Position - kamera).Magnitude < ZASIEG then
 			local start = tool:GetAttribute("Pije") -- ustawia serwer w chwili klikniecia
