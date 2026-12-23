@@ -103,81 +103,92 @@ if adminButton then
 	watchAdminButton(adminButton)
 end
 
--- Messages from the admin panel (Messages tab): a banner at the top of the screen, one after another.
+-- Messages from the admin panel (Messages tab): big plain letters in the middle of the screen, one message after another.
+-- On top who wrote it ("Name:"), under it the text. The letters have one size, however long the message is.
 task.spawn(function()
 	local messageEvent = ReplicatedStorage:WaitForChild("AdminMessage")
-	local HIDDEN, SHOWN = UDim2.new(0.5, 0, 0, -260), UDim2.new(0.5, 0, 0, 14)
+	local WIDTH, HEIGHT = 0.8, 0.5 -- the part of the screen for the message
+	local LONGEST = 200 -- characters, same as MAX_LENGTH in AdminService
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "AdminMessages"
 	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true -- the real middle of the screen
 	gui.DisplayOrder = 110 -- above the admin panel, so the admin sees it too
 	gui.Enabled = false
-	gui.Parent = playerGui
 
-	local banner = Instance.new("Frame")
-	banner.Name = "Banner"
-	banner.AnchorPoint = Vector2.new(0.5, 0)
-	banner.Position = HIDDEN
-	banner.Size = UDim2.fromScale(0.8, 0)
-	banner.AutomaticSize = Enum.AutomaticSize.Y
-	banner.BackgroundColor3 = Color3.fromRGB(6, 14, 38)
-	banner.BackgroundTransparency = 0.08
-	banner.BorderSizePixel = 0
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(560, math.huge)
-	limit.Parent = banner
-	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(0, 14)
-	round.Parent = banner
-	local line = Instance.new("UIStroke")
-	line.Color = Color3.fromRGB(0, 212, 255)
-	line.Thickness = 2
-	line.Parent = banner
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 14)
-	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 18), UDim.new(0, 18)
-	pad.Parent = banner
+	local box = Instance.new("Frame")
+	box.Name = "Message"
+	box.AnchorPoint = Vector2.new(0.5, 0.5)
+	box.Position = UDim2.fromScale(0.5, 0.5)
+	box.Size = UDim2.fromScale(WIDTH, HEIGHT)
+	box.BackgroundTransparency = 1
 	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0, 6)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Parent = banner
+	list.VerticalAlignment = Enum.VerticalAlignment.Center
+	list.Parent = box
 
-	local function textLabel(order, font, size, color)
+	local function letters(name, order, color)
 		local l = Instance.new("TextLabel")
+		l.Name = name
 		l.BackgroundTransparency = 1
 		l.Size = UDim2.fromScale(1, 0)
 		l.AutomaticSize = Enum.AutomaticSize.Y
 		l.LayoutOrder = order
-		l.Font = font
-		l.TextSize = size
+		l.Font = Enum.Font.GothamBold
 		l.TextColor3 = color
 		l.TextWrapped = true
+		l.TextTransparency = 1
 		l.Text = ""
-		l.Parent = banner
-		return l
+		local edge = Instance.new("UIStroke") -- a dark edge, readable on every background
+		edge.Color = Color3.new(0, 0, 0)
+		edge.Transparency = 1
+		edge.Parent = l
+		l.Parent = box
+		return l, edge
 	end
-	local title = textLabel(1, Enum.Font.GothamBold, 14, Color3.fromRGB(0, 212, 255))
-	local body = textLabel(2, Enum.Font.GothamMedium, 20, Color3.new(1, 1, 1))
-	banner.Parent = gui
+	local author, authorEdge = letters("Author", 1, Color3.fromRGB(255, 201, 77))
+	local body, bodyEdge = letters("Text", 2, Color3.new(1, 1, 1))
+	box.Parent = gui
+
+	-- The biggest letters with which the longest message still fits in the box.
+	local function resize()
+		local screen = gui.AbsoluteSize
+		local size = math.sqrt(screen.X * WIDTH * screen.Y * HEIGHT / (LONGEST * 0.72))
+		size = math.clamp(math.floor(math.min(size, screen.Y * 0.072)), 16, 100)
+		author.TextSize, body.TextSize = size, size
+		authorEdge.Thickness, bodyEdge.Thickness = size / 20, size / 20
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+	gui.Parent = playerGui
+	resize()
+
+	local function fade(transparency)
+		for _, l in { author, body } do
+			TweenService:Create(l, TweenInfo.new(0.3), { TextTransparency = transparency }):Play()
+		end
+		for _, edge in { authorEdge, bodyEdge } do
+			TweenService:Create(edge, TweenInfo.new(0.3), { Transparency = transparency }):Play()
+		end
+	end
 
 	local queue, showing = {}, false
-	messageEvent.OnClientEvent:Connect(function(text, onlyForYou)
+	messageEvent.OnClientEvent:Connect(function(text, by)
 		if type(text) ~= "string" then
 			return
 		end
-		table.insert(queue, { text = text, title = onlyForYou and "📢 ADMIN MESSAGE FOR YOU" or "📢 ADMIN MESSAGE" })
+		table.insert(queue, { text = text, by = type(by) == "string" and by or "Admin" })
 		if showing then
 			return
 		end
 		showing = true
 		while #queue > 0 do
 			local message = table.remove(queue, 1)
-			title.Text, body.Text = message.title, message.text
+			author.Text, body.Text = message.by .. ":", message.text
 			gui.Enabled = true
-			TweenService:Create(banner, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = SHOWN }):Play()
+			fade(0)
 			task.wait(math.clamp(4 + (utf8.len(message.text) or 0) * 0.06, 6, 15)) -- longer text, more time to read
-			TweenService:Create(banner, TweenInfo.new(0.3), { Position = HIDDEN }):Play()
+			fade(1)
 			task.wait(0.35)
 		end
 		gui.Enabled = false

@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Wiadomość z panelu nie jest w ramce: duże zwykłe litery na środku, nick nadawcy z dwukropkiem, a pod nim tekst: [[Panel admina]].
 - Wiadomość z panelu można wysłać do drużyn zaznaczonych tikami na liście Games, a nie tylko do wpisanych nicków: [[Panel admina]].
 - Admin, który przenosi się do czyjejś gry z listy Games, od razu ma God Mode i jest niewidzialny: [[Panel admina]].
 - Kliknięcie w grę na liście Games pyta na środku panelu, czy przenieść się do tej gry: [[Panel admina]].

@@ -775,11 +775,11 @@ do
 	local HERE = game.JobId ~= "" and game.JobId or "studio" -- this game's id in the Games tab
 	local COOLDOWN = 60 -- seconds between messages of one admin: Roblox's rule for texts written by players
 
-	-- ids = list of UserIds, or nil for everyone
-	local function showHere(text, ids)
+	-- ids = list of UserIds, or nil for everyone. by = username of the admin who wrote it
+	local function showHere(text, ids, by)
 		for _, p in Players:GetPlayers() do
 			if not ids or table.find(ids, p.UserId) then
-				messageEvent:FireClient(p, text, ids ~= nil)
+				messageEvent:FireClient(p, text, by)
 			end
 		end
 	end
@@ -794,9 +794,9 @@ do
 					local data = message.Data
 					if type(data) == "table" and type(data.text) == "string" and data.from ~= game.JobId then
 						if type(data.games) ~= "table" then
-							showHere(data.text, type(data.ids) == "table" and data.ids or nil)
+							showHere(data.text, type(data.ids) == "table" and data.ids or nil, data.by)
 						elseif table.find(data.games, HERE) then
-							showHere(data.text, nil)
+							showHere(data.text, nil, data.by)
 						end
 					end
 				end)
@@ -833,12 +833,12 @@ do
 	end
 
 	-- Returns true when the other servers got it too.
-	local function sendEverywhere(text, ids)
-		showHere(text, ids)
+	local function sendEverywhere(text, ids, by)
+		showHere(text, ids, by)
 		if RunService:IsStudio() then
 			return false
 		end
-		local ok, problem = pcall(MessagingService.PublishAsync, MessagingService, TOPIC, { from = game.JobId, text = text, ids = ids })
+		local ok, problem = pcall(MessagingService.PublishAsync, MessagingService, TOPIC, { from = game.JobId, text = text, ids = ids, by = by })
 		if not ok then
 			warn("[AdminPanel] Message not sent to other servers: " .. tostring(problem))
 		end
@@ -871,7 +871,7 @@ do
 			if not checked then
 				return false, err
 			end
-			local everywhere = sendEverywhere(checked, nil)
+			local everywhere = sendEverywhere(checked, nil, admin.Name)
 			log(admin, "Message to everyone: " .. checked)
 			return true, "Sent to everyone." .. (everywhere and "" or ONLY_HERE)
 		end)
@@ -900,7 +900,7 @@ do
 			if not checked then
 				return false, err
 			end
-			local everywhere = sendEverywhere(checked, ids)
+			local everywhere = sendEverywhere(checked, ids, admin.Name)
 			if #here == 0 and not everywhere then
 				return false, "Not on this server: " .. table.concat(away, ", ") .. "." .. ONLY_HERE
 			end
@@ -939,13 +939,13 @@ do
 				return false, err
 			end
 			if here then
-				showHere(checked, nil)
+				showHere(checked, nil, admin.Name)
 			end
 			local sent = here and 1 or 0
 			for i = 1, RunService:IsStudio() and 0 or #away, GAMES_AT_ONCE do
 				local part = table.move(away, i, math.min(i + GAMES_AT_ONCE - 1, #away), 1, {})
 				-- ids = {}: a server that still runs the version without "games" shows it to nobody, not to everyone
-				local ok, problem = pcall(MessagingService.PublishAsync, MessagingService, TOPIC, { from = game.JobId, text = checked, ids = {}, games = part })
+				local ok, problem = pcall(MessagingService.PublishAsync, MessagingService, TOPIC, { from = game.JobId, text = checked, ids = {}, games = part, by = admin.Name })
 				if ok then
 					sent += #part
 				else
