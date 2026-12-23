@@ -27,7 +27,7 @@ W czasie szukania czopków, co 34–46 s, w losowej kolejności i nigdy to samo 
 
 | Wydarzenie | Co się dzieje |
 | --- | --- |
-| mrugnięcie | robi się ciemno i każdy ląduje w innym pokoju, bakterie znikają |
+| mrugnięcie | na ok. sekundę robi się ciemno, bakterie uciekają i przez 8 s jest spokój. Gracz zostaje w miejscu |
 | lekarz | świeci w oko przez 5 s, kto się rusza, traci HP. Bakterie też stoją |
 | spojrzenie w bok | oko się obraca i wszyscy zjeżdżają raz w jedną, raz w drugą stronę |
 | cebula | przez 14 s spadają łzy, trzeba omijać kółka |
@@ -48,7 +48,7 @@ Raz na gracza, prosto do ekwipunku. Stare potki zostają.
 Naraz najwyżej 3 (w trzecim etapie 4), za każdego następnego gracza o 1 więcej.
 
 ## Do potwierdzenia (wybrał Claude)
-Liczby, teksty, po 5 czopków na kolor, trzy misje, wydarzenia, siła strażnika, szansa na dłuższą potkę, rozmazanie obrazu po ugryzieniu, wygląd bakterii oka i to, że mrugnięcie przenosi gracza.
+Liczby, teksty, po 5 czopków na kolor, trzy misje, wydarzenia, siła strażnika, szansa na dłuższą potkę, rozmazanie obrazu po ugryzieniu, wygląd bakterii oka i to, że mrugnięcie przegania bakterie.
 
 ## Gdzie co jest
 - `ReplicatedStorage.OczyLevelDane`: wszystkie liczby i teksty.

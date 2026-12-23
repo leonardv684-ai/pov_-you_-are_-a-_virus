@@ -615,21 +615,10 @@ function wydarz.mrugniecie()
 	local M = Dane.MRUGNIECIE
 	oglos(Dane.TEKST.Mrugniecie)
 	stan:SetAttribute("Mrugniecie", serwer() + M.Ostrzega)
-	task.delay(M.Ostrzega + M.Zamyka + 0.45, function() -- wszyscy maja juz zamkniete powieki
+	task.delay(M.Ostrzega + M.Zamyka + 0.2, function() -- powieki sa zamkniete: bakterie uciekaja, a gracze zostaja tam, gdzie stali
 		if faza ~= "kolory" then return end
 		wyczyscWrogow()
-		local pokoje = {}
-		for _, p in Oczy.POKOJE do
-			if not Dane.BEZ_CZOPKOW[p.id] then table.insert(pokoje, p) end
-		end
-		los:Shuffle(pokoje)
-		local nr = 0
-		for gracz, g in gracze do
-			if os.clock() < g.spokojDo then continue end -- dopiero wszedl albo sie odrodzil
-			nr += 1
-			przenies(gracz, pokoje[(nr - 1) % #pokoje + 1].srodek + Vector3.new(0, 4, 0))
-			g.spokojDo = os.clock() + 3
-		end
+		nastepnyWrog = os.clock() + M.Spokoj
 	end)
 end
 

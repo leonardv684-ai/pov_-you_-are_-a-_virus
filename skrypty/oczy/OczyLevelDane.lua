@@ -74,8 +74,8 @@ Dane.NAGRODA = {
 	Czasy = { { 20, 50 }, { 30, 28 }, { 40, 15 }, { 60, 7 } }, -- ktora dluzsza wersja: { sekundy, waga }
 }
 
--- Mrugniecie: ostrzezenie, powieki sie zamykaja, w ciemnosci kazdy laduje w innym pokoju
-Dane.MRUGNIECIE = { Ostrzega = 3, Zamyka = 0.3, Ciemno = 1.2, Otwiera = 0.5 }
+-- Mrugniecie: ostrzezenie, powieki zamykaja sie na chwile i bakterie uciekaja. Gracz zostaje w miejscu.
+Dane.MRUGNIECIE = { Ostrzega = 3, Zamyka = 0.25, Ciemno = 0.45, Otwiera = 0.4, Spokoj = 8 }
 
 -- Ekran na tylnej scianie galki i swiatlo ze zrenicy, w ktorym straszy sie czlowieka
 Dane.EKRAN = { u = 131, y = 45, szer = 58, wys = 38 }
@@ -112,7 +112,7 @@ Dane.TEKST = {
 	spojrzenie = { "THE HUMAN LOOKS AROUND!", "The whole eye rolls from side to side" },
 	deszcz = { "THE HUMAN CUTS ONIONS!", "Tears are falling. Keep off the circles" },
 	Nagroda = { "YOU GOT 3 POTIONS!", "%s", 6 },
-	Mrugniecie = { "THE HUMAN IS GOING TO BLINK!", "After the dark, you will be somewhere else" },
+	Mrugniecie = { "THE HUMAN IS GOING TO BLINK!", "Dark for a second. The bacteria run away" },
 	Strasz = { "NOW SCARE THE HUMAN!", "Go inside an eye and step into the light. Your shadow will be a monster", 6 },
 	Potwor = { "AAAAAH! A MONSTER!", "The human sees your giant shadow and starts to cry", 4 },
 	Lzy = { "HOLD ON!", "The tears wash everybody into the nose" },
