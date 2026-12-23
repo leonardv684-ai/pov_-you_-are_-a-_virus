@@ -109,6 +109,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - Najpierw trzeba przejść pierwsze płuco, nie można zacząć od drugiego: [[Level w płucach]].
 - Wszystkie komórki do zakażenia mają być widoczne, a białe krwinki mają pokazywać HP: [[Level w płucach]].
 - Na zielonej arenie modelowania stoją wszystkie potki, pogrupowane poziomami w otwartych, podpisanych boksach: [[Potki]].
+- Każdy poziom potek ma też wersje na 20, 30, 40 i 60 sekund, na razie na arenie modelowania: [[Potki]].
 - Wszystkie przedmioty w ciele można upuścić i podnieść jeszcze raz: [[Upuszczanie przedmiotów]].
 - Po przejściu obu płuc coś się dzieje i otwiera się wejście do brzucha. Na razie samo przejście, żołądek zbudujemy później: [[Przejście do brzucha]].
 - Po walce w nosie 2 potki z nagrody leżą obok wykałaczki, a nie trafiają od razu do ekwipunku: [[Walka w nosie]].

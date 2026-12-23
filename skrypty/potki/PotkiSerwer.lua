@@ -68,7 +68,8 @@ local function wypij(postac, hum, moc, procent, czas)
 	stan.numer += 1
 	local numer = stan.numer
 	-- licznik na ekranie gracza (PotkiKlient)
-	postac:SetAttribute("Potka" .. moc, workspace:GetServerTimeNow() + czas)
+	stan.koniec = workspace:GetServerTimeNow() + czas
+	postac:SetAttribute("Potka" .. moc, stan.koniec)
 	postac:SetAttribute("Potka" .. moc .. "Procent", procent)
 
 	task.delay(czas, function()
@@ -80,12 +81,14 @@ local function wypij(postac, hum, moc, procent, czas)
 end
 
 -- dlaczego tej potki nie da sie teraz wypic (napis dla gracza) albo nil
-local function odmowa(hum, moc, procent)
+local function odmowa(hum, moc, procent, czas)
 	if moc == "Health" then
 		return hum.Health >= hum.MaxHealth - 0.5 and "HP is full" or nil
 	end
 	local stan = aktywne[hum] and aktywne[hum][moc]
-	return stan and stan.procent > procent and "Stronger potion active" or nil
+	if not stan or stan.procent < procent then return nil end
+	if stan.procent > procent then return "Stronger potion active" end
+	return stan.koniec - workspace:GetServerTimeNow() > czas and "Longer potion active" or nil -- krotsza nie skraca dluzszej
 end
 
 local function spawaj(szklo, czesc, nazwa)
@@ -159,7 +162,7 @@ local function zrobPrzedmiot(potka, root)
 		local postac = tool.Parent
 		local hum = postac and postac:FindFirstChildOfClass("Humanoid")
 		if tool:GetAttribute("Pije") or not hum or hum.Health <= 0 then return end
-		local powod = odmowa(hum, moc, procent)
+		local powod = odmowa(hum, moc, procent, czas)
 		if powod then -- potka zostaje w ekwipunku, gracz widzi napis
 			postac:SetAttribute("PotkaOdmowa", powod)
 			postac:SetAttribute("PotkaOdmowaCzas", workspace:GetServerTimeNow())

@@ -37,12 +37,15 @@ Na zdjęciu poziom 1:
 - Podniesiona potka znika z ziemi dla wszystkich i wraca po 15 s, a wyższe poziomy później (tabela wyżej).
 - Taka sama potka szybkości albo skoku wypita drugi raz odnawia czas, moc się nie sumuje. Różne moce działają razem.
 - Wyższy poziom zastępuje działający niższy. Niższego nie da się wypić, dopóki działa wyższy (napis „Stronger potion active”), potka zostaje.
+- Krótsza potka tego samego poziomu nie skraca dłuższej: nie da się jej wypić, dopóki zostało więcej czasu, niż daje (napis „Longer potion active”), potka zostaje.
 - W prawym dolnym rogu widać, ile sekund zostało (na telefonie nad przyciskiem skoku).
 - Skrypty: `PotkiSerwer` (podnoszenie, picie, moc), `PotkiKlient` (kręcenie ikonki i licznik), `PotkiAnimacja` (animacja picia). Kod: `skrypty/potki/`.
 - Strefa `low 67 puca` w płucach uwzględnia potkę skoku.
 
 ## Boksy na zielonej arenie
 Na zielonej arenie modelowania stoi 5 otwartych boksów (bez dachu i przodu) z napisami „POTION 1” do „POTION 5”: `Workspace."Boksy z potkami"`. W każdym są trzy potki jednego poziomu: Speed, Jump i Health. To działające kopie, a potki w `Workspace.Potki` zostały na swoich miejscach.
+
+Przed nimi stoją 4 rzędy z dłuższymi wersjami: 20, 30, 40 i 60 s, każdy poziom w osobnym boksie („POTION 1 - 20s” itd.). Są tam Speed i Jump, razem 40 potek. Health nie ma dłuższych wersji, bo leczy od razu. Modele: `PotkaSpeed1_20s`, czas w atrybucie `Czas`, nazwa w grze „Speed Potion I (20s)”. Na razie są tylko na arenie, nie ma ich w ustach, w nagrodach ani w panelu admina.
 
 ## Jak dodać następną
 Skopiuj model z `Workspace.Potki` i postaw gdziekolwiek. Tag `Potka` kopiuje się sam. Atrybuty modelu: `Moc`, `Poziom`, `Procent`, `Czas`, `Odnowienie`. `Poziom` to tylko oznaczenie, siłę ustawia `Procent`.
