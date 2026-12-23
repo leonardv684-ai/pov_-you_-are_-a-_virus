@@ -10,6 +10,7 @@
 	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
 	A new tab: mainTabs.add(name) inside build() returns its empty page.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
+	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
 ]]
 
 local Players = game:GetService("Players")
@@ -767,6 +768,55 @@ local function build(level, cfg, startOpen)
 		end))
 		for _, p in Players:GetPlayers() do
 			addRow(p)
+		end
+	end
+
+	-- Teleport: one button per level, in the order of the journey. ----
+	do
+		local LEVELS = { -- { key in TeleportSerwer, text }
+			{ "usta", "Mouth" },
+			{ "krwiobieg", "Bloodstream" },
+			{ "nos", "Nose" },
+			{ "pluco1", "Lung 1" },
+			{ "pluco2", "Lung 2" },
+			{ "przelyk", "Esophagus" },
+			{ "brzuch", "Stomach" },
+			{ "oczy", "Eyes" },
+			{ "jelita", "Intestines" },
+		}
+		local page = mainTabs.add("Teleport")
+		local grid = new("Frame", {
+			Name = "Levels",
+			Position = UDim2.fromOffset(4, 8),
+			Size = UDim2.new(1, -8, 0, 160),
+			BackgroundTransparency = 1,
+			Parent = page,
+		}, {
+			new("UIGridLayout", {
+				CellSize = UDim2.new(1 / 3, -6, 0, 48),
+				CellPadding = UDim2.fromOffset(8, 8),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+			}),
+		})
+		local status = label(page, "", UDim2.new(1, -8, 0, 24), {
+			TextSize = 15,
+			Font = Enum.Font.GothamMedium,
+			Position = UDim2.fromOffset(4, 180),
+		})
+		local busy = false
+		for i, l in LEVELS do
+			button(grid, l[2], C.item, function()
+				if busy then
+					return
+				end
+				busy = true
+				status.TextColor3 = C.sub
+				status.Text = "Please wait..."
+				local ok, success, message = pcall(remote.InvokeServer, remote, "tplevel", l[1])
+				status.TextColor3 = ok and success and C.good or C.danger
+				status.Text = ok and success and "Teleported: " .. l[2] or ok and tostring(message) or "Request failed. Try again."
+				busy = false
+			end, { LayoutOrder = i }).TextSize = 16
 		end
 	end
 	mainTabs.show(1)

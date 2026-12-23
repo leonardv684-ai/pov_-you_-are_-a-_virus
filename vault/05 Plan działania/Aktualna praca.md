@@ -96,6 +96,8 @@ tags: [plan, aktualne]
 
 - [x] Panel admina: zakładka Give, dawanie narzędzi i potek graczom: [[Panel admina]] (czeka na publikację i test)
 
+- [x] Panel admina: zakładka Teleport do wszystkich gotowych leveli: [[Panel admina]] (czeka na publikację i test)
+
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
 - [x] Jelita: 23 kolorowe pokoje, bez zadań: [[15 Jelita]] (czeka na test)

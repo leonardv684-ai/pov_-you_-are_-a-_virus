@@ -33,7 +33,7 @@ Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło
 Śmierć wyłącza wszystkie cztery. Fly nie włączy się, gdy gracza niesie wiatr w płucach albo działa osobny przycisk FLY: [[Teleport do leveli]].
 
 ## Zakładka Bans
-W oknie jest pięć zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give** i **Players**. Czeka na test w opublikowanej grze.
+W oknie jest sześć zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give**, **Players** i **Teleport**. Czeka na test w opublikowanej grze.
 
 - Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
@@ -61,6 +61,13 @@ W lewym górnym rogu wpisuje się nick gracza z tego samego serwera (puste pole 
 
 ## Zakładka Players
 Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Na środku paska jest ranga: 👑 Owner (ta sama korona co w ikonce panelu), ⚔️ Admin albo 🛡️ Moderator, a u zwykłego gracza puste miejsce (atrybut `AdminLevel`, ustawia go `AdminService`). Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Tylko pokazuje, niczego nie zmienia. Zakładkę widzi każdy admin. Czeka na test.
+
+## Zakładka Teleport
+Przenosi Ciebie na początek levelu: Mouth (zwykły spawn), Bloodstream (za kamieniem nazębnym), Nose, Lung 1, Lung 2, Esophagus, Stomach, Eyes, Intestines. Widzi ją każdy admin. Czeka na test.
+
+- Miejsca są w tabeli `LEVELE` w `TeleportSerwer`, tej samej, której używa panel „TELEPORT TO LEVELS”. Panel admina prosi go przez `ServerStorage.PanelTeleport`.
+- Nowy level: dopisać w `TeleportSerwer` i w `LEVELS` w `AdminPanelClient`.
+- Teleport niczego nie zalicza i nie daje nagród.
 
 ## Kopia sprzed zmian
 Pełna wersja z 23.12.2026 jest w commicie `4f533c1` („Panel admina: kopia przed zmianami”), folder `skrypty/admin-panel/`. Wszystkie 4 skrypty zgadzały się wtedy z oryginałem ze Studia co do bajta. W samym folderze leży teraz obecna wersja.

@@ -1678,6 +1678,18 @@ define("giveitem", 2, function(admin, query, id)
 	return true, "Gave " .. item.label .. " to " .. target.Name .. "."
 end)
 
+-- "Teleport" tab: takes the admin to the start of a level. TeleportSerwer knows the places and does the move.
+local teleportToLevel = Instance.new("BindableFunction")
+teleportToLevel.Name = "PanelTeleport"
+teleportToLevel.Parent = game:GetService("ServerStorage")
+
+define("tplevel", 1, function(admin, level)
+	if not teleportToLevel:Invoke(admin, str(level, 20)) then
+		return false, "Could not teleport. Try again in a moment."
+	end
+	return true, "Teleported."
+end)
+
 -- Preferences -------------------------------------------------------
 define("setprefs", 1, function(admin, theme, scale)
 	local p = loadPrefs(admin)

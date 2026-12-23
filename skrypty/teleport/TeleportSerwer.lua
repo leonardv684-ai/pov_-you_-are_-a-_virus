@@ -140,6 +140,15 @@ local function przenies(gracz, nazwa)
 	root.AssemblyLinearVelocity = Vector3.zero
 end
 
+-- Zakladka Teleport w panelu admina (AdminService). Zwraca false, gdy sie nie udalo.
+task.spawn(function()
+	ServerStorage:WaitForChild("PanelTeleport").OnInvoke = function(gracz, nazwa)
+		if not LEVELE[nazwa] or not zywy(gracz) then return false end
+		przenies(gracz, nazwa)
+		return zywy(gracz) ~= nil
+	end
+end)
+
 local function pominLevel(gracz, nazwa)
 	local level = LEVELE[nazwa]
 	if level.nagroda then level.nagroda(gracz) end
