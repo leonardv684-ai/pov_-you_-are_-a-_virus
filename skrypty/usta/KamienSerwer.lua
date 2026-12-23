@@ -54,6 +54,11 @@ local function daj(gracz)
 	hum:EquipTool(tool)
 end
 
+-- Panel admina (zakladka Give) daje skrobak dokladnie tak samo, jak podniesienie go z grudy.
+task.spawn(function()
+	game:GetService("ServerStorage"):WaitForChild("PanelDaj"):WaitForChild(NAZWA).OnInvoke = daj
+end)
+
 local ZLOTO, FIOLET, CIEMNY = Color3.fromRGB(255, 200, 60), Color3.fromRGB(125, 60, 215), Color3.fromRGB(75, 30, 140)
 local function ulepsz(gracz, tool)
 	local poziom = gracz:GetAttribute("PoziomSkrobaka") or 1

@@ -52,11 +52,11 @@ W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną),
 - W panelu nie ma jeszcze zabierania admina.
 
 ## Zakładka Give
-W lewym górnym rogu wpisuje się nick gracza z tego samego serwera (puste pole = Ty), a pod spodem są wszystkie przedmioty z gry: miecz, wykałaczka, hak dentystyczny i 15 potek (Speed, Jump, Health, poziomy I–V). Kliknięcie od razu daje przedmiot do ekwipunku. Widzi ją Admin i Owner. Czeka na test.
+W lewym górnym rogu wpisuje się nick gracza z tego samego serwera (puste pole = Ty), a pod spodem są wszystkie przedmioty z gry: miecz, wykałaczka, hak dentystyczny i 15 potek (Speed, Jump, Health, poziomy I–V). Kliknięcie działa dokładnie tak jak podniesienie z ziemi: gracz dostaje kopię, a przedmiot na mapie zostaje. Narzędzie trafia od razu do ręki, a potka do ekwipunku. Widzi ją Admin i Owner. Czeka na test.
 
 - Narzędzie można mieć jedno każdego rodzaju, a potek dowolnie dużo ([[Narzędzia]], [[Potki]]).
-- Nowa potka w `Workspace.Potki` sama pojawi się na liście. Nowe narzędzie trzeba dopisać w `AdminService` (akcja `giveitem`).
-- Potki robi `PotkiSerwer` przez `ServerStorage.DajPotke` (tworzy ją sam przy starcie).
+- Nowa potka w `Workspace.Potki` sama pojawi się na liście. Nowe narzędzie trzeba dopisać w `AdminService` i w skrypcie, który je daje.
+- Przedmiot robi zawsze skrypt gry, nie panel: `KamienSerwer` (hak), `WykalaczkaSerwer`, `SwordService` i `PotkiSerwer` odpowiadają na funkcje w `ServerStorage.PanelDaj` (tworzy je `AdminService`). Panel ma w Robloxie włączony tryb `Sandboxed`, więc wszystko, co sam sklonuje, też jest ograniczone. Przez to hak z panelu nie skrobał (naprawione 23.12.2026).
 
 ## Zakładka Players
 Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Na środku paska jest ranga: 👑 Owner (ta sama korona co w ikonce panelu), ⚔️ Admin albo 🛡️ Moderator, a u zwykłego gracza puste miejsce (atrybut `AdminLevel`, ustawia go `AdminService`). Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Tylko pokazuje, niczego nie zmienia. Zakładkę widzi każdy admin. Czeka na test.

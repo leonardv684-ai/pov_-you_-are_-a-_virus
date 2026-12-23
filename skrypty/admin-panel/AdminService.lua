@@ -1581,31 +1581,43 @@ define("give", 2, function(admin, query, toolName)
 end)
 
 -- "Give" tab: the tools and potions of this game. The client gets the list with "init".
-local giveItems, giveList = {}, {} -- [id] = { name, template, potion }; list for the client, in order
+-- This script is sandboxed, and so is everything it clones: a tool made here could not fire the game's remotes.
+-- So the game's own scripts make the items, with the same code as when a player picks one up. They answer these
+-- functions: KamienSerwer (Dental Scraper), WykalaczkaSerwer (Toothpick), SwordService (Sword), PotkiSerwer (Potka).
+local giveItems, giveList = {}, {} -- [id] = { name, maker }; list for the client, in order
 do
-	local function add(id, name, icon, template, potion)
-		giveItems[id] = { name = name, template = template, potion = potion }
+	local folder = Instance.new("Folder")
+	folder.Name = "PanelDaj"
+	local makers = {}
+	for _, name in { "Sword", "Toothpick", "Dental Scraper", "Potka" } do
+		makers[name] = Instance.new("BindableFunction")
+		makers[name].Name = name
+		makers[name].Parent = folder
+	end
+	folder.Parent = game:GetService("ServerStorage")
+
+	local function add(id, name, icon, maker)
+		giveItems[id] = { name = name, maker = makers[maker], potion = maker == "Potka" }
 		table.insert(giveList, { id = id, text = icon .. " " .. name })
 	end
 	for _, name in { "Sword", "Toothpick", "Dental Scraper" } do
 		local tool = ReplicatedStorage:FindFirstChild(name)
 		if tool and tool:IsA("Tool") then
-			add(name, name, ITEM_ICONS[name], tool, false)
+			add(name, name, ITEM_ICONS[name], name)
 		end
 	end
-	-- Copies from server start, because a potion is gone from the map for a while after someone takes it.
 	local POWERS = { Speed = { 1, "⚡" }, Jump = { 2, "⬆️" }, Health = { 3, "❤️" } }
 	local potions = {}
-	local folder = Workspace:FindFirstChild("Potki")
-	for _, potion in folder and folder:GetChildren() or {} do
+	local onMap = Workspace:FindFirstChild("Potki")
+	for _, potion in onMap and onMap:GetChildren() or {} do
 		local prompt = potion:FindFirstChildWhichIsA("ProximityPrompt", true)
 		local power = POWERS[potion:GetAttribute("Moc")]
 		if prompt and power then
 			table.insert(potions, {
 				order = (potion:GetAttribute("Poziom") or 1) * 10 + power[1],
+				id = potion.Name,
 				name = prompt.ObjectText,
 				icon = power[2],
-				template = potion:Clone(),
 			})
 		end
 	end
@@ -1613,11 +1625,11 @@ do
 		return a.order < b.order
 	end)
 	for _, p in potions do
-		add(p.template.Name, p.name, p.icon, p.template, true)
+		add(p.id, p.name, p.icon, "Potka")
 	end
 end
 
--- The item goes to the backpack. Tools: one of each, like when picking them up. Potions: as many as you want.
+-- Exactly like picking it up. Tools: one of each, straight into the hand. Potions: as many as you want, to the backpack.
 define("giveitem", 2, function(admin, query, id)
 	local item = giveItems[str(id, 60)]
 	if not item then
@@ -1630,28 +1642,20 @@ define("giveitem", 2, function(admin, query, id)
 	end
 	local char = target.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	local root = getRoot(target)
 	local backpack = target:FindFirstChildOfClass("Backpack")
-	if not (hum and hum.Health > 0 and root and backpack) then
+	if not (hum and hum.Health > 0 and getRoot(target) and backpack) then
 		return false, target.Name .. " is dead right now. Try again in a moment."
 	end
 
-	if item.potion then
-		local givePotion = game:GetService("ServerStorage"):FindFirstChild("DajPotke") -- made by PotkiSerwer
-		if not (givePotion and givePotion:Invoke(target, item.template)) then
-			return false, "Could not give the potion."
-		end
-	else
-		if char:FindFirstChild(item.name) or backpack:FindFirstChild(item.name) then
-			return false, target.Name .. " already has " .. item.name .. "."
-		end
-		local tool = item.template:Clone()
-		-- The virus has no hands: tools hold on to HumanoidRootPart (SwordService does it for the Sword).
-		local weld = tool.Handle:FindFirstChild("Weld")
-		if weld then
-			weld.Part1 = root
-		end
-		tool.Parent = backpack
+	local function has()
+		return char:FindFirstChild(item.name) or backpack:FindFirstChild(item.name)
+	end
+	if not item.potion and has() then
+		return false, target.Name .. " already has " .. item.name .. "."
+	end
+	item.maker:Invoke(target, item.id)
+	if not has() then
+		return false, "Could not give " .. item.name .. ". Try again."
 	end
 	log(admin, "Gave " .. item.name .. " to " .. target.Name)
 	return true, "Gave " .. item.name .. " to " .. target.Name .. "."

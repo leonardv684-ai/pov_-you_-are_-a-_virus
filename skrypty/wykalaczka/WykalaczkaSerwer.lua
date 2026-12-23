@@ -30,6 +30,11 @@ local function daj(gracz)
 	hum:EquipTool(tool)
 end
 
+-- Panel admina (zakladka Give) daje wykalaczke dokladnie tak samo, jak podniesienie jej z podlogi.
+task.spawn(function()
+	ServerStorage:WaitForChild("PanelDaj"):WaitForChild(NAZWA).OnInvoke = daj
+end)
+
 local function najblizszyGracz(pozycja)
 	local najblizszy, odleglosc = nil, SZUKAJ_GRACZA
 	for _, gracz in Players:GetPlayers() do

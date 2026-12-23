@@ -226,16 +226,16 @@ ServerStorage:WaitForChild("WymienPotki").Event:Connect(function(gracz, nowe)
 end)
 
 -- Panel admina (zakladka Give, AdminService) dodaje jedna potke do ekwipunku, a stare zostaja.
-local dajPotke = Instance.new("BindableFunction")
-dajPotke.Name = "DajPotke"
-dajPotke.OnInvoke = function(gracz, potka)
-	local root = gracz.Character and gracz.Character:FindFirstChild("HumanoidRootPart")
-	local plecak = gracz:FindFirstChildOfClass("Backpack")
-	if not (root and plecak) then return false end
-	zrobPrzedmiot(potka, root).Parent = plecak
-	return true
-end
-dajPotke.Parent = ServerStorage
+-- Kopie od razu na starcie, bo potki z podlogi znikaja po podniesieniu.
+local wzory = {}
+for _, potka in workspace:WaitForChild("Potki"):GetChildren() do wzory[potka.Name] = potka:Clone() end
+task.spawn(function()
+	ServerStorage:WaitForChild("PanelDaj"):WaitForChild("Potka").OnInvoke = function(gracz, nazwa)
+		local root = gracz.Character and gracz.Character:FindFirstChild("HumanoidRootPart")
+		local plecak = gracz:FindFirstChildOfClass("Backpack")
+		if root and plecak and wzory[nazwa] then zrobPrzedmiot(wzory[nazwa], root).Parent = plecak end
+	end
+end)
 
 CollectionService:GetInstanceAddedSignal("Potka"):Connect(podlacz)
 for _, potka in CollectionService:GetTagged("Potka") do podlacz(potka) end
