@@ -34,7 +34,7 @@ W oknie są dwie zakładki: **Main** (przełączniki) i **Bans**. Czeka na test 
 
 - Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
-- Ban jest na zawsze, do odbanowania. Bany na czas są zaplanowane na później (0 = na zawsze, więcej = liczba minut).
+- Pod nickiem jest **Time** z trzema tikami, zaznaczony może być jeden: **Days** (ile dni), **Months** (ile miesięcy, miesiąc to 30 dni) i **Till unban** (do ręcznego odbanowania, zaznaczone na starcie). Dzień to równe 24 godziny: ban o 12:00 na 1 dzień kończy się następnego dnia o 12:00. Najwięcej 3650 dni albo 120 miesięcy. Koniec bana pilnuje Roblox.
 - To oficjalny system Robloxa (`Players:BanAsync`): blokuje całą grę, razem z lobby, i od razu wyrzuca gracza ze wszystkich serwerów. Dotyczy tylko tego jednego konta.
 - Nie da się zbanować siebie, twórcy gry ani admina z takim samym lub wyższym poziomem. Zakładkę widzi poziom 2 (Admin) i wyższy.
 - **Ban zrobiony w teście w Studio nie działa w prawdziwej grze.** Panel sam o tym przypomina.

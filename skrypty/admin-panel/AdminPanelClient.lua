@@ -406,23 +406,10 @@ local function build(level, cfg, startOpen)
 	if level >= 2 then
 		local banTabs = makeTabs(mainTabs.add("Bans"), 34, C.accent2)
 
-		local function nameForm(page, action, buttonText, buttonColor)
-			local form = new("Frame", {
-				Name = "Form",
-				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, 12),
-				Size = UDim2.new(1, -8, 0, 190),
-				BackgroundTransparency = 1,
-				Parent = page,
-			}, { new("UISizeConstraint", { MaxSize = Vector2.new(420, 190) }) })
-			label(form, "Player username (online or offline)", UDim2.new(1, 0, 0, 20), {
-				Font = Enum.Font.GothamBold,
-				TextSize = 14,
-				Color = C.text,
-			})
-			local nameBox = new("TextBox", {
-				Name = "Username",
-				PlaceholderText = "Username",
+		local function inputBox(form, name, placeholder, y)
+			return new("TextBox", {
+				Name = name,
+				PlaceholderText = placeholder,
 				PlaceholderColor3 = C.sub,
 				Text = "",
 				TextColor3 = C.text,
@@ -431,33 +418,142 @@ local function build(level, cfg, startOpen)
 				ClearTextOnFocus = false,
 				BackgroundColor3 = C.panel,
 				BorderSizePixel = 0,
-				Position = UDim2.fromOffset(0, 26),
-				Size = UDim2.new(1, 0, 0, 44),
+				Position = UDim2.fromOffset(0, y),
+				Size = UDim2.new(1, 0, 0, 38),
 				Parent = form,
 			}, { corner(10), stroke(C.accent, 1, 0.45) })
-			local status = label(form, "", UDim2.new(1, 0, 0, 50), {
+		end
+
+		-- "Time" with ticks: Days, Months, Till unban. Only one can be ticked. Days and Months ask how many.
+		-- onChange(needsAmount) runs after every choice. Returns get() -> unit, amount
+		local function timePicker(form, y, onChange)
+			label(form, "Time", UDim2.new(1, 0, 0, 18), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 14,
+				Color = C.text,
+				Position = UDim2.fromOffset(0, y),
+			})
+			local amountBox = inputBox(form, "Amount", "", y + 64)
+			amountBox:GetPropertyChangedSignal("Text"):Connect(function()
+				local digits = string.sub(string.gsub(amountBox.Text, "%D", ""), 1, 4)
+				if digits ~= amountBox.Text then
+					amountBox.Text = digits
+				end
+			end)
+
+			local options = {
+				{ unit = "days", text = "Days", ask = "How many days?" },
+				{ unit = "months", text = "Months", ask = "How many months? (1 month = 30 days)" },
+				{ unit = "forever", text = "Till unban" },
+			}
+			local chosen
+			local function choose(option)
+				chosen = option
+				for _, o in options do
+					o.tick.Text = o == option and "✓" or ""
+					o.tick.BackgroundColor3 = o == option and C.good or C.panel
+				end
+				amountBox.Visible = option.ask ~= nil
+				amountBox.PlaceholderText = option.ask or ""
+				onChange(option.ask ~= nil)
+			end
+			for i, o in options do
+				local cell = new("Frame", {
+					Name = o.text,
+					Position = UDim2.new((i - 1) / 3, 0, 0, y + 22),
+					Size = UDim2.new(1 / 3, -4, 0, 34),
+					BackgroundTransparency = 1,
+					Parent = form,
+				})
+				o.tick = new("TextLabel", {
+					Name = "Tick",
+					Position = UDim2.new(0, 2, 0.5, -12),
+					Size = UDim2.fromOffset(24, 24),
+					BorderSizePixel = 0,
+					Font = Enum.Font.GothamBold,
+					TextSize = 18,
+					TextColor3 = WHITE,
+					Parent = cell,
+				}, { corner(6), stroke(C.accent2, 1.5, 0.2) })
+				label(cell, o.text, UDim2.new(1, -34, 1, 0), {
+					Font = Enum.Font.GothamMedium,
+					TextSize = 15,
+					Color = C.text,
+					Position = UDim2.fromOffset(34, 0),
+					Wrap = false,
+				})
+				new("TextButton", {
+					Name = "Hit",
+					Text = "",
+					AutoButtonColor = false,
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					ZIndex = 10,
+					Parent = cell,
+				}).Activated:Connect(function()
+					choose(o)
+				end)
+			end
+			choose(options[3])
+			return function()
+				return chosen.unit, tonumber(amountBox.Text)
+			end
+		end
+
+		local function nameForm(page, action, buttonText, buttonColor, withTime)
+			local form = new("Frame", {
+				Name = "Form",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 0, 8),
+				Size = UDim2.new(1, -8, 0, 270),
+				BackgroundTransparency = 1,
+				Parent = page,
+			}, { new("UISizeConstraint", { MaxSize = Vector2.new(420, 270) }) })
+			label(form, "Player username (online or offline)", UDim2.new(1, 0, 0, 18), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 14,
+				Color = C.text,
+			})
+			local nameBox = inputBox(form, "Username", "Username", 22)
+			local status = label(form, "", UDim2.new(1, 0, 0, 40), {
 				TextSize = 15,
 				Font = Enum.Font.GothamMedium,
 				Align = Enum.TextXAlignment.Center,
-				Position = UDim2.fromOffset(0, 136),
 			})
+			local getTime
 			local busy = false
-			button(form, buttonText, buttonColor, function()
+			local sendBtn = button(form, buttonText, buttonColor, function()
 				if busy then
 					return
 				end
 				busy = true
 				status.TextColor3 = C.sub
 				status.Text = "Please wait..."
-				local ok, success, message = pcall(remote.InvokeServer, remote, action, nameBox.Text)
+				local unit, amount
+				if getTime then
+					unit, amount = getTime()
+				end
+				local ok, success, message = pcall(remote.InvokeServer, remote, action, nameBox.Text, unit, amount)
 				status.TextColor3 = ok and success and C.good or C.danger
 				status.Text = ok and tostring(message) or "Request failed. Try again."
 				busy = false
-			end, { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 82) }).TextSize = 16
+			end, { Size = UDim2.new(1, 0, 0, 40) })
+			sendBtn.TextSize = 16
+			local function placeButton(y)
+				sendBtn.Position = UDim2.fromOffset(0, y)
+				status.Position = UDim2.fromOffset(0, y + 44)
+			end
+			if withTime then
+				getTime = timePicker(form, 70, function(needsAmount)
+					placeButton(needsAmount and 182 or 136)
+				end)
+			else
+				placeButton(72)
+			end
 		end
 
-		nameForm(banTabs.add("Ban"), "ban", "BAN", C.danger)
-		nameForm(banTabs.add("Unban"), "unban", "UNBAN", C.good)
+		nameForm(banTabs.add("Ban"), "ban", "BAN", C.danger, true)
+		nameForm(banTabs.add("Unban"), "unban", "UNBAN", C.good, false)
 		banTabs.show(1)
 	end
 	mainTabs.show(1)

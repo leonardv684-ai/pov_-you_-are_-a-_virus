@@ -79,7 +79,7 @@ tags: [plan, aktualne]
 - [x] Panel admina opróżniony: zostaje ikonka i puste okno: [[Panel admina]] (czeka na publikację i test)
 - [x] Panel admina: przełączniki ON/OFF Fly, Noclip i Invisibility w prawym dolnym rogu, lot na WSAD, spację i Shift: [[Panel admina]] (czeka na publikację i test)
 - [x] Panel admina: zakładka Bans, ban i unban po nicku, także offline, w całej grze: [[Panel admina]] (czeka na publikację i test)
-- [ ] Panel admina: bany na czas, 0 = na zawsze, więcej = liczba minut (na później): [[Panel admina]]
+- [x] Panel admina: czas bana do zaznaczenia, Days, Months albo Till unban: [[Panel admina]] (czeka na publikację i test)
 
 - [x] Lobby: usunięte szarpanie obrazu przy ruszaniu kamerą: [[Lobby i windy]] (czeka na publikację lobby i test)
 

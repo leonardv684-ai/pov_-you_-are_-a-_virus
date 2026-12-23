@@ -13,6 +13,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - Przełączniki w panelu admina działają po kliknięciu w dowolne miejsce wiersza, także w samo ON/OFF: [[Panel admina]].
 - Panel admina ma zakładkę z ban i unban po nicku, także dla graczy offline. Ban trwa do odbanowania. Bany na minuty (0 = na zawsze) będą później: [[Panel admina]].
 - Po kliknięciu Bans pod spodem są dwie osobne zakładki, Ban i Unban, widoczne tylko w Bans: [[Panel admina]].
+- Czas bana wybiera się tikami: Days, Months albo Till unban (do ręcznego odbanowania). Zastępuje to pomysł z minutami. Ban na dzień kończy się po 24 godzinach: [[Panel admina]]. Miesiąc jako 30 dni wybrał Claude, do potwierdzenia.
 
 ## 22.12.2026
 - Handlarz stojący na środku lobby usunięty, bo nic tam nie robił: [[Lobby i windy]].

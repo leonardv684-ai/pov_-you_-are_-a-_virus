@@ -606,10 +606,36 @@ end
 -- Roblox does not apply bans made in a Studio test to the real game.
 local STUDIO_NOTE = RunService:IsStudio() and " Studio test only: use the published game for a real ban/unban." or ""
 
-define("ban", 2, function(admin, query)
+-- Ban length chosen in the panel. "forever" = until someone unbans them.
+local DAY = 24 * 60 * 60
+local BAN_UNITS = {
+	days = { seconds = DAY, max = 3650, one = "day", many = "days" },
+	months = { seconds = 30 * DAY, max = 120, one = "month", many = "months" },
+}
+
+-- Returns seconds (-1 = no end), text, errorMessage
+local function banLength(unit, amount)
+	if unit == "forever" then
+		return -1, "until you unban them"
+	end
+	local u = type(unit) == "string" and BAN_UNITS[unit]
+	if not u then
+		return nil, nil, "Choose the ban time first."
+	end
+	if type(amount) ~= "number" or amount ~= math.floor(amount) or amount < 1 or amount > u.max then
+		return nil, nil, "Type how many " .. u.many .. " (1-" .. u.max .. ")."
+	end
+	return amount * u.seconds, "for " .. amount .. " " .. (amount == 1 and u.one or u.many)
+end
+
+define("ban", 2, function(admin, query, unit, amount)
 	local userId, name, err = userFromName(query)
 	if not userId then
 		return false, err
+	end
+	local seconds, lengthText, lengthErr = banLength(unit, amount)
+	if not seconds then
+		return false, lengthErr
 	end
 
 	local online = Players:GetPlayerByUserId(userId)
@@ -628,7 +654,7 @@ define("ban", 2, function(admin, query)
 	local ok, problem = pcall(Players.BanAsync, Players, {
 		UserIds = { userId },
 		ApplyToUniverse = true,
-		Duration = -1, -- until someone unbans them
+		Duration = seconds,
 		DisplayReason = "You are banned from this game.",
 		PrivateReason = "Admin panel, banned by " .. admin.Name,
 		ExcludeAltAccounts = true, -- only this one account
@@ -637,8 +663,8 @@ define("ban", 2, function(admin, query)
 		warn("[AdminPanel] Ban failed: " .. tostring(problem))
 		return false, "Roblox did not accept the ban. Try again."
 	end
-	log(admin, "Banned " .. name)
-	return true, "Banned " .. name .. "." .. STUDIO_NOTE
+	log(admin, "Banned " .. name .. " " .. lengthText)
+	return true, "Banned " .. name .. " " .. lengthText .. "." .. STUDIO_NOTE
 end)
 
 define("unban", 2, function(admin, query)
