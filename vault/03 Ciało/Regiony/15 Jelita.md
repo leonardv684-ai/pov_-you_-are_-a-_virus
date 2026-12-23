@@ -40,7 +40,7 @@ status: level zbudowany, czeka na test
 - **Muzyka:** `JelitaMuzyka`, „Tread Carefully” (APM Music, wersje A i B na zmianę): szarpane, skradające się smyczki w stylu [[03 Płuca|płuc]]. Utwór wybrał Claude po opisie i pomiarze brzmienia, bez słuchania.
 - Nazwy, zakresy i miejsca odrodzenia: `ReplicatedStorage.JelitaDane`. Kto zginie, wraca do tego samego pokoju (`PlucaSerwer`).
 - Skrypty: `skrypty/jelita`. `BudowaJelit` **kasuje całe jelita** i buduje od nowa. `WygladJelit` odnawia same kolory i ozdoby (modele `ozdoby`).
-- Po rozpuszczeniu gumy otwiera się korytarz, a na jego końcu stoi ściana `Workspace.Brzuch."zapora do jelit"`. Usuwa ją `BrzuchDane.JELITA_OTWARTE = true` albo później level z oczami. Do testów: Intestines w zakładce Teleport w [[Panel admina|panelu admina]].
+- Po rozpuszczeniu gumy otwiera się korytarz, a na jego końcu stoi ściana `Workspace.Brzuch."zapora do jelit"`. Rozwala ją czerwone plucie po oczach ([[Level w brzuchu]]), a `BrzuchDane.JELITA_OTWARTE = true` usuwa ją od razu. Do testów: Intestines w zakładce Teleport w [[Panel admina|panelu admina]].
 - Guma nie odrasta po przejściu: [[Level w brzuchu]].
 - Sprawdzone w Studio: brak dziur, do każdego pokoju da się dojść od tunelu.
 

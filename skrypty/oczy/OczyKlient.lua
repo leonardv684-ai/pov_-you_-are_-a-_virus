@@ -218,7 +218,7 @@ local function odswiezNapisy(root)
 		if faza == "lzy" then
 			licznik.Text, zadanie.Text = "The human is crying!", "Let the tears carry you"
 		else
-			licznik.Text, zadanie.Text = "The eyes are broken!", "The way to the intestines is open. It is at the end of the stomach"
+			licznik.Text, zadanie.Text = "The eyes are broken!", "Go to the end of the stomach and break the wall with your red spit"
 		end
 		return
 	end

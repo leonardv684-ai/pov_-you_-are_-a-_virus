@@ -820,7 +820,7 @@ UserInputService.JumpRequest:Connect(function()
 	local teraz = os.clock()
 	local noweNacisniecie = teraz - ostatniaProsba > 0.12 -- trzymany przycisk wysyla prosbe caly czas
 	ostatniaProsba = teraz
-	if not noweNacisniecie or uzyty or not gracz:GetAttribute("PodwojnySkok") then return end
+	if not noweNacisniecie or uzyty or not gracz:GetAttribute("PodwojnySkok") or gracz:GetAttribute("NaKupie") then return end -- NaKupie: jazda w jelitach
 	local root, hum = mojaPostac()
 	if not root or not wPowietrzuOd or teraz - wPowietrzuOd < 0.15 then return end
 	uzyty = true

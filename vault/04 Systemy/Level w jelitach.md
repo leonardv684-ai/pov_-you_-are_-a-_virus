@@ -33,6 +33,7 @@ Duża kupa zmniejsza zadanie do 25%.
 
 - **Wrogowie:** bakterie poziomu 3, czasem 4, i **wirus jelitowy**, który rzuca chmurą gazu. W czasie jazdy można je rozjechać.
 - **Wydarzenia** na przystankach: pęd gazu (wiatr), jedzenie spadające z żołądka, gaz wybuchający z podłogi, „THE BODY FOUND YOU!” (dodatkowe bakterie).
+- **Na kupie podwójny skok nie działa** (`PlucaKlient`), wcześniej szarpał całą kupą.
 - **Sala żółci** jest śliska, w **suchej okrężnicy** kupa się kruszy.
 - **Śmierć:** gracz wraca do kupy. Kto zostanie daleko z tyłu, też.
 - Po przejściu gracz dostaje atrybut `PrzeszedlJelita`. Zatory nie odrastają, dopóki nie wejdzie do pustych jelit ktoś, kto levelu nie przeszedł. **Nagrody nie ma**, decyduje zespół.

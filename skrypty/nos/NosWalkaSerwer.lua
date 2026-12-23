@@ -251,9 +251,11 @@ plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel, chcePodwojnie)
 
 	local obrazenia = cfg.Obrazenia + (if gracz:GetAttribute("PrzeszedlNos") then cfg.PoNosie else 0)
 	if gracz:GetAttribute("PrzeszedlBrzuch") then obrazenia *= cfg.PoBrzuchu end
+	local czerwone = gracz:GetAttribute("PrzeszedlOczy") == true -- po oczach kazdy strzal jest podwojny
+	if czerwone then obrazenia *= cfg.PoOczach end
 	-- klient liczy strzaly sam, a serwer pilnuje, zeby podwojny nie wypadl czesciej
 	odPodwojnego[gracz] = (odPodwojnego[gracz] or 0) + 1
-	local podwojnie = chcePodwojnie == true and gracz:GetAttribute("PodwojnePlucie") == true and odPodwojnego[gracz] >= cfg.PodwojneCo
+	local podwojnie = czerwone or (chcePodwojnie == true and gracz:GetAttribute("PodwojnePlucie") == true and odPodwojnego[gracz] >= cfg.PodwojneCo)
 	if podwojnie then
 		odPodwojnego[gracz] = 0
 		obrazenia *= 2
@@ -277,13 +279,20 @@ plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel, chcePodwojnie)
 					ReplicatedStorage.BrzuchStan:SetAttribute("Slabe", workspace:GetServerTimeNow())
 				end
 			end
+			-- sciana miedzy brzuchem a jelitami: rozwala ja tylko czerwone plucie. BrzuchSerwer liczy obrazenia z atrybutu Czerwone.
+			local sciana = celModel:GetAttribute("TylkoCzerwone")
+			if sciana and not czerwone then
+				obrazenia = 0
+				celModel:SetAttribute("Slabe", workspace:GetServerTimeNow())
+			end
 			task.delay(dystans / cfg.Predkosc, function()
-				if w.hum.Health > 0 then w.hum:TakeDamage(obrazenia) end
+				if w.hum.Health <= 0 then return end
+				if sciana then celModel:SetAttribute("Czerwone", (celModel:GetAttribute("Czerwone") or 0) + obrazenia) else w.hum:TakeDamage(obrazenia) end
 			end)
 		end
 	end
 	for _, inny in Players:GetPlayers() do
-		if inny ~= gracz then plucie:FireClient(inny, root.Position, kierunek.Unit, w and celModel or nil, podwojnie) end
+		if inny ~= gracz then plucie:FireClient(inny, root.Position, kierunek.Unit, w and celModel or nil, podwojnie, czerwone) end
 	end
 end)
 

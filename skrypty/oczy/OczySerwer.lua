@@ -1,5 +1,5 @@
 -- ServerScriptService.OczySerwer (Script)
--- Level w oczach "Make them see things": czopki, wrogowie, misje, wydarzenia, straszenie, lzy, nagroda, odrodzenie i otwarcie jelit.
+-- Level w oczach "Make them see things": czopki, wrogowie, misje, wydarzenia, straszenie, lzy, nagroda i odrodzenie.
 -- Liczby i teksty: ReplicatedStorage.OczyLevelDane. Wyglad i napisy: OczyKlient.
 -- Fazy: kolory 1 -> sygnal -> kolory 2 -> krople -> kolory 3 -> straznik -> strasz -> lzy -> koniec.
 local CollectionService = game:GetService("CollectionService")
@@ -682,13 +682,6 @@ end
 
 ----------------------------------------------------------------- straszenie, lzy, koniec
 
--- Droga do jelit jest otwarta dla wszystkich na serwerze. BrzuchSerwer stawia te sciane na starcie gry.
-local function otworzJelita()
-	local brzuch = workspace:FindFirstChild("Brzuch")
-	local zapora = brzuch and brzuch:FindFirstChild("zapora do jelit")
-	if zapora then zapora:Destroy() end
-end
-
 local numerLez = 0
 local function zacznijLzy()
 	if faza ~= "strasz" then return end
@@ -726,7 +719,6 @@ local function zacznijLzy()
 		end
 	end
 	for gracz in zginal do gracz:SetAttribute("PrzeszedlOczy", true) end -- kto akurat zginal, tez przeszedl
-	otworzJelita()
 	ustawFaze("koniec")
 end
 
@@ -824,7 +816,7 @@ local function sprawdzGraczy(teraz)
 	wydarzenieOd = math.huge
 end
 
--- Pomija obecna faze. Teraz nic w grze tego nie uzywa (przyciski SKIP zniknely), przydaje sie do prob. false, gdy nie ma juz czego pomijac.
+-- SKIP PHASE z panelu admina (TeleportSerwer): konczy obecna faze. false, gdy nie ma juz czego pomijac.
 local pomin = Instance.new("BindableFunction")
 pomin.Name = "PominOczy"
 pomin.OnInvoke = function()
@@ -845,11 +837,12 @@ pomin.OnInvoke = function()
 end
 pomin.Parent = ServerStorage
 
--- Atrybut ustawia sie raz, po fali lez. Wtedy jest nagroda i otwarta droga do jelit.
+-- Atrybut ustawia sie raz: po fali lez albo gdy admin pomija caly organ (TeleportSerwer). Wtedy sa potki i czerwone plucie, ktorym gracz
+-- sam rozwala sciane z brzucha do jelit (BrzuchSerwer).
 local function sprawdzPrzejscie(gracz)
 	gracz:GetAttributeChangedSignal("PrzeszedlOczy"):Connect(function()
 		if not gracz:GetAttribute("PrzeszedlOczy") then return end
-		otworzJelita()
+		powiedz(gracz, Dane.TEKST.Ulepszenie) -- czerwone, zawsze podwojne plucie: NosWalkaSerwer i NosWalkaKlient czytaja ten sam atrybut
 		dajNagrode(gracz)
 	end)
 end

@@ -631,6 +631,72 @@ end
 local OS = Vector3.new(0, -352, 88) -- srodek otworu do jelit
 local zapora = brzuch:WaitForChild("zapora do jelit")
 if Dane.JELITA_OTWARTE then zapora:Destroy() end -- sciana na koncu korytarza za guma
+
+-- Sciane rozwala tylko czerwone plucie, czyli ulepszenie za level w oczach (NosWalkaSerwer, atrybut TylkoCzerwone).
+local function rozwalZapore(model)
+	local srodek, kolor = zapora.Position, zapora.Color
+	for _ = 1, 22 do -- kawalki leca w strone jelit
+		local k = Instance.new("Part")
+		k.Shape = Enum.PartType.Ball
+		k.Size = Vector3.one * los:NextNumber(1.5, 4)
+		k.Color, k.Material = kolor, zapora.Material
+		k.Position = srodek + Vector3.new(los:NextNumber(-2, 2), los:NextNumber(-5, 6), los:NextNumber(-6, 6))
+		k.CanCollide, k.CanQuery, k.CanTouch, k.CastShadow = false, false, false, false
+		k.AssemblyLinearVelocity = Vector3.new(los:NextNumber(20, 55), los:NextNumber(5, 35), los:NextNumber(-20, 20))
+		k.Parent = folder
+		task.delay(1.5, k.Destroy, k)
+	end
+	local huk = Instance.new("Part")
+	huk.Size, huk.Position, huk.Transparency = Vector3.one, srodek, 1
+	huk.Anchored, huk.CanCollide, huk.CanQuery, huk.CanTouch = true, false, false, false
+	local s = Instance.new("Sound")
+	s.SoundId, s.Volume, s.RollOffMaxDistance = "rbxasset://sounds/impact_explosion_03.mp3", 1, 160
+	s.Parent = huk
+	huk.Parent = folder
+	s:Play()
+	task.delay(4, huk.Destroy, huk)
+	local znak = level:FindFirstChild("Znak do nosa")
+	if znak then znak:Destroy() end
+	model:Destroy()
+	oglos(Dane.TEKST.Rozwalone)
+end
+do
+	if zapora.Parent then
+		local model = Instance.new("Model")
+		model.Name = "Sciana do jelit"
+		model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		model:SetAttribute("TylkoCzerwone", true)
+		local hum = Instance.new("Humanoid") -- dzieki niemu trafia ja przycisk ATTACK
+		hum.EvaluateStateMachine, hum.RequiresNeck, hum.BreakJointsOnDeath = false, false, false
+		hum.HealthDisplayType, hum.DisplayDistanceType = Enum.HumanoidHealthDisplayType.AlwaysOff, Enum.HumanoidDisplayDistanceType.None
+		hum.MaxHealth, hum.Health = 1e6, 1e6 -- miecz i inne rzeczy nic jej nie robia, liczy sie tylko atrybut Czerwone
+		hum.Parent = model
+		zapora.Parent = model
+		model.PrimaryPart = zapora
+		model.Parent = brzuch
+		local baza, zepsuta = zapora.Color, false
+		hum.HealthChanged:Connect(function(hp)
+			if hp < hum.MaxHealth then hum.Health = hum.MaxHealth end
+		end)
+		model:GetAttributeChangedSignal("Czerwone"):Connect(function() -- suma obrazen od czerwonego plucia
+			if zepsuta then return end
+			local czesc = model:GetAttribute("Czerwone") / Dane.ZAPORA_HP
+			if czesc >= 1 then
+				zepsuta = true
+				return rozwalZapore(model)
+			end
+			zapora.Color = baza:Lerp(Color3.fromRGB(255, 30, 25), czesc) -- im slabsza, tym czerwiensza
+		end)
+		local napisOd = 0
+		model:GetAttributeChangedSignal("Slabe"):Connect(function() -- ktos pluje zielonym
+			if os.clock() < napisOd then return end
+			napisOd = os.clock() + 6
+			for gracz, g in gracze do
+				if not gracz:GetAttribute("PrzeszedlOczy") and (g.root.Position - zapora.Position).Magnitude < 60 then powiedz(gracz, Dane.TEKST.Zamkniete) end
+			end
+		end)
+	end
+end
 local function ustawZwieracz(otwarty)
 	for k, cf in zwieracz do
 		local p = cf.Position
@@ -670,9 +736,9 @@ local function sprawdzUlepszenie(gracz, root)
 	if gracz:GetAttribute("PrzeszedlBrzuch") or (root.Position - Dane.ULEPSZENIE).Magnitude > Dane.ULEPSZENIE_R then return end
 	gracz:SetAttribute("PrzeszedlBrzuch", true) -- +15% HP (WirusPoNosie) i +15% obrazen (NosWalkaSerwer)
 	powiedz(gracz, Dane.TEKST.Ulepszenie)
-	if Dane.JELITA_OTWARTE or not zapora.Parent then return end -- zapore usuwa tez OczySerwer po levelu w oczach
+	if Dane.JELITA_OTWARTE or not zapora.Parent then return end
 	task.delay(5, function()
-		if gracz.Parent then powiedz(gracz, Dane.TEKST.Zamkniete) end
+		if gracz.Parent then powiedz(gracz, if gracz:GetAttribute("PrzeszedlOczy") then Dane.TEKST.Rozwal else Dane.TEKST.Zamkniete) end
 	end)
 end
 

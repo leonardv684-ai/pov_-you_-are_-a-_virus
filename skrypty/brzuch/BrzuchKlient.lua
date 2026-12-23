@@ -596,6 +596,15 @@ local function odswiez()
 		w.l.Text = if jest then s.nazwa .. ": done" elseif niose == nr then s.nazwa .. ": in your mouth" else s.nazwa
 		w.l.TextColor3 = if jest then Color3.fromRGB(130, 255, 130) elseif niose == nr then Color3.fromRGB(255, 240, 120) else Color3.new(1, 1, 1)
 	end
+	-- znak na scianie do jelit: kto przeszedl oczy, ma ja rozwalic czerwonym pluciem. Znak znika razem ze sciana.
+	local znak = level:FindFirstChild("Znak do nosa")
+	local poOczach = gracz:GetAttribute("PrzeszedlOczy")
+	local tablica = znak and poOczach and znak:FindFirstChildOfClass("SurfaceGui")
+	if tablica then
+		for _, l in tablica:GetChildren() do
+			if l:IsA("TextLabel") then l.Text = if l.Position.Y.Scale < 0.3 then "SPIT HERE!" else "Red spit breaks this wall" end
+		end
+	end
 	if faza == "gra" then
 		zadanie.Text = if niose then "Your mouth is full! Spit it into the big acid lake"
 			elseif swieci then "The missing puddles are glowing. Follow the light!"
@@ -608,6 +617,8 @@ local function odswiez()
 			else "Take one mouthful of super stomach acid at the lake"
 	else
 		zadanie.Text = if not gracz:GetAttribute("PrzeszedlBrzuch") then "Go to the end of the tunnel"
+			elseif not znak then "The way to the intestines is open. Go to the end of the tunnel"
+			elseif poOczach then "Go to the end of the tunnel and break the wall with your red spit"
 			else "The intestines are closed. Go to the top of the nose and break the way to the eyes"
 	end
 	local od = stan:GetAttribute("BurgeryOd")
