@@ -88,6 +88,8 @@ tags: [plan, aktualne]
 
 - [x] Invisibility: admin widzi siebie lekko z obrysem, inni gracze nie widzą nic: [[Panel admina]] (czeka na publikację i test w 2 osoby)
 
+- [x] Panel admina: przełącznik God Mode, bez obrażeń i bez paska HP: [[Panel admina]] (czeka na publikację i test)
+
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
 - [x] Jelita: 23 kolorowe pokoje, bez zadań: [[15 Jelita]] (czeka na test)

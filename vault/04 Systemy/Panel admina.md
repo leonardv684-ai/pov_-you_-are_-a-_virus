@@ -9,7 +9,7 @@ Gotowy panel w miejscu „ludzkie ciało”: `ServerScriptService.AdminPanel`. O
 
 | Element | Typ | Co robi |
 | --- | --- | --- |
-| `AdminService` | Script | uprawnienia, akcje, bany, role, wydarzenia (okno używa tylko `ban`, `unban`, `selfinvisible` i `flyshift`) |
+| `AdminService` | Script | uprawnienia, akcje, bany, role, wydarzenia (okno używa tylko `ban`, `unban`, `selfinvisible`, `selfgod` i `flyshift`) |
 | `Config` | ModuleScript | ustawienia |
 | `AdminPanelClient` | LocalScript | ikonka i okno panelu, od 23.12.2026 zakładki Main i Bans |
 | `AnnouncementClient` | LocalScript | ogłoszenia, pogoda, efekty, FPS i ping |
@@ -28,8 +28,9 @@ Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło
 - **Fly:** WSAD leci tam, gdzie patrzy kamera, spacja w górę, Shift w dół, 60 studów na sekundę (`FLY_SPEED`). Na telefonie i padzie działa drążek, a w górę leci się, patrząc w górę. Na czas lotu serwer wyłącza Shift Lock (`flyshift` w `AdminService`), żeby Shift nie blokował kamery. LocalScript nie może tego zmienić, bo zgłasza błąd. Ściany zatrzymują.
 - **Noclip:** gracz przechodzi przez ściany. Z Fly daje latanie przez ściany.
 - **Invisibility:** inni gracze nie widzą nic: ani wirusa, ani jego światła, narzędzia w ręce, nazwy, ani podpisu roli. Robi to serwer (`selfinvisible` w `AdminService`). Tylko admin, na swoim ekranie, widzi siebie lekko (`GHOST_TRANSPARENCY` = 0,7) z białym obrysem, żeby wiedzieć, co robi. Obrys ma tylko korpus, a oprócz niego lekko widać narzędzie w ręce, bo obrys całego ulepszonego wirusa lagował ([[Postać wirusa]]). Wrogowie dalej atakują, a plucie i dźwięki nadal widać i słychać u innych. Czeka na test w 2 osoby.
+- **God Mode:** na samym dole listy. Nic nie zabiera HP, włączenie leczy do pełna, a pasek HP znika z ekranu. Robi to serwer (`selfgod` w `AdminService`) niewidzialną tarczą `ForceField`, która blokuje `TakeDamage`, czyli wszystkie obrażenia w grze. Wrogowie dalej atakują i odpychają. Reset postaci i spadnięcie pod mapę nadal zabijają. Czeka na test.
 
-Śmierć wyłącza wszystkie trzy. Fly nie włączy się, gdy gracza niesie wiatr w płucach albo działa osobny przycisk FLY: [[Teleport do leveli]].
+Śmierć wyłącza wszystkie cztery. Fly nie włączy się, gdy gracza niesie wiatr w płucach albo działa osobny przycisk FLY: [[Teleport do leveli]].
 
 ## Zakładka Bans
 W oknie są dwie zakładki: **Main** (przełączniki) i **Bans**. Czeka na test w opublikowanej grze.

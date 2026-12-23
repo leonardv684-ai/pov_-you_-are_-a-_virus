@@ -931,6 +931,32 @@ do
 	end)
 end
 
+-- God Mode switch in the panel: only for the admin who clicked it, ends on death.
+-- Everything in the game hurts players with Humanoid:TakeDamage, which a ForceField blocks completely.
+define("selfgod", 1, function(admin, on)
+	local char, hum = admin.Character, getHum(admin)
+	if not (char and hum) or hum.Health <= 0 then
+		return false, "Your character isn't loaded."
+	end
+	local shield = char:FindFirstChild("AdminGodShield")
+	if on == true then
+		if not shield then
+			shield = Instance.new("ForceField")
+			shield.Name = "AdminGodShield"
+			shield.Visible = false
+			shield.Parent = char
+		end
+		hum.Health = hum.MaxHealth
+		char:SetAttribute("AdminGod", true)
+	else
+		if shield then
+			shield:Destroy()
+		end
+		char:SetAttribute("AdminGod", nil)
+	end
+	return true
+end)
+
 -- Fly in the panel uses Shift for "down", so Shift Lock is off for that time.
 define("flyshift", 1, function(admin, flying)
 	local ok = pcall(function()

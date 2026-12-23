@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Panel admina ma na dole zakładki Main przełącznik God Mode: nic nie rani admina, a pasek HP znika: [[Panel admina]].
 - Przy włączonym Invisibility admin widzi siebie lekko, z obrysem, tylko na swoim ekranie. Inni gracze nie widzą go wcale: [[Panel admina]].
 - Będziemy zmieniać panel admina. Przed zmianami zapisana jest jego kopia, żeby dało się wszystko cofnąć: [[Panel admina]].
 - Z panelu admina znikają wszystkie opcje. Zostaje ikonka, która otwiera puste okno: [[Panel admina]].

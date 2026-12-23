@@ -3,7 +3,7 @@
 	Lives in StarterPlayerScripts (so it survives death / respawn).
 	It asks the server for your admin level and only builds the UI if you have one.
 
-	Tab "Main": three switches (bottom right): Fly, Noclip and Invisibility. No hotkeys to switch them yet.
+	Tab "Main": four switches (bottom right): Fly, Noclip, Invisibility and God Mode. No hotkeys to switch them yet.
 	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
 	A new tab: mainTabs.add(name) inside build() returns its empty page.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
@@ -559,12 +559,12 @@ local function build(level, cfg, startOpen)
 	end
 	mainTabs.show(1)
 
-	-- Switches: Fly / Noclip / Invisibility -----------------------------------
+	-- Switches: Fly / Noclip / Invisibility / God Mode ------------------------
 	local switchBox = new("Frame", {
 		Name = "Switches",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -4, 1, -4),
-		Size = UDim2.fromOffset(250, 148),
+		Size = UDim2.fromOffset(250, 200),
 		BackgroundTransparency = 1,
 		Parent = mainPage,
 	}, { new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
@@ -900,6 +900,39 @@ local function build(level, cfg, startOpen)
 		end
 	end
 
+	-- God Mode: done by the server too (attribute "AdminGod" on the character). Here only the health bar is hidden.
+	local godBusy = false
+	local function isGod()
+		local char = player.Character
+		return char ~= nil and char:GetAttribute("AdminGod") == true
+	end
+	local paintGod
+	paintGod = switch(4, "God Mode", function()
+		if godBusy then
+			return
+		end
+		godBusy = true
+		local want = not isGod()
+		paintGod(want) -- right away, without waiting for the server
+		local ok, success = pcall(remote.InvokeServer, remote, "selfgod", want)
+		if not (ok and success) then
+			paintGod(isGod())
+		end
+		godBusy = false
+	end)
+	local healthHidden = false
+	local function hideHealth(hide)
+		if hide ~= healthHidden then
+			healthHidden = hide
+			game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health, not hide)
+		end
+	end
+	local function updateGod()
+		paintGod(isGod())
+		hideHealth(isGod())
+	end
+
+	local godConn
 	local invisibleConn
 	local function watchCharacter(char)
 		if invisibleConn then
@@ -911,6 +944,11 @@ local function build(level, cfg, startOpen)
 		end)
 		paintInvisible(isInvisible())
 		updateGhost()
+		if godConn then
+			godConn:Disconnect()
+		end
+		godConn = char:GetAttributeChangedSignal("AdminGod"):Connect(updateGod)
+		updateGod()
 	end
 	if player.Character then
 		watchCharacter(player.Character)
@@ -1008,6 +1046,10 @@ local function build(level, cfg, startOpen)
 			if invisibleConn then
 				invisibleConn:Disconnect()
 			end
+			if godConn then
+				godConn:Disconnect()
+			end
+			hideHealth(false)
 			stopGhost()
 			stopFly()
 			stopNoclip()
