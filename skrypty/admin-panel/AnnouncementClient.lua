@@ -153,7 +153,7 @@ task.spawn(function()
 	local function resize()
 		local screen = gui.AbsoluteSize
 		local size = math.sqrt(screen.X * WIDTH * screen.Y * HEIGHT / (LONGEST * 0.72))
-		size = math.clamp(math.floor(math.min(size, screen.Y * 0.072) * 0.88), 14, 100)
+		size = math.clamp(math.floor(math.min(size, screen.Y * 0.072) * 0.75), 14, 100)
 		-- The name is next to Roblox's top bar icons. On small screens it moves down a bit, so the text starts under them.
 		box.Position = UDim2.new(0.5, 0, 0, math.max(6, GuiService:GetGuiInset().Y - size))
 		author.TextSize, body.TextSize = size, size
