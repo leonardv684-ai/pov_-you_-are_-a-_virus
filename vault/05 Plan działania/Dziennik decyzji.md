@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Admin może dać graczowi dowolną liczbę ząbków w zakładce Give: [[Panel admina]].
 - W panelu admina jest głosowanie dla wybranych albo wszystkich graczy, a w Main pomijanie fazy i organu: [[Panel admina]].
 - W jelitach będzie level „Poop Ride”: jazda na kupie, ok. 15 minut, bakterie poziomu 3 i czasem 4 oraz nowy wirus jelitowy. Kupa jest kreskówkowa, nie realistyczna, bo gra jest dla dzieci: [[Level w jelitach]].
 - Level w oczach ma trwać ok. 15 minut. Nagroda: 2 potki poziomu 3 i 1 poziomu 4, z szansą 3% na poziom 5 zamiast 4 i z szansą na wersje z dłuższym czasem: [[Level w oczach]].

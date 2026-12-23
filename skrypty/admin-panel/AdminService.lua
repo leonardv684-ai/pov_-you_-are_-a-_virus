@@ -689,6 +689,8 @@ do
 		end
 		table.insert(giveList, { text = icon .. " " .. name, levels = levels })
 	end
+	-- Teeth have no levels: the client shows a box for the number and calls "giveteeth".
+	table.insert(giveList, { text = "🦷 Teeth", teeth = true, levels = {} })
 	-- Tools and how many levels each one has.
 	for _, t in { { "Sword", 1 }, { "Toothpick", 1 }, { "Dental Scraper", 2 } } do
 		local name, items = t[1], {}
@@ -760,6 +762,30 @@ define("giveitem", 2, function(admin, query, id)
 	end
 	log(admin, "Gave " .. item.label .. " to " .. target.Name)
 	return true, "Gave " .. item.label .. " to " .. target.Name .. "."
+end)
+
+-- Teeth, as many as the admin types. The same as collecting them: TeethData saves the new number.
+define("giveteeth", 2, function(admin, query, amountText)
+	local digits = str(amountText, 20)
+	local amount = string.match(digits, "^%d+$") and tonumber(digits)
+	if not amount or amount < 1 then
+		return false, "Type how many teeth first."
+	elseif amount > 999999999999 then -- same in AdminPanelClient
+		return false, "Too many at once. Max 12 digits."
+	end
+	query = str(query, 50)
+	local target = query == "" and admin or findPlayers(admin, query)[1]
+	if not target then
+		return false, "Player is not on this server: " .. query
+	end
+	local stats = target:FindFirstChild("leaderstats")
+	local teeth = stats and stats:FindFirstChild("Teeth")
+	if not teeth then
+		return false, target.Name .. " is still loading. Try again in a moment."
+	end
+	teeth.Value += amount
+	log(admin, string.format("Gave %.0f teeth to %s", amount, target.Name))
+	return true, string.format("Gave %.0f teeth to %s. Now: %.0f.", amount, target.Name, teeth.Value)
 end)
 
 -- "Teleport" tab: takes the admin to the start of a level. TeleportSerwer knows the places and does the move.

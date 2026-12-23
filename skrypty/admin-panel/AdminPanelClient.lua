@@ -7,7 +7,7 @@
 		Bottom left: SKIP PHASE and SKIP ORGAN. Level 2 (Admin) and up.
 	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
 	Tab "Give Admin": makes someone an admin (level 2) by username. Only for level 3 (Owner).
-	Tab "Give": gives a player any tool or potion of the game. Only for level 2 (Admin) and up.
+	Tab "Give": gives a player any tool or potion of the game, or as many teeth as you type. Only for level 2 (Admin) and up.
 	Tab "Messages": "Some Players" and "Everyone" show a text on their screens, "Voting" asks them a question. Level 2 (Admin) and up.
 		CHOOSE TEAMS in "Some Players" opens the Games tab with ticks (teamPick), to pick whole games instead of usernames.
 	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
@@ -599,7 +599,7 @@ local function build(level, cfg, startOpen)
 		end
 
 		-- Give: the username at the top left, below it a row per item. ----
-		-- One level: a click gives it. More levels: a click shows them next to it (built only then).
+		-- One level: a click gives it. More levels: a click shows them next to it (built only then). Teeth: a box for the number.
 		mainTabs.add("Give", function(page)
 			local form = new("Frame", {
 				Name = "Form",
@@ -641,14 +641,14 @@ local function build(level, cfg, startOpen)
 				}),
 			})
 			local busy = false
-			local function give(id)
+			local function give(action, value)
 				if busy then
 					return
 				end
 				busy = true
 				status.TextColor3 = C.sub
 				status.Text = "Please wait..."
-				local ok, success, message = pcall(remote.InvokeServer, remote, "giveitem", nameBox.Text, id)
+				local ok, success, message = pcall(remote.InvokeServer, remote, action, nameBox.Text, value)
 				status.TextColor3 = ok and success and C.good or C.danger
 				status.Text = ok and tostring(message) or "Request failed. Try again."
 				busy = false
@@ -663,7 +663,7 @@ local function build(level, cfg, startOpen)
 					LayoutOrder = i,
 					Parent = list,
 				})
-				local many = #item.levels > 1
+				local many = item.teeth or #item.levels > 1
 				button(row, item.text .. (many and "  ›" or ""), C.item, function()
 					local wasOpen = strip and strip.Parent == row
 					if strip then
@@ -671,7 +671,7 @@ local function build(level, cfg, startOpen)
 						strip = nil
 					end
 					if not many then
-						give(item.levels[1].id)
+						give("giveitem", item.levels[1].id)
 					elseif not wasOpen then
 						strip = new("Frame", {
 							Name = "Levels",
@@ -686,9 +686,25 @@ local function build(level, cfg, startOpen)
 								SortOrder = Enum.SortOrder.LayoutOrder,
 							}),
 						})
+						if item.teeth then
+							local amountBox = inputBox(strip, "Amount", "How many?", 0)
+							amountBox.Size = UDim2.fromOffset(180, 48)
+							amountBox.TextSize = 18
+							amountBox.LayoutOrder = 1
+							amountBox:GetPropertyChangedSignal("Text"):Connect(function()
+								local digits = string.sub(string.gsub(amountBox.Text, "%D", ""), 1, 12) -- same in AdminService
+								if amountBox.Text ~= digits then
+									amountBox.Text = digits
+								end
+							end)
+							button(strip, "GIVE", C.good, function()
+								give("giveteeth", amountBox.Text)
+							end, { Size = UDim2.fromOffset(90, 48), LayoutOrder = 2 }).TextSize = 16
+							amountBox:CaptureFocus() -- type right away
+						end
 						for _, l in item.levels do
 							button(strip, tostring(l.level), C.accent, function()
-								give(l.id)
+								give("giveitem", l.id)
 							end, { Size = UDim2.fromOffset(48, 48), LayoutOrder = l.level }).TextSize = 18
 						end
 					end
