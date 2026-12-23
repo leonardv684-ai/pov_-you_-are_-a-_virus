@@ -4,8 +4,8 @@
 	It asks the server for your admin level and only builds the UI if you have one.
 
 	Tab "Main": three switches (bottom right): Fly, Noclip and Invisibility. No hotkeys to switch them yet.
-	Tab "Bans": ban / unban by username, only for level 2 (Admin) and up.
-	A new tab: addTab(name) inside build() returns its empty page.
+	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
+	A new tab: mainTabs.add(name) inside build() returns its empty page.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 ]]
 
@@ -345,115 +345,122 @@ local function build(level, cfg, startOpen)
 	})
 
 	-- Tabs ----------------------------------------------------------------------
-	local tabBar = new("Frame", {
-		Name = "Tabs",
-		Size = UDim2.new(1, 0, 0, 38),
-		BackgroundTransparency = 1,
-		Parent = content,
-	}, {
-		new("UIListLayout", {
-			FillDirection = Enum.FillDirection.Horizontal,
-			Padding = UDim.new(0, 8),
-			SortOrder = Enum.SortOrder.LayoutOrder,
-		}),
-	})
-	local tabs = {} -- in order: { button, page }
-
-	local function showTab(index)
-		for i, t in tabs do
-			t.page.Visible = i == index
-			t.button.BackgroundColor3 = i == index and C.accent or C.panel
-			t.button.TextColor3 = i == index and textOn(C.accent) or C.sub
-		end
-	end
-
-	local function addTab(name)
-		local index = #tabs + 1
-		local tabBtn = new("TextButton", {
-			Name = name,
-			Text = name,
-			AutoButtonColor = false,
-			Font = Enum.Font.GothamBold,
-			TextSize = 15,
-			Size = UDim2.fromOffset(120, 38),
-			BorderSizePixel = 0,
-			LayoutOrder = index,
-			Parent = tabBar,
-		}, { corner(10), stroke(C.accent, 1, 0.45) })
-		local page = new("Frame", {
-			Name = name .. "Page",
-			Position = UDim2.new(0, 0, 0, 48),
-			Size = UDim2.new(1, 0, 1, -48),
+	-- A row of tabs at the top of `parent`, each with its own page below. Also used for tabs inside a tab.
+	local function makeTabs(parent, height, color)
+		local bar = new("Frame", {
+			Name = "Tabs",
+			Size = UDim2.new(1, 0, 0, height),
 			BackgroundTransparency = 1,
-			Parent = content,
+			Parent = parent,
+		}, {
+			new("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				Padding = UDim.new(0, 8),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+			}),
 		})
-		tabs[index] = { button = tabBtn, page = page }
-		tabBtn.Activated:Connect(function()
-			showTab(index)
-		end)
-		return page
-	end
+		local list = {} -- in order: { button, page }
 
-	local mainPage = addTab("Main")
-
-	-- Bans: type a username (the player does not have to be online) -----------------
-	if level >= 2 then
-		local banPage = addTab("Bans")
-		local form = new("Frame", {
-			Name = "BanForm",
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, 16),
-			Size = UDim2.new(1, -8, 0, 190),
-			BackgroundTransparency = 1,
-			Parent = banPage,
-		}, { new("UISizeConstraint", { MaxSize = Vector2.new(420, 190) }) })
-		label(form, "Player username (online or offline)", UDim2.new(1, 0, 0, 20), {
-			Font = Enum.Font.GothamBold,
-			TextSize = 14,
-			Color = C.text,
-		})
-		local nameBox = new("TextBox", {
-			Name = "Username",
-			PlaceholderText = "Username",
-			PlaceholderColor3 = C.sub,
-			Text = "",
-			TextColor3 = C.text,
-			Font = Enum.Font.Gotham,
-			TextSize = 16,
-			ClearTextOnFocus = false,
-			BackgroundColor3 = C.panel,
-			BorderSizePixel = 0,
-			Position = UDim2.fromOffset(0, 26),
-			Size = UDim2.new(1, 0, 0, 44),
-			Parent = form,
-		}, { corner(10), stroke(C.accent, 1, 0.45) })
-		local status = label(form, "", UDim2.new(1, 0, 0, 50), {
-			TextSize = 15,
-			Font = Enum.Font.GothamMedium,
-			Align = Enum.TextXAlignment.Center,
-			Position = UDim2.fromOffset(0, 136),
-		})
-		local busy = false
-		local function send(action)
-			if busy then
-				return
+		local function show(index)
+			for i, t in list do
+				t.page.Visible = i == index
+				t.button.BackgroundColor3 = i == index and color or C.panel
+				t.button.TextColor3 = i == index and textOn(color) or C.sub
 			end
-			busy = true
-			status.TextColor3 = C.sub
-			status.Text = "Please wait..."
-			local ok, success, message = pcall(remote.InvokeServer, remote, action, nameBox.Text)
-			status.TextColor3 = ok and success and C.good or C.danger
-			status.Text = ok and tostring(message) or "Request failed. Try again."
-			busy = false
 		end
-		button(form, "BAN", C.danger, function()
-			send("ban")
-		end, { Size = UDim2.new(0.5, -4, 0, 44), Position = UDim2.fromOffset(0, 82) }).TextSize = 16
-		button(form, "UNBAN", C.good, function()
-			send("unban")
-		end, { Size = UDim2.new(0.5, -4, 0, 44), Position = UDim2.new(0.5, 4, 0, 82) }).TextSize = 16
+
+		local function add(name)
+			local index = #list + 1
+			local tabBtn = new("TextButton", {
+				Name = name,
+				Text = name,
+				AutoButtonColor = false,
+				Font = Enum.Font.GothamBold,
+				TextSize = 15,
+				Size = UDim2.fromOffset(120, height),
+				BorderSizePixel = 0,
+				LayoutOrder = index,
+				Parent = bar,
+			}, { corner(10), stroke(C.accent, 1, 0.45) })
+			local page = new("Frame", {
+				Name = name .. "Page",
+				Position = UDim2.new(0, 0, 0, height + 10),
+				Size = UDim2.new(1, 0, 1, -height - 10),
+				BackgroundTransparency = 1,
+				Parent = parent,
+			})
+			list[index] = { button = tabBtn, page = page }
+			tabBtn.Activated:Connect(function()
+				show(index)
+			end)
+			return page
+		end
+
+		return { add = add, show = show }
 	end
-	showTab(1)
+
+	local mainTabs = makeTabs(content, 38, C.accent)
+	local mainPage = mainTabs.add("Main")
+
+	-- Bans: two tabs inside, Ban and Unban. The player does not have to be online. ----
+	if level >= 2 then
+		local banTabs = makeTabs(mainTabs.add("Bans"), 34, C.accent2)
+
+		local function nameForm(page, action, buttonText, buttonColor)
+			local form = new("Frame", {
+				Name = "Form",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 0, 12),
+				Size = UDim2.new(1, -8, 0, 190),
+				BackgroundTransparency = 1,
+				Parent = page,
+			}, { new("UISizeConstraint", { MaxSize = Vector2.new(420, 190) }) })
+			label(form, "Player username (online or offline)", UDim2.new(1, 0, 0, 20), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 14,
+				Color = C.text,
+			})
+			local nameBox = new("TextBox", {
+				Name = "Username",
+				PlaceholderText = "Username",
+				PlaceholderColor3 = C.sub,
+				Text = "",
+				TextColor3 = C.text,
+				Font = Enum.Font.Gotham,
+				TextSize = 16,
+				ClearTextOnFocus = false,
+				BackgroundColor3 = C.panel,
+				BorderSizePixel = 0,
+				Position = UDim2.fromOffset(0, 26),
+				Size = UDim2.new(1, 0, 0, 44),
+				Parent = form,
+			}, { corner(10), stroke(C.accent, 1, 0.45) })
+			local status = label(form, "", UDim2.new(1, 0, 0, 50), {
+				TextSize = 15,
+				Font = Enum.Font.GothamMedium,
+				Align = Enum.TextXAlignment.Center,
+				Position = UDim2.fromOffset(0, 136),
+			})
+			local busy = false
+			button(form, buttonText, buttonColor, function()
+				if busy then
+					return
+				end
+				busy = true
+				status.TextColor3 = C.sub
+				status.Text = "Please wait..."
+				local ok, success, message = pcall(remote.InvokeServer, remote, action, nameBox.Text)
+				status.TextColor3 = ok and success and C.good or C.danger
+				status.Text = ok and tostring(message) or "Request failed. Try again."
+				busy = false
+			end, { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 82) }).TextSize = 16
+		end
+
+		nameForm(banTabs.add("Ban"), "ban", "BAN", C.danger)
+		nameForm(banTabs.add("Unban"), "unban", "UNBAN", C.good)
+		banTabs.show(1)
+	end
+	mainTabs.show(1)
 
 	-- Switches: Fly / Noclip / Invisibility -----------------------------------
 	local switchBox = new("Frame", {

@@ -16,7 +16,7 @@ Gotowy panel w miejscu „ludzkie ciało”: `ServerScriptService.AdminPanel`. O
 | `Tools` | Folder | pusty |
 
 ## Stan na 23.12.2026
-Wszystkie stare strony i opcje są usunięte. Działa ikonka na górnym pasku, klawisz F2, krzyżyk i przesuwanie okna. Nową zakładkę dodaje `addTab(nazwa)` w `AdminPanelClient`.
+Wszystkie stare strony i opcje są usunięte. Działa ikonka na górnym pasku, klawisz F2, krzyżyk i przesuwanie okna. Nową zakładkę dodaje `mainTabs.add(nazwa)` w `AdminPanelClient`.
 
 Nadal działają rzeczy spoza okna: licznik FPS i ping, podpisy ról nad głowami i sprawdzanie banów przy wejściu.
 
@@ -32,6 +32,7 @@ Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło
 ## Zakładka Bans
 W oknie są dwie zakładki: **Main** (przełączniki) i **Bans**. Czeka na test w opublikowanej grze.
 
+- Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
 - Ban jest na zawsze, do odbanowania. Bany na czas są zaplanowane na później (0 = na zawsze, więcej = liczba minut).
 - To oficjalny system Robloxa (`Players:BanAsync`): blokuje całą grę, razem z lobby, i od razu wyrzuca gracza ze wszystkich serwerów. Dotyczy tylko tego jednego konta.
