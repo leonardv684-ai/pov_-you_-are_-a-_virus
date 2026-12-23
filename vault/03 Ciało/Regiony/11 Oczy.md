@@ -34,6 +34,7 @@ Do gałki wchodzi się otworem pod nerwem, a do przedniej komory przejściem pod
 | 09, 10, 11, 17 | The nerve room, The brown room, The night room, The salt room | rząd z boku lewego oka; 09, 10 i 11 mają wejścia do oczodołu |
 | 18 do 21 | The violet room, The rust room, The iris room, The quiet room | drugi rząd po lewej, każdy połączony z sąsiadami i z pierwszym rzędem |
 
+- Materiały: prawie każdy pokój ma inny (lód, marmur, tkanina, skóra, piasek, trawa, sól i inne). Stara czerwona tekstura jest tylko w 01, 03, 13 i w tunelu z nosa. Zmienia się je w tabeli `POKOJE` na końcu `WygladOczu`.
 - Nazwy, środki i promienie pokoi: `ReplicatedStorage.OczyDane`. `Dane.gdzie(punkt)` mówi, w którym miejscu jest gracz, `Dane.punkt(u, w, y)` daje miejsce na mapie. Nazwy nie pokazują się jeszcze na ekranie.
 - Skrypty: `skrypty/oczy`. `BudowaOczu` **kasuje całe oczy** i buduje od nowa. `WygladOczu` odnawia same ozdoby (modele `ozdoby`).
 - Stara komora za kamieniem: `ServerStorage."Komora przed otwarciem oczu (kopia)"`.

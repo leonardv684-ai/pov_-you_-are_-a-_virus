@@ -336,4 +336,63 @@ for _, z in { 303 } do
 	swiatlo(m, V(-280, F + 9, z), 24, 0.7, CIEPLE)
 	swiatlo(m, V(-385, F + 13, z), 30, 0.7, CIEPLE)
 end
+----------------------------------------------------------------- MATERIALY OCZU: rozne w kazdym pokoju, stara tekstura naczyn tylko w kilku
+do
+	local E, rgb = Enum.Material, Color3.fromRGB
+	local Dane = loadstring(game.ReplicatedStorage.OczyDane.Source)()
+	local oczy = workspace.Oczy
+	local STARA = "Sciana naczynia" -- czerwona tekstura ciala
+	local function maluj(p, mat, kolor)
+		if mat == STARA then
+			p.Material, p.MaterialVariant = E.SmoothPlastic, STARA
+		else
+			p.MaterialVariant, p.Material = "", mat
+		end
+		if kolor then p.Color = kolor end
+	end
+	-- sciana, podloga, Kulki w scianach. Bez wpisu: stara tekstura
+	local POKOJE = {
+		["00 kanal lzowy"] = { E.Glacier, E.Ice, E.Ice },
+		["02 sala lez"] = { E.Ice, E.Marble, E.Glacier },
+		["04 zatoka"] = { E.Limestone, E.Sandstone, E.Pebble },
+		["05 ciemnia"] = { E.Slate, E.Basalt, E.Rock },
+		["06 miesnie"] = { E.Fabric, E.Leather, E.Leather },
+		["07 tluszcz"] = { E.Sandstone, E.Sand, E.SmoothPlastic },
+		["08 kolory"] = { E.Carpet, E.Fabric, E.Leather },
+		["09 nerwy"] = { E.Leather, E.Rubber, E.Pebble },
+		["10 barwnik"] = { E.Mud, E.Ground, E.Leather },
+		["11 noc"] = { E.Rock, E.Slate, E.Basalt },
+		["12 miod"] = { E.Pebble, E.Leather, E.SmoothPlastic },
+		["14 wezly"] = { E.Rubber, E.Fabric, E.Pebble },
+		["15 zielen"] = { E.Grass, E.LeafyGrass, E.Leather },
+		["16 perly"] = { E.Marble, E.Marble, E.SmoothPlastic },
+		["17 sol"] = { E.Salt, E.Limestone, E.Salt },
+		["18 fiolet"] = { E.Leather, E.Carpet, E.Rubber },
+		["19 rdza"] = { E.CorrodedMetal, E.Ground, E.Rock },
+		["20 teczowka"] = { E.Fabric, E.Rubber, E.Marble },
+		["21 cisza"] = { E.Snow, E.Slate, E.Pebble },
+	}
+	for _, p in Dane.POKOJE do
+		local m, t = oczy.pokoje[p.id], POKOJE[p.id] or { STARA, STARA, STARA }
+		maluj(m.sciana, t[1], p.sc)
+		maluj(m.podloga, t[2], p.po)
+		for _, k in m.ozdoby:GetChildren() do if k.Name == "Kulka" then maluj(k, t[3]) end end
+	end
+	for _, r in oczy.przejscia.rury:GetChildren() do maluj(r, E.Leather, rgb(226, 150, 136)) end
+	for _, p in oczy.przejscia:GetChildren() do if p.Name == "podloga" then maluj(p, E.Leather, rgb(214, 150, 128)) end end
+	for _, nazwa in { "oko prawe", "oko lewe" } do
+		local m = oczy[nazwa]
+		for _, p in m:GetChildren() do
+			if p.Name == "sciana" then maluj(p, E.Leather, rgb(224, 142, 122))
+			elseif p.Name == "przegroda" then maluj(p, E.Leather, rgb(238, 192, 150))
+			elseif p.Name == "siatkowka" then maluj(p, E.Fabric, rgb(240, 132, 72))
+			elseif p.Name == "dno oka" then maluj(p, E.Rubber, rgb(214, 104, 66)) end
+		end
+		local i = 0
+		for _, k in m.ozdoby.tluszcz:GetChildren() do -- tluszcz: zolte i kremowe kulki
+			i += 1
+			maluj(k, if i % 3 == 0 then E.Sandstone elseif i % 3 == 1 then E.Leather else E.SmoothPlastic, rgb(255, 222, 134):Lerp(rgb(246, 190, 140), (i % 7) / 6))
+		end
+	end
+end
 return #oczy:GetDescendants()
