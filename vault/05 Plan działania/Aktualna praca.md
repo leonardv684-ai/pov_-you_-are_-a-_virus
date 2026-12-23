@@ -116,7 +116,7 @@ tags: [plan, aktualne]
 - [x] Panel admina: ząbki w Give z wpisywaną liczbą: [[Panel admina]] (czeka na test)
 
 - [x] Panel admina: admin może zbanować admina, a zbanowany po powrocie widzi ekran YOU ARE BANNED: [[Panel admina]] (czeka na test w opublikowanej grze)
-- [ ] Ekran bana w lobby (propozycja Claude'a, na razie działa tylko w „ludzkim ciele”)
+- [ ] Ekran bana w lobby: skrypty gotowe (`skrypty/lobby`), trzeba je wgrać do lobby w Studio i opublikować
 
 - [x] Usunięte przyciski FLY i TELEPORT TO LEVELS z ekranu twórcy gry: [[Teleport do leveli]] (czeka na publikację i test)
 
