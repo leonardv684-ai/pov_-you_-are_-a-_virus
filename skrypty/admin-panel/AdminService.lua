@@ -402,9 +402,13 @@ define("ban", 2, function(admin, query, unit, amount)
 	-- An admin can ban another admin. Only owners are safe.
 	local online = Players:GetPlayerByUserId(userId)
 	local theirRole = roleOf(userId)
-	if
-		userId == admin.UserId
-		or (game.CreatorType == Enum.CreatorType.User and userId == game.CreatorId)
+	local SELF_BAN_TEST = true -- TEMPORARY, for testing bans: you can ban yourself. Set to false after the test.
+	if userId == admin.UserId then
+		if not SELF_BAN_TEST then
+			return false, "You can't ban yourself."
+		end
+	elseif
+		(game.CreatorType == Enum.CreatorType.User and userId == game.CreatorId)
 		or Config.Admins[userId] == 3
 		or (theirRole and (tonumber(theirRole.level) or 0) >= 3)
 		or (online and getLevel(online) >= 3)

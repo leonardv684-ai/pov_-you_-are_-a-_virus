@@ -116,6 +116,7 @@ tags: [plan, aktualne]
 - [x] Panel admina: ząbki w Give z wpisywaną liczbą: [[Panel admina]] (czeka na test)
 
 - [x] Panel admina: admin może zbanować admina, a zbanowany nie wejdzie nawet do lobby: [[Panel admina]] (czeka na test w opublikowanej grze)
+- [ ] **Tymczasowo, na test:** w panelu można zbanować samego siebie. Po teście wyłączyć: `SELF_BAN_TEST` na `false` w `AdminService`
 
 - [x] Usunięte przyciski FLY i TELEPORT TO LEVELS z ekranu twórcy gry: [[Teleport do leveli]] (czeka na publikację i test)
 
