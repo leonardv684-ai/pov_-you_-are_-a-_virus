@@ -79,7 +79,9 @@ Przewijana lista wszystkich gier, które teraz trwają. Każda grupa z windy tra
 - Każdy serwer sam zgłasza się do wspólnej listy w `MemoryStoreService` (`AdminPanelGames_v1`): 3 sekundy po wejściu lub wyjściu gracza i co 30 sekund. Serwer, który padł, znika po 90 sekundach.
 - **W Studio widać tylko grę testową**, bo Roblox oddziela dane Studia od prawdziwej gry.
 - Nie ma tu graczy, którzy stoją w lobby, bo panel jest tylko w miejscu „ludzkie ciało”.
-- Tylko pokazuje, nie można stąd wejść do gry. Akcja `games` w `AdminService`. Nicki, czas i wygląd dodał Claude, do oceny.
+- **Wejście do gry:** kliknięcie w grę pokazuje na środku panelu pytanie „Teleport to Game …?” z YES i NO. YES przenosi admina do tej gry i zabiera go z obecnej. Gdy gra jest pełna albo już się skończyła, panel to napisze.
+- Do prywatnego serwera wchodzi się przez jego `PrivateServerId` (`ReservedServerId` w `TeleportOptions`). Zna go tylko serwer, gracze go nie dostają. W Studio nie da się tego sprawdzić, bo nie widać tam innych gier.
+- Akcje `games` i `joingame` w `AdminService`. Nicki, czas i wygląd dodał Claude, do oceny.
 
 ## Zakładka Teleport
 Przenosi Ciebie na początek levelu: Mouth (zwykły spawn), Bloodstream (za kamieniem nazębnym), Nose, Lung 1, Lung 2, Esophagus, Stomach, Eyes, Intestines. Widzi ją każdy admin. Czeka na test.

@@ -14,6 +14,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local TextService = game:GetService("TextService")
 local MessagingService = game:GetService("MessagingService")
 local MemoryStoreService = game:GetService("MemoryStoreService")
+local TeleportService = game:GetService("TeleportService")
 
 local Config = require(script.Parent:WaitForChild("Config"))
 local PanelTemplate = script.Parent:WaitForChild("AdminPanelClient")
@@ -936,6 +937,10 @@ do
 			if closing or #info.names == 0 then
 				map:RemoveAsync(serverId)
 			else
+				if game.PrivateServerId ~= "" then -- needed to join it ("joingame"), never sent to the clients
+					info.private = game.PrivateServerId
+					info.vip = game.PrivateServerOwnerId ~= 0
+				end
 				map:SetAsync(serverId, info, EXPIRES, started) -- sorted by the start, the oldest game first
 			end
 		end)
@@ -999,29 +1004,88 @@ do
 		end
 	end
 
-	-- Returns { games = { { names, minutes, here } }, complete = false when Roblox did not give the other games }
+	-- Returns { games = { { id, names, minutes, here } }, complete = false when Roblox did not give the other games }
 	define("games", 1, function()
 		readAll()
 		local games = {}
-		local function add(info, here)
+		local function add(id, info, here)
 			table.insert(games, {
+				id = id,
 				names = info.names,
 				started = info.started,
 				minutes = math.max(0, math.floor((os.time() - info.started) / 60)),
 				here = here,
 			})
 		end
-		add(describe(), true) -- this server is always up to date
+		add(serverId, describe(), true) -- this server is always up to date
 		for _, item in cached do
 			local info = item.value
 			if item.key ~= serverId and type(info) == "table" and type(info.names) == "table" and type(info.started) == "number" then
-				add(info, false)
+				add(item.key, info, false)
 			end
 		end
 		table.sort(games, function(a, b)
 			return a.started < b.started
 		end)
 		return true, { games = games, complete = cachedAll }
+	end)
+
+	-- Takes the admin to another game of the list. Answers only when it failed: when it works, the admin is gone.
+	local joining = {} -- [player] = true
+	local FAILED = {
+		[Enum.TeleportResult.GameFull] = "That game is full.",
+		[Enum.TeleportResult.GameEnded] = "That game has just ended.",
+		[Enum.TeleportResult.GameNotFound] = "That game has just ended.",
+	}
+	define("joingame", 1, function(admin, id)
+		id = str(id, 60)
+		if id == "" or id == serverId then
+			return false, "You are already in this game."
+		end
+		if joining[admin] then
+			return false, "Please wait..."
+		end
+		-- Asked again right now: joining a private server that has ended would start a new, empty one.
+		local ok, info = pcall(function()
+			return (map:GetAsync(id))
+		end)
+		if not ok then
+			warn("[AdminPanel] Could not check the game: " .. tostring(info))
+			return false, "Roblox did not answer. Try again."
+		end
+		if type(info) ~= "table" then
+			return false, "That game has just ended."
+		end
+
+		local options = Instance.new("TeleportOptions")
+		if type(info.private) == "string" then
+			options[info.vip and "VipServerId" or "ReservedServerId"] = info.private
+		else
+			options.ServerInstanceId = id
+		end
+		joining[admin] = true
+		local failed
+		local conn = TeleportService.TeleportInitFailed:Connect(function(p, result, message)
+			if p == admin then
+				failed = result
+				warn("[AdminPanel] Teleport to a game failed: " .. tostring(message))
+			end
+		end)
+		log(admin, "Joining the game of " .. table.concat(info.names, ", "))
+		local sent, problem = pcall(TeleportService.TeleportAsync, TeleportService, game.PlaceId, { admin }, options)
+		local deadline = os.clock() + 30
+		while sent and not failed and admin.Parent and os.clock() < deadline do
+			task.wait(0.5)
+		end
+		conn:Disconnect()
+		joining[admin] = nil
+		if not sent then
+			warn("[AdminPanel] Teleport to a game failed: " .. tostring(problem))
+			return false, "Roblox did not accept the teleport. Try again."
+		elseif failed then
+			return false, FAILED[failed] or "Could not teleport. Try again."
+		end
+		return true, "Still teleporting. It can take a moment."
 	end)
 end
 

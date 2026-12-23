@@ -103,6 +103,8 @@ tags: [plan, aktualne]
 
 - [x] Panel admina: zakładka Games, lista wszystkich trwających gier z graczami: [[Panel admina]] (czeka na publikację i test)
 
+- [x] Panel admina: z listy Games można przenieść się do wybranej gry, po pytaniu na środku panelu: [[Panel admina]] (czeka na publikację i test w 2 grupy)
+
 - [x] Usunięte przyciski FLY i TELEPORT TO LEVELS z ekranu twórcy gry: [[Teleport do leveli]] (czeka na publikację i test)
 
 - [x] Język nie zamyka się, gdy pod nim jest gracz: [[Język]] (przetestowane na 2 graczy w Studio, czeka na publikację; zostało: stanie na języku, czubek, płuca)

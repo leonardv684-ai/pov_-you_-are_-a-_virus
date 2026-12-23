@@ -9,7 +9,7 @@
 	Tab "Give": gives a player any tool or potion of the game. Only for level 2 (Admin) and up.
 	Tab "Messages": two tabs under it, "Some Players" and "Everyone". Shows a text on their screens. Level 2 (Admin) and up.
 	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
-	Tab "Games": every game (server) that is running now, how many players and who.
+	Tab "Games": every game (server) that is running now, how many players and who. A click on one asks if you want to teleport there.
 	A new tab: mainTabs.add(name, fill) inside build(). fill(page) builds the page when the tab is first opened.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
@@ -909,9 +909,81 @@ local function build(level, cfg, startOpen)
 			}),
 		})
 
+		-- The question in the middle of the panel after a click on a game. It covers the whole window.
+		local asking -- the open question
+		local function closeQuestion()
+			if asking then
+				asking:Destroy()
+				asking = nil
+			end
+		end
+		local function ask(index, info)
+			closeQuestion()
+			local cover = new("TextButton", { -- a button, so clicks don't go through to the panel
+				Name = "JoinQuestion",
+				Text = "",
+				AutoButtonColor = false,
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = Color3.new(0, 0, 0),
+				BackgroundTransparency = 0.4,
+				BorderSizePixel = 0,
+				ZIndex = 50,
+				Parent = main,
+			}, { corner(18) })
+			asking = cover
+			local box = new("Frame", {
+				Name = "Box",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.new(1, -40, 0, 250),
+				BackgroundColor3 = C.bg,
+				BorderSizePixel = 0,
+				Parent = cover,
+			}, {
+				corner(16),
+				stroke(C.accent2, 2, 0.05),
+				new("UISizeConstraint", { MaxSize = Vector2.new(460, 250) }),
+			})
+			local function line(text, y, height, size, font, color)
+				return label(box, text, UDim2.new(1, -40, 0, height), {
+					Font = font,
+					TextSize = size,
+					Color = color,
+					Align = Enum.TextXAlignment.Center,
+					Position = UDim2.fromOffset(20, y),
+				})
+			end
+			line("Teleport to Game " .. index .. "?", 18, 28, 22, Enum.Font.GothamBold, C.text)
+			local names = line("👥 " .. #info.names .. "   " .. table.concat(info.names, ", "), 54, 40, 15, Enum.Font.GothamMedium, C.accent2)
+			names.TextTruncate = Enum.TextTruncate.AtEnd
+			line("You will leave the game you are in now.", 98, 20, 15, Enum.Font.Gotham, C.sub)
+			local status = line("", 192, 44, 15, Enum.Font.GothamMedium, C.sub)
+
+			local sending = false
+			button(box, "YES", C.good, function()
+				if sending then
+					return
+				end
+				sending = true
+				status.TextColor3 = C.sub
+				status.Text = "Teleporting..."
+				local ok, success, message = pcall(remote.InvokeServer, remote, "joingame", info.id)
+				sending = false
+				status.TextColor3 = ok and success and C.sub or C.danger
+				status.Text = ok and tostring(message) or "Request failed. Try again."
+			end, { Size = UDim2.new(0.5, -26, 0, 44), Position = UDim2.fromOffset(20, 136) }).TextSize = 17
+			button(box, "NO", C.item, function()
+				if not sending then
+					closeQuestion()
+				end
+			end, { Size = UDim2.new(0.5, -26, 0, 44), Position = UDim2.new(0.5, 6, 0, 136) }).TextSize = 17
+		end
+
 		local function addRow(index, info)
-			local row = new("Frame", {
+			local row = new("TextButton", {
 				Name = "Game",
+				Text = "",
+				AutoButtonColor = false,
 				Size = UDim2.new(1, 0, 0, 0),
 				AutomaticSize = Enum.AutomaticSize.Y, -- grows when there are many players
 				BackgroundColor3 = C.panel,
@@ -948,6 +1020,17 @@ local function build(level, cfg, startOpen)
 				Position = UDim2.fromOffset(0, 26),
 				AutomaticSize = Enum.AutomaticSize.Y,
 			})
+			if not info.here then
+				row.MouseEnter:Connect(function()
+					row.BackgroundColor3 = C.item
+				end)
+				row.MouseLeave:Connect(function()
+					row.BackgroundColor3 = C.panel
+				end)
+				row.Activated:Connect(function()
+					ask(index, info)
+				end)
+			end
 		end
 
 		local busy = false
@@ -993,7 +1076,12 @@ local function build(level, cfg, startOpen)
 			Position = UDim2.new(1, -132, 0, 0),
 		})
 		track(page:GetPropertyChangedSignal("Visible"):Connect(loadIfShown))
-		track(main:GetPropertyChangedSignal("Visible"):Connect(loadIfShown))
+		track(main:GetPropertyChangedSignal("Visible"):Connect(function()
+			if not main.Visible then
+				closeQuestion()
+			end
+			loadIfShown()
+		end))
 		task.spawn(function()
 			load()
 			while task.wait(REFRESH) and gui.Parent do
