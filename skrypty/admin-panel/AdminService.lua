@@ -800,6 +800,92 @@ define("invisible", 1, function(admin, query, on)
 	end)
 end)
 
+-- Invisibility switch in the panel: only for the admin who clicked it, ends on death.
+-- Also covers things added later (new virus look, tools, role tag) and gives back their look when they leave.
+do
+	local hidden = {} -- [character] = { saved = { [instance] = { property, old value } }, conns }
+
+	local function hideOne(state, d)
+		if state.saved[d] then
+			return
+		end
+		local prop, off
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			prop, off = "Transparency", 1
+		elseif d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") or d:IsA("Highlight") then
+			prop, off = "Enabled", false
+		elseif d:IsA("Humanoid") then
+			prop, off = "DisplayDistanceType", Enum.HumanoidDisplayDistanceType.None -- name and health bar
+		else
+			return
+		end
+		state.saved[d] = { prop, d[prop] }
+		d[prop] = off
+	end
+
+	local function showOne(state, d)
+		local old = state.saved[d]
+		if old then
+			state.saved[d] = nil
+			d[old[1]] = old[2]
+		end
+	end
+
+	local function show(char)
+		local state = hidden[char]
+		if not state then
+			return
+		end
+		hidden[char] = nil
+		for _, c in state.conns do
+			c:Disconnect()
+		end
+		-- "Cialo" is the first virus body. WirusPoNosie hides it under the new look, so it stays hidden.
+		local body = char:FindFirstChild("NowyWyglad") and char:FindFirstChild("Cialo")
+		if body then
+			state.saved[body] = nil
+		end
+		for d in table.clone(state.saved) do
+			showOne(state, d)
+		end
+		char:SetAttribute("AdminInvisible", nil)
+	end
+
+	local function hide(char)
+		if hidden[char] then
+			return
+		end
+		local state = { saved = {}, conns = {} }
+		hidden[char] = state
+		for _, d in char:GetDescendants() do
+			hideOne(state, d)
+		end
+		table.insert(state.conns, char.DescendantAdded:Connect(function(d)
+			hideOne(state, d)
+		end))
+		table.insert(state.conns, char.DescendantRemoving:Connect(function(d)
+			showOne(state, d)
+		end))
+		table.insert(state.conns, char.Destroying:Connect(function()
+			hidden[char] = nil
+		end))
+		char:SetAttribute("AdminInvisible", true)
+	end
+
+	define("selfinvisible", 1, function(admin, on)
+		local char = admin.Character
+		if not char then
+			return false, "Your character isn't loaded."
+		end
+		if on == true then
+			hide(char)
+		else
+			show(char)
+		end
+		return true
+	end)
+end
+
 define("sit", 1, function(admin, query)
 	return applyTo(admin, query, true, "Sat down", function(t)
 		assert(getHum(t)).Sit = true

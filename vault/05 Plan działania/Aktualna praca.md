@@ -77,6 +77,7 @@ tags: [plan, aktualne]
 
 - [x] Kopia panelu admina przed zmianami, żeby dało się wszystko cofnąć: [[Panel admina]]
 - [x] Panel admina opróżniony: zostaje ikonka i puste okno: [[Panel admina]] (czeka na publikację i test)
+- [x] Panel admina: przełączniki ON/OFF Fly, Noclip i Invisibility w prawym dolnym rogu, bez klawiszy: [[Panel admina]] (czeka na publikację i test)
 
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)

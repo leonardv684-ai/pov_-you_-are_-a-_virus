@@ -3,7 +3,7 @@
 	Lives in StarterPlayerScripts (so it survives death / respawn).
 	It asks the server for your admin level and only builds the UI if you have one.
 
-	The window is EMPTY on purpose: only the top bar button, the title and the close button are left.
+	The window has only three switches (bottom right): Fly, Noclip and Invisibility. No hotkeys for them yet.
 	New content goes into the "Content" frame inside build().
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 ]]
@@ -12,6 +12,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
@@ -333,14 +334,217 @@ local function build(cfg, startOpen)
 	closeBtn.Font = Enum.Font.GothamBold
 	closeBtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 
-	-- Content (empty for now, new options go here) ------------------------------
-	new("Frame", {
+	-- Content (new options go here) ---------------------------------------------
+	local content = new("Frame", {
 		Name = "Content",
 		Position = UDim2.new(0, 12, 0, HEADER_H + 12),
 		Size = UDim2.new(1, -24, 1, -HEADER_H - 24),
 		BackgroundTransparency = 1,
 		Parent = main,
 	})
+
+	-- Switches: Fly / Noclip / Invisibility -----------------------------------
+	local switchBox = new("Frame", {
+		Name = "Switches",
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -4, 1, -4),
+		Size = UDim2.fromOffset(250, 148),
+		BackgroundTransparency = 1,
+		Parent = content,
+	}, { new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
+
+	-- One row: the name on the left, ON / OFF on the right. Returns paint(on).
+	local function switch(order, name, onClick)
+		local row = new("TextButton", {
+			Name = name,
+			Text = "",
+			AutoButtonColor = false,
+			Size = UDim2.new(1, 0, 0, 44),
+			BackgroundColor3 = C.panel,
+			BorderSizePixel = 0,
+			LayoutOrder = order,
+			Parent = switchBox,
+		}, { corner(10), stroke(C.accent, 1, 0.45) })
+		label(row, name, UDim2.new(1, -96, 1, 0), {
+			Font = Enum.Font.GothamBold,
+			TextSize = 16,
+			Color = C.text,
+			Position = UDim2.new(0, 14, 0, 0),
+			Wrap = false,
+		})
+		local state = new("TextLabel", {
+			Name = "State",
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -8, 0.5, 0),
+			Size = UDim2.fromOffset(64, 28),
+			BorderSizePixel = 0,
+			Font = Enum.Font.GothamBold,
+			TextSize = 14,
+			TextColor3 = WHITE,
+			Parent = row,
+		}, { corner(14) })
+		local function paint(on)
+			state.Text = on and "ON" or "OFF"
+			state.BackgroundColor3 = on and C.good or C.danger
+		end
+		paint(false)
+		row.Activated:Connect(onClick)
+		return paint
+	end
+
+	-- Fly: goes where the camera looks (look up to go up). Walls still stop you, Noclip is separate.
+	local FLY_SPEED = 60
+	local fly -- { char, hum, root, velocity, turn, extras }
+	local paintFly
+
+	local function stopFly()
+		local f = fly
+		if not f then
+			return
+		end
+		fly = nil
+		for _, o in f.extras do
+			o:Destroy()
+		end
+		f.char:SetAttribute("Lata", nil)
+		f.hum.PlatformStand = false
+		if f.root.Parent and f.hum.Health > 0 then
+			f.root.AssemblyLinearVelocity = Vector3.zero
+			f.root.AssemblyAngularVelocity = Vector3.zero
+			f.hum:ChangeState(Enum.HumanoidStateType.Freefall)
+		end
+		paintFly(false)
+	end
+
+	local function startFly()
+		local char = player.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		-- PlatformStand: the wind in the lungs or the other FLY button is already moving the player
+		if not (hum and root) or hum.Health <= 0 or hum.PlatformStand then
+			return
+		end
+		local att = new("Attachment", { Name = "AdminFlyAttachment", Parent = root })
+		local velocity = new("LinearVelocity", {
+			Attachment0 = att,
+			RelativeTo = Enum.ActuatorRelativeTo.World,
+			ForceLimitsEnabled = false,
+			VectorVelocity = Vector3.zero,
+			Parent = root,
+		})
+		local turn = new("AlignOrientation", {
+			Mode = Enum.OrientationAlignmentMode.OneAttachment,
+			Attachment0 = att,
+			MaxTorque = math.huge,
+			Responsiveness = 50,
+			CFrame = root.CFrame.Rotation,
+			Parent = root,
+		})
+		hum.Sit = false
+		hum.PlatformStand = true
+		char:SetAttribute("Lata", true) -- PlucaKlient does not grab a flying player with the wind
+		fly = { char = char, hum = hum, root = root, velocity = velocity, turn = turn, extras = { velocity, turn, att } }
+		paintFly(true)
+	end
+
+	paintFly = switch(1, "Fly", function()
+		if fly then
+			stopFly()
+		else
+			startFly()
+		end
+	end)
+
+	-- Noclip: turns collisions of your own character off, and gives them back when switched off.
+	local noclip -- [part] = true for every part that had collisions
+	local paintNoclip
+
+	local function stopNoclip()
+		if not noclip then
+			return
+		end
+		for part in noclip do
+			part.CanCollide = true
+		end
+		noclip = nil
+		paintNoclip(false)
+	end
+
+	paintNoclip = switch(2, "Noclip", function()
+		if noclip then
+			stopNoclip()
+		elseif player.Character then
+			noclip = {}
+			paintNoclip(true)
+		end
+	end)
+
+	track(RunService.PreSimulation:Connect(function()
+		if noclip and player.Character then
+			-- every frame: the Humanoid restores collisions, and tools can be added at any time
+			for _, part in player.Character:GetDescendants() do
+				if part:IsA("BasePart") and part.CanCollide then
+					noclip[part] = true
+					part.CanCollide = false
+				end
+			end
+		end
+
+		local f = fly
+		if not f then
+			return
+		end
+		if f.char ~= player.Character or not f.root.Parent or f.hum.Health <= 0 then
+			stopFly()
+			return
+		end
+		f.hum.PlatformStand = true
+		if f.hum:GetState() ~= Enum.HumanoidStateType.PlatformStanding then
+			f.hum:ChangeState(Enum.HumanoidStateType.PlatformStanding)
+		end
+		-- MoveDirection works on keyboard, phone and gamepad but is flat, so add the camera's tilt
+		local cam = Workspace.CurrentCamera.CFrame
+		local right = cam.RightVector
+		local forward = Vector3.yAxis:Cross(right)
+		local move = f.hum.MoveDirection
+		f.velocity.VectorVelocity = (cam.LookVector * move:Dot(forward) + right * move:Dot(right)) * FLY_SPEED
+		f.turn.CFrame = CFrame.lookAlong(Vector3.zero, forward)
+	end))
+
+	-- Invisibility: done by the server, so every player sees it. The state is an attribute on the character.
+	local invisibleBusy = false
+	local function isInvisible()
+		local char = player.Character
+		return char ~= nil and char:GetAttribute("AdminInvisible") == true
+	end
+	local paintInvisible = switch(3, "Invisibility", function()
+		if invisibleBusy then
+			return
+		end
+		invisibleBusy = true
+		pcall(remote.InvokeServer, remote, "selfinvisible", not isInvisible())
+		invisibleBusy = false
+	end)
+	local invisibleConn
+	local function watchCharacter(char)
+		if invisibleConn then
+			invisibleConn:Disconnect()
+		end
+		invisibleConn = char:GetAttributeChangedSignal("AdminInvisible"):Connect(function()
+			paintInvisible(isInvisible())
+		end)
+		paintInvisible(isInvisible())
+	end
+	if player.Character then
+		watchCharacter(player.Character)
+	end
+
+	-- After death everything starts switched off.
+	track(player.CharacterAdded:Connect(function(char)
+		stopFly()
+		stopNoclip()
+		watchCharacter(char)
+	end))
 
 	-- Dragging (grab the header) ---------------------------------------------
 	do
@@ -409,6 +613,11 @@ local function build(cfg, startOpen)
 			for _, c in conns do
 				c:Disconnect()
 			end
+			if invisibleConn then
+				invisibleConn:Disconnect()
+			end
+			stopFly()
+			stopNoclip()
 			gui:Destroy()
 		end,
 	}
