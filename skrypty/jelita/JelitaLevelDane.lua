@@ -74,15 +74,15 @@ Dane.JAZDA = {
 	Predkosc = 14, NaPunkt = 0.05, NaPunktMaks = 4, -- wieksza kupa jedzie szybciej
 	Skret = 13, Obrot = 0.35,
 	Zryw = 1.7, ZrywTrwa = 1.5, -- rozped po rozjechaniu i zakazeniu komorki
-	Co = 9, Resztek = 0.66, -- co tyle kratek cos lezy na trasie; jaka czesc to jedzenie, reszta to pestki
-	Resztka = 2, Pestka = -7, Plask = 3, -- punkty: jedzenie, pestka, rozjechany wrog
+	Co = 9, Resztek = 0.58, ObokPestki = 0.5, -- co tyle kratek cos lezy na trasie; jaka czesc to samo jedzenie, reszta to pestki (ObokPestki: szansa, ze po drugiej stronie jest jedzenie)
+	Resztka = 1, Pestka = -6, Plask = 1, ZasiegResztki = 4.4, -- punkty: jedzenie, pestka, rozjechany wrog
 	Wsiadanie = 8, PierwszeWsiadanie = 15,
 	Wystrzal = 70, -- predkosc w tunelu na koncu
 }
 -- Kupa rozbita do zera: wszyscy gina i wracaja na poprzedni przystanek z tyloma punktami, z iloma ruszyli.
 -- Na koncu musi miec co najmniej Final punktow, inaczej wystrzal ja rozrywa i ostatni przystanek zaczyna sie od nowa.
-Dane.KUPA = { Start = 20, Final = 60, Wraca = 4, Resztka = 3 } -- Resztka: tyle daje jedzenie lezace na ostatnim przystanku
-Dane.ROZMIAR = { Od = 0.75, Do = 1.45, Punkty = 100 } -- tyle razy wiekszy czubek kupy
+Dane.KUPA = { Start = 20, Final = 120, Wraca = 4, Resztka = 4 } -- Resztka: tyle daje jedzenie lezace na ostatnim przystanku
+Dane.ROZMIAR = { Od = 0.75, Do = 1.45, Punkty = 150 } -- tyle razy wiekszy czubek kupy
 -- co dziwnego robi sie w czasie jazdy w tych pokojach
 Dane.POKOJE_JAZDY = {
 	[2] = { slisko = true }, [11] = { slisko = true }, [17] = { slisko = true },

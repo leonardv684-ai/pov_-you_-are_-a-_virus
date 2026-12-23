@@ -597,7 +597,7 @@ local function rozlozTrase(od, dokad)
 		else -- pestka z jednej strony, jedzenie z drugiej
 			local srodek = (lewo + prawo) / 2
 			daj("pestka", a, 2.4)
-			daj(RESZTKI[los:NextInteger(1, #RESZTKI)], if a > srodek then lewo else prawo, 1.6)
+			if los:NextNumber() < J.ObokPestki then daj(RESZTKI[los:NextInteger(1, #RESZTKI)], if a > srodek then lewo else prawo, 1.6) end
 		end
 		n += J.Co
 	end
@@ -1174,7 +1174,7 @@ local function jedz(dt, teraz)
 			for m, d in table.clone(lezace) do
 				if d.s < s - 14 then
 					zabierz(m)
-				elseif math.abs(d.s - s) < 4 and math.abs(d.u - u) < (if d.rodzaj == "pestka" then 4.6 else 5.4) then
+				elseif math.abs(d.s - s) < 4 and math.abs(d.u - u) < (if d.rodzaj == "pestka" then 4.6 elseif d.rodzaj == "resztka" then J.ZasiegResztki else 5.4) then
 					if d.rodzaj == "pestka" then
 						dodajPunkty(J.Pestka)
 						if punkty <= 0 then
