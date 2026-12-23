@@ -117,6 +117,8 @@ tags: [plan, aktualne]
 
 - [x] Panel admina: admin może zbanować admina, a zbanowany nie wejdzie nawet do lobby: [[Panel admina]] (czeka na test w opublikowanej grze)
 - [x] Panel admina: SKIP PHASE działa w jelitach, a Teleport odczepia od kupy: [[Panel admina]] (czeka na test)
+- [x] Teleport i SKIP: gracz nie ląduje już pod podłogą, gdy wcześniej chodził: [[Teleport do leveli]] (sprawdzone w Play)
+- [ ] Sprawdzić teleport, gdy gra sama dociągnęła gracza na kupę w jelitach (ostatnia poprawka, niesprawdzona)
 - [ ] **Tymczasowo, na test:** w panelu można zbanować samego siebie. Po teście wyłączyć: `SELF_BAN_TEST` na `false` w `AdminService`
 
 - [x] Usunięte przyciski FLY i TELEPORT TO LEVELS z ekranu twórcy gry: [[Teleport do leveli]] (czeka na publikację i test)

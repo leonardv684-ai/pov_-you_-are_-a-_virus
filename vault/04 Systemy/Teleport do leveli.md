@@ -7,6 +7,8 @@ Teleport jest tylko w [[Panel admina|panelu admina]], w zakładce Teleport. Skry
 
 Kto siedzi na kupie w jelitach, najpierw z niej schodzi (`ServerStorage.ZejdzZKupy`, robi ją `JelitaSerwer`), bo jest do niej przyczepiony.
 
+Model postaci gracza nie ma `PrimaryPart`, więc `PivotTo` doliczało drogę przebytą od ostatniego przeniesienia i gracz lądował pod podłogą. `TeleportSerwer` ustawia `PrimaryPart` przy każdym odrodzeniu, co naprawia też przeniesienia w skryptach leveli. Po teleporcie z kupy przez chwilę pilnuje, czy gra nie cofnęła gracza.
+
 ## Nowy level
 Dopisać go w `LEVELE`, `ORGANY`, `gdzie` i (gdy ma fazy) `FAZY` w `TeleportSerwer` oraz w `LEVELS` w `AdminPanelClient`.
 

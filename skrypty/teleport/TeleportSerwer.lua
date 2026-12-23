@@ -1,5 +1,6 @@
 -- ServerScriptService.TeleportSerwer (Script)
 -- Przenosi do leveli z zakladki Teleport w panelu admina (AdminService) i pomija fazy i organy (SKIP w zakladce Main).
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -15,6 +16,19 @@ local function zywy(gracz)
 	if hum and root and hum.Health > 0 then return postac, root end
 	return nil
 end
+
+-- StarterCharacter nie ma PrimaryPart, wiec PivotTo doliczalo droge przebyta od ostatniego przeniesienia i gracz ladowal pod podloga.
+-- Naprawia to kazde PivotTo gracza, tez w skryptach leveli.
+local function ustawSrodek(postac)
+	local root = postac:WaitForChild("HumanoidRootPart", 10)
+	if root then postac.PrimaryPart = root end
+end
+local function dodajGracza(gracz)
+	gracz.CharacterAdded:Connect(ustawSrodek)
+	if gracz.Character then task.spawn(ustawSrodek, gracz.Character) end
+end
+Players.PlayerAdded:Connect(dodajGracza)
+for _, gracz in Players:GetPlayers() do dodajGracza(gracz) end
 
 ----------------------------------------------------------------- levele
 
@@ -55,15 +69,33 @@ local LEVELE = {
 	},
 }
 
+local ostatnie = setmetatable({}, { __mode = "k" }) -- [gracz] = cel ostatniego przeniesienia
 local function przenies(gracz, nazwa)
 	local cel = LEVELE[nazwa].cel()
 	pcall(function() gracz:RequestStreamAroundAsync(cel.Position, 5) end)
 	local postac, root = zywy(gracz) -- mogl zginac w czasie wczytywania
 	if not postac then return end
 	local zejdz = gracz:GetAttribute("NaKupie") and ServerStorage:FindFirstChild("ZejdzZKupy")
-	if zejdz then zejdz:Invoke(gracz) end
+	if zejdz then
+		zejdz:Invoke(gracz)
+		task.wait(0.25) -- fizyka gracza musi najpierw wrocic od kupy do niego, inaczej przeniesienie ginie
+		if not postac.Parent then return end
+	end
 	postac:PivotTo(cel)
 	root.AssemblyLinearVelocity = Vector3.zero
+	ostatnie[gracz] = cel
+	if zejdz then -- tuz po zejsciu gra umie cofnac gracza do kupy, wiec przez chwile pilnujemy
+		task.spawn(function()
+			for _ = 1, 8 do
+				task.wait(0.15)
+				if ostatnie[gracz] ~= cel or not postac.Parent or not root.Parent then return end
+				if (root.Position - cel.Position).Magnitude > 60 then
+					postac:PivotTo(cel)
+					root.AssemblyLinearVelocity = Vector3.zero
+				end
+			end
+		end)
+	end
 	gracz:SetAttribute("WNosie", nazwa == "nos" or nil) -- NosWalkaSerwer sprawdza to dopiero po chwili, a SKIP mozna kliknac od razu
 end
 
