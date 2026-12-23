@@ -1,5 +1,5 @@
 --[[
-	FPS + PING and MESSAGES FROM ADMINS (runs for every player)
+	FPS + PING, MESSAGES and VOTING FROM ADMINS (runs for every player)
 	Two counters in the top bar. The panel button itself is only created for admins (AdminPanelClient).
 	The old announcements, weather, pranks, sounds and polls are in the repo, commit 4f533c1.
 ]]
@@ -193,6 +193,197 @@ task.spawn(function()
 		end
 		gui.Enabled = false
 		showing = false
+	end)
+end)
+
+-- Voting from the admin panel (Messages > Voting): a card slides in from the right side. One card per voting.
+task.spawn(function()
+	local voteEvent = ReplicatedStorage:WaitForChild("AdminVote")
+	local WIDTH = 300
+	local YELLOW, WHITE = Color3.fromRGB(255, 201, 77), Color3.new(1, 1, 1)
+	local BUTTON, FILL, CHOSEN = Color3.fromRGB(38, 44, 66), Color3.fromRGB(70, 84, 130), Color3.fromRGB(24, 170, 100)
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "AdminVotes"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 109 -- above the admin panel, so the admin can vote too
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+	local column = Instance.new("Frame")
+	column.Name = "Cards"
+	column.AnchorPoint = Vector2.new(1, 0.5)
+	column.Position = UDim2.new(1, -12, 0.45, 0)
+	column.Size = UDim2.fromOffset(WIDTH, 0)
+	column.AutomaticSize = Enum.AutomaticSize.Y
+	column.BackgroundTransparency = 1
+	local columnList = Instance.new("UIListLayout")
+	columnList.Padding = UDim.new(0, 10)
+	columnList.SortOrder = Enum.SortOrder.LayoutOrder
+	columnList.Parent = column
+	local scale = Instance.new("UIScale")
+	scale.Parent = column
+	column.Parent = gui
+	local function resize()
+		scale.Scale = math.clamp(gui.AbsoluteSize.Y / 800, 0.6, 1.3)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+	gui.Parent = playerGui
+	resize()
+
+	local function textLabel(parent, name, text, size, color)
+		local l = Instance.new("TextLabel")
+		l.Name = name
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.fromScale(1, 0)
+		l.AutomaticSize = Enum.AutomaticSize.Y
+		l.Font = Enum.Font.GothamBold
+		l.TextSize = size
+		l.TextColor3 = color
+		l.TextWrapped = true
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.Text = text
+		l.Parent = parent
+		return l
+	end
+
+	local cards = {} -- [vote id] = { showResult, close }
+
+	local function openCard(id, info)
+		local holder = Instance.new("Frame") -- keeps the place in the column while the card slides
+		holder.Name = "Vote"
+		holder.Size = UDim2.fromScale(1, 0)
+		holder.AutomaticSize = Enum.AutomaticSize.Y
+		holder.BackgroundTransparency = 1
+		local card = Instance.new("Frame")
+		card.Name = "Card"
+		card.Position = UDim2.fromOffset(WIDTH + 40, 0)
+		card.Size = UDim2.fromScale(1, 0)
+		card.AutomaticSize = Enum.AutomaticSize.Y
+		card.BackgroundColor3 = Color3.fromRGB(12, 14, 24)
+		card.BackgroundTransparency = 0.15
+		card.BorderSizePixel = 0
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
+		pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)
+		pad.Parent = card
+		local list = Instance.new("UIListLayout")
+		list.Padding = UDim.new(0, 8)
+		list.SortOrder = Enum.SortOrder.LayoutOrder
+		list.Parent = card
+		card.Parent = holder
+
+		textLabel(card, "Author", tostring(info.by) .. ":", 16, YELLOW).LayoutOrder = 1
+		textLabel(card, "Question", tostring(info.question), 22, WHITE).LayoutOrder = 2
+
+		local open, chosen = true, nil
+		local rows = {}
+		local footer
+		for i, answer in info.answers do
+			local row = Instance.new("TextButton")
+			row.Name = "Answer" .. i
+			row.Text = ""
+			row.AutoButtonColor = true
+			row.Size = UDim2.new(1, 0, 0, 44)
+			row.BackgroundColor3 = BUTTON
+			row.BorderSizePixel = 0
+			row.LayoutOrder = 2 + i
+			local fill = Instance.new("Frame") -- the result bar
+			fill.Name = "Fill"
+			fill.Size = UDim2.fromScale(0, 1)
+			fill.BackgroundColor3 = FILL
+			fill.BorderSizePixel = 0
+			fill.Parent = row
+			local name = textLabel(row, "Text", tostring(answer), 17, WHITE)
+			name.AutomaticSize = Enum.AutomaticSize.None
+			name.Position, name.Size = UDim2.fromOffset(12, 0), UDim2.new(1, -24, 1, 0)
+			name.ZIndex = 2
+			local count = textLabel(row, "Count", "", 17, WHITE)
+			count.AutomaticSize = Enum.AutomaticSize.None
+			count.AnchorPoint = Vector2.new(1, 0)
+			count.Position, count.Size = UDim2.new(1, -12, 0, 0), UDim2.new(0, 84, 1, 0)
+			count.TextXAlignment = Enum.TextXAlignment.Right
+			count.ZIndex = 2
+			row.Parent = card
+			rows[i] = { button = row, fill = fill, name = name, count = count }
+			row.Activated:Connect(function()
+				if not open then
+					return
+				end
+				chosen = i -- can be changed until the end
+				voteEvent:FireServer(id, i)
+				for j, r in rows do
+					r.button.BackgroundColor3 = j == chosen and CHOSEN or BUTTON
+				end
+			end)
+		end
+		footer = textLabel(card, "Footer", "", 15, Color3.fromRGB(190, 198, 220))
+		footer.LayoutOrder = 10
+		holder.Parent = column
+		TweenService:Create(card, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new() }):Play()
+
+		local closed = false
+		local function close()
+			if closed then
+				return
+			end
+			closed = true
+			cards[id] = nil
+			TweenService:Create(card, TweenInfo.new(0.3), { Position = UDim2.fromOffset(WIDTH + 40, 0) }):Play()
+			task.wait(0.35)
+			holder:Destroy()
+		end
+		local gotResult = false
+		local function showResult(counts)
+			open, gotResult = false, true
+			local total, best = 0, 0
+			for i in rows do
+				local votes = tonumber(counts[i]) or 0
+				total += votes
+				best = math.max(best, votes)
+			end
+			for i, r in rows do
+				local votes = tonumber(counts[i]) or 0
+				local part = total > 0 and votes / total or 0
+				r.button.AutoButtonColor = false
+				r.button.BackgroundColor3 = BUTTON
+				r.fill.BackgroundColor3 = votes > 0 and votes == best and CHOSEN or FILL
+				r.name.Size = UDim2.new(1, -112, 1, 0)
+				r.count.Text = string.format("%d (%d%%)", votes, math.floor(part * 100 + 0.5))
+				TweenService:Create(r.fill, TweenInfo.new(0.6), { Size = UDim2.fromScale(part, 1) }):Play()
+			end
+			footer.Text = total > 0 and "Votes: " .. total or "Nobody voted."
+			task.wait(8)
+			close()
+		end
+		cards[id] = { showResult = showResult }
+
+		task.spawn(function()
+			local ends = os.clock() + (tonumber(info.seconds) or 30)
+			while not gotResult and os.clock() < ends do
+				footer.Text = (chosen and "You voted.  " or "Click to vote.  ") .. math.ceil(ends - os.clock()) .. " s"
+				task.wait(0.2)
+			end
+			if gotResult then
+				return
+			end
+			open = false
+			footer.Text = "Counting the votes..."
+			task.wait(20) -- the result never came
+			if not gotResult then
+				close()
+			end
+		end)
+	end
+
+	voteEvent.OnClientEvent:Connect(function(what, id, data)
+		if type(id) ~= "string" or type(data) ~= "table" then
+			return
+		end
+		if what == "start" and not cards[id] and type(data.answers) == "table" then
+			openCard(id, data)
+		elseif what == "result" and cards[id] then
+			cards[id].showResult(data)
+		end
 	end)
 end)
 

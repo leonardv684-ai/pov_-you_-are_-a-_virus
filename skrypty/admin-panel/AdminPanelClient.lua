@@ -4,10 +4,11 @@
 	It asks the server for your admin level and only builds the UI if you have one.
 
 	Tab "Main": four switches (bottom right): Fly, Noclip, Invisibility and God Mode. No hotkeys to switch them yet.
+		Bottom left: SKIP PHASE and SKIP ORGAN. Level 2 (Admin) and up.
 	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
 	Tab "Give Admin": makes someone an admin (level 2) by username. Only for level 3 (Owner).
 	Tab "Give": gives a player any tool or potion of the game. Only for level 2 (Admin) and up.
-	Tab "Messages": two tabs under it, "Some Players" and "Everyone". Shows a text on their screens. Level 2 (Admin) and up.
+	Tab "Messages": "Some Players" and "Everyone" show a text on their screens, "Voting" asks them a question. Level 2 (Admin) and up.
 		CHOOSE TEAMS in "Some Players" opens the Games tab with ticks (teamPick), to pick whole games instead of usernames.
 	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
 	Tab "Games": every game (server) that is running now, how many players and who. A click on one asks if you want to teleport there.
@@ -695,66 +696,95 @@ local function build(level, cfg, startOpen)
 			end
 		end)
 
-		-- Messages: a text on the players' screens. Two tabs inside: chosen players or everyone in the game. ----
+		-- Messages: a text on the players' screens, or a voting. Both for chosen players (or teams) or for everyone. ----
 		mainTabs.add("Messages", function(page)
 			local MAX_LENGTH = 200 -- same in AdminService
-			local function messageForm(formPage, action, buttonText, withNames)
-				local y = withNames and 70 or 0 -- where the message starts
-				local form = new("Frame", {
+			local QUESTION_LENGTH, ANSWER_LENGTH = 100, 30 -- same in AdminService
+			local function newForm(formPage, height)
+				return new("Frame", {
 					Name = "Form",
 					AnchorPoint = Vector2.new(0.5, 0),
 					Position = UDim2.new(0.5, 0, 0, 8),
-					Size = UDim2.new(1, -8, 0, y + 220),
+					Size = UDim2.new(1, -8, 0, height),
 					BackgroundTransparency = 1,
 					Parent = formPage,
-				}, { new("UISizeConstraint", { MaxSize = Vector2.new(520, y + 220) }) })
-				local function heading(text, top)
-					return label(form, text, UDim2.new(1, 0, 0, 18), {
-						Font = Enum.Font.GothamBold,
-						TextSize = 14,
-						Color = C.text,
-						Position = UDim2.fromOffset(0, top),
-					})
-				end
-				local nameBox
-				local teams = {} -- ticked in the Games tab: { [game id] = player names }. Used instead of the usernames.
-				if withNames then
-					local NAMES_TITLE = "Player usernames, with a comma between them (max 10)"
-					local title = heading(NAMES_TITLE, 0)
-					nameBox = inputBox(form, "Usernames", "Username1, Username2", 22)
-					nameBox.Size = UDim2.new(1, -158, 0, 38)
-					local teamNames = label(form, "", UDim2.new(1, -232, 0, 38), {
-						Font = Enum.Font.GothamMedium,
-						TextSize = 15,
-						Color = C.accent2,
-						Position = UDim2.fromOffset(0, 22),
-						Wrap = false,
-						Truncate = Enum.TextTruncate.AtEnd,
-					})
-					local clear
-					local function changed()
-						local count, names = 0, {}
-						for _, list in teams do
-							count += 1
-							table.move(list, 1, #list, #names + 1, names)
-						end
-						title.Text = count > 0 and "Teams: " .. count .. "    Players: " .. #names or NAMES_TITLE
-						teamNames.Text = table.concat(names, ", ")
-						teamNames.Visible = count > 0
-						clear.Visible = count > 0
-						nameBox.Visible = count == 0
+				}, { new("UISizeConstraint", { MaxSize = Vector2.new(520, height) }) })
+			end
+			local function heading(form, text, top)
+				return label(form, text, UDim2.new(1, 0, 0, 18), {
+					Font = Enum.Font.GothamBold,
+					TextSize = 14,
+					Color = C.text,
+					Position = UDim2.fromOffset(0, top),
+				})
+			end
+			local function limitText(box, max, onChange)
+				box:GetPropertyChangedSignal("Text"):Connect(function()
+					local length = utf8.len(box.Text) or 0
+					if length > max then
+						box.Text = string.sub(box.Text, 1, utf8.offset(box.Text, max + 1) - 1)
+						return -- runs again with the shorter text
 					end
-					button(form, "CHOOSE TEAMS", C.accent, function()
-						teamPick = { chosen = teams, changed = changed }
-						mainTabs.show("Games")
-					end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) }).TextSize = 15
-					clear = button(form, "CLEAR", C.item, function()
-						table.clear(teams)
-						changed()
-					end, { Size = UDim2.fromOffset(66, 38), Position = UDim2.new(1, -224, 0, 22) })
-					changed()
+					if onChange then
+						onChange(length)
+					end
+				end)
+			end
+			-- Usernames, or whole teams ticked in the Games tab. The first 60 pixels of the form.
+			-- Returns get() -> usernames with commas, or a list of game ids
+			local function targetPicker(form)
+				local NAMES_TITLE = "Player usernames, with a comma between them (max 10)"
+				local teams = {} -- { [game id] = player names }. Used instead of the usernames.
+				local title = heading(form, NAMES_TITLE, 0)
+				local nameBox = inputBox(form, "Usernames", "Username1, Username2", 22)
+				nameBox.Size = UDim2.new(1, -158, 0, 38)
+				local teamNames = label(form, "", UDim2.new(1, -232, 0, 38), {
+					Font = Enum.Font.GothamMedium,
+					TextSize = 15,
+					Color = C.accent2,
+					Position = UDim2.fromOffset(0, 22),
+					Wrap = false,
+					Truncate = Enum.TextTruncate.AtEnd,
+				})
+				local clear
+				local function changed()
+					local count, names = 0, {}
+					for _, list in teams do
+						count += 1
+						table.move(list, 1, #list, #names + 1, names)
+					end
+					title.Text = count > 0 and "Teams: " .. count .. "    Players: " .. #names or NAMES_TITLE
+					teamNames.Text = table.concat(names, ", ")
+					teamNames.Visible = count > 0
+					clear.Visible = count > 0
+					nameBox.Visible = count == 0
 				end
-				heading("Message", y)
+				button(form, "CHOOSE TEAMS", C.accent, function()
+					teamPick = { chosen = teams, changed = changed }
+					mainTabs.show("Games")
+				end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) }).TextSize = 15
+				clear = button(form, "CLEAR", C.item, function()
+					table.clear(teams)
+					changed()
+				end, { Size = UDim2.fromOffset(66, 38), Position = UDim2.new(1, -224, 0, 22) })
+				changed()
+				return function()
+					if not next(teams) then
+						return nameBox.Text
+					end
+					local ids = {}
+					for id in teams do
+						table.insert(ids, id)
+					end
+					return ids
+				end
+			end
+
+			local function messageForm(formPage, action, buttonText, withNames)
+				local y = withNames and 70 or 0 -- where the message starts
+				local form = newForm(formPage, y + 220)
+				local getTarget = withNames and targetPicker(form)
+				heading(form, "Message", y)
 				local counter = label(form, "0/" .. MAX_LENGTH, UDim2.new(1, 0, 0, 18), {
 					TextSize = 13,
 					Align = Enum.TextXAlignment.Right,
@@ -773,12 +803,7 @@ local function build(level, cfg, startOpen)
 					PaddingRight = UDim.new(0, 10),
 					Parent = textBox,
 				})
-				textBox:GetPropertyChangedSignal("Text"):Connect(function()
-					local length = utf8.len(textBox.Text) or 0
-					if length > MAX_LENGTH then
-						textBox.Text = string.sub(textBox.Text, 1, utf8.offset(textBox.Text, MAX_LENGTH + 1) - 1)
-						return -- runs again with the shorter text
-					end
+				limitText(textBox, MAX_LENGTH, function(length)
 					counter.Text = length .. "/" .. MAX_LENGTH
 				end)
 				local status = label(form, "", UDim2.new(1, 0, 0, 40), {
@@ -795,13 +820,8 @@ local function build(level, cfg, startOpen)
 					busy = true
 					status.TextColor3 = C.sub
 					status.Text = "Please wait..."
-					local sendAction, target = action, nameBox and nameBox.Text
-					if next(teams) then
-						sendAction, target = "msggames", {}
-						for id in teams do
-							table.insert(target, id)
-						end
-					end
+					local target = getTarget and getTarget()
+					local sendAction = type(target) == "table" and "msggames" or action
 					local ok, success, message = pcall(remote.InvokeServer, remote, sendAction, textBox.Text, target)
 					status.TextColor3 = ok and success and C.good or C.danger
 					status.Text = ok and tostring(message) or "Request failed. Try again."
@@ -812,12 +832,134 @@ local function build(level, cfg, startOpen)
 				end, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, y + 126) }).TextSize = 16
 			end
 
+			local followed = 0 -- only the newest voting updates its form
+			local function voteForm(formPage, buttonText, withNames)
+				local y = withNames and 70 or 0 -- where the question starts
+				local form = newForm(formPage, y + 290)
+				local getTarget = withNames and targetPicker(form)
+				heading(form, "Question", y)
+				local questionBox = inputBox(form, "Question", "What do you want to ask?", y + 22)
+				limitText(questionBox, QUESTION_LENGTH)
+				heading(form, "Answers (2 to 4)", y + 68)
+				local answerBoxes = {}
+				for i = 1, 4 do
+					local right = i % 2 == 0
+					local box = inputBox(form, "Answer" .. i, "Answer " .. i .. (i > 2 and " (optional)" or ""), 0)
+					box.Position = UDim2.new(right and 0.5 or 0, right and 4 or 0, 0, y + 90 + (i > 2 and 46 or 0))
+					box.Size = UDim2.new(0.5, -4, 0, 38)
+					limitText(box, ANSWER_LENGTH)
+					answerBoxes[i] = box
+				end
+
+				local seconds
+				local timeButtons = {}
+				local function chooseTime(value)
+					seconds = value
+					for s, b in timeButtons do
+						b.BackgroundColor3 = s == value and C.accent or C.panel
+						b.TextColor3 = s == value and textOn(C.accent) or C.sub
+					end
+				end
+				for i, s in { 15, 30, 60 } do
+					local b = new("TextButton", {
+						Name = "Time" .. s,
+						Text = s .. " s",
+						AutoButtonColor = false,
+						Font = Enum.Font.GothamBold,
+						TextSize = 15,
+						BorderSizePixel = 0,
+						Position = UDim2.fromOffset((i - 1) * 58, y + 184),
+						Size = UDim2.fromOffset(52, 40),
+						Parent = form,
+					}, { corner(9), stroke(C.accent, 1, 0.45) })
+					timeButtons[s] = b
+					b.Activated:Connect(function()
+						chooseTime(s)
+					end)
+				end
+				chooseTime(30)
+
+				local status = label(form, "", UDim2.new(1, 0, 0, 56), {
+					TextSize = 15,
+					Font = Enum.Font.GothamMedium,
+					Align = Enum.TextXAlignment.Center,
+					Position = UDim2.fromOffset(0, y + 230),
+				})
+				-- the votes, live, until the end result
+				local function follow()
+					followed += 1
+					local this = followed
+					for _ = 1, 40 do
+						task.wait(3)
+						if this ~= followed or not gui.Parent then
+							return
+						end
+						local ok, success, data = pcall(remote.InvokeServer, remote, "votestatus")
+						if this ~= followed then
+							return
+						end
+						if ok and success and type(data) == "table" then
+							local parts = {}
+							for i, answer in data.answers do
+								table.insert(parts, answer .. ": " .. (data.counts[i] or 0))
+							end
+							status.TextColor3 = data.done and C.good or C.text
+							status.Text = (data.done and "Result:  " or data.left > 0 and data.left .. " s:  " or "Counting:  ")
+								.. table.concat(parts, "   ") .. (data.complete and "" or "  (only this server)")
+							if data.done then
+								return
+							end
+						end
+					end
+				end
+
+				local busy = false
+				button(form, buttonText, C.good, function()
+					if busy then
+						return
+					end
+					busy = true
+					followed += 1 -- the old voting must not write over the answer
+					status.TextColor3 = C.sub
+					status.Text = "Please wait..."
+					local answers = {}
+					for i, box in answerBoxes do
+						answers[i] = box.Text
+					end
+					local target = nil
+					if getTarget then
+						target = getTarget()
+					end
+					local ok, success, message = pcall(remote.InvokeServer, remote, "votestart", questionBox.Text, answers, seconds, target)
+					status.TextColor3 = ok and success and C.good or C.danger
+					status.Text = ok and tostring(message) or "Request failed. Try again."
+					if ok and success then
+						questionBox.Text = "" -- so the same voting is not started twice by accident
+						for _, box in answerBoxes do
+							box.Text = ""
+						end
+						task.spawn(follow)
+					end
+					busy = false
+				end, { Size = UDim2.new(1, -178, 0, 40), Position = UDim2.fromOffset(178, y + 184) }).TextSize = 16
+			end
+
 			local messageTabs = makeTabs(page, 34, C.accent2)
 			messageTabs.add("Some Players", function(somePage)
 				messageForm(somePage, "msgsome", "SEND TO THESE PLAYERS", true)
 			end)
 			messageTabs.add("Everyone", function(allPage)
 				messageForm(allPage, "msgall", "SEND TO EVERYONE", false)
+			end)
+			messageTabs.add("Voting", function(votePage)
+				local voteTabs = makeTabs(votePage, 30, C.accent)
+				voteTabs.add("Some Players", function(somePage)
+					voteForm(somePage, "START VOTING", true)
+				end)
+				voteTabs.add("Everyone", function(allPage)
+					voteForm(allPage, "START VOTING FOR EVERYONE", false)
+				end)
+				voteTabs.show(1)
 			end)
 			messageTabs.show(1)
 		end)
@@ -1268,6 +1410,38 @@ local function build(level, cfg, startOpen)
 		end
 	end)
 	mainTabs.show(1)
+
+	-- SKIP PHASE and SKIP ORGAN: the server checks where you are. ------------------------
+	if level >= 2 then
+		local skipBox = new("Frame", {
+			Name = "Skip",
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.new(0, 4, 1, -4),
+			Size = UDim2.fromOffset(250, 146),
+			BackgroundTransparency = 1,
+			Parent = mainPage,
+		})
+		local status = label(skipBox, "", UDim2.new(1, 0, 0, 44), {
+			TextSize = 15,
+			Font = Enum.Font.GothamMedium,
+			YAlign = Enum.TextYAlignment.Bottom,
+		})
+		local busy = false
+		for i, b in { { "SKIP PHASE", "skipphase" }, { "SKIP ORGAN", "skiporgan" } } do
+			button(skipBox, b[1], C.accent, function()
+				if busy then
+					return
+				end
+				busy = true
+				status.TextColor3 = C.sub
+				status.Text = "Please wait..."
+				local ok, success, message = pcall(remote.InvokeServer, remote, b[2])
+				status.TextColor3 = ok and success and C.good or C.danger
+				status.Text = ok and tostring(message) or "Request failed. Try again."
+				busy = false
+			end, { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, i * 52 - 2) }).TextSize = 16
+		end
+	end
 
 	-- Switches: Fly / Noclip / Invisibility / God Mode ------------------------
 	local switchBox = new("Frame", {

@@ -15,6 +15,7 @@ local TextService = game:GetService("TextService")
 local MessagingService = game:GetService("MessagingService")
 local MemoryStoreService = game:GetService("MemoryStoreService")
 local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
 
 local Config = require(script.Parent:WaitForChild("Config"))
 local PanelTemplate = script.Parent:WaitForChild("AdminPanelClient")
@@ -764,6 +765,21 @@ define("tplevel", 1, function(admin, level)
 	return true, "Teleported."
 end)
 
+-- SKIP PHASE and SKIP ORGAN in the "Main" tab. TeleportSerwer knows where the admin is and what comes next.
+-- A phase ends for everyone on the server. An organ is skipped only by the admin who clicked.
+do
+	local skip = Instance.new("BindableFunction")
+	skip.Name = "PanelSkip"
+	skip.Parent = game:GetService("ServerStorage")
+
+	define("skipphase", 2, function(admin)
+		return skip:Invoke(admin, "phase")
+	end)
+	define("skiporgan", 2, function(admin)
+		return skip:Invoke(admin, "organ")
+	end)
+end
+
 -- "Messages" tab: a text on the screen of chosen players or of everyone, on every server of the game.
 -- Other servers get it through MessagingService. It only reaches places that have this panel (not the lobby).
 do
@@ -784,6 +800,8 @@ do
 		end
 	end
 
+	local startVote -- see "Voting" below
+
 	task.spawn(function()
 		if RunService:IsStudio() then
 			return -- Roblox has no messages between servers in Studio
@@ -792,12 +810,20 @@ do
 			local ok, problem = pcall(function()
 				MessagingService:SubscribeAsync(TOPIC, function(message)
 					local data = message.Data
-					if type(data) == "table" and type(data.text) == "string" and data.from ~= game.JobId then
-						if type(data.games) ~= "table" then
-							showHere(data.text, type(data.ids) == "table" and data.ids or nil, data.by)
-						elseif table.find(data.games, HERE) then
-							showHere(data.text, nil, data.by)
+					if type(data) ~= "table" or data.from == game.JobId then
+						return
+					end
+					local ids = type(data.ids) == "table" and data.ids or nil
+					if type(data.games) == "table" then
+						if not table.find(data.games, HERE) then
+							return
 						end
+						ids = nil -- everyone in this game
+					end
+					if type(data.vote) == "table" then
+						startVote(data.vote, ids)
+					elseif type(data.text) == "string" then
+						showHere(data.text, ids, data.by)
 					end
 				end)
 			end)
@@ -810,14 +836,15 @@ do
 	end)
 
 	-- Returns the filtered text, or nil and why it can't be sent.
-	local function checkText(admin, text)
+	local function checkText(admin, text, max, emptyText)
+		max = max or MAX_LENGTH
 		text = string.gsub(str(text, 1000), "%s+", " ")
 		if text == "" then
-			return nil, "Type the message first."
+			return nil, emptyText or "Type the message first."
 		end
 		local length = utf8.len(text)
-		if not length or length > MAX_LENGTH then
-			return nil, "The message is too long (max " .. MAX_LENGTH .. " characters)."
+		if not length or length > max then
+			return nil, "The text is too long (max " .. max .. " characters)."
 		end
 		local ok, filtered = pcall(function()
 			return TextService:FilterStringAsync(text, admin.UserId):GetNonChatStringForBroadcastAsync()
@@ -827,22 +854,40 @@ do
 			return nil, "Roblox could not check the text. Try again."
 		end
 		if filtered ~= text then
-			return nil, "Roblox does not allow some words in this message. Change it."
+			return nil, "Roblox does not allow some words here. Change it: " .. text
 		end
 		return text
 	end
 
-	-- Returns true when the other servers got it too.
-	local function sendEverywhere(text, ids, by)
-		showHere(text, ids, by)
+	-- To the other servers. Returns true when Roblox took it.
+	local function publish(data)
 		if RunService:IsStudio() then
 			return false
 		end
-		local ok, problem = pcall(MessagingService.PublishAsync, MessagingService, TOPIC, { from = game.JobId, text = text, ids = ids, by = by })
+		data.from = game.JobId
+		local ok, problem = pcall(MessagingService.PublishAsync, MessagingService, TOPIC, data)
 		if not ok then
 			warn("[AdminPanel] Message not sent to other servers: " .. tostring(problem))
 		end
 		return ok
+	end
+	-- Only to these games (ids from the Games tab). Returns how many of them Roblox took.
+	local function publishToGames(games, data)
+		local sent = 0
+		for i = 1, #games, GAMES_AT_ONCE do
+			local part = table.clone(data)
+			part.games = table.move(games, i, math.min(i + GAMES_AT_ONCE - 1, #games), 1, {})
+			part.ids = {} -- a server that still runs the version without "games" shows it to nobody, not to everyone
+			if publish(part) then
+				sent += #part.games
+			end
+		end
+		return sent
+	end
+	-- Returns true when the other servers got it too.
+	local function sendEverywhere(text, ids, by)
+		showHere(text, ids, by)
+		return publish({ text = text, ids = ids, by = by })
 	end
 	local ONLY_HERE = RunService:IsStudio() and " Studio test: only this server." or " Only on this server: Roblox did not pass it to the others."
 
@@ -877,24 +922,53 @@ do
 		end)
 	end)
 
+	-- Usernames with commas. Returns their UserIds, the names on this server and the other names, or nil and the error.
+	local function playersFrom(names)
+		local ids, here, away = {}, {}, {}
+		for name in string.gmatch(str(names, 400), "[^,%s]+") do
+			local userId, realName, nameErr = userFromName(name)
+			if not userId then
+				return nil, nameErr
+			end
+			if not table.find(ids, userId) then
+				table.insert(ids, userId)
+				table.insert(Players:GetPlayerByUserId(userId) and here or away, realName)
+			end
+			if #ids > MAX_PLAYERS then
+				return nil, "Up to " .. MAX_PLAYERS .. " players at once."
+			end
+		end
+		if #ids == 0 then
+			return nil, "Type the player's username first."
+		end
+		return ids, here, away
+	end
+
+	-- Ids ticked in the Games tab. Returns the other games and if this game is ticked too, or nil and the error.
+	local function gamesFrom(games)
+		local here, away = false, {}
+		for _, id in type(games) == "table" and games or {} do
+			id = str(id, 60)
+			if id == HERE then
+				here = true
+			elseif id ~= "" and not table.find(away, id) then
+				table.insert(away, id)
+			end
+			if #away > MAX_GAMES then
+				return nil, "Up to " .. MAX_GAMES .. " teams at once."
+			end
+		end
+		if not here and #away == 0 then
+			return nil, "Choose the teams first."
+		end
+		return away, here
+	end
+
 	define("msgsome", 2, function(admin, text, names)
 		return withCooldown(admin, function()
-			local ids, here, away = {}, {}, {}
-			for name in string.gmatch(str(names, 400), "[^,%s]+") do
-				local userId, realName, nameErr = userFromName(name)
-				if not userId then
-					return false, nameErr
-				end
-				if not table.find(ids, userId) then
-					table.insert(ids, userId)
-					table.insert(Players:GetPlayerByUserId(userId) and here or away, realName)
-				end
-				if #ids > MAX_PLAYERS then
-					return false, "Up to " .. MAX_PLAYERS .. " players at once."
-				end
-			end
-			if #ids == 0 then
-				return false, "Type the player's username first."
+			local ids, here, away = playersFrom(names)
+			if not ids then
+				return false, here
 			end
 			local checked, err = checkText(admin, text)
 			if not checked then
@@ -919,20 +993,9 @@ do
 	-- To everyone in the games ticked in the Games tab (their ids come from the "games" action).
 	define("msggames", 2, function(admin, text, games)
 		return withCooldown(admin, function()
-			local here, away = false, {}
-			for _, id in type(games) == "table" and games or {} do
-				id = str(id, 60)
-				if id == HERE then
-					here = true
-				elseif id ~= "" and not table.find(away, id) then
-					table.insert(away, id)
-				end
-				if #away > MAX_GAMES then
-					return false, "Up to " .. MAX_GAMES .. " teams at once."
-				end
-			end
-			if not here and #away == 0 then
-				return false, "Choose the teams first."
+			local away, here = gamesFrom(games)
+			if not away then
+				return false, here
 			end
 			local checked, err = checkText(admin, text)
 			if not checked then
@@ -941,17 +1004,7 @@ do
 			if here then
 				showHere(checked, nil, admin.Name)
 			end
-			local sent = here and 1 or 0
-			for i = 1, RunService:IsStudio() and 0 or #away, GAMES_AT_ONCE do
-				local part = table.move(away, i, math.min(i + GAMES_AT_ONCE - 1, #away), 1, {})
-				-- ids = {}: a server that still runs the version without "games" shows it to nobody, not to everyone
-				local ok, problem = pcall(MessagingService.PublishAsync, MessagingService, TOPIC, { from = game.JobId, text = checked, ids = {}, games = part, by = admin.Name })
-				if ok then
-					sent += #part
-				else
-					warn("[AdminPanel] Message not sent to other games: " .. tostring(problem))
-				end
-			end
+			local sent = (here and 1 or 0) + publishToGames(away, { text = checked, by = admin.Name })
 			local all = #away + (here and 1 or 0)
 			if sent == 0 then
 				return false, "Roblox did not send the message. Try again."
@@ -962,6 +1015,211 @@ do
 			end
 			return true, "Sent to " .. sent .. (sent == 1 and " team." or " teams.")
 		end)
+	end)
+
+	-- Voting: a question with 2-4 answers at the side of the screen (AnnouncementClient).
+	-- Every server counts its own players and writes the counts to a shared list, one list per voting.
+	local QUESTION_LENGTH, ANSWER_LENGTH, MAX_ANSWERS = 100, 30, 4 -- same in AdminPanelClient
+	local VOTE_SECONDS = { 15, 30, 60 }
+
+	local voteEvent = Instance.new("RemoteEvent")
+	voteEvent.Name = "AdminVote"
+	voteEvent.Parent = ReplicatedStorage
+
+	local running = {} -- [vote id] = { size, choices = { [UserId] = number of the answer, or false }, closed, changed }
+
+	voteEvent.OnServerEvent:Connect(function(player, id, choice)
+		local vote = type(id) == "string" and running[id]
+		if not vote or vote.closed or vote.choices[player.UserId] == nil then
+			return
+		end
+		if type(choice) == "number" and choice % 1 == 0 and choice >= 1 and choice <= vote.size then
+			vote.choices[player.UserId] = choice -- can be changed until the end
+			vote.changed = true
+		end
+	end)
+
+	local function voteList(id)
+		return MemoryStoreService:GetSortedMap("AdminPanelVote_" .. id)
+	end
+
+	local function countHere(vote)
+		local counts = table.create(vote.size, 0)
+		for _, choice in vote.choices do
+			if choice then
+				counts[choice] += 1
+			end
+		end
+		return counts
+	end
+
+	-- Votes from all servers. The second value is false when Roblox did not give the other servers.
+	local function countAll(id, size)
+		local total = table.create(size, 0)
+		local function add(counts)
+			for i = 1, size do
+				total[i] += tonumber(counts[i]) or 0
+			end
+		end
+		local mine = running[id]
+		local ok, problem = pcall(function()
+			local from
+			for _ = 1, 5 do
+				local items = voteList(id):GetRangeAsync(Enum.SortDirection.Ascending, 200, from)
+				for _, item in items do
+					if type(item.value) == "table" and not (mine and item.key == HERE) then
+						add(item.value)
+					end
+				end
+				if #items < 200 then
+					break
+				end
+				from = { key = items[#items].key, sortKey = items[#items].sortKey }
+			end
+		end)
+		if not ok then
+			warn("[AdminPanel] Voting: could not read the other servers: " .. tostring(problem))
+		end
+		if mine then
+			add(countHere(mine)) -- newer than the shared list
+		end
+		return total, ok
+	end
+
+	-- data = { id, question, answers, by, ends }, ids = list of UserIds, or nil for everyone on this server
+	startVote = function(data, ids)
+		if running[data.id] then
+			return
+		end
+		local seconds = math.clamp(data.ends - os.time(), 1, 60)
+		local vote = { size = #data.answers, choices = {}, closed = false, changed = false }
+		for _, p in Players:GetPlayers() do
+			if not ids or table.find(ids, p.UserId) then
+				vote.choices[p.UserId] = false
+				voteEvent:FireClient(p, "start", data.id, { question = data.question, answers = data.answers, by = data.by, seconds = seconds })
+			end
+		end
+		if next(vote.choices) == nil then
+			return
+		end
+		running[data.id] = vote
+
+		task.spawn(function()
+			local function save()
+				vote.changed = false
+				local ok, problem = pcall(function()
+					voteList(data.id):SetAsync(HERE, countHere(vote), 300)
+				end)
+				if not ok then
+					warn("[AdminPanel] Voting: could not save the votes: " .. tostring(problem))
+				end
+			end
+			local ends = os.clock() + seconds
+			while os.clock() < ends do
+				task.wait(math.min(3, ends - os.clock()))
+				if vote.changed then
+					save()
+				end
+			end
+			task.wait(1) -- clicks from the last moment
+			vote.closed = true
+			if vote.changed then
+				save()
+			end
+			task.wait(4) -- the other servers save theirs
+			local counts = countAll(data.id, vote.size)
+			for _, p in Players:GetPlayers() do
+				if vote.choices[p.UserId] ~= nil then
+					voteEvent:FireClient(p, "result", data.id, counts)
+				end
+			end
+			save() -- the panel reads the shared list from now on
+			running[data.id] = nil
+		end)
+	end
+
+	local lastVote = {} -- [UserId of the admin] = { id, answers, ends, counts, complete, readAt }
+
+	-- target = nil (everyone), usernames with commas, or a list of game ids
+	define("votestart", 2, function(admin, question, answers, seconds, target)
+		return withCooldown(admin, function()
+			local ids, away, here, err
+			if type(target) == "table" then
+				away, here = gamesFrom(target)
+				if not away then
+					return false, here
+				end
+			elseif target ~= nil then
+				ids, here = playersFrom(target)
+				if not ids then
+					return false, here
+				end
+			end
+			if not table.find(VOTE_SECONDS, seconds) then
+				return false, "Choose the time first."
+			end
+			question, err = checkText(admin, question, QUESTION_LENGTH, "Type the question first.")
+			if not question then
+				return false, err
+			end
+			local list = {}
+			for i = 1, MAX_ANSWERS do
+				local answer = type(answers) == "table" and answers[i] or nil
+				if str(answer, 1000) ~= "" then
+					answer, err = checkText(admin, answer, ANSWER_LENGTH)
+					if not answer then
+						return false, err
+					end
+					if table.find(list, answer) then
+						return false, "Two answers are the same."
+					end
+					table.insert(list, answer)
+				end
+			end
+			if #list < 2 then
+				return false, "Type at least 2 answers."
+			end
+
+			local data = { id = HttpService:GenerateGUID(false), question = question, answers = list, by = admin.Name, ends = os.time() + seconds }
+			local note = ""
+			if away then
+				if here then
+					startVote(data, nil)
+				end
+				local sent = publishToGames(away, { vote = data })
+				if sent == 0 and not here then
+					return false, "Roblox did not send the voting. Try again."
+				elseif sent < #away then
+					note = " Roblox did not pass it to some teams."
+				end
+			else
+				startVote(data, ids)
+				if not publish({ vote = data, ids = ids }) then
+					if ids and #here == 0 then
+						return false, "These players are not on this server." .. ONLY_HERE
+					end
+					note = ONLY_HERE
+				end
+			end
+			lastVote[admin.UserId] = { id = data.id, answers = list, ends = os.clock() + seconds, counts = table.create(#list, 0), complete = true, readAt = 0 }
+			log(admin, "Voting: " .. question .. " (" .. table.concat(list, ", ") .. ")")
+			return true, "Voting started." .. note
+		end)
+	end)
+
+	-- The votes so far, for the admin who started it. done = the end result.
+	define("votestatus", 2, function(admin)
+		local last = lastVote[admin.UserId]
+		if not last then
+			return false, "No voting yet."
+		end
+		local left = last.ends - os.clock()
+		if not last.done and os.clock() - last.readAt > 2 then
+			last.readAt = os.clock()
+			last.counts, last.complete = countAll(last.id, #last.answers)
+			last.done = left < -6
+		end
+		return true, { answers = last.answers, counts = last.counts, left = math.max(0, math.ceil(left)), complete = last.complete, done = last.done == true }
 	end)
 end
 

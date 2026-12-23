@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- W panelu admina jest głosowanie dla wybranych albo wszystkich graczy, a w Main pomijanie fazy i organu: [[Panel admina]].
 - Wiadomość z panelu nie jest w ramce: duże zwykłe litery na samej górze ekranu, nick nadawcy z dwukropkiem, a pod nim tekst: [[Panel admina]].
 - Wiadomość z panelu można wysłać do drużyn zaznaczonych tikami na liście Games, a nie tylko do wpisanych nicków: [[Panel admina]].
 - Admin, który przenosi się do czyjejś gry z listy Games, od razu ma God Mode i jest niewidzialny: [[Panel admina]].

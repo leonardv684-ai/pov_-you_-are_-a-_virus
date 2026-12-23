@@ -111,6 +111,8 @@ tags: [plan, aktualne]
 
 - [x] Panel admina: wiadomość to duże litery na samej górze ekranu, u góry nick nadawcy z dwukropkiem: [[Panel admina]] (czeka na test w grze)
 
+- [x] Panel admina: SKIP PHASE i SKIP ORGAN w Main oraz głosowanie w Messages: [[Panel admina]] (czeka na test w grze i w 2 grupy)
+
 - [x] Usunięte przyciski FLY i TELEPORT TO LEVELS z ekranu twórcy gry: [[Teleport do leveli]] (czeka na publikację i test)
 
 - [x] Język nie zamyka się, gdy pod nim jest gracz: [[Język]] (przetestowane na 2 graczy w Studio, czeka na publikację; zostało: stanie na języku, czubek, płuca)

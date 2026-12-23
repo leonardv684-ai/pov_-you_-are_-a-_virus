@@ -32,6 +32,13 @@ Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło
 
 Śmierć wyłącza wszystkie cztery. Fly nie włączy się, gdy gracza niesie wiatr w płucach.
 
+## SKIP PHASE i SKIP ORGAN (zakładka Main, lewy dolny róg)
+Pomijają to, gdzie admin akurat stoi. Widzi je Admin i Owner. Czeka na test.
+
+- **SKIP PHASE:** kończy fazę dla wszystkich na serwerze. Nos: faza walki, płuca: pokój, brzuch: runda, wrzenie albo guma, oczy: etap, usta: najpierw hak, potem kamień. W krwiobiegu, przełyku i jelitach nie ma faz, panel to wtedy napisze.
+- **SKIP ORGAN:** tylko ten admin dostaje nagrody za organ i idzie do następnego, reszta gra dalej. Płuco 1 i płuco 2 liczą się osobno. Jelita są na razie ostatnie. Po nosie gra zabiera stare potki i daje nowe, jak po zwykłym przejściu.
+- Robi to `TeleportSerwer` (`ORGANY`, `FAZY`), panel prosi go przez `ServerStorage.PanelSkip`. Nowy level trzeba tam dopisać ([[Teleport do leveli]]).
+
 ## Zakładka Bans
 W oknie jest osiem zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give**, **Messages**, **Players**, **Games** i **Teleport**. Czeka na test w opublikowanej grze.
 
@@ -69,6 +76,15 @@ Wiadomość od admina na ekranie graczy. Pod spodem są dwie zakładki: **Some P
 - Na inne serwery wiadomość idzie przez `MessagingService`. **W Studio to nie działa**, tam widać ją tylko na serwerze testowym.
 - **Nie dociera do lobby**, bo panel jest tylko w miejscu „ludzkie ciało”.
 - Akcje `msgsome` i `msgall` w `AdminService`, napis rysuje `AnnouncementClient`. Nazwy zakładek i wygląd wybrał Claude, do oceny.
+
+### Voting (głosowanie)
+Trzecia zakładka w Messages, a w niej **Some Players** (nicki albo drużyny z CHOOSE TEAMS) i **Everyone**. Czeka na test.
+
+- Admin wpisuje pytanie (do 100 znaków), od 2 do 4 odpowiedzi (do 30 znaków) i wybiera czas: 15, 30 albo 60 sekund.
+- Graczom z prawej strony wyjeżdża karta z nickiem admina, pytaniem i odpowiedziami do kliknięcia. Głos można zmienić do końca czasu. Potem karta pokazuje wynik przez 8 sekund i znika.
+- Admin widzi głosy na żywo pod przyciskiem. Po przejściu na inny serwer panel już ich nie pokaże.
+- Każdy serwer liczy swoich graczy i zapisuje wynik w `MemoryStoreService` (`AdminPanelVote_…`). Akcje `votestart` i `votestatus` w `AdminService`, kartę rysuje `AnnouncementClient`.
+- Minuta przerwy między wysłaniami jest wspólna dla wiadomości i głosowań. Wygląd, czasy i liczbę odpowiedzi wybrał Claude, do oceny.
 
 ## Zakładka Players
 Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Na środku paska jest ranga: 👑 Owner (ta sama korona co w ikonce panelu), ⚔️ Admin albo 🛡️ Moderator, a u zwykłego gracza puste miejsce (atrybut `AdminLevel`, ustawia go `AdminService`). Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Tylko pokazuje, niczego nie zmienia. Zakładkę widzi każdy admin. Czeka na test.

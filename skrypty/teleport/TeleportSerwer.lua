@@ -1,5 +1,5 @@
 -- ServerScriptService.TeleportSerwer (Script)
--- Przenosi do leveli z zakladki Teleport w panelu admina (AdminService).
+-- Przenosi do leveli z zakladki Teleport w panelu admina (AdminService) i pomija fazy i organy (SKIP w zakladce Main).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -70,5 +70,130 @@ task.spawn(function()
 		if not LEVELE[nazwa] or not zywy(gracz) then return false end
 		przenies(gracz, nazwa)
 		return zywy(gracz) ~= nil
+	end
+end)
+
+----------------------------------------------------------------- SKIP ORGAN: nagrody jak za przejscie
+
+local los = Random.new()
+local wymienPotki = ServerStorage:WaitForChild("WymienPotki") -- slucha PotkiSerwer
+-- kopie od razu na starcie, bo potki z podlogi znikaja po podniesieniu. Miejsca te same co w NosWalkaSerwer.
+local wzoryPotek = {}
+for _, skad in { "Boksy z potkami", "Potki" } do
+	for _, potka in workspace:WaitForChild(skad):GetDescendants() do
+		if potka:IsA("Model") and potka:GetAttribute("Moc") then wzoryPotek[potka.Name] = potka:Clone() end
+	end
+end
+
+local function maNarzedzie(gracz, nazwa)
+	local plecak = gracz:FindFirstChildOfClass("Backpack")
+	return (gracz.Character and gracz.Character:FindFirstChild(nazwa)) or (plecak and plecak:FindFirstChild(nazwa))
+end
+
+-- wirus nie ma dloni, wiec narzedzie trzyma sie HumanoidRootPart
+local function dajNarzedzie(gracz, nazwa)
+	local postac, root = zywy(gracz)
+	local plecak = gracz:FindFirstChildOfClass("Backpack")
+	if not (postac and plecak) or maNarzedzie(gracz, nazwa) then return end
+	local tool = ReplicatedStorage[nazwa]:Clone()
+	tool.Handle.Weld.Part1 = root
+	tool.Parent = plecak
+end
+
+local function poUstach(gracz)
+	gracz:SetAttribute("ZnalazlSkrobak", true) -- bakterie w ustach daja spokoj
+	dajNarzedzie(gracz, "Dental Scraper")
+end
+
+local function poNosie(gracz)
+	dajNarzedzie(gracz, "Toothpick")
+	if gracz:GetAttribute("PrzeszedlNos") then return end -- reszta tylko raz
+	gracz:SetAttribute("PrzeszedlNos", true) -- brazowy wirus, +10% HP, mocniejszy strzal
+	local nazwy, nowe = table.clone(Nos.POTKI_NAGRODA), {}
+	los:Shuffle(nazwy)
+	for i = 1, Nos.POTKI_PO_WALCE do table.insert(nowe, wzoryPotek[nazwy[i]]) end
+	wymienPotki:Fire(gracz, nowe)
+end
+
+local function poPlucach(gracz)
+	gracz:SetAttribute("BylWPlucach", true)
+	gracz:SetAttribute("PodwojnySkok", true)
+	gracz:SetAttribute("PodwojnePlucie", true)
+end
+
+local function poBrzuchu(gracz)
+	gracz:SetAttribute("PrzeszedlBrzuch", true)
+	gracz:SetAttribute("PoziomSkrobaka", 2) -- skrobak daje i ulepsza KamienSerwer
+end
+
+local function poOczach(gracz)
+	gracz:SetAttribute("PrzeszedlOczy", true) -- OczySerwer otwiera wtedy droge do jelit
+end
+
+-- nazwa w panelu, dokad idzie gracz po pominieciu, co wtedy dostaje. Jelita sa na razie ostatnie.
+local ORGANY = {
+	usta = { "Mouth", "krwiobieg", poUstach },
+	krwiobieg = { "Bloodstream", "nos" },
+	nos = { "Nose", "pluco1", poNosie },
+	pluco1 = { "Lung 1", "pluco2" },
+	pluco2 = { "Lung 2", "przelyk", poPlucach }, -- jak w grze: po obu plucach jest droga do brzucha
+	przelyk = { "Esophagus", "brzuch" },
+	brzuch = { "Stomach", "oczy", poBrzuchu }, -- skrobak poziomu 2 otwiera droge do oczu
+	oczy = { "Eyes", "jelita", poOczach },
+	jelita = { "Intestines" },
+}
+
+local function gdzie(gracz, p)
+	if gracz:GetAttribute("WNosie") then return "nos" end -- ustawia NosWalkaSerwer
+	if Oczy.wOczach(p) then return "oczy" end
+	local nr = Pluca.gdzie(p)
+	if nr then return "pluco" .. nr end
+	if Pluca.brzuch(p) then return "brzuch" end
+	if Pluca.JELITA.pokoj(p) then return "jelita" end
+	if Pluca.wPrzelyku(p) then return "przelyk" end
+	local s, odl = Krew.Najblizszy(p)
+	if s >= Krew.Znacznik.start and odl < Krew.Promien(s) + 1 then return "krwiobieg" end
+	return "usta"
+end
+
+-- Tylko ten gracz dostaje nagrody i idzie dalej, a organ dla innych trwa bez zmian.
+local function pominOrgan(gracz, nazwa)
+	local organ = ORGANY[nazwa]
+	if not organ[2] then return false, organ[1] .. " is the last organ for now." end
+	if organ[3] then organ[3](gracz) end
+	przenies(gracz, organ[2])
+	return true, "Skipped: " .. organ[1] .. ". Now: " .. ORGANY[organ[2]][1] .. "."
+end
+
+----------------------------------------------------------------- SKIP PHASE: faza konczy sie dla wszystkich na serwerze
+
+-- Funkcje tworza skrypty leveli. Zwracaja false, gdy nie ma juz czego pomijac.
+local FAZY = { nos = "PominFaze", pluco1 = "PominPokoj", pluco2 = "PominPokoj", brzuch = "PominBrzuch", oczy = "PominOczy", usta = "PominKamien" }
+
+local function pominFaze(gracz, nazwa)
+	local organ = ORGANY[nazwa][1]
+	if nazwa == "usta" and not maNarzedzie(gracz, "Dental Scraper") then -- w ustach najpierw hak, potem kamien nazebny
+		poUstach(gracz)
+		return true, "Skipped a phase: " .. organ .. "."
+	end
+	local f = FAZY[nazwa] and ServerStorage:FindFirstChild(FAZY[nazwa])
+	if f and f:Invoke(gracz) then return true, "Skipped a phase: " .. organ .. "." end
+	return false, "No phase to skip here (" .. organ .. "). Use SKIP ORGAN."
+end
+
+local zajety = {}
+task.spawn(function()
+	ServerStorage:WaitForChild("PanelSkip").OnInvoke = function(gracz, co)
+		local _, root = zywy(gracz)
+		if not root then return false, "Your character isn't loaded." end
+		if zajety[gracz] then return false, "Please wait..." end
+		zajety[gracz] = true
+		local ok, udalo, tekst = pcall(if co == "organ" then pominOrgan else pominFaze, gracz, gdzie(gracz, root.Position))
+		zajety[gracz] = nil
+		if not ok then
+			warn("TeleportSerwer: " .. tostring(udalo))
+			return false, "Something went wrong."
+		end
+		return udalo, tekst
 	end
 end)
