@@ -196,7 +196,7 @@ task.spawn(function()
 	end)
 end)
 
--- Voting from the admin panel (Messages > Voting): a card slides in from the right side. One card per voting.
+-- Voting from the admin panel (tab "Voting"): a card slides in from the right side. One card per voting.
 task.spawn(function()
 	local voteEvent = ReplicatedStorage:WaitForChild("AdminVote")
 	local WIDTH = 300

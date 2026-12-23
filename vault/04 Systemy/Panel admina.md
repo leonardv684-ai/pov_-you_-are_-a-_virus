@@ -40,7 +40,7 @@ Pomijają to, gdzie admin akurat stoi. Widzi je Admin i Owner. Czeka na test.
 - Robi to `TeleportSerwer` (`ORGANY`, `FAZY`), panel prosi go przez `ServerStorage.PanelSkip`. Nowy level trzeba tam dopisać ([[Teleport do leveli]]).
 
 ## Zakładka Bans
-W oknie jest osiem zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give**, **Messages**, **Players**, **Games** i **Teleport**. Czeka na test w opublikowanej grze.
+W oknie jest dziewięć zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give**, **Messages**, **Voting**, **Players**, **Games** i **Teleport**. Czeka na test w opublikowanej grze.
 
 - Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
@@ -78,8 +78,8 @@ Wiadomość od admina na ekranie graczy. Pod spodem są dwie zakładki: **Some P
 - **Nie dociera do lobby**, bo panel jest tylko w miejscu „ludzkie ciało”.
 - Akcje `msgsome` i `msgall` w `AdminService`, napis rysuje `AnnouncementClient`. Nazwy zakładek i wygląd wybrał Claude, do oceny.
 
-### Voting (głosowanie)
-Trzecia zakładka w Messages, a w niej **Some Players** (nicki albo drużyny z CHOOSE TEAMS) i **Everyone**. Czeka na test.
+## Zakładka Voting (głosowanie)
+Osobna zakładka obok Messages. Pod spodem ma tak samo **Some Players** (nicki albo drużyny z CHOOSE TEAMS) i **Everyone**. Czeka na test.
 
 - Admin wpisuje pytanie (do 100 znaków), od 2 do 4 odpowiedzi (do 30 znaków) i wybiera czas: 15, 30 albo 60 sekund.
 - Graczom z prawej strony wyjeżdża karta z nickiem admina, pytaniem i odpowiedziami do kliknięcia. Głos można zmienić do końca czasu. Potem karta pokazuje wynik przez 8 sekund i znika.

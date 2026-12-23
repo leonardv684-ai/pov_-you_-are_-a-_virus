@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Voting to osobna zakładka obok Messages, z tymi samymi dwiema w środku (Some Players i Everyone), a nie część Messages: [[Panel admina]].
 - Admin może dać graczowi dowolną liczbę ząbków w zakładce Give: [[Panel admina]].
 - W panelu admina jest głosowanie dla wybranych albo wszystkich graczy, a w Main pomijanie fazy i organu: [[Panel admina]].
 - W jelitach będzie level „Poop Ride”: jazda na kupie, ok. 15 minut, bakterie poziomu 3 i czasem 4 oraz nowy wirus jelitowy. Kupa jest kreskówkowa, nie realistyczna, bo gra jest dla dzieci: [[Level w jelitach]].

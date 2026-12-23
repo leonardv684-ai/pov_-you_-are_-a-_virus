@@ -111,7 +111,7 @@ tags: [plan, aktualne]
 
 - [x] Panel admina: wiadomość to duże litery na samej górze ekranu, u góry nick nadawcy z dwukropkiem: [[Panel admina]] (czeka na test w grze)
 
-- [x] Panel admina: SKIP PHASE i SKIP ORGAN w Main oraz głosowanie w Messages: [[Panel admina]] (czeka na test w grze i w 2 grupy)
+- [x] Panel admina: SKIP PHASE i SKIP ORGAN w Main oraz głosowanie w osobnej zakładce Voting obok Messages: [[Panel admina]] (czeka na test w grze i w 2 grupy)
 
 - [x] Panel admina: ząbki w Give z wpisywaną liczbą: [[Panel admina]] (czeka na test)
 
