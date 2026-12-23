@@ -9,6 +9,7 @@
 	Tab "Give": gives a player any tool or potion of the game. Only for level 2 (Admin) and up.
 	Tab "Messages": two tabs under it, "Some Players" and "Everyone". Shows a text on their screens. Level 2 (Admin) and up.
 	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
+	Tab "Games": every game (server) that is running now, how many players and who.
 	A new tab: mainTabs.add(name, fill) inside build(). fill(page) builds the page when the tab is first opened.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
@@ -393,7 +394,11 @@ local function build(level, cfg, startOpen)
 				BorderSizePixel = 0,
 				LayoutOrder = index,
 				Parent = bar,
-			}, { corner(10), stroke(C.accent, 1, 0.45) })
+			}, {
+				corner(10),
+				stroke(C.accent, 1, 0.45),
+				new("UIFlexItem", { FlexMode = Enum.UIFlexMode.Shrink }), -- narrower tabs on small screens
+			})
 			local page = new("Frame", {
 				Name = name .. "Page",
 				Position = UDim2.new(0, 0, 0, height + 10),
@@ -869,6 +874,132 @@ local function build(level, cfg, startOpen)
 		for _, p in Players:GetPlayers() do
 			addRow(p)
 		end
+	end)
+
+	-- Games: every game (server) that is running now, how many players and who. Refreshes itself while it is open. ----
+	mainTabs.add("Games", function(page)
+		local REFRESH = 10 -- seconds
+		local summary = label(page, "Loading...", UDim2.new(1, -140, 0, 34), {
+			Font = Enum.Font.GothamBold,
+			TextSize = 16,
+			Color = C.text,
+			Position = UDim2.fromOffset(4, 0),
+			Wrap = false,
+			Truncate = Enum.TextTruncate.AtEnd,
+		})
+		local list = new("ScrollingFrame", {
+			Name = "List",
+			Position = UDim2.fromOffset(0, 42),
+			Size = UDim2.new(1, 0, 1, -42),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ScrollBarThickness = 6,
+			ScrollBarImageColor3 = C.accent,
+			ScrollingDirection = Enum.ScrollingDirection.Y,
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			Parent = page,
+		}, {
+			new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+			new("UIPadding", {
+				PaddingTop = UDim.new(0, 2),
+				PaddingBottom = UDim.new(0, 2),
+				PaddingLeft = UDim.new(0, 2),
+				PaddingRight = UDim.new(0, 12),
+			}),
+		})
+
+		local function addRow(index, info)
+			local row = new("Frame", {
+				Name = "Game",
+				Size = UDim2.new(1, 0, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y, -- grows when there are many players
+				BackgroundColor3 = C.panel,
+				BorderSizePixel = 0,
+				LayoutOrder = index,
+				Parent = list,
+			}, {
+				corner(10),
+				stroke(info.here and C.accent2 or C.accent, info.here and 2 or 1, info.here and 0.1 or 0.45),
+				new("UIPadding", {
+					PaddingTop = UDim.new(0, 8),
+					PaddingBottom = UDim.new(0, 10),
+					PaddingLeft = UDim.new(0, 14),
+					PaddingRight = UDim.new(0, 14),
+				}),
+			})
+			label(row, "Game " .. index .. (info.here and "  •  you are here" or ""), UDim2.new(1, -230, 0, 22), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 16,
+				Color = info.here and C.accent2 or C.text,
+				Wrap = false,
+			})
+			local time = info.minutes < 60 and info.minutes .. " min" or math.floor(info.minutes / 60) .. " h " .. info.minutes % 60 .. " min"
+			label(row, "👥 " .. #info.names .. "    ⏱️ " .. time, UDim2.new(0, 220, 0, 22), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 16,
+				Color = C.text,
+				Align = Enum.TextXAlignment.Right,
+				Position = UDim2.new(1, -220, 0, 0),
+				Wrap = false,
+			})
+			label(row, table.concat(info.names, ", "), UDim2.new(1, 0, 0, 18), {
+				TextSize = 15,
+				Position = UDim2.fromOffset(0, 26),
+				AutomaticSize = Enum.AutomaticSize.Y,
+			})
+		end
+
+		local busy = false
+		local function load()
+			if busy then
+				return
+			end
+			busy = true
+			local ok, success, data = pcall(remote.InvokeServer, remote, "games")
+			busy = false
+			if not gui.Parent then
+				return -- the panel was rebuilt in the meantime
+			end
+			if not (ok and success and type(data) == "table") then
+				summary.TextColor3 = C.danger
+				summary.Text = "Could not load the games. Try again."
+				return
+			end
+			for _, row in list:GetChildren() do
+				if row.Name == "Game" then
+					row:Destroy()
+				end
+			end
+			local players = 0
+			for i, info in data.games do
+				players += #info.names
+				addRow(i, info)
+			end
+			summary.TextColor3 = data.complete and C.text or C.warn
+			summary.Text = data.complete and "Games: " .. #data.games .. "    Players: " .. players or "Only this game: Roblox did not give the others."
+		end
+		local function isShown()
+			return main.Visible and page.Visible
+		end
+		local function loadIfShown()
+			if isShown() then
+				load()
+			end
+		end
+
+		button(page, "REFRESH", C.item, load, {
+			Size = UDim2.fromOffset(120, 34),
+			Position = UDim2.new(1, -132, 0, 0),
+		})
+		track(page:GetPropertyChangedSignal("Visible"):Connect(loadIfShown))
+		track(main:GetPropertyChangedSignal("Visible"):Connect(loadIfShown))
+		task.spawn(function()
+			load()
+			while task.wait(REFRESH) and gui.Parent do
+				loadIfShown()
+			end
+		end)
 	end)
 
 	-- Teleport: one button per level, in the order of the journey. ----

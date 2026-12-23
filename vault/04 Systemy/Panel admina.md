@@ -33,7 +33,7 @@ Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło
 Śmierć wyłącza wszystkie cztery. Fly nie włączy się, gdy gracza niesie wiatr w płucach albo działa osobny przycisk FLY: [[Teleport do leveli]].
 
 ## Zakładka Bans
-W oknie jest siedem zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give**, **Messages**, **Players** i **Teleport**. Czeka na test w opublikowanej grze.
+W oknie jest osiem zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give**, **Messages**, **Players**, **Games** i **Teleport**. Czeka na test w opublikowanej grze.
 
 - Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
@@ -71,6 +71,15 @@ Wiadomość od admina na ekranie graczy. Pod spodem są dwie zakładki: **Some P
 
 ## Zakładka Players
 Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Na środku paska jest ranga: 👑 Owner (ta sama korona co w ikonce panelu), ⚔️ Admin albo 🛡️ Moderator, a u zwykłego gracza puste miejsce (atrybut `AdminLevel`, ustawia go `AdminService`). Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Tylko pokazuje, niczego nie zmienia. Zakładkę widzi każdy admin. Czeka na test.
+
+## Zakładka Games
+Przewijana lista wszystkich gier, które teraz trwają. Każda grupa z windy trafia na osobny prywatny serwer ([[Lobby i windy]]), więc jedna grupa to jeden wiersz. Przy grze widać liczbę graczy, ich nicki i ile minut już trwa, a u góry sumę gier i graczy. Własna gra ma jasną ramkę i „you are here”. Widzi ją każdy admin. Czeka na test.
+
+- Najstarsza gra jest pierwsza. Lista odświeża się sama co 10 sekund, gdy jest otwarta, albo przyciskiem **REFRESH**.
+- Każdy serwer sam zgłasza się do wspólnej listy w `MemoryStoreService` (`AdminPanelGames_v1`): 3 sekundy po wejściu lub wyjściu gracza i co 30 sekund. Serwer, który padł, znika po 90 sekundach.
+- **W Studio widać tylko grę testową**, bo Roblox oddziela dane Studia od prawdziwej gry.
+- Nie ma tu graczy, którzy stoją w lobby, bo panel jest tylko w miejscu „ludzkie ciało”.
+- Tylko pokazuje, nie można stąd wejść do gry. Akcja `games` w `AdminService`. Nicki, czas i wygląd dodał Claude, do oceny.
 
 ## Zakładka Teleport
 Przenosi Ciebie na początek levelu: Mouth (zwykły spawn), Bloodstream (za kamieniem nazębnym), Nose, Lung 1, Lung 2, Esophagus, Stomach, Eyes, Intestines. Widzi ją każdy admin. Czeka na test.

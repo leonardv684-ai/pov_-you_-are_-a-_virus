@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 local StarterPlayer = game:GetService("StarterPlayer")
 local TextService = game:GetService("TextService")
 local MessagingService = game:GetService("MessagingService")
+local MemoryStoreService = game:GetService("MemoryStoreService")
 
 local Config = require(script.Parent:WaitForChild("Config"))
 local PanelTemplate = script.Parent:WaitForChild("AdminPanelClient")
@@ -901,6 +902,126 @@ do
 			end
 			return true, table.concat(parts, " ")
 		end)
+	end)
+end
+
+-- "Games" tab: every game (server of this place) that is running now and who plays in it.
+-- Each server writes itself to a shared list in MemoryStore. One that crashed disappears after EXPIRES seconds.
+do
+	local HEARTBEAT = 30 -- seconds between reports when nobody joins or leaves
+	local EXPIRES = 90
+	local CACHE = 5 -- the list is read at most once in this many seconds
+	local PAGE, MAX_PAGES = 200, 5 -- 200 is Roblox's limit for one read
+
+	local serverId = game.JobId ~= "" and game.JobId or "studio"
+	local started = os.time()
+	local gotMap, map = pcall(function()
+		return MemoryStoreService:GetSortedMap("AdminPanelGames_v1")
+	end)
+
+	local function describe()
+		local names = {}
+		for _, p in Players:GetPlayers() do
+			table.insert(names, p.Name)
+		end
+		table.sort(names)
+		return { names = names, started = started }
+	end
+
+	local closing, changed = false, false
+	local function report()
+		changed = false
+		local ok, problem = pcall(function()
+			local info = describe()
+			if closing or #info.names == 0 then
+				map:RemoveAsync(serverId)
+			else
+				map:SetAsync(serverId, info, EXPIRES, started) -- sorted by the start, the oldest game first
+			end
+		end)
+		if not ok then
+			warn("[AdminPanel] Games list: could not report this server: " .. tostring(problem))
+		end
+	end
+
+	if gotMap then
+		Players.PlayerAdded:Connect(function()
+			changed = true
+		end)
+		Players.PlayerRemoving:Connect(function()
+			changed = true
+		end)
+		task.spawn(function()
+			while not closing do
+				report()
+				local waited = 0
+				repeat -- a change is reported after 3 seconds, so a whole group joining is one report
+					waited += task.wait(3)
+				until changed or closing or waited >= HEARTBEAT
+			end
+		end)
+		game:BindToClose(function()
+			closing = true
+			report()
+		end)
+	end
+
+	local cached, cachedAt, cachedAll, reading = {}, -math.huge, false, false
+	local function readAll()
+		while reading do -- another admin asked a moment ago: use the same answer
+			task.wait()
+		end
+		if os.clock() - cachedAt < CACHE then
+			return
+		end
+		reading = true
+		local ok, result = pcall(function()
+			local all, from = {}, nil
+			for _ = 1, MAX_PAGES do
+				local items = map:GetRangeAsync(Enum.SortDirection.Ascending, PAGE, from)
+				for _, item in items do
+					table.insert(all, item)
+				end
+				if #items < PAGE then
+					break
+				end
+				from = { key = items[#items].key, sortKey = items[#items].sortKey }
+			end
+			return all
+		end)
+		reading = false
+		cachedAt = os.clock()
+		cachedAll = ok
+		if ok then
+			cached = result
+		else
+			warn("[AdminPanel] Games list: could not read it: " .. tostring(result))
+		end
+	end
+
+	-- Returns { games = { { names, minutes, here } }, complete = false when Roblox did not give the other games }
+	define("games", 1, function()
+		readAll()
+		local games = {}
+		local function add(info, here)
+			table.insert(games, {
+				names = info.names,
+				started = info.started,
+				minutes = math.max(0, math.floor((os.time() - info.started) / 60)),
+				here = here,
+			})
+		end
+		add(describe(), true) -- this server is always up to date
+		for _, item in cached do
+			local info = item.value
+			if item.key ~= serverId and type(info) == "table" and type(info.names) == "table" and type(info.started) == "number" then
+				add(info, false)
+			end
+		end
+		table.sort(games, function(a, b)
+			return a.started < b.started
+		end)
+		return true, { games = games, complete = cachedAll }
 	end)
 end
 
