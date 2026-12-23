@@ -5,6 +5,7 @@
 
 	Tab "Main": four switches (bottom right): Fly, Noclip, Invisibility and God Mode. No hotkeys to switch them yet.
 	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
+	Tab "Give Admin": makes someone an admin (level 2) by username. Only for level 3 (Owner).
 	Tab "Players": everyone on this server and how many teeth they have.
 	A new tab: mainTabs.add(name) inside build() returns its empty page.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
@@ -552,11 +553,19 @@ local function build(level, cfg, startOpen)
 			else
 				placeButton(72)
 			end
+			return form
 		end
 
 		nameForm(banTabs.add("Ban"), "ban", "BAN", C.danger, true)
 		nameForm(banTabs.add("Unban"), "unban", "UNBAN", C.good, false)
 		banTabs.show(1)
+
+		-- Give Admin: the username at the top left, the button under it. ----
+		if level >= 3 then
+			local form = nameForm(mainTabs.add("Give Admin"), "giveadmin", "GIVE ADMIN", C.good, false)
+			form.AnchorPoint = Vector2.zero
+			form.Position = UDim2.fromOffset(4, 8)
+		end
 	end
 
 	-- Players: everyone on this server and their teeth (leaderstats.Teeth, the value the game saves). Live. ----

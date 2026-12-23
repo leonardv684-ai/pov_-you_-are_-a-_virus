@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Panel admina ma zakładkę Give Admin: nick w lewym górnym rogu i przycisk pod spodem: [[Panel admina]].
 - Panel admina ma zakładkę Players: nazwy graczy i obok liczba ich ząbków: [[Panel admina]].
 - Panel admina ma na dole zakładki Main przełącznik God Mode: nic nie rani admina, a pasek HP znika: [[Panel admina]].
 - Przy włączonym Invisibility admin widzi siebie lekko, z obrysem, tylko na swoim ekranie. Inni gracze nie widzą go wcale: [[Panel admina]].

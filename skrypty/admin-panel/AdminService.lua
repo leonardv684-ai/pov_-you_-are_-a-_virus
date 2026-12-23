@@ -278,6 +278,7 @@ local function refreshRoles(force)
 	end
 end
 
+-- Returns true when the change was saved for good, false when only this server knows about it.
 local function mutateRoles(fn)
 	local ok, result = pcall(function()
 		return roleStore:UpdateAsync("Data", function(old)
@@ -288,10 +289,11 @@ local function mutateRoles(fn)
 	end)
 	if ok and type(result) == "table" then
 		roleData = normalize(result)
-	else
-		fn(roleData)
-		warn("[AdminPanel] Role change only saved for this server: " .. tostring(result))
+		return true
 	end
+	fn(roleData)
+	warn("[AdminPanel] Role change only saved for this server: " .. tostring(result))
+	return false
 end
 
 local function roleOf(userId)
@@ -1715,6 +1717,50 @@ define("setrole", 2, function(admin, query, roleId)
 	end
 	log(admin, "Removed the role of " .. name)
 	return true, "Removed the role of " .. name .. "."
+end)
+
+-- "Give Admin" tab: gives the Admin role (level 2) by username, online or offline. Saved for good.
+-- Only level 3 (Owner) can do it, so new admins can't make more admins.
+define("giveadmin", 3, function(admin, query)
+	local userId, name, err = userFromName(query)
+	if not userId then
+		return false, err
+	end
+	refreshRoles(true)
+	local online = Players:GetPlayerByUserId(userId)
+	local listed = Config.Admins[userId]
+	local current = roleOf(userId)
+	if
+		userId == admin.UserId
+		or (game.CreatorType == Enum.CreatorType.User and userId == game.CreatorId)
+		or (listed and (listed == true and 2 or listed) >= 2)
+		or (current and (tonumber(current.level) or 0) >= 2)
+	then
+		return false, name .. " is already an admin."
+	end
+
+	local saved = mutateRoles(function(t)
+		local roleId
+		for id, r in t.roles do
+			if r.name == "Admin" and tonumber(r.level) == 2 then
+				roleId = id
+				break
+			end
+		end
+		if not roleId then -- someone deleted the role
+			roleId = makeId(t.roles, "Admin")
+			t.roles[roleId] = { name = "Admin", icon = "⚔️", color = "FF7A59", level = 2 }
+		end
+		t.assign[tostring(userId)] = roleId
+	end)
+	if online and online.Parent then
+		refreshPlayerRole(online) -- the panel shows up for them right away
+	end
+	log(admin, "Gave admin to " .. name)
+	if not saved then
+		return false, name .. " is an admin only on this server. Roblox did not save it. Try again later."
+	end
+	return true, name .. " is now an admin." .. (online and "" or " They get the panel when they join.")
 end)
 
 define("createrole", 3, function(admin, name, icon, color, level)
