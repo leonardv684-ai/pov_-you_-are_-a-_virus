@@ -11,6 +11,8 @@ local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local StarterPlayer = game:GetService("StarterPlayer")
+local TextService = game:GetService("TextService")
+local MessagingService = game:GetService("MessagingService")
 
 local Config = require(script.Parent:WaitForChild("Config"))
 local PanelTemplate = script.Parent:WaitForChild("AdminPanelClient")
@@ -226,6 +228,11 @@ remote.Parent = ReplicatedStorage
 local levelEvent = Instance.new("RemoteEvent")
 levelEvent.Name = "AdminLevelChanged"
 levelEvent.Parent = ReplicatedStorage
+
+-- Server -> players: a message from an admin (Messages tab). AnnouncementClient shows it.
+local messageEvent = Instance.new("RemoteEvent")
+messageEvent.Name = "AdminMessage"
+messageEvent.Parent = ReplicatedStorage
 
 -- Saved look of the window (theme, UI size). Read once, when the client of an admin starts.
 local prefStore = DataStoreService:GetDataStore(Config.PrefsDataStoreName or "AdminPanelPrefs_v1")
@@ -750,6 +757,152 @@ define("tplevel", 1, function(admin, level)
 	end
 	return true, "Teleported."
 end)
+
+-- "Messages" tab: a text on the screen of chosen players or of everyone, on every server of the game.
+-- Other servers get it through MessagingService. It only reaches places that have this panel (not the lobby).
+do
+	local TOPIC = "AdminPanelMessage"
+	local MAX_LENGTH = 200 -- same in AdminPanelClient
+	local MAX_PLAYERS = 10
+	local COOLDOWN = 60 -- seconds between messages of one admin: Roblox's rule for texts written by players
+
+	-- ids = list of UserIds, or nil for everyone
+	local function showHere(text, ids)
+		for _, p in Players:GetPlayers() do
+			if not ids or table.find(ids, p.UserId) then
+				messageEvent:FireClient(p, text, ids ~= nil)
+			end
+		end
+	end
+
+	task.spawn(function()
+		if RunService:IsStudio() then
+			return -- Roblox has no messages between servers in Studio
+		end
+		for _ = 1, 5 do
+			local ok, problem = pcall(function()
+				MessagingService:SubscribeAsync(TOPIC, function(message)
+					local data = message.Data
+					if type(data) == "table" and type(data.text) == "string" and data.from ~= game.JobId then
+						showHere(data.text, type(data.ids) == "table" and data.ids or nil)
+					end
+				end)
+			end)
+			if ok then
+				return
+			end
+			warn("[AdminPanel] Messages from other servers are off, trying again: " .. tostring(problem))
+			task.wait(10)
+		end
+	end)
+
+	-- Returns the filtered text, or nil and why it can't be sent.
+	local function checkText(admin, text)
+		text = string.gsub(str(text, 1000), "%s+", " ")
+		if text == "" then
+			return nil, "Type the message first."
+		end
+		local length = utf8.len(text)
+		if not length or length > MAX_LENGTH then
+			return nil, "The message is too long (max " .. MAX_LENGTH .. " characters)."
+		end
+		local ok, filtered = pcall(function()
+			return TextService:FilterStringAsync(text, admin.UserId):GetNonChatStringForBroadcastAsync()
+		end)
+		if not ok then
+			warn("[AdminPanel] Text filter failed: " .. tostring(filtered))
+			return nil, "Roblox could not check the text. Try again."
+		end
+		if filtered ~= text then
+			return nil, "Roblox does not allow some words in this message. Change it."
+		end
+		return text
+	end
+
+	-- Returns true when the other servers got it too.
+	local function sendEverywhere(text, ids)
+		showHere(text, ids)
+		if RunService:IsStudio() then
+			return false
+		end
+		local ok, problem = pcall(MessagingService.PublishAsync, MessagingService, TOPIC, { from = game.JobId, text = text, ids = ids })
+		if not ok then
+			warn("[AdminPanel] Message not sent to other servers: " .. tostring(problem))
+		end
+		return ok
+	end
+	local ONLY_HERE = RunService:IsStudio() and " Studio test: only this server." or " Only on this server: Roblox did not pass it to the others."
+
+	local lastSent = {} -- [UserId] = os.clock(), or math.huge while one is being sent
+	-- Runs send(). It returns true when the message went out, then the admin has to wait before the next one.
+	local function withCooldown(admin, send)
+		local before = lastSent[admin.UserId]
+		local wait = before and before + COOLDOWN - os.clock() or 0
+		if wait == math.huge then
+			return false, "Please wait..."
+		elseif wait > 0 then
+			return false, "Wait " .. math.ceil(wait) .. " s before the next message."
+		end
+		lastSent[admin.UserId] = math.huge
+		local ran, ok, message = pcall(send)
+		lastSent[admin.UserId] = ran and ok and os.clock() or nil
+		if not ran then
+			error(ok, 0)
+		end
+		return ok, message
+	end
+
+	define("msgall", 2, function(admin, text)
+		return withCooldown(admin, function()
+			local checked, err = checkText(admin, text)
+			if not checked then
+				return false, err
+			end
+			local everywhere = sendEverywhere(checked, nil)
+			log(admin, "Message to everyone: " .. checked)
+			return true, "Sent to everyone." .. (everywhere and "" or ONLY_HERE)
+		end)
+	end)
+
+	define("msgsome", 2, function(admin, text, names)
+		return withCooldown(admin, function()
+			local ids, here, away = {}, {}, {}
+			for name in string.gmatch(str(names, 400), "[^,%s]+") do
+				local userId, realName, nameErr = userFromName(name)
+				if not userId then
+					return false, nameErr
+				end
+				if not table.find(ids, userId) then
+					table.insert(ids, userId)
+					table.insert(Players:GetPlayerByUserId(userId) and here or away, realName)
+				end
+				if #ids > MAX_PLAYERS then
+					return false, "Up to " .. MAX_PLAYERS .. " players at once."
+				end
+			end
+			if #ids == 0 then
+				return false, "Type the player's username first."
+			end
+			local checked, err = checkText(admin, text)
+			if not checked then
+				return false, err
+			end
+			local everywhere = sendEverywhere(checked, ids)
+			if #here == 0 and not everywhere then
+				return false, "Not on this server: " .. table.concat(away, ", ") .. "." .. ONLY_HERE
+			end
+			log(admin, "Message to " .. table.concat(here, ", ") .. " " .. table.concat(away, ", ") .. ": " .. checked)
+			local parts = {}
+			if #here > 0 then
+				table.insert(parts, "Sent to " .. table.concat(here, ", ") .. ".")
+			end
+			if #away > 0 then
+				table.insert(parts, everywhere and table.concat(away, ", ") .. ": only if they are playing now." or "Not sent to " .. table.concat(away, ", ") .. "." .. ONLY_HERE)
+			end
+			return true, table.concat(parts, " ")
+		end)
+	end)
+end
 
 -- "Give Admin" tab: gives the Admin role (level 2) by username, online or offline. Saved for good.
 -- Only level 3 (Owner) can do it, so new admins can't make more admins.

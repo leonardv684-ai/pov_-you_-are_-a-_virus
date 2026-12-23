@@ -12,7 +12,7 @@ Gotowy panel w miejscu „ludzkie ciało”: `ServerScriptService.AdminPanel`. O
 | `AdminService` | Script | uprawnienia, akcje, bany, role, wydarzenia (okno używa tylko `ban`, `unban`, `selfinvisible`, `selfgod` i `flyshift`) |
 | `Config` | ModuleScript | ustawienia |
 | `AdminPanelClient` | LocalScript | ikonka i okno panelu, od 23.12.2026 zakładki Main i Bans |
-| `AnnouncementClient` | LocalScript | ogłoszenia, pogoda, efekty, FPS i ping |
+| `AnnouncementClient` | LocalScript | FPS i ping, napis z wiadomością od admina |
 | `Tools` | Folder | pusty |
 
 ## Stan na 23.12.2026
@@ -33,7 +33,7 @@ Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło
 Śmierć wyłącza wszystkie cztery. Fly nie włączy się, gdy gracza niesie wiatr w płucach albo działa osobny przycisk FLY: [[Teleport do leveli]].
 
 ## Zakładka Bans
-W oknie jest sześć zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give**, **Players** i **Teleport**. Czeka na test w opublikowanej grze.
+W oknie jest siedem zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give**, **Messages**, **Players** i **Teleport**. Czeka na test w opublikowanej grze.
 
 - Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
@@ -58,6 +58,16 @@ W lewym górnym rogu wpisuje się nick gracza z tego samego serwera (puste pole 
 - Narzędzie można mieć jedno każdego rodzaju, a potek dowolnie dużo ([[Narzędzia]], [[Potki]]).
 - Nowa potka w `Workspace.Potki` sama pojawi się na liście. Nowe narzędzie i liczbę jego poziomów trzeba dopisać w `AdminService` i w skrypcie, który je daje.
 - Przedmiot robi zawsze skrypt gry, nie panel: `KamienSerwer` (hak), `WykalaczkaSerwer`, `SwordService` i `PotkiSerwer` odpowiadają na funkcje w `ServerStorage.PanelDaj` (tworzy je `AdminService`). Panel ma w Robloxie włączony tryb `Sandboxed`, więc wszystko, co sam sklonuje, też jest ograniczone. Przez to hak z panelu nie skrobał (naprawione 23.12.2026).
+
+## Zakładka Messages
+Wiadomość od admina na ekranie graczy. Pod spodem są dwie zakładki: **Some Players** (wybrani gracze, do 10 nicków po przecinku) i **Everyone** (wszyscy na wszystkich serwerach). Widzi ją Admin i Owner. Czeka na test.
+
+- Napis wjeżdża z góry ekranu na 6–15 sekund, zależnie od długości. Kilka wiadomości pokazuje się po kolei. Wybrany gracz widzi „ADMIN MESSAGE FOR YOU”, wszyscy „ADMIN MESSAGE”.
+- Do 200 znaków. Tekst sprawdza filtr Robloxa: gdy coś zablokuje, wiadomość nie idzie i trzeba ją zmienić.
+- Jeden admin może wysłać jedną wiadomość na minutę. To zasada Robloxa dla tekstów pisanych przez graczy (`COOLDOWN` w `AdminService`).
+- Na inne serwery wiadomość idzie przez `MessagingService`. **W Studio to nie działa**, tam widać ją tylko na serwerze testowym.
+- **Nie dociera do lobby**, bo panel jest tylko w miejscu „ludzkie ciało”.
+- Akcje `msgsome` i `msgall` w `AdminService`, napis rysuje `AnnouncementClient`. Nazwy zakładek i wygląd wybrał Claude, do oceny.
 
 ## Zakładka Players
 Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Na środku paska jest ranga: 👑 Owner (ta sama korona co w ikonce panelu), ⚔️ Admin albo 🛡️ Moderator, a u zwykłego gracza puste miejsce (atrybut `AdminLevel`, ustawia go `AdminService`). Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Tylko pokazuje, niczego nie zmienia. Zakładkę widzi każdy admin. Czeka na test.

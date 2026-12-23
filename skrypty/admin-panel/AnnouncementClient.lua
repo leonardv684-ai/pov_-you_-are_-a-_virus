@@ -1,5 +1,5 @@
 --[[
-	FPS + PING (runs for every player)
+	FPS + PING and MESSAGES FROM ADMINS (runs for every player)
 	Two counters in the top bar. The panel button itself is only created for admins (AdminPanelClient).
 	The old announcements, weather, pranks, sounds and polls are in the repo, commit 4f533c1.
 ]]
@@ -7,6 +7,8 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 if player:GetAttribute("AdminAnnounceLoaded") then
@@ -100,6 +102,88 @@ local adminButton = playerGui:FindFirstChild("AdminPanelTopbar")
 if adminButton then
 	watchAdminButton(adminButton)
 end
+
+-- Messages from the admin panel (Messages tab): a banner at the top of the screen, one after another.
+task.spawn(function()
+	local messageEvent = ReplicatedStorage:WaitForChild("AdminMessage")
+	local HIDDEN, SHOWN = UDim2.new(0.5, 0, 0, -260), UDim2.new(0.5, 0, 0, 14)
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "AdminMessages"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 110 -- above the admin panel, so the admin sees it too
+	gui.Enabled = false
+	gui.Parent = playerGui
+
+	local banner = Instance.new("Frame")
+	banner.Name = "Banner"
+	banner.AnchorPoint = Vector2.new(0.5, 0)
+	banner.Position = HIDDEN
+	banner.Size = UDim2.fromScale(0.8, 0)
+	banner.AutomaticSize = Enum.AutomaticSize.Y
+	banner.BackgroundColor3 = Color3.fromRGB(6, 14, 38)
+	banner.BackgroundTransparency = 0.08
+	banner.BorderSizePixel = 0
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(560, math.huge)
+	limit.Parent = banner
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 14)
+	round.Parent = banner
+	local line = Instance.new("UIStroke")
+	line.Color = Color3.fromRGB(0, 212, 255)
+	line.Thickness = 2
+	line.Parent = banner
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 14)
+	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 18), UDim.new(0, 18)
+	pad.Parent = banner
+	local list = Instance.new("UIListLayout")
+	list.Padding = UDim.new(0, 6)
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Parent = banner
+
+	local function textLabel(order, font, size, color)
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.fromScale(1, 0)
+		l.AutomaticSize = Enum.AutomaticSize.Y
+		l.LayoutOrder = order
+		l.Font = font
+		l.TextSize = size
+		l.TextColor3 = color
+		l.TextWrapped = true
+		l.Text = ""
+		l.Parent = banner
+		return l
+	end
+	local title = textLabel(1, Enum.Font.GothamBold, 14, Color3.fromRGB(0, 212, 255))
+	local body = textLabel(2, Enum.Font.GothamMedium, 20, Color3.new(1, 1, 1))
+	banner.Parent = gui
+
+	local queue, showing = {}, false
+	messageEvent.OnClientEvent:Connect(function(text, onlyForYou)
+		if type(text) ~= "string" then
+			return
+		end
+		table.insert(queue, { text = text, title = onlyForYou and "📢 ADMIN MESSAGE FOR YOU" or "📢 ADMIN MESSAGE" })
+		if showing then
+			return
+		end
+		showing = true
+		while #queue > 0 do
+			local message = table.remove(queue, 1)
+			title.Text, body.Text = message.title, message.text
+			gui.Enabled = true
+			TweenService:Create(banner, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = SHOWN }):Play()
+			task.wait(math.clamp(4 + (utf8.len(message.text) or 0) * 0.06, 6, 15)) -- longer text, more time to read
+			TweenService:Create(banner, TweenInfo.new(0.3), { Position = HIDDEN }):Play()
+			task.wait(0.35)
+		end
+		gui.Enabled = false
+		showing = false
+	end)
+end)
 
 local frames, acc = 0, 0
 RunService.RenderStepped:Connect(function(dt)

@@ -6,6 +6,8 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Panel admina ma zakładkę Messages z dwiema zakładkami w środku: wiadomość do wybranych graczy i do wszystkich w całej grze: [[Panel admina]].
+- Panelu admina nie cofamy. Kopia z tego dnia leży w `skrypty/kopie/panel-admina-2026-12-23`: [[Panel admina]].
 - W oczach będzie level „Make them see things”: ekran, kradzież kolorów, mruganie i łzy na koniec. Atakują bakterie poziomu 3, czasem 4, i nowa dobra bakteria oka: [[Level w oczach]].
 - Komórki w płucach zakaża się tylko narzędziem Cell Infector. Miejsce (hol płuc) i wygląd wybrał Claude: [[Level w płucach]].
 - Języka nie można zamknąć, gdy pod nim jest gracz: [[Język]]. Napis na przycisku i powrót języka do góry w trakcie opadania dodał Claude, do oceny.

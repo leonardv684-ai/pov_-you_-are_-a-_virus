@@ -7,6 +7,7 @@
 	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
 	Tab "Give Admin": makes someone an admin (level 2) by username. Only for level 3 (Owner).
 	Tab "Give": gives a player any tool or potion of the game. Only for level 2 (Admin) and up.
+	Tab "Messages": two tabs under it, "Some Players" and "Everyone". Shows a text on their screens. Level 2 (Admin) and up.
 	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
 	A new tab: mainTabs.add(name, fill) inside build(). fill(page) builds the page when the tab is first opened.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
@@ -678,6 +679,93 @@ local function build(level, cfg, startOpen)
 					end
 				end, { Size = UDim2.new(0, 260, 1, 0) }).TextSize = 16
 			end
+		end)
+
+		-- Messages: a text on the players' screens. Two tabs inside: chosen players or everyone in the game. ----
+		mainTabs.add("Messages", function(page)
+			local MAX_LENGTH = 200 -- same in AdminService
+			local function messageForm(formPage, action, buttonText, withNames)
+				local y = withNames and 70 or 0 -- where the message starts
+				local form = new("Frame", {
+					Name = "Form",
+					AnchorPoint = Vector2.new(0.5, 0),
+					Position = UDim2.new(0.5, 0, 0, 8),
+					Size = UDim2.new(1, -8, 0, y + 220),
+					BackgroundTransparency = 1,
+					Parent = formPage,
+				}, { new("UISizeConstraint", { MaxSize = Vector2.new(520, y + 220) }) })
+				local function heading(text, top)
+					return label(form, text, UDim2.new(1, 0, 0, 18), {
+						Font = Enum.Font.GothamBold,
+						TextSize = 14,
+						Color = C.text,
+						Position = UDim2.fromOffset(0, top),
+					})
+				end
+				local nameBox
+				if withNames then
+					heading("Player usernames, with a comma between them (max 10)", 0)
+					nameBox = inputBox(form, "Usernames", "Username1, Username2", 22)
+				end
+				heading("Message", y)
+				local counter = label(form, "0/" .. MAX_LENGTH, UDim2.new(1, 0, 0, 18), {
+					TextSize = 13,
+					Align = Enum.TextXAlignment.Right,
+					Position = UDim2.fromOffset(0, y),
+				})
+				local textBox = inputBox(form, "Message", "Type your message here", y + 22)
+				textBox.Size = UDim2.new(1, 0, 0, 90)
+				textBox.MultiLine = true
+				textBox.TextWrapped = true
+				textBox.TextXAlignment = Enum.TextXAlignment.Left
+				textBox.TextYAlignment = Enum.TextYAlignment.Top
+				new("UIPadding", {
+					PaddingTop = UDim.new(0, 8),
+					PaddingBottom = UDim.new(0, 8),
+					PaddingLeft = UDim.new(0, 10),
+					PaddingRight = UDim.new(0, 10),
+					Parent = textBox,
+				})
+				textBox:GetPropertyChangedSignal("Text"):Connect(function()
+					local length = utf8.len(textBox.Text) or 0
+					if length > MAX_LENGTH then
+						textBox.Text = string.sub(textBox.Text, 1, utf8.offset(textBox.Text, MAX_LENGTH + 1) - 1)
+						return -- runs again with the shorter text
+					end
+					counter.Text = length .. "/" .. MAX_LENGTH
+				end)
+				local status = label(form, "", UDim2.new(1, 0, 0, 40), {
+					TextSize = 15,
+					Font = Enum.Font.GothamMedium,
+					Align = Enum.TextXAlignment.Center,
+					Position = UDim2.fromOffset(0, y + 172),
+				})
+				local busy = false
+				button(form, buttonText, C.good, function()
+					if busy then
+						return
+					end
+					busy = true
+					status.TextColor3 = C.sub
+					status.Text = "Please wait..."
+					local ok, success, message = pcall(remote.InvokeServer, remote, action, textBox.Text, nameBox and nameBox.Text)
+					status.TextColor3 = ok and success and C.good or C.danger
+					status.Text = ok and tostring(message) or "Request failed. Try again."
+					if ok and success then
+						textBox.Text = "" -- so the same message is not sent twice by accident
+					end
+					busy = false
+				end, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, y + 126) }).TextSize = 16
+			end
+
+			local messageTabs = makeTabs(page, 34, C.accent2)
+			messageTabs.add("Some Players", function(somePage)
+				messageForm(somePage, "msgsome", "SEND TO THESE PLAYERS", true)
+			end)
+			messageTabs.add("Everyone", function(allPage)
+				messageForm(allPage, "msgall", "SEND TO EVERYONE", false)
+			end)
+			messageTabs.show(1)
 		end)
 	end
 

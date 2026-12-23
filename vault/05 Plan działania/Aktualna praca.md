@@ -101,6 +101,8 @@ tags: [plan, aktualne]
 
 - [x] Panel admina: zakładka Teleport do wszystkich gotowych leveli: [[Panel admina]] (czeka na publikację i test)
 
+- [x] Panel admina: zakładka Messages, wiadomość do wybranych albo do wszystkich graczy: [[Panel admina]] (czeka na publikację i test)
+
 - [x] Język nie zamyka się, gdy pod nim jest gracz: [[Język]] (przetestowane na 2 graczy w Studio, czeka na publikację; zostało: stanie na języku, czubek, płuca)
 
 ## Propozycja najbliższych kroków

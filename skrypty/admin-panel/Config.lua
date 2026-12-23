@@ -3,7 +3,7 @@
 
 	Permission levels:
 		1 = Moderator  (switches, player list, teleport to levels)
-		2 = Admin      (everything above + ban/unban and giving items)
+		2 = Admin      (everything above + ban/unban, giving items and messages)
 		3 = Owner      (everything + making new admins)
 
 	The game creator (or the group owner for group games) is always Owner.
