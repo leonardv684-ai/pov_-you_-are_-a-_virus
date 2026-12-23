@@ -529,7 +529,6 @@ local function build(level, cfg, startOpen)
 	local FLY_SPEED = 60
 	local fly -- { char, hum, root, velocity, turn, extras }
 	local paintFly
-	local updateLoop -- runs the per-frame work only while Fly or Noclip is on
 
 	-- Shift means "down" while flying, so it must not switch Shift Lock. Only the server may change that setting.
 	local function blockShiftLock(on)
@@ -542,7 +541,6 @@ local function build(level, cfg, startOpen)
 			return
 		end
 		fly = nil
-		updateLoop()
 		for _, o in f.extras do
 			o:Destroy()
 		end
@@ -592,7 +590,6 @@ local function build(level, cfg, startOpen)
 			turn = turn,
 			extras = { velocity, turn, att },
 		}
-		updateLoop()
 		paintFly(true)
 		blockShiftLock(true)
 	end
@@ -617,7 +614,6 @@ local function build(level, cfg, startOpen)
 			part.CanCollide = true
 		end
 		noclip = nil
-		updateLoop()
 		paintNoclip(false)
 	end
 
@@ -626,12 +622,11 @@ local function build(level, cfg, startOpen)
 			stopNoclip()
 		elseif player.Character then
 			noclip = {}
-			updateLoop()
 			paintNoclip(true)
 		end
 	end)
 
-	local function step()
+	track(RunService.PreSimulation:Connect(function()
 		if noclip and player.Character then
 			-- every frame: the Humanoid restores collisions, and tools can be added at any time
 			for _, part in player.Character:GetDescendants() do
@@ -680,18 +675,7 @@ local function build(level, cfg, startOpen)
 		end
 		f.velocity.VectorVelocity = dir * FLY_SPEED
 		f.turn.CFrame = CFrame.lookAlong(Vector3.zero, forward)
-	end
-
-	local stepConn
-	function updateLoop()
-		local needed = fly ~= nil or noclip ~= nil
-		if needed and not stepConn then
-			stepConn = RunService.PreSimulation:Connect(step)
-		elseif not needed and stepConn then
-			stepConn:Disconnect()
-			stepConn = nil
-		end
-	end
+	end))
 
 	-- Invisibility: done by the server, so every player sees it. The state is an attribute on the character.
 	local invisibleBusy = false
