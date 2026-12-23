@@ -616,9 +616,7 @@ local function sprobujAtak()
 	local root = mojRoot()
 	if not root then return end
 	-- z mieczem albo potka w rece lewy przycisk myszy nalezy do narzedzia
-	-- (Cell Infector nic nie robi na klik, wiec z nim klik dalej pluje: atrybut KlikPluje)
 	local narzedzie = gracz.Character:FindFirstChildOfClass("Tool")
-	if narzedzie and narzedzie:GetAttribute("KlikPluje") then narzedzie = nil end
 	if not (os.clock() < chceDo or atak:GetState() or (klik:GetState() and not narzedzie and not klikaEkran())) then return end
 	chceDo = 0
 	nastepny = os.clock() + Dane.PLUCIE.Przerwa

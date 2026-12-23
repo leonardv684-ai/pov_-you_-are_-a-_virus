@@ -14,10 +14,10 @@ local Dane = require(ReplicatedStorage:WaitForChild("JelitaLevelDane"))
 local Pokoje = require(ReplicatedStorage:WaitForChild("JelitaDane"))
 local Nos = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
 local Ruch = require(ServerScriptService:WaitForChild("BakterieRuch"))
--- atrybuty dla klienta: Faza, Etap, Zrobione, Cel, Punkty, SkurczOd (kiedy skoczyc), OdjazdO
+-- atrybuty dla klienta: Faza, Etap, Zrobione, Cel, Punkty, Zakazone, CelZakaz, Zakazenie (procent calych jelit), OdjazdO
 local stan = ReplicatedStorage:WaitForChild("JelitaStan")
 local zdarzenie = ReplicatedStorage:WaitForChild("JelitaZdarzenie") -- do gracza: efekty
-local ruch = ReplicatedStorage:WaitForChild("JelitaRuch") -- od gracza: skret i skok
+local ruch = ReplicatedStorage:WaitForChild("JelitaRuch") -- od gracza: skret
 local brzuchEfekty = ReplicatedStorage:WaitForChild("BrzuchZdarzenie") -- spadajace rzeczy, gaz, wiatr i podrzut rysuje BrzuchKlient
 local napisy = ReplicatedStorage:WaitForChild("PlucaZdarzenie")
 local wzory = ReplicatedStorage:WaitForChild("JelitaWzory")
@@ -33,6 +33,9 @@ folder.Parent = workspace
 local rzeczy = Instance.new("Folder")
 rzeczy.Name = "Rzeczy"
 rzeczy.Parent = level
+local komorki = Instance.new("Folder") -- komorki jelita, zakazone zostaja do konca levelu
+komorki.Name = "Komorki"
+komorki.Parent = level
 
 local sciany = RaycastParams.new()
 sciany.FilterType = Enum.RaycastFilterType.Include
@@ -537,17 +540,22 @@ end
 local RESZTKI = { "kukurydza", "groszek", "fasola", "marchew" }
 local function rozlozTrase(od, dokad)
 	wyczyscRzeczy()
+	zTrasy = 0
 	local n = od + 24
+	local komorkaO = n + Dane.ZAKAZANIE.CoTrasy / 2
 	while n < dokad - 16 do
 		local lewo, prawo = granice(n)
 		lewo, prawo = math.max(lewo, -9), math.min(prawo, 9)
 		local rama = Dane.rama(n)
 		local function daj(wzor, uu, wys)
 			local h = workspace:Raycast((rama * CFrame.new(uu, 5, 0)).Position, Vector3.new(0, -10, 0), sciany)
-			if h then poloz(wzor, h.Position, wys, { s = n, u = uu, rodzaj = if wzor == "pestka" then "pestka" else "resztka" }) end
+			if h then poloz(wzor, h.Position, wys, { s = n, u = uu, rodzaj = if wzor == "pestka" or wzor == "komorka" then wzor else "resztka" }) end
 		end
 		local a = los:NextNumber(lewo, prawo)
-		if los:NextNumber() < J.Resztek or prawo - lewo < 7 then
+		if n >= komorkaO then
+			komorkaO += Dane.ZAKAZANIE.CoTrasy
+			daj("komorka", a, 0)
+		elseif los:NextNumber() < J.Resztek or prawo - lewo < 7 then
 			daj(RESZTKI[los:NextInteger(1, #RESZTKI)], a, 1.6)
 		else -- pestka z jednej strony, jedzenie z drugiej
 			local srodek = (lewo + prawo) / 2
@@ -582,6 +590,60 @@ local zatory = {} -- [nr] = kopia modelu
 for _, z in level.Zatory:GetChildren() do zatory[tonumber(z.Name)] = z:Clone() end
 local koniecZadania -- nizej
 
+local zTrasy = 0 -- komorki zakazone w czasie tej jazdy
+local function pokazZakazenie()
+	local z = zad
+	stan:SetAttribute("Zakazone", z and z.zakazone or 0)
+	stan:SetAttribute("CelZakaz", z and z.celZakaz or 0)
+	-- caly pasek jelit: kazdy przystanek to rowna czesc
+	local czesc = if z then z.zakazone / z.celZakaz elseif stan:GetAttribute("Zaliczony") then 1 else 0
+	stan:SetAttribute("Zakazenie", math.floor((etap - 1 + czesc) / #Dane.PRZYSTANKI * 100 + 0.5))
+end
+local function chora(punkt)
+	local m = wzory.komorkaChora:Clone()
+	m:PivotTo(CFrame.new(punkt) * CFrame.Angles(0, los:NextNumber(0, 6), 0))
+	m.Parent = komorki
+	pokaz("Zakazona", punkt)
+end
+local sprawdzKoniec -- nizej
+local function polozKomorke(punkt)
+	local Z = Dane.ZAKAZANIE
+	local m = wzory.komorka:Clone()
+	local patrzy = (baza.Position - punkt) * PLASKO
+	m:PivotTo(if patrzy.Magnitude > 1 then CFrame.lookAlong(punkt, patrzy) else CFrame.new(punkt))
+	m.Parent = komorki
+	local pr = Instance.new("ProximityPrompt")
+	pr.ActionText, pr.ObjectText = "Infect", "Healthy cell"
+	pr.HoldDuration, pr.MaxActivationDistance, pr.RequiresLineOfSight = Z.Trzymaj, Z.Zasieg, false
+	pr.Parent = m.PrimaryPart
+	pr.Triggered:Connect(function(gracz)
+		if not m.Parent or not zad or not gracze[gracz] then return end
+		m:Destroy()
+		chora(punkt)
+		zad.zakazone += 1
+		pokazZakazenie()
+		if zad.zakazone >= zad.celZakaz then
+			if zad.gotowe then sprawdzKoniec() else oglos(Dane.TEKST.Zakazone) end
+		end
+	end)
+end
+local function pilnujKomorek(teraz) -- najwyzej 2 naraz (wiecej, gdy graczy jest wiecej)
+	if zad.polozone >= zad.celZakaz or teraz < zad.komorkaO then return end
+	local Z = Dane.ZAKAZANIE
+	if zad.polozone - zad.zakazone >= Z.Naraz + ileGraczy() - 1 then
+		zad.komorkaO = teraz + Z.Co
+		return
+	end
+	zad.komorkaO = teraz + 1
+	local punkt = miejsceWPokoju(2.4, nil, Z.Od, Z.Do)
+	if not punkt then return end
+	for _, m in komorki:GetChildren() do
+		if (m:GetPivot().Position - punkt).Magnitude < 7 then return end
+	end
+	polozKomorke(punkt)
+	zad.polozone += 1
+end
+
 local function pokazPostep()
 	stan:SetAttribute("Zrobione", zad and math.floor(zad.zrobione) or 0)
 	stan:SetAttribute("Cel", zad and zad.cel or 0)
@@ -592,7 +654,7 @@ function dodaj(ile)
 	pokazPostep()
 	if zad.zrobione >= zad.cel then
 		zad.gotowe = true
-		koniecZadania()
+		sprawdzKoniec()
 	end
 end
 
@@ -623,44 +685,20 @@ local function oddajNiesione(gracz)
 	gracz:SetAttribute("NiesieKupa", nil)
 end
 
-local PADY = { Color3.fromRGB(255, 80, 90), Color3.fromRGB(80, 170, 255), Color3.fromRGB(255, 215, 60), Color3.fromRGB(100, 225, 100) }
-local function nowaMelodia(teraz, dlugosc)
-	zad.melodia = {}
-	for i = 1, dlugosc do
-		local k
-		repeat k = los:NextInteger(1, #PADY) until k ~= zad.melodia[i - 1]
-		zad.melodia[i] = k
-	end
-	zad.zagraj = teraz + 1.2
-end
-local function zagraj(teraz)
-	zad.zagraj, zad.nuta = nil, 1
-	zad.sluchajDo = teraz + #zad.melodia * 0.75 + 0.2
-	for i, k in zad.melodia do
-		local ta = zad
-		task.delay((i - 1) * 0.75, function()
-			if zad == ta then pokaz("Nuta", k, true) end
-		end)
-	end
-end
-
+local ZDROWA, CHORA = Color3.fromRGB(110, 200, 255), Color3.fromRGB(120, 200, 60)
 local zacznij = { -- raz, na poczatku zadania
-	pianino = function(teraz)
-		zad.pady = {}
+	kolonie = function()
+		zad.kolonie = {}
 		local rama = Dane.rama(przystanek().s)
-		for k, q in { Vector3.new(-9, 3, 9), Vector3.new(9, 3, 9), Vector3.new(-9, 3, -11), Vector3.new(9, 3, -11) } do
+		for k, q in { Vector3.new(-9, 3, 10), Vector3.new(9, 3, 10), Vector3.new(-9, 3, -12), Vector3.new(9, 3, -12) } do
 			local srodek = (rama * CFrame.new(q)).Position
 			local h = workspace:Raycast(srodek, Vector3.new(0, -10, 0), sciany)
-			local pad = Instance.new("Part")
-			pad.Name, pad.Shape = "Pad" .. k, Enum.PartType.Cylinder
-			pad.Size = Vector3.new(0.4, 7, 7)
-			pad.CFrame = CFrame.new((if h then h.Position else srodek - Vector3.new(0, 3, 0)) + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.pi / 2)
-			pad.Color, pad.Material = PADY[k], Enum.Material.SmoothPlastic
-			pad.Anchored, pad.CanCollide, pad.CanTouch, pad.CanQuery = true, false, false, false
-			pad.Parent = rzeczy
-			zad.pady[k] = pad
+			local m = wzory.kolonia:Clone()
+			m.Name = "Kolonia" .. k
+			m:PivotTo(CFrame.new(if h then h.Position else srodek - Vector3.new(0, 3, 0)))
+			m.Parent = rzeczy
+			zad.kolonie[k] = { m = m, punkt = m:GetPivot().Position, ile = 0 }
 		end
-		nowaMelodia(teraz + 2, 3)
 	end,
 	korek = function()
 		local e, z = przystanek(), level.Zatory[tostring(etap)]
@@ -722,23 +760,20 @@ local tyk = { -- co 0,1 s
 			end
 		end
 	end,
-	laskotki = function(teraz)
+	nerwy = function(teraz)
 		if not coChwile(teraz, zad.cel - zad.zrobione) then return end
 		local e = przystanek()
 		local punkt = miejsceWPokoju(2, nil, 14, 45)
 		if not punkt then zad.nastepna = 0 return end
-		local m = poloz("laskotka", punkt, 1.6, {})
+		local m = poloz("nerw", punkt, 1.8, {})
 		local pr = Instance.new("ProximityPrompt")
-		pr.ActionText, pr.ObjectText = "Tickle", "Ticklish spot"
+		pr.ActionText, pr.ObjectText = "Infect", "Nerve"
 		pr.HoldDuration, pr.MaxActivationDistance, pr.RequiresLineOfSight = e.Trzymaj, 9, false
 		pr.Parent = m.PrimaryPart
 		pr.Triggered:Connect(function(gracz)
 			if not lezace[m] or not gracze[gracz] then return end
-			pokaz("Smiech", punkt)
+			pokaz("Nerw", punkt)
 			zabierz(m)
-			for inny, g in gracze do
-				if (g.root.Position - punkt).Magnitude < 40 then brzuchEfekty:FireClient(inny, "Rzut", Vector3.new(0, 32, 0)) end
-			end
 			dodaj(1)
 		end)
 	end,
@@ -760,50 +795,34 @@ local tyk = { -- co 0,1 s
 			end
 		end
 	end,
-	zlota = function(teraz)
+	poslaniec = function(teraz)
 		local e = przystanek()
 		if zad.model or teraz < (zad.nastepna or 0) then return end
 		local punkt = miejsceWPokoju(1.5, nil, 14, 40)
 		if not punkt then return end
 		local m = Instance.new("Part") -- niewidzialny srodek, wyglad plynnie rysuje klient
-		m.Name, m.Shape, m.Size = "Zlota", Enum.PartType.Ball, Vector3.one * 3
+		m.Name, m.Shape, m.Size = "Poslaniec", Enum.PartType.Ball, Vector3.one * 3
 		m.Position = punkt + Vector3.new(0, 1.8, 0)
 		m.Transparency, m.Anchored, m.CanCollide, m.CanTouch, m.CanQuery = 1, true, false, false, false
-		CollectionService:AddTag(m, "JelitaZlota")
+		CollectionService:AddTag(m, "JelitaPoslaniec")
 		m.Parent = rzeczy
 		zad.model = m
 		zad.ucieka = { poz = m.Position, r = 1.5, cfg = { Predkosc = e.Predkosc }, strona = 1, utknelaOd = teraz, bylo = m.Position }
 	end,
-	pianino = function(teraz)
-		if zad.zagraj then
-			if teraz >= zad.zagraj then zagraj(teraz) end
-			return
-		end
-		for _, g in gracze do
-			local na
-			for k, pad in zad.pady do
-				local d = g.root.Position - pad.Position
-				if (d * PLASKO).Magnitude < 3.6 and d.Y < 5 then na = k end
-			end
-			if na and na ~= g.pad and teraz > zad.sluchajDo then
-				if na == zad.melodia[zad.nuta] then
-					pokaz("Nuta", na)
-					zad.nuta += 1
-					if zad.nuta > #zad.melodia then
-						g.pad = na
-						dodaj(1)
-						if zad and not zad.gotowe then nowaMelodia(teraz + 0.6, 3 + zad.zrobione) end
-						return
-					end
-				else
-					pokaz("Zle", na)
-					zad.zagraj = teraz + 1.4 -- ta sama melodia jeszcze raz
-					g.pad = na
-					return
+	kolonie = function()
+		local suma = 0
+		for _, k in zad.kolonie do
+			if k.ile < 1 and dotyka(k, 5) then
+				k.ile = math.min(k.ile + 0.1 / przystanek().Stoj, 1)
+				for _, c in k.m:GetChildren() do
+					if c.Name == "skora" then c.Color = ZDROWA:Lerp(CHORA, k.ile) end
 				end
+				k.m.napis.tekst.Text = if k.ile < 1 then math.floor(k.ile * 100) .. "%" else "INFECTED"
+				if k.ile >= 1 then pokaz("Zakazona", k.punkt) end
 			end
-			g.pad = na
+			suma += k.ile
 		end
+		if suma >= 3.999 then dodaj(zad.cel) else dodaj(suma / 4 * zad.cel - zad.zrobione) end
 	end,
 }
 tyk.final = function(teraz)
@@ -811,10 +830,10 @@ tyk.final = function(teraz)
 	if zad and not zad.gotowe then dodaj(przystanek().NaSekunde * 0.1) end
 end
 
--- zlota kukurydza ucieka od najblizszego gracza
+-- biala komorka z wiadomoscia ucieka od najblizszego gracza
 local function uciekaj(dt, teraz)
 	local w, e = zad.ucieka, przystanek()
-	if not w or not zad.model then return end
+	if not w or not zad.model or not zad.model.Parent then return end
 	local blisko, naj = nil, math.huge
 	for _, g in gracze do
 		local d = (g.root.Position - w.poz).Magnitude
@@ -822,10 +841,9 @@ local function uciekaj(dt, teraz)
 	end
 	if not blisko then return end
 	if ((blisko.root.Position - w.poz) * PLASKO).Magnitude < 4.2 and naj < 8 then
-		pokaz("Lot", "zlota", w.poz)
+		pokaz("Zakazona", w.poz)
 		zad.model:Destroy()
 		zad.model, zad.ucieka, zad.nastepna = nil, nil, teraz + 1.5
-		dodajPunkty(3)
 		return dodaj(1)
 	end
 	if naj > e.Ucieka then return end
@@ -850,19 +868,24 @@ end
 local wydarzenie, nastepneWydarzenie = nil, math.huge
 local worek = {}
 local tykWydarzenia = {
-	bak = function(cfg)
+	gaz = function(cfg)
 		local kat = los:NextNumber(0, 2 * math.pi)
 		pokaz("Pierd", nil, 1, 0.7)
 		efekt("Wiatr", Vector3.new(math.cos(kat), 0, math.sin(kat)) * cfg.Sila, cfg.Dmucha)
 	end,
-	skurcz = function(cfg)
-		pokaz("Trzes", 0.8)
-		efekt("Rzut", Vector3.new(0, cfg.Wyrzut, 0))
-	end,
-	fasola = function(cfg)
+	jedzenie = function(cfg)
 		for _, g in gracze do zrzuc(g, "fasola", cfg) end
 	end,
-	cola = function(cfg)
+	alarm = function()
+		local W = Dane.WROGOWIE
+		local ktory = {}
+		for _, g in gracze do table.insert(ktory, g) end
+		if #ktory == 0 then return end
+		local rodzaj = if los:NextNumber() < 0.25 then "4" else "3"
+		local ziemia = miejsceWPokoju(Dane.WIRUSY[rodzaj].Srednica / 2, ktory[los:NextInteger(1, #ktory)].root.Position, W.Od, W.Do)
+		if ziemia then stworz(rodzaj, ziemia, os.clock()) end
+	end,
+	wybuchy = function(cfg)
 		for _, g in gracze do
 			local punkt, r = wolneMiejsce(przewidz(g, cfg.Czas), cfg.R)
 			if not punkt then continue end
@@ -876,7 +899,7 @@ local tykWydarzenia = {
 	end,
 }
 local function pilnujWydarzen(teraz)
-	if faza ~= "zadanie" or zad.typ == "pianino" then -- przy melodii nic nie przeszkadza
+	if faza ~= "zadanie" then
 		wydarzenie = nil
 		return
 	end
@@ -903,7 +926,7 @@ end
 ----------------------------------------------------------------- przebieg
 
 local przyciskWsiadz
-local odjazdO, bonkDo, bonkOd, skurcz, nastepnySkurcz, zrywDo
+local odjazdO, bonkDo, bonkOd, zrywDo
 local finalDo
 
 local function wsiadajcie(ile, bezNapisu)
@@ -935,10 +958,20 @@ local function ustawZwieracz(otwarty)
 	end
 end
 
+-- przystanek jest skonczony, gdy zrobione jest zadanie i zakazone sa komorki
+function sprawdzKoniec()
+	if zad.zakazone >= zad.celZakaz then return koniecZadania() end
+	wyczyscRzeczy()
+	for gracz in gracze do oddajNiesione(gracz) end
+	oglos(Dane.TEKST.Zakaz)
+end
+
 function koniecZadania()
 	local typ = zad.typ
+	stan:SetAttribute("Zaliczony", true)
 	zad = nil
 	pokazPostep()
+	pokazZakazenie()
 	wydarzenie = nil
 	wyczyscRzeczy()
 	wyczyscWrogow()
@@ -957,11 +990,16 @@ end
 local function zacznijZadanie()
 	local e, teraz = przystanek(), os.clock()
 	local bonus = Dane.BONUS * math.clamp(punkty / Dane.ROZMIAR.Punkty, 0, 1)
-	if e.typ == "final" or e.typ == "pianino" then bonus = 0 end
+	if e.typ == "final" or e.typ == "kolonie" then bonus = 0 end
 	local ile = e.Ile + e.NaGracza * (ileGraczy() - 1)
 	zad = { typ = e.typ, zrobione = 0, bonus = bonus, cel = if e.typ == "korek" then ile else math.max(math.ceil(ile * (1 - bonus)), 1) }
+	local Z = Dane.ZAKAZANIE
+	zad.celZakaz = math.max(Z.Ile + Z.NaGracza * (ileGraczy() - 1) - math.min(zTrasy, Z.ZTrasy), 1)
+	zad.zakazone, zad.polozone, zad.komorkaO = 0, 0, teraz + 2
+	zTrasy = 0
 	ustawFaze("zadanie")
 	pokazPostep()
+	pokazZakazenie()
 	oglos(e.Napis)
 	nastepnyWrog = teraz + 4
 	nastepneWydarzenie = teraz + 15
@@ -985,7 +1023,6 @@ local function odjazd()
 		return
 	end
 	ustawFaze("jazda")
-	nastepnySkurcz = os.clock() + 6
 	nastepnyWrog = os.clock() + 4
 	rozlozTrase(s, przystanek().sZator)
 end
@@ -995,8 +1032,6 @@ local function bonk()
 	ustawFaze("bonk")
 	wyczyscRzeczy()
 	wyczyscWrogow()
-	skurcz = nil
-	stan:SetAttribute("SkurczOd", nil)
 	pokaz("Bonk")
 	oglos(Dane.TEKST.Bonk)
 	bonkOd, bonkDo = s, os.clock() + 1.6
@@ -1011,27 +1046,6 @@ local function koniec()
 	end
 	pokaz("Final")
 	oglos(Dane.TEKST.Koniec)
-end
-
-local function skurczJazdy(teraz)
-	if skurcz then
-		if skurcz.udany or teraz > skurcz.kiedy + J.SkurczOkno then
-			if skurcz.udany then
-				zrywDo = teraz + J.ZrywTrwa
-				pokaz("Zryw")
-			else
-				dodajPunkty(-J.SkurczKara)
-				v *= 0.4
-				pokaz("Scisk")
-			end
-			skurcz = nil
-			stan:SetAttribute("SkurczOd", nil)
-			nastepnySkurcz = teraz + los:NextNumber(J.SkurczCo[1], J.SkurczCo[2])
-		end
-	elseif teraz >= nastepnySkurcz and przystanek().sZator - s > 55 then
-		skurcz = { kiedy = teraz + J.SkurczUprzedza }
-		stan:SetAttribute("SkurczOd", workspace:GetServerTimeNow() + J.SkurczUprzedza)
-	end
 end
 
 local pokojJazdy
@@ -1080,6 +1094,13 @@ local function jedz(dt, teraz)
 						zrywDo = nil
 						pokaz("Au", d.punkt)
 						zabierz(m)
+					elseif d.rodzaj == "komorka" then
+						zTrasy += 1
+						zabierz(m)
+						chora(d.punkt)
+						dodajPunkty(1)
+						zrywDo = teraz + J.ZrywTrwa
+						pokaz("Zryw")
 					else
 						pokaz("Lot", d.wzor, d.punkt + Vector3.new(0, 1.6, 0))
 						dodajPunkty(J.Resztka)
@@ -1099,10 +1120,11 @@ local function reset()
 		oddajNiesione(gracz)
 	end
 	table.clear(miejsca)
-	zad, wydarzenie, skurcz, zrywDo = nil, nil, nil, nil
+	zad, wydarzenie, zrywDo = nil, nil, nil
 	pokazPostep()
 	wyczyscRzeczy()
 	wyczyscWrogow()
+	komorki:ClearAllChildren()
 	level.Zatory:ClearAllChildren()
 	for _, z in zatory do z:Clone().Parent = level.Zatory end
 	ustawZwieracz(false)
@@ -1110,7 +1132,6 @@ local function reset()
 	etap, punkty = 1, 0
 	s, u, v, uv = 14, 0, 0, 0
 	stan:SetAttribute("Etap", 1)
-	stan:SetAttribute("SkurczOd", nil)
 	stan:SetAttribute("OdjazdO", nil)
 	stan:SetAttribute("Wystrzal", nil)
 	stan:SetAttribute("Ruszyl", nil)
@@ -1119,6 +1140,9 @@ local function reset()
 		if faza == "wsiadaj" then usiadz(gracz) end
 	end)
 	dodajPunkty(0)
+	zTrasy = 0
+	stan:SetAttribute("Zaliczony", nil)
+	pokazZakazenie()
 	ustawFaze("start")
 end
 reset()
@@ -1128,8 +1152,6 @@ ruch.OnServerEvent:Connect(function(gracz, co, ile)
 	if not g or not g.siedzi then return end
 	if co == "Ster" and typeof(ile) == "number" and ile == ile then
 		g.ster = math.clamp(ile, -1, 1)
-	elseif co == "Skok" and skurcz and math.abs(os.clock() - skurcz.kiedy) <= J.SkurczOkno then
-		skurcz.udany = true
 	end
 end)
 
@@ -1140,10 +1162,12 @@ local function rozbijAlboStrzelaj() -- koniec odliczania
 		return
 	end
 	if stan:GetAttribute("Ruszyl") then
+		if level.Zatory:FindFirstChild(tostring(etap)) then oglos(Dane.TEKST.Rozbity) end -- korek pekl juz wczesniej
 		rozbij(etap)
-		oglos(Dane.TEKST.Rozbity)
 		etap += 1
 		stan:SetAttribute("Etap", etap)
+		stan:SetAttribute("Zaliczony", nil)
+		pokazZakazenie()
 	end
 	stan:SetAttribute("Ruszyl", true)
 	odjazd()
@@ -1237,10 +1261,10 @@ RunService.Heartbeat:Connect(function(dt)
 			end
 			if teraz >= odjazdO then rozbijAlboStrzelaj() end
 		elseif faza == "zadanie" and next(gracze) then
-			local robi = zad and tyk[zad.typ] -- fala i korek ida same
+			local robi = zad and not zad.gotowe and tyk[zad.typ] -- fala i korek ida same
 			if robi then robi(teraz) end
+			if zad then pilnujKomorek(teraz) end
 		elseif faza == "jazda" then
-			skurczJazdy(teraz)
 			pokojJazdy = Pokoje.pokoj(baza.Position)
 			local kruszy = (Dane.POKOJE_JAZDY[pokojJazdy or 0] or {}).kruszy
 			if kruszy and punkty > 5 then dodajPunkty(-kruszy * 0.1) end
@@ -1259,5 +1283,5 @@ RunService.Heartbeat:Connect(function(dt)
 	local krok = math.min(zapas, 0.1)
 	zapas = 0
 	for _, w in wrogowie do ruszaj(w, krok, teraz) end
-	if zad and zad.typ == "zlota" then uciekaj(krok, teraz) end
+	if zad and zad.typ == "poslaniec" and not zad.gotowe then uciekaj(krok, teraz) end
 end)
