@@ -16,7 +16,7 @@ Ma trwać ok. 15 minut (zespół, 23.12.2026).
 6. **Misja „The eye guardian”:** wielka bakteria oka w prawym oku, z paskiem HP. Gryzie i co 3,6 s robi 3 czerwone kółka, które wybuchają.
 7. **Straszenie:** w obu gałkach zapala się światło ze źrenicy. Kto w nie wejdzie, na ekranie pojawia się jego cień jako potwór.
 8. **Łzy:** woda niesie wszystkich przez kanał łzowy do nosa.
-9. **Koniec:** znika `Workspace.Brzuch."zapora do jelit"`, czyli droga do [[15 Jelita|jelit]] jest otwarta dla całego serwera. Gracz dostaje atrybut `PrzeszedlOczy` i nagrodę.
+9. **Koniec:** gracz dostaje atrybut `PrzeszedlOczy`, potki i czerwone plucie. Ścianę z brzucha do [[15 Jelita|jelit]] rozwala nim sam: [[Level w brzuchu]].
 
 - **Ekran** na tylnej ścianie obu gałek pokazuje do góry nogami to, na co patrzy człowiek.
 - **Podpowiedzi:** u góry widać, w którym pokoju jest najbliższy czopek, a po 40 s bez postępu znacznik widać przez ściany.
@@ -33,6 +33,7 @@ W czasie szukania czopków, co 34–46 s, w losowej kolejności i nigdy to samo 
 | cebula | przez 14 s spadają łzy, trzeba omijać kółka |
 
 ## Nagroda
+- **Czerwone plucie:** każdy strzał jest podwójny, czerwony i mocniejszy ([[Walka w nosie]]). Napis: „YOUR SPIT GOT AN UPGRADE!”.
 Raz na gracza, prosto do ekwipunku. Stare potki zostają.
 - 2 potki poziomu 3 i 1 poziomu 4 (zespół). Każda innej mocy: Speed, Jump, Health.
 - 3% szansy, że zamiast poziomu 4 jest poziom 5 (zespół).
@@ -48,6 +49,7 @@ Raz na gracza, prosto do ekwipunku. Stare potki zostają.
 Naraz najwyżej 3 (w trzecim etapie 4), za każdego następnego gracza o 1 więcej.
 
 ## Do potwierdzenia (wybrał Claude)
+- Czerwone plucie zadaje +25% obrażeń (`PoOczach` w `NosWalkaDane`), oprócz tego, że jest podwójne.
 Liczby, teksty, po 5 czopków na kolor, trzy misje, wydarzenia, siła strażnika, szansa na dłuższą potkę, rozmazanie obrazu po ugryzieniu, wygląd bakterii oka i to, że mrugnięcie przegania bakterie.
 
 ## Gdzie co jest

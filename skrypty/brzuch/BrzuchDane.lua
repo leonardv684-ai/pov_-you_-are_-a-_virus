@@ -156,14 +156,18 @@ Dane.TEKST = {
 	Topi = { "THE GUM IS MELTING!", "Nothing can stop super stomach acid" },
 	Koniec = { "THE GUM IS GONE!", "Go to the end of the tunnel" },
 	Potka = { "%s POTION LEVEL %d APPEARED!", "Look on the floor in: %s", 6 }, -- moc, poziom, pokoj
+	Rozwal = { "SPIT AT THE WALL!", "Your red spit can break the way to the intestines", 5 },
+	Rozwalone = { "THE WALL IS BROKEN!", "The way to the intestines is open", 5 },
 	Zamkniete = { "GO BACK TO THE NOSE!", "The intestines are closed. Break the way to the eyes at the top of the nose", 6 },
 	-- trzecia liczba: ile sekund widac napis (zwykle 3,5). Taki napis czeka na swoja kolej i zaden inny go nie przerywa.
 	Skrobak = { "YOUR DENTAL SCRAPER GOT AN UPGRADE!", "Level 2: now it can break the rock at the top of the nose", 4 },
 	Ulepszenie = { "YOUR VIRUS GOT AN UPGRADE!", "+15% damage and +15% health", 5 },
 }
 -- Najpierw trzeba przejsc oczy: po rozpuszczeniu gumy otwiera sie korytarz, ale na jego koncu stoi sciana (Workspace.Brzuch."zapora do jelit").
+-- Rozwala ja czerwone plucie, ulepszenie za oczy: ok. 5 sekund strzelania.
 -- true = droga do jelit otwiera sie razem z guma, jak wczesniej.
 Dane.JELITA_OTWARTE = false
+Dane.ZAPORA_HP = 600
 -- Kto dojdzie na koniec korytarza, nagle zmienia sie w wirusa z rogami i dostaje +15% HP i obrazen. Nic tam nie stoi.
 Dane.ULEPSZENIE = Vector3.new(374, -353, 88)
 Dane.ULEPSZENIE_R = 10

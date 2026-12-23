@@ -22,6 +22,7 @@ Wyglądają jak prawdziwe bakterie pod mikroskopem: przezroczysta błona, w śro
 ## Atak gracza
 - Zielony przycisk **ATTACK** na ekranie. Na komputerze też klawisz F albo lewy przycisk myszy, gdy nic nie jest w ręce. Na padzie R2.
 - Wirus pluje strumieniem zielonej wody: 10 obrażeń, co 0,4 s. Po przejściu nosa (brązowy wirus) 20 obrażeń. Strumień sam celuje w wirusa blisko kursora, a na telefonie w najbliższego przed kamerą.
+- Po przejściu [[Level w oczach|oczu]] plucie jest **czerwone, zawsze podwójne i +25% mocniejsze**: strzał to 57,5 obrażeń. Tylko ono rozwala ścianę z brzucha do jelit.
 - Działa w całej grze, od samego początku. Poza nosem trafia każdego wroga z HP, na przykład zielonego wirusa i komórki w krwiobiegu.
 
 ## Żeby dało się przejść

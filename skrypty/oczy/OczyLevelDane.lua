@@ -111,12 +111,13 @@ Dane.TEKST = {
 	doktor = { "THE DOCTOR LOOKS INSIDE!", "When the light is on, DON'T MOVE" },
 	spojrzenie = { "THE HUMAN LOOKS AROUND!", "The whole eye rolls from side to side" },
 	deszcz = { "THE HUMAN CUTS ONIONS!", "Tears are falling. Keep off the circles" },
+	Ulepszenie = { "YOUR SPIT GOT AN UPGRADE!", "It is red now, always double and +25% stronger", 5 },
 	Nagroda = { "YOU GOT 3 POTIONS!", "%s", 6 },
 	Mrugniecie = { "THE HUMAN IS GOING TO BLINK!", "Dark for a second. The bacteria run away" },
 	Strasz = { "NOW SCARE THE HUMAN!", "Go inside an eye and step into the light. Your shadow will be a monster", 6 },
 	Potwor = { "AAAAAH! A MONSTER!", "The human sees your giant shadow and starts to cry", 4 },
 	Lzy = { "HOLD ON!", "The tears wash everybody into the nose" },
-	Koniec = { "YOU BROKE THE EYES!", "The way to the intestines is open. It is at the end of the stomach", 7 },
+	Koniec = { "YOU BROKE THE EYES!", "Go back to the stomach. Your red spit breaks the wall to the intestines", 7 },
 }
 
 -- Co widzi czlowiek: niebo, ziemia i rzeczy { obrazek, x, y, wielkosc }. Ekran wisi do gory nogami, jak w prawdziwym oku.

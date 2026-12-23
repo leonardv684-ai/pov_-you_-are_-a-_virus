@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Za przejście oczu gracz dostaje ulepszenie plucia: zawsze podwójne, czerwone i mocniejsze. Tym pluciem rozwala przejście z brzucha do jelit: [[Level w oczach]], [[Level w brzuchu]].
 - Admin może dać graczowi dowolną liczbę ząbków w zakładce Give: [[Panel admina]].
 - W panelu admina jest głosowanie dla wybranych albo wszystkich graczy, a w Main pomijanie fazy i organu: [[Panel admina]].
 - Cell Infector znika, bo nie ma sensu: komórki w płucach zakaża się bez narzędzia. Z ekranu znikają też BODY MAP i PLAY LEVEL 04: [[Level w płucach]], [[Poziom 04 Krwiobieg]].
