@@ -24,6 +24,9 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `BrzuchMuzyka` | StarterPlayerScripts | muzyka w brzuchu ([[06 Żołądek]]) |
 | `JelitaDane` | moduł | pokoje jelit ([[15 Jelita]]) |
 | `JelitaMuzyka` | StarterPlayerScripts | muzyka w jelitach ([[15 Jelita]]) |
+| `JelitaLevelDane` | moduł | liczby, trasa i teksty levelu ([[Level w jelitach]]) |
+| `JelitaSerwer` | ServerScriptService | level w jelitach ([[Level w jelitach]]) |
+| `JelitaKlient` | StarterPlayerScripts | panel, sterowanie kupą i efekty ([[Level w jelitach]]) |
 | `UstaMuzyka` | StarterPlayerScripts | muzyka w ustach ([[01 Usta]]) |
 | `TeleportSerwer` | ServerScriptService | teleport do leveli z panelu admina ([[Teleport do leveli]]) |
 | `player collision` | ServerScriptService | gracze w grupie kolizji `players` |

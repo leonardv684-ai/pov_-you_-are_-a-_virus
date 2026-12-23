@@ -3,15 +3,15 @@ tags: [region]
 numer: 15
 id: Intestines
 typ: poboczna
-status: wnętrze gotowe, bez zadań
+status: level zbudowany, czeka na test
 ---
 # 15 Jelita
 
 **Skąd:** [[06 Żołądek]]. **Przejście jest zamknięte ścianą**, najpierw trzeba przejść [[11 Oczy|oczy]]
-**Dokąd:** na razie koniec, zaciśnięty zwieracz w ostatnim pokoju
+**Dokąd:** pokój 24, długi tunel z obręczami, do którego wystrzeliwuje koniec levelu. Dalej na razie nic nie ma
 
 ## Stan w naszej grze
-`Workspace.Jelita`: 23 połączone pokoje na wzór zdjęcia anatomicznego od zespołu. W środku jelito cienkie, dookoła grube. Każdy pokój ma inny kolor i materiał. Nie ma jeszcze zadań ani wrogów. Level wymyśla zespół.
+`Workspace.Jelita`: 23 połączone pokoje na wzór zdjęcia anatomicznego od zespołu. W środku jelito cienkie, dookoła grube. Każdy pokój ma inny kolor i materiał. Level: [[Level w jelitach]].
 
 | Pokój | Nazwa w grze | Co tam jest |
 | --- | --- | --- |
@@ -35,6 +35,7 @@ status: wnętrze gotowe, bez zadań
 | 21 esica | The S bend | zakręt |
 | 22 jaskinia polipów | The polyp cave | niebieska, polipy jak grzybki |
 | 23 odbytnica | The last room | sine żyły i zamknięty zwieracz |
+| 24 wyjście | The way out | tunel z kolorowymi obręczami i jasną komorą na końcu |
 
 - **Muzyka:** `JelitaMuzyka`, „Tread Carefully” (APM Music, wersje A i B na zmianę): szarpane, skradające się smyczki w stylu [[03 Płuca|płuc]]. Utwór wybrał Claude po opisie i pomiarze brzmienia, bez słuchania.
 - Nazwy, zakresy i miejsca odrodzenia: `ReplicatedStorage.JelitaDane`. Kto zginie, wraca do tego samego pokoju (`PlucaSerwer`).
