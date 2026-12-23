@@ -699,11 +699,20 @@ do
 			add(name, ITEM_ICONS[name], name, items)
 		end
 	end
-	-- Potions: every level that stands on the map.
-	local onMap = Workspace:FindFirstChild("Potki")
+	-- Potions: every level that stands on the map. The same places as in PotkiSerwer.
+	local potions = {} -- [name] = model
+	for _, place in { "Boksy z potkami", "Potki" } do
+		local folder = Workspace:FindFirstChild(place)
+		for _, d in folder and folder:GetDescendants() or {} do
+			-- the longer ones ("PotkaSpeed1_20s") are not in the panel
+			if d:IsA("Model") and d:GetAttribute("Moc") and not string.find(d.Name, "_%d+s$") then
+				potions[d.Name] = d
+			end
+		end
+	end
 	for _, power in { { "Speed", "⚡" }, { "Jump", "⬆️" }, { "Health", "❤️" } } do
 		local items = {}
-		for _, potion in onMap and onMap:GetChildren() or {} do
+		for _, potion in potions do
 			local prompt = potion:FindFirstChildWhichIsA("ProximityPrompt", true)
 			if prompt and potion:GetAttribute("Moc") == power[1] then
 				table.insert(items, { id = potion.Name, name = prompt.ObjectText, level = potion:GetAttribute("Poziom") or 1 })

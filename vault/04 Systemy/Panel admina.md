@@ -63,7 +63,7 @@ W lewym górnym rogu wpisuje się nick gracza z tego samego serwera (puste pole 
 
 - Hak innego poziomu zastępuje ten, który gracz ma. Postęp gracza (`PoziomSkrobaka`) się nie zmienia, więc po śmierci złoty hak z panelu przepada. Kto odblokował poziom 2 w brzuchu, zawsze dostaje złoty.
 - Narzędzie można mieć jedno każdego rodzaju, a potek dowolnie dużo ([[Narzędzia]], [[Potki]]).
-- Nowa potka w `Workspace.Potki` sama pojawi się na liście. Nowe narzędzie i liczbę jego poziomów trzeba dopisać w `AdminService` i w skrypcie, który je daje.
+- Potki panel bierze z `Workspace."Boksy z potkami"` i `Workspace.Potki`, tak jak `PotkiSerwer`. Nowy poziom sam pojawi się na liście, a dłuższych wersji (20–60 s) na niej nie ma. Nowe narzędzie i liczbę jego poziomów trzeba dopisać w `AdminService` i w skrypcie, który je daje.
 - Przedmiot robi zawsze skrypt gry, nie panel: `KamienSerwer` (hak), `WykalaczkaSerwer`, `SwordService` i `PotkiSerwer` odpowiadają na funkcje w `ServerStorage.PanelDaj` (tworzy je `AdminService`). Panel ma w Robloxie włączony tryb `Sandboxed`, więc wszystko, co sam sklonuje, też jest ograniczone. Przez to hak z panelu nie skrobał (naprawione 23.12.2026).
 
 ## Zakładka Messages
