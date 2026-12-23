@@ -73,69 +73,101 @@ end
 ---------------------------------------------------------------------
 -- Bans (DataStore)
 ---------------------------------------------------------------------
+-- Our own list, not Players:BanAsync: Roblox's ban does not let the player in at all, so they could not see our screen.
+-- A ban kicks the player from every server. When they join again, they stay, but see only YOU ARE BANNED
+-- (AnnouncementClient) and have no character and no admin powers.
 local banStore = DataStoreService:GetDataStore(Config.BanDataStoreName)
-local banIndex = {} -- ["userId"] = { name, reason, by, time, expires }
-local lastBanRefresh = -math.huge
+local banIndex = {} -- ["userId"] = { name, by, time, expires (nil = until someone unbans them) }
+local banned = {} -- [player] = true / false, nil = not checked yet
+local BAN_TOPIC = "AdminPanelBan"
 
-local function refreshBans(force)
-	if not force and os.clock() - lastBanRefresh < 30 then
-		return
-	end
-	lastBanRefresh = os.clock()
-	local ok, data = pcall(function()
-		return banStore:GetAsync("Index")
-	end)
-	if ok then
-		if type(data) == "table" then
-			banIndex = data
-		end
-	else
-		warn("[AdminPanel] Could not load bans (is API access enabled?): " .. tostring(data))
-	end
+local function isBanned(info)
+	return type(info) == "table" and not (info.expires and os.time() >= info.expires)
 end
 
+local function refreshBans()
+	local options = Instance.new("DataStoreGetOptions")
+	options.UseCache = false -- a ban from a moment ago must be here
+	local problem
+	for try = 1, 3 do
+		local ok, data = pcall(banStore.GetAsync, banStore, "Index", options)
+		if ok then
+			banIndex = type(data) == "table" and data or {}
+			return
+		end
+		problem = data
+		task.wait(try)
+	end
+	warn("[AdminPanel] Could not load bans (is API access enabled?): " .. tostring(problem))
+end
+
+-- Returns true if it was saved
 local function mutateBans(fn)
 	local ok, result = pcall(function()
 		return banStore:UpdateAsync("Index", function(old)
 			old = type(old) == "table" and old or {}
+			for key, info in old do
+				if not isBanned(info) then
+					old[key] = nil -- the time is over
+				end
+			end
 			fn(old)
 			return old
 		end)
 	end)
 	if ok and type(result) == "table" then
 		banIndex = result
-	else
-		fn(banIndex)
-		warn("[AdminPanel] Ban only saved for this server: " .. tostring(result))
+		return true
+	end
+	warn("[AdminPanel] Could not save the bans: " .. tostring(result))
+	return false
+end
+
+local function kickBanned(userId)
+	local player = Players:GetPlayerByUserId(userId)
+	if player and not banned[player] then -- not the ones who are already on the ban screen
+		player:Kick("You are banned from this game.")
 	end
 end
 
-local function banMessage(info)
-	local msg = "You are banned from this game.\nReason: " .. (info.reason or "No reason given")
-	if info.expires then
-		msg ..= "\nExpires in " .. math.max(1, math.ceil((info.expires - os.time()) / 60)) .. " minute(s)."
-	else
-		msg ..= "\nThis ban is permanent."
-	end
-	return msg
-end
-
+-- Runs when a player joins. true = banned, they get only the screen.
 local function checkBan(player)
-	refreshBans(false)
-	local key = tostring(player.UserId)
-	local info = banIndex[key]
-	if not info then
-		return false
+	refreshBans()
+	local is = isBanned(banIndex[tostring(player.UserId)])
+	if player.Parent ~= Players then
+		return true -- already left
 	end
-	if info.expires and os.time() >= info.expires then
-		mutateBans(function(t)
-			t[key] = nil
-		end)
-		return false
+	banned[player] = is
+	if is then
+		player:SetAttribute("AdminBanned", true) -- AnnouncementClient shows the screen
+		local function remove(char)
+			task.wait() -- let Roblox finish putting it in the game
+			char:Destroy()
+		end
+		player.CharacterAdded:Connect(remove)
+		if player.Character then
+			task.spawn(remove, player.Character)
+		end
 	end
-	player:Kick(banMessage(info))
-	return true
+	return is
 end
+
+-- Another server banned someone: kick them here too.
+task.spawn(function()
+	for try = 1, 5 do
+		local ok = pcall(function()
+			MessagingService:SubscribeAsync(BAN_TOPIC, function(message)
+				if type(message.Data) == "number" then
+					kickBanned(message.Data)
+				end
+			end)
+		end)
+		if ok then
+			return
+		end
+		task.wait(10 * try)
+	end
+end)
 
 ---------------------------------------------------------------------
 -- Roles (DataStore)
@@ -218,7 +250,6 @@ local function roleOf(userId)
 end
 
 -- Load saved data BEFORE anything else can ask for it.
-refreshBans(true)
 refreshRoles(true)
 
 ---------------------------------------------------------------------
@@ -299,6 +330,9 @@ local function computeLevel(player)
 end
 
 local function getLevel(player)
+	if banned[player] then
+		return 0 -- a banned admin has no powers
+	end
 	local level = levels[player]
 	if level == nil then
 		level = computeLevel(player)
@@ -308,9 +342,6 @@ local function getLevel(player)
 	return level
 end
 
-local function canTarget(admin, target)
-	return target == admin or getLevel(target) < getLevel(admin)
-end
 
 ---------------------------------------------------------------------
 -- Role tags
@@ -412,9 +443,8 @@ local function define(name, level, fn)
 	actions[name] = { level = level, fn = fn }
 end
 
--- Ban / unban by exact username, online or offline. Uses Roblox's own ban system (Players:BanAsync), so it
--- covers every place of the game, the lobby too, and removes the player from all servers at once.
--- The old DataStore list ("Index") is no longer written to: checkBan still respects bans made before.
+-- Ban / unban by exact username, online or offline. How a ban works: see "Bans (DataStore)" at the top.
+-- The lobby is another place without this script, so a banned player can still walk in the lobby.
 -- Returns userId, name, errorMessage
 local function userFromName(query)
 	local name = string.match(str(query, 50), "^%s*@?([%w_]+)%s*$")
@@ -433,8 +463,8 @@ local function userFromName(query)
 	return userId, name
 end
 
--- Roblox does not apply bans made in a Studio test to the real game.
-local STUDIO_NOTE = RunService:IsStudio() and " Studio test only: use the published game for a real ban/unban." or ""
+-- A Studio test uses the same saved list as the real game.
+local STUDIO_NOTE = RunService:IsStudio() and " It counts in the real game too." or ""
 
 -- Ban length chosen in the panel. "forever" = until someone unbans them.
 local DAY = 24 * 60 * 60
@@ -468,32 +498,37 @@ define("ban", 2, function(admin, query, unit, amount)
 		return false, lengthErr
 	end
 
+	-- An admin can ban another admin. Only owners are safe.
 	local online = Players:GetPlayerByUserId(userId)
-	local listed = Config.Admins[userId]
 	local theirRole = roleOf(userId)
 	if
 		userId == admin.UserId
 		or (game.CreatorType == Enum.CreatorType.User and userId == game.CreatorId)
-		or (online and not canTarget(admin, online))
-		or (listed and (listed == true and 2 or listed) >= getLevel(admin))
-		or (theirRole and (tonumber(theirRole.level) or 0) >= getLevel(admin))
+		or Config.Admins[userId] == 3
+		or (theirRole and (tonumber(theirRole.level) or 0) >= 3)
+		or (online and getLevel(online) >= 3)
 	then
 		return false, "You can't ban that player."
 	end
 
-	local ok, problem = pcall(Players.BanAsync, Players, {
-		UserIds = { userId },
-		ApplyToUniverse = true,
-		Duration = seconds,
-		DisplayReason = "You are banned from this game.",
-		PrivateReason = "Admin panel, banned by " .. admin.Name,
-		ExcludeAltAccounts = true, -- only this one account
-	})
-	if not ok then
-		warn("[AdminPanel] Ban failed: " .. tostring(problem))
-		return false, "Roblox did not accept the ban. Try again."
+	local saved = mutateBans(function(t)
+		t[tostring(userId)] = {
+			name = name,
+			by = admin.Name,
+			time = os.time(),
+			expires = seconds > 0 and os.time() + seconds or nil,
+		}
+	end)
+	if not saved then
+		return false, "Could not save the ban. Try again."
 	end
+	kickBanned(userId)
+	local sent, problem = pcall(MessagingService.PublishAsync, MessagingService, BAN_TOPIC, userId)
 	log(admin, "Banned " .. name .. " " .. lengthText)
+	if not sent and not RunService:IsStudio() then
+		warn("[AdminPanel] Ban not sent to other servers: " .. tostring(problem))
+		return true, "Banned " .. name .. " " .. lengthText .. ". Could not kick them from other servers. Click BAN again."
+	end
 	return true, "Banned " .. name .. " " .. lengthText .. "." .. STUDIO_NOTE
 end)
 
@@ -502,20 +537,20 @@ define("unban", 2, function(admin, query)
 	if not userId then
 		return false, err
 	end
+	local saved = mutateBans(function(t)
+		t[tostring(userId)] = nil
+	end)
+	if not saved then
+		return false, "Could not save the unban. Try again."
+	end
+	-- Bans made before 23.12.2026 are in Roblox's own system.
 	local ok, problem = pcall(Players.UnbanAsync, Players, { UserIds = { userId }, ApplyToUniverse = true })
-	if not ok then
+	if not ok and not RunService:IsStudio() then
 		warn("[AdminPanel] Unban failed: " .. tostring(problem))
 		return false, "Roblox did not accept the unban. Try again."
 	end
-	refreshBans(true)
-	local key = tostring(userId)
-	if banIndex[key] then -- a ban from the old list
-		mutateBans(function(t)
-			t[key] = nil
-		end)
-	end
 	log(admin, "Unbanned " .. name)
-	return true, "Unbanned " .. name .. "." .. STUDIO_NOTE
+	return true, "Unbanned " .. name .. ". They have to join again." .. STUDIO_NOTE
 end)
 
 -- Invisibility switch in the panel: only for the admin who clicked it, ends on death.
@@ -1496,6 +1531,9 @@ remote.OnServerInvoke = function(player, action, ...)
 		return false, "Bad request."
 	end
 
+	while banned[player] == nil and player.Parent == Players do
+		task.wait() -- the ban check first, so a banned admin can't unban themselves
+	end
 	local level = getLevel(player)
 
 	if action == "init" then
@@ -1559,6 +1597,7 @@ local function setup(player)
 
 	task.spawn(function()
 		if checkBan(player) then
+			levelEvent:FireClient(player, 0)
 			return
 		end
 		local before = levels[player]
@@ -1592,6 +1631,7 @@ end
 Players.PlayerRemoving:Connect(function(p)
 	levels[p] = nil
 	lastCall[p] = nil
+	banned[p] = nil
 end)
 
 print("[AdminPanel] Ready.")
