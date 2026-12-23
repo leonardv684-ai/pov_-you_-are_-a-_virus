@@ -84,3 +84,15 @@ Nic nie jest zbudowane, czeka na decyzję zespołu. Zespół chce czegoś nietyp
 - **Finał:** po 5 sabotażach zbiera się gaz, jelita puchną i wielki pierd wyrzuca wszystkich przez długi korytarz jak na zjeżdżalni.
 - **W kilka osób:** jeden zagaduje bakterie, drugi robi sabotaż.
 - **Na początek:** przebranie, pasek i jeden sabotaż w ogrodzie bakterii.
+
+## Oczy: pomysły na level (propozycje Claude'a, 23.12.2026)
+Nic nie jest zbudowane, czeka na decyzję zespołu. Miejsce: [[11 Oczy]].
+- **„Make them see things” (polecany):** gracz przejmuje wzrok człowieka. Tylna ściana gałki to ekran, na którym widać do góry nogami to, na co patrzy człowiek. Gracz psuje obraz kolejnymi sabotażami, a pomyłki człowieka zmieniają to, co dzieje się w oku.
+  - Sabotaże: kradzież kolorów (świat robi się szary), zamiana kabli nerwów (lewe oko widzi to, co prawe), przyklejenie „mroczków”, halucynacja.
+  - Finał: człowiek widzi potwora, wpada w panikę, płacze i fala łez wypłukuje gracza kanałem łzowym do nosa. Potem otwiera się droga do [[15 Jelita|jelit]].
+- **Mrugnięcie:** co jakiś czas robi się zupełnie ciemno. W ciemności coś się rusza albo pokoje zamieniają się drzwiami.
+- **Spojrzenie:** oko się obraca, mięśnie się napinają, a podłoga przechyla się i spycha graczy na bok.
+- **Światło ze źrenicy:** promień chodzi po siatkówce i parzy, trzeba chować się w cieniu. Zwężenie źrenicy daje spokój.
+- **Sen (REM):** człowiek zasypia, a w oku pojawiają się rzeczy z jego snu, np. małe usta z początku gry.
+- **Martwa plamka:** w tarczy nerwu człowiek nic nie widzi, więc gracz jest tam niewidzialny i bezpieczny.
+- **Dwoje oczu, dwie drużyny:** oba oczy trzeba zepsuć w tej samej chwili, inaczej zdrowe naprawia chore.
