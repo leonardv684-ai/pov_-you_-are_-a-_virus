@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- W brzuchu są 4 potki poziomu 2 i 1 poziomu 3, a napis mówi, w którym pokoju leżą: [[Level w brzuchu]].
 - Oczy nie mogą mieć wszędzie tej samej czerwonej tekstury ciała: w części miejsc są inne materiały. Które i gdzie, wybrał Claude: [[11 Oczy]].
 - Panel admina ma zakładkę Teleport na początek każdego gotowego levelu: [[Panel admina]].
 - Zakładka Give ma jeden pasek na przedmiot, a poziom (hak 1–2, potki 1–5) wybiera się obok po kliknięciu, żeby lista nie zajmowała pół panelu: [[Panel admina]].

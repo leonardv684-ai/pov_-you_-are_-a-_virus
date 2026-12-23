@@ -84,7 +84,7 @@ Dane.POTKI = {
 	CoOd = 60, CoDo = 120, -- tyle sekund od poczatku przepisu albo od poprzedniej potki
 	Lezy = math.huge, -- niepodniesiona znika po tylu sekundach (huge = nie znika, lezy do nowego levelu)
 	Naraz = 5, -- tyle moze lezec w calym brzuchu
-	Szanse = { 80, 15, 5 }, -- na poziom 1, 2 i 3, w procentach
+	Poziomy = { 2, 2, 2, 2, 3 }, -- poziomy wszystkich 5 potek, kolejnosc losowa w kazdej grze
 	Moce = { "Speed", "Jump", "Health" },
 	Od = 14, Do = 40,
 }
@@ -155,10 +155,10 @@ Dane.TEKST = {
 	Tabletka = { "THE PILL IS BROKEN!", "The human stays sick. You feel better" },
 	Topi = { "THE GUM IS MELTING!", "Nothing can stop super stomach acid" },
 	Koniec = { "THE GUM IS GONE!", "Go to the end of the tunnel" },
-	Potka = { "A POTION APPEARED!", "Look around on the floor" },
+	Potka = { "%s POTION LEVEL %d APPEARED!", "Look on the floor in: %s", 6 }, -- moc, poziom, pokoj
 	Zamkniete = { "GO BACK TO THE NOSE!", "The intestines are closed. Break the way to the eyes at the top of the nose", 6 },
 	-- trzecia liczba: ile sekund widac napis (zwykle 3,5). Taki napis czeka na swoja kolej i zaden inny go nie przerywa.
-	Skrobak = { "YOUR SCRAPER GOT AN UPGRADE!", "Level 2: it can break the way to the eyes at the top of the nose", 8 },
+	Skrobak = { "YOUR DENTAL SCRAPER GOT AN UPGRADE!", "Level 2: now it can break the rock at the top of the nose", 8 },
 	Ulepszenie = { "YOUR VIRUS GOT AN UPGRADE!", "+15% damage and +15% health", 8 },
 }
 -- Najpierw trzeba przejsc oczy: po rozpuszczeniu gumy otwiera sie korytarz, ale na jego koncu stoi sciana (Workspace.Brzuch."zapora do jelit").

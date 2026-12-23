@@ -47,7 +47,7 @@ Obrażenia: woda 7, bąble 5, papryczki 8 (ogień 3 co pół sekundy), lód 7, p
 - Jedzenie jest duże, spada szybko i **bez cienia**, ok. 35% leci prosto w gracza, trafienie zabiera 8 HP. Rozpada się na kawałki.
 
 ## Potki
-Na cały level jest **5 potek**: po jednej w przepisach 1, 2 i 3, a w czwartym dwie (decyzja zespołu). Pojawiają się koło losowego gracza, 1–2 minuty od początku przepisu. Rodzaj ([[Potki|Speed, Jump albo Health]]) jest losowy, poziom potki też: 1 w 80%, 2 w 15%, 3 w 5%. Gdy się pojawi, gracze w brzuchu widzą krótki napis „A POTION APPEARED!”. Niepodniesiona nie znika. Kto skończy przepis szybciej, dostaje zaległą w następnym. Liczby: `BrzuchDane.POTKI`.
+Na cały level jest **5 potek**: po jednej w przepisach 1, 2 i 3, a w czwartym dwie (decyzja zespołu). Pojawiają się koło losowego gracza, 1–2 minuty od początku przepisu. Rodzaj ([[Potki|Speed, Jump albo Health]]) jest losowy. **Cztery są poziomu 2, a jedna poziomu 3** (decyzja zespołu), w losowej kolejności. Gdy się pojawi, gracze w brzuchu widzą przez 6 s napis z rodzajem, poziomem i pokojem, w którym leży. Niepodniesiona nie znika. Kto skończy przepis szybciej, dostaje zaległą w następnym. Liczby: `BrzuchDane.POTKI`.
 
 ## Śmierć
 - Rundy i oddane kwasy zostają. Kwas w buzi też zostaje i wraca po odrodzeniu.

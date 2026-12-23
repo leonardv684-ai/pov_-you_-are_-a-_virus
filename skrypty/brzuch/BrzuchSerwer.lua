@@ -315,12 +315,15 @@ for _, potka in workspace:WaitForChild("Potki"):GetChildren() do wzoryPotek[potk
 local potki = {} -- [potka] = kiedy znika
 local potkaOd
 local ilePotek = 0 -- ile juz sie pojawilo w tym levelu
+local poziomyPotek = {} -- wylosowana kolejnosc poziomow
 
 local function usunPotki()
 	for potka in potki do potka:Destroy() end
 	table.clear(potki)
 	potkaOd = nil
 	ilePotek = 0
+	poziomyPotek = table.clone(Dane.POTKI.Poziomy)
+	los:Shuffle(poziomyPotek)
 end
 
 local function pilnujPotek(teraz)
@@ -353,19 +356,16 @@ local function pilnujPotek(teraz)
 	end
 	potkaOd = nil
 	ilePotek += 1
-	local rzut, poziom = los:NextNumber(0, 100), 1
-	while poziom < #P.Szanse and rzut >= P.Szanse[poziom] do
-		rzut -= P.Szanse[poziom]
-		poziom += 1
-	end
-	local wzor = wzoryPotek["Potka" .. P.Moce[los:NextInteger(1, #P.Moce)] .. poziom]
+	local moc, poziom = P.Moce[los:NextInteger(1, #P.Moce)], poziomyPotek[ilePotek] or 2
+	local wzor = wzoryPotek["Potka" .. moc .. poziom]
 	if not wzor then return end
 	local potka = wzor:Clone()
 	potka:SetAttribute("Odnowienie", 1e9) -- po podniesieniu nie wraca
 	potka:PivotTo(CFrame.new(punkt + Vector3.new(0, 0.34 + 1.26 * wzor:GetScale(), 0)) * wzor:GetPivot().Rotation)
 	potki[potka] = teraz + P.Lezy
 	potka.Parent = folder
-	oglos(Dane.TEKST.Potka)
+	local tekst, pokoj = Dane.TEKST.Potka, Pluca.brzuch(punkt)
+	oglos({ tekst[1]:format(moc:upper(), poziom), tekst[2]:format(pokoj and Pluca.BRZUCH[pokoj].nazwa or "The stomach"), tekst[3] })
 end
 
 ----------------------------------------------------------------- wypuszczanie wrogow
