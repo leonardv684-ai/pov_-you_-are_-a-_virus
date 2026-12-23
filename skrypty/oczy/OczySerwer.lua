@@ -1,7 +1,7 @@
 -- ServerScriptService.OczySerwer (Script)
--- Level w oczach "Make them see things": czopki, wrogowie, mrugniecia, straszenie, lzy, odrodzenie i otwarcie jelit.
+-- Level w oczach "Make them see things": czopki, wrogowie, misje, wydarzenia, straszenie, lzy, nagroda, odrodzenie i otwarcie jelit.
 -- Liczby i teksty: ReplicatedStorage.OczyLevelDane. Wyglad i napisy: OczyKlient.
--- Fazy: kolory (etapy 1-3) -> strasz -> lzy -> koniec.
+-- Fazy: kolory 1 -> sygnal -> kolory 2 -> krople -> kolory 3 -> straznik -> strasz -> lzy -> koniec.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,7 +14,8 @@ local Dane = require(ReplicatedStorage:WaitForChild("OczyLevelDane"))
 local Oczy = require(ReplicatedStorage:WaitForChild("OczyDane"))
 local Nos = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
 local Ruch = require(ServerScriptService:WaitForChild("BakterieRuch"))
--- atrybuty dla klienta: Faza, Etap, Wyrwane, C1-C4 (gdzie stoja czopki), PodpowiedzOd, Mrugniecie, LzyOd (czas serwera)
+-- atrybuty dla klienta: Faza, Etap (skradzione kolory + 1), Wyrwane, C1-C5 (gdzie stoja czopki), PodpowiedzOd, Mrugniecie, LzyOd,
+-- DoktorOd, KropleDo (czas serwera), Sygnaly (ile przeniesiono), SzefHP, SzefMax. Atrybut gracza NiesieObraz: z ktorego oka niesie obraz (1 albo 2).
 local stan = ReplicatedStorage:WaitForChild("OczyStan")
 local zdarzenie = ReplicatedStorage:WaitForChild("OczyZdarzenie")
 local napisy = ReplicatedStorage:WaitForChild("PlucaZdarzenie") -- duzy napis na ekranie rysuje PlucaKlient
@@ -64,8 +65,42 @@ local function przenies(gracz, cel)
 	root.AssemblyLinearVelocity = Vector3.zero
 end
 
+----------------------------------------------------------------- krople: kolko na podlodze ostrzega, potem spada kropla
+
+-- K: { Czas, R, Boli, Rozrzut, kolor }. celnie: tam, gdzie gracz bedzie, inaczej losowo kolo niego.
+local function kropla(g, celnie, K)
+	local start = g.root.Position + Vector3.new(0, 1, 0)
+	local d
+	if celnie then
+		local v = g.root.AssemblyLinearVelocity * PLASKO
+		d = (if v.Magnitude > 24 then v.Unit * 24 else v) * K.Czas
+	else
+		local kat = los:NextNumber(0, 2 * math.pi)
+		d = Vector3.new(math.cos(kat), 0, math.sin(kat)) * math.sqrt(los:NextNumber()) * K.Rozrzut
+	end
+	if d.Magnitude > 0.5 then
+		local sciana = workspace:Raycast(start, d.Unit * (d.Magnitude + 2), sciany)
+		if sciana then d = d.Unit * math.max(sciana.Distance - 2, 0) end
+	end
+	local punkt = Vector3.new(start.X + d.X, Oczy.PODLOGA, start.Z + d.Z)
+	for gracz in gracze do zdarzenie:FireClient(gracz, "Kropla", punkt, K.Czas, K.R, K.kolor) end
+	task.delay(K.Czas, function()
+		local teraz = os.clock()
+		for _, gg in gracze do
+			local od = gg.root.Position - punkt
+			if (od * PLASKO).Magnitude < K.R + 0.8 and od.Y < 9 and teraz > (gg.nietykalnyDo or 0) then
+				gg.nietykalnyDo = teraz + 1.2
+				gg.hum:TakeDamage(K.Boli)
+			end
+		end
+	end)
+end
+
 ----------------------------------------------------------------- wrogowie
 
+local szef -- model straznika
+local poSmierciSzefa -- nizej
+local stojaDo = 0 -- lekarz swieci: do tej chwili bakterie tez stoja
 local wrogowie = {} -- [model] = dane
 local WYJSCIE = 0.6 -- tyle sekund wrog wychodzi z podlogi
 local BOKI = {}
@@ -76,14 +111,20 @@ local function peknij(model)
 	wrogowie[model] = nil
 	model:SetAttribute("Martwy", true) -- klient pokazuje pekniecie
 	task.delay(0.3, model.Destroy, model)
+	if model == szef then
+		szef = nil
+		poSmierciSzefa()
+	end
 end
-local function wyczyscWrogow()
-	for model in table.clone(wrogowie) do peknij(model) end
+local function wyczyscWrogow() -- straznik zostaje
+	for model in table.clone(wrogowie) do
+		if model ~= szef then peknij(model) end
+	end
 end
 
 -- jak w nosie i brzuchu: niewidzialna kula z HP, a wyglad (tag NosWirus) dorysowuje NosWalkaKlient
-local function stworz(rodzaj, ziemia, teraz)
-	local cfg = table.clone(Dane.WIRUSY[rodzaj])
+local function stworz(rodzaj, ziemia, teraz, inne)
+	local cfg = table.clone(inne or Dane.WIRUSY[rodzaj])
 	local r = cfg.Srednica / 2
 	local model = Instance.new("Model")
 	model.Name = cfg.nazwa
@@ -121,6 +162,7 @@ local function stworz(rodzaj, ziemia, teraz)
 	}
 	CollectionService:AddTag(model, "NosWirus")
 	model.Parent = folder
+	return model
 end
 
 -- Ruch.krok patrzy tylko przed siebie, wiec bokiem bakteria wchodzilaby w sciane
@@ -143,8 +185,16 @@ local function ruszaj(w, dt, teraz)
 		local d = (g.root.Position - w.poz).Magnitude
 		if d < dystans then cel, celGracz, dystans = g, gracz, d end
 	end
-	if not cel then return end
+	if not cel or teraz < stojaDo then return end
 	local celPoz = cel.root.Position
+	if w.model == szef then
+		local S = Dane.STRAZNIK
+		if ((celPoz - S.Miejsce) * PLASKO).Magnitude > S.Promien + 14 then return end -- czeka w swoim oku
+		if teraz >= (w.strzelOd or w.start + 3) then -- patrzy na podloge i to miejsce wybucha
+			w.strzelOd = teraz + S.Strzela
+			for i = 1, S.Strzaly do kropla(cel, i == 1, S.Plama) end
+		end
+	end
 
 	if w.zamachDo then -- rzuca sie na gracza i gryzie, gdy go dosiegnie
 		if dystans > w.r + 1.5 then
@@ -164,8 +214,8 @@ local function ruszaj(w, dt, teraz)
 		return
 	end
 	-- zgubiony albo zaklinowany znika, nastepny wyjdzie blizej gracza
-	if dystans > Dane.WROGOWIE.Zgubiony then return peknij(w.model) end
-	if teraz >= w.sprawdz then
+	if w.model ~= szef and dystans > Dane.WROGOWIE.Zgubiony then return peknij(w.model) end
+	if w.model ~= szef and teraz >= w.sprawdz then
 		if dystans > w.cfg.Zasieg + 2 and (w.poz - w.bylo).Magnitude < 3 then return peknij(w.model) end
 		w.sprawdz, w.bylo = teraz + 5, w.poz
 	end
@@ -186,13 +236,19 @@ local function ruszaj(w, dt, teraz)
 		end
 	end
 	odScian(w)
+	if w.model == szef then -- nie wychodzi z oka
+		local S = Dane.STRAZNIK
+		local od = (w.poz - S.Miejsce) * PLASKO
+		if od.Magnitude > S.Promien then w.poz -= od.Unit * (od.Magnitude - S.Promien) end
+	end
 	w.root.Position = w.poz
 end
 
+local WALCZA = { kolory = true, sygnal = true, krople = true, straznik = true, strasz = true }
 local kolejny, nastepnyWrog = 0, 0
 local function wypuszczaj(teraz)
 	local W = Dane.WROGOWIE
-	if (faza ~= "kolory" and faza ~= "strasz") or teraz < nastepnyWrog then return end
+	if not WALCZA[faza] or teraz < nastepnyWrog or teraz < stojaDo then return end
 	local cele, ilu = {}, 0
 	for _, g in gracze do
 		ilu += 1
@@ -200,8 +256,11 @@ local function wypuszczaj(teraz)
 	end
 	if #cele == 0 then return end
 	local ile = 0
-	for _ in wrogowie do ile += 1 end
-	if ile >= W.Naraz[etap] + W.NaGracza * (ilu - 1) then
+	for model in wrogowie do
+		if model ~= szef then ile += 1 end
+	end
+	local naraz = if faza == "straznik" then Dane.STRAZNIK.Naraz else W.Naraz[etap]
+	if ile >= naraz + W.NaGracza * (ilu - 1) then
 		nastepnyWrog = teraz + W.Co / 2 -- po zabiciu chwila oddechu
 		return
 	end
@@ -232,7 +291,7 @@ local function usunCzopki()
 		czopki[nr] = nil
 		model:Destroy()
 	end
-	for nr = 1, 4 do stan:SetAttribute("C" .. nr, nil) end
+	for nr = 1, Dane.NAJWIECEJ_CZOPKOW do stan:SetAttribute("C" .. nr, nil) end
 end
 local function ustawSwiatlo(widac)
 	for i = 1, 2 do
@@ -329,28 +388,235 @@ local function zacznijStraszenie()
 	oglos(Dane.TEKST.Strasz)
 end
 
-function koniecEtapu()
-	oglos(Dane.TEKST.Kradziez[etap])
-	if etap >= #Dane.KOLORY then
-		stan:SetAttribute("Etap", #Dane.KOLORY + 1) -- klient: swiat jest juz szary
-		return zacznijStraszenie()
-	end
+local function poMisji()
+	if etap >= #Dane.KOLORY then return zacznijStraszenie() end
 	zacznijEtap(etap + 1)
 	oglos(napisEtapu()) -- czeka, az zniknie poprzedni napis
 end
 
------------------------------------------------------------------ mrugniecie
+----------------------------------------------------------------- misja 1: zamiana obrazow
 
-local mrugnieOd = math.huge -- odlicza sie od wejscia pierwszego gracza
-local function nastepneMrugniecie(teraz) mrugnieOd = teraz + los:NextNumber(Dane.MRUGNIECIE.CoOd, Dane.MRUGNIECIE.CoDo) end
+local obrazy = {} -- modele zrodel i gniazd
+local niesie = {} -- [gracz] = { oko, kula, postac }
+local przeniesione = 0
 
-local function mrugnij(teraz)
+local function odloz(gracz)
+	local n = niesie[gracz]
+	if not n then return end
+	niesie[gracz] = nil
+	n.kula:Destroy()
+	gracz:SetAttribute("NiesieObraz", nil)
+end
+local function ozdoba(ksztalt, rozmiar, cf, kolor, material)
+	local p = Instance.new("Part")
+	p.Shape, p.Size, p.CFrame, p.Color, p.Material = ksztalt, rozmiar, cf, kolor, material
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+	return p
+end
+local function usunSygnal()
+	for _, m in obrazy do m:Destroy() end
+	table.clear(obrazy)
+	for gracz in table.clone(niesie) do odloz(gracz) end
+end
+local function koniecSygnalu()
+	if faza ~= "sygnal" then return end
+	usunSygnal()
+	oglos(Dane.TEKST.SygnalKoniec)
+	poMisji()
+end
+local function wezObraz(gracz, oko)
+	local root, _, postac = zywy(gracz)
+	if not root or not gracze[gracz] or faza ~= "sygnal" then return end
+	if niesie[gracz] then return powiedz(gracz, Dane.TEKST.SygnalPelne) end
+	local kula = ozdoba(Enum.PartType.Ball, Vector3.one * 2.2, root.CFrame * CFrame.new(0, 3.4, 0), Dane.SYGNAL.Kolory[oko], Enum.Material.Neon)
+	kula.Name, kula.Massless, kula.Anchored = "Obraz", true, false
+	local spoina = Instance.new("Weld")
+	spoina.Part0, spoina.Part1, spoina.C0 = root, kula, CFrame.new(0, 3.4, 0)
+	spoina.Parent = kula
+	kula.Parent = postac
+	niesie[gracz] = { oko = oko, kula = kula, postac = postac }
+	gracz:SetAttribute("NiesieObraz", oko)
+end
+local function wlozObraz(gracz, oko)
+	local n = niesie[gracz]
+	if not n or not gracze[gracz] or faza ~= "sygnal" then return end
+	if n.oko == oko then return powiedz(gracz, Dane.TEKST.SygnalZle) end
+	odloz(gracz)
+	przeniesione += 1
+	stan:SetAttribute("Sygnaly", przeniesione)
+	podpowiedzZa()
+	local _, hum = zywy(gracz)
+	if hum then hum.Health = math.min(hum.Health + Dane.LECZY, hum.MaxHealth) end
+	for g in gracze do zdarzenie:FireClient(g, "Wyrwany", Dane.SYGNAL.Gniazda[oko], Dane.SYGNAL.Kolory[3 - oko]) end
+	if przeniesione >= Dane.SYGNAL.Ile then return koniecSygnalu() end
+	local T = Dane.TEKST.SygnalJeden
+	oglos({ T[1], T[2]:format(Dane.SYGNAL.Ile - przeniesione) })
+end
+local function stanowisko(nazwa, punkt, kolor, akcja, obiekt, funkcja, pelne)
+	local m = Instance.new("Model")
+	m.Name = nazwa
+	local PION = CFrame.Angles(0, 0, math.pi / 2)
+	ozdoba(Enum.PartType.Cylinder, Vector3.new(0.5, 7, 7), CFrame.new(punkt + Vector3.new(0, 0.25, 0)) * PION, kolor, Enum.Material.Neon).Parent = m
+	ozdoba(Enum.PartType.Cylinder, Vector3.new(3, 2.4, 2.4), CFrame.new(punkt + Vector3.new(0, 1.7, 0)) * PION, Color3.fromRGB(255, 226, 120), Enum.Material.Leather).Parent = m
+	local gora = ozdoba(Enum.PartType.Ball, Vector3.one * (if pelne then 4 else 3), CFrame.new(punkt + Vector3.new(0, 5, 0)), if pelne then kolor else Color3.fromRGB(60, 45, 60), if pelne then Enum.Material.Neon else Enum.Material.SmoothPlastic)
+	gora.Parent = m
+	m.PrimaryPart = gora
+	local pr = Instance.new("ProximityPrompt")
+	pr.Name, pr.ActionText, pr.ObjectText = nazwa, akcja, obiekt
+	pr.HoldDuration, pr.MaxActivationDistance, pr.RequiresLineOfSight = 1, 11, false
+	pr.Triggered:Connect(funkcja)
+	pr.Parent = gora
+	m.Parent = level
+	table.insert(obrazy, m)
+end
+local function zacznijSygnal()
+	local S = Dane.SYGNAL
+	przeniesione = 0
+	stan:SetAttribute("Sygnaly", 0)
+	for oko, nazwa in { "right", "left" } do
+		stanowisko("zrodlo " .. oko, S.Zrodla[oko], S.Kolory[oko], "Take the picture", "The " .. nazwa .. " eye", function(gracz) wezObraz(gracz, oko) end, true)
+		stanowisko("gniazdo " .. oko, S.Gniazda[oko], S.Kolory[3 - oko], "Plug in the picture", "The " .. nazwa .. " eye", function(gracz) wlozObraz(gracz, oko) end, false)
+	end
+	ustawFaze("sygnal")
+	podpowiedzZa()
+	oglos(Dane.TEKST.Sygnal)
+end
+
+----------------------------------------------------------------- misja 2: krople do oczu
+
+local kropleZostalo, kroplaOd = 0, 0
+local function koniecKropli()
+	if faza ~= "krople" then return end
+	stan:SetAttribute("KropleDo", nil)
+	oglos(Dane.TEKST.KropleKoniec)
+	poMisji()
+end
+local function zacznijKrople()
+	kropleZostalo, kroplaOd = Dane.KROPLE.Trwa, os.clock() + 6 -- najpierw napis
+	ustawFaze("krople")
+	oglos(Dane.TEKST.Krople)
+end
+local function pilnujKropli(teraz)
+	if faza ~= "krople" or teraz < kroplaOd then return end
+	local K, ktos = Dane.KROPLE, false
+	kroplaOd = teraz + K.Co
+	for _, g in gracze do
+		ktos = true
+		if teraz >= g.spokojDo then kropla(g, los:NextNumber() < K.Celnie, K) end
+	end
+	if not ktos then return stan:SetAttribute("KropleDo", nil) end -- nikogo nie ma, czas stoi
+	kropleZostalo -= K.Co
+	if kropleZostalo <= 0 then return koniecKropli() end
+	stan:SetAttribute("KropleDo", serwer() + kropleZostalo)
+end
+
+----------------------------------------------------------------- misja 3: straznik
+
+function poSmierciSzefa()
+	if faza ~= "straznik" then return end
+	stan:SetAttribute("SzefHP", nil)
+	wyczyscWrogow()
+	oglos(Dane.TEKST.StraznikKoniec)
+	poMisji()
+end
+local function zacznijStraznika()
+	local S = Dane.STRAZNIK
+	local ilu = 0
+	for _ in gracze do ilu += 1 end
+	local cfg = table.clone(S.Cfg)
+	cfg.HP = S.HP + S.NaGracza * math.max(ilu - 1, 0)
+	wyczyscWrogow()
+	ustawFaze("straznik")
+	podpowiedzZa()
+	szef = stworz("oczowa", S.Miejsce, os.clock(), cfg)
+	stan:SetAttribute("SzefMax", cfg.HP)
+	stan:SetAttribute("SzefHP", cfg.HP)
+	szef:FindFirstChildOfClass("Humanoid").HealthChanged:Connect(function(hp)
+		if hp > 0 then stan:SetAttribute("SzefHP", hp) end
+	end)
+	oglos(Dane.TEKST.Straznik)
+end
+local function usunStraznika()
+	local model = szef
+	szef = nil -- bez poSmierciSzefa
+	if model then peknij(model) end
+	stan:SetAttribute("SzefHP", nil)
+end
+
+local MISJE = { zacznijSygnal, zacznijKrople, zacznijStraznika } -- po czerwonym, zielonym i niebieskim
+function koniecEtapu()
+	oglos(Dane.TEKST.Kradziez[etap])
+	usunCzopki()
+	stan:SetAttribute("Etap", etap + 1) -- klient: ten kolor juz zniknal
+	MISJE[etap]()
+end
+
+----------------------------------------------------------------- wydarzenia w czasie szukania czopkow
+
+local wydarzenieOd = math.huge -- odlicza sie od wejscia pierwszego gracza
+local worek, ostatnie = {}, nil
+local function nastepneWydarzenie(teraz) wydarzenieOd = teraz + los:NextNumber(Dane.WYDARZENIA.CoOd, Dane.WYDARZENIA.CoDo) end
+
+-- powtarza cos co chwile, dopoki trwa szukanie czopkow
+local function powtarzaj(razy, co, funkcja)
+	task.spawn(function()
+		for _ = 1, razy do
+			if faza ~= "kolory" then return end
+			funkcja()
+			task.wait(co)
+		end
+	end)
+end
+
+local wydarz = {}
+-- lekarz swieci w oko: kto sie rusza, traci HP. Bakterie tez stoja.
+function wydarz.doktor()
+	local D = Dane.WYDARZENIA.doktor
+	oglos(Dane.TEKST.doktor)
+	stan:SetAttribute("DoktorOd", serwer() + D.Ostrzega)
+	task.delay(D.Ostrzega, function()
+		if faza ~= "kolory" then return end
+		stojaDo = os.clock() + D.Trwa
+		task.wait(0.6) -- chwila na zatrzymanie sie i opoznienie sieci
+		powtarzaj(math.floor((D.Trwa - 0.6) / D.Co), D.Co, function()
+			for gracz, g in gracze do
+				if g.root.Parent and (g.root.AssemblyLinearVelocity * PLASKO).Magnitude > D.Predkosc and os.clock() >= g.spokojDo then
+					g.hum:TakeDamage(D.Boli)
+					zdarzenie:FireClient(gracz, "Rozmaz", 0.6)
+				end
+			end
+		end)
+	end)
+end
+-- oko sie obraca i wszyscy zjezdzaja raz w jedna, raz w druga strone
+function wydarz.spojrzenie()
+	local S = Dane.WYDARZENIA.spojrzenie
+	oglos(Dane.TEKST.spojrzenie)
+	local kat, strona = los:NextNumber(0, 2 * math.pi), 1
+	local bok = Vector3.new(math.cos(kat), 0, math.sin(kat))
+	task.delay(2, function()
+		powtarzaj(S.Razy, S.Co, function()
+			strona = -strona
+			for gracz in gracze do zdarzenie:FireClient(gracz, "Spojrz", bok * strona * S.Sila, S.Trwa) end
+		end)
+	end)
+end
+function wydarz.deszcz()
+	local K = Dane.WYDARZENIA.deszcz
+	oglos(Dane.TEKST.deszcz)
+	task.delay(2, function()
+		powtarzaj(math.floor(K.Trwa / K.Co), K.Co, function()
+			for _, g in gracze do kropla(g, los:NextNumber() < K.Celnie, K) end
+		end)
+	end)
+end
+
+function wydarz.mrugniecie()
 	local M = Dane.MRUGNIECIE
-	nastepneMrugniecie(teraz)
 	oglos(Dane.TEKST.Mrugniecie)
 	stan:SetAttribute("Mrugniecie", serwer() + M.Ostrzega)
 	task.delay(M.Ostrzega + M.Zamyka + 0.45, function() -- wszyscy maja juz zamkniete powieki
-		if faza ~= "kolory" and faza ~= "strasz" then return end
+		if faza ~= "kolory" then return end
 		wyczyscWrogow()
 		local pokoje = {}
 		for _, p in Oczy.POKOJE do
@@ -365,6 +631,64 @@ local function mrugnij(teraz)
 			g.spokojDo = os.clock() + 3
 		end
 	end)
+end
+
+local function pilnujWydarzen(teraz)
+	if faza ~= "kolory" then -- po misji najpierw chwila na nowe czopki
+		wydarzenieOd = math.max(wydarzenieOd, teraz + 22)
+		return
+	end
+	if teraz < wydarzenieOd then return end
+	nastepneWydarzenie(teraz)
+	if #worek == 0 then
+		worek = table.clone(Dane.WYDARZENIA.Kolejnosc)
+		los:Shuffle(worek)
+		if worek[#worek] == ostatnie then worek[1], worek[#worek] = worek[#worek], worek[1] end -- nie to samo dwa razy z rzedu
+	end
+	ostatnie = table.remove(worek)
+	wydarz[ostatnie]()
+end
+
+----------------------------------------------------------------- nagroda: potki
+
+-- kopie od razu na starcie, bo potki z podlogi znikaja po podniesieniu. Dluzsze wersje stoja w boksach na arenie.
+local wzoryPotek = {}
+for _, skad in { "Potki", "Boksy z potkami" } do
+	local m = workspace:WaitForChild(skad, 10)
+	for _, potka in if m then m:GetDescendants() else {} do
+		if potka:IsA("Model") and potka:GetAttribute("Moc") then wzoryPotek[potka.Name] = potka:Clone() end
+	end
+end
+local function dajNagrode(gracz)
+	local N = Dane.NAGRODA
+	local moce, potki, nazwy = table.clone(N.Moce), {}, {}
+	los:Shuffle(moce)
+	for i, poziom in { 3, 3, if los:NextNumber() < N.Piatka then 5 else 4 } do
+		local nazwa = "Potka" .. moce[i] .. poziom
+		local wzor = wzoryPotek[nazwa]
+		if moce[i] ~= "Health" and los:NextNumber() < N.Dluzej then -- Health leczy od razu, wiec nie ma dluzszej wersji
+			local suma = 0
+			for _, c in N.Czasy do suma += c[2] end
+			local traf = los:NextNumber() * suma
+			for _, c in N.Czasy do
+				traf -= c[2]
+				if traf <= 0 then
+					wzor = wzoryPotek[nazwa .. "_" .. c[1] .. "s"] or wzor
+					break
+				end
+			end
+		end
+		if not wzor then
+			warn("OczySerwer: brak potki " .. nazwa)
+			continue
+		end
+		table.insert(potki, wzor)
+		local pr = wzor:FindFirstChildWhichIsA("ProximityPrompt", true)
+		table.insert(nazwy, pr and pr.ObjectText or nazwa)
+	end
+	ServerStorage:WaitForChild("DajPotki"):Fire(gracz, potki) -- robi z nich przedmioty PotkiSerwer
+	local T = Dane.TEKST.Nagroda
+	powiedz(gracz, { T[1], T[2]:format(table.concat(nazwy, ", ")), T[3] })
 end
 
 ----------------------------------------------------------------- straszenie, lzy, koniec
@@ -408,8 +732,8 @@ local function zacznijLzy()
 		-- gdyby fala u kogos nie zadzialala, serwer sam go odstawia
 		if root and Oczy.wOczach(root.Position) and (root.Position - cel).Magnitude > 25 then przenies(gracz, cel) end
 		if gracz.Parent then
-			gracz:SetAttribute("PrzeszedlOczy", true)
 			powiedz(gracz, Dane.TEKST.Koniec)
+			gracz:SetAttribute("PrzeszedlOczy", true) -- daje tez nagrode
 		end
 	end
 	for gracz in zginal do gracz:SetAttribute("PrzeszedlOczy", true) end -- kto akurat zginal, tez przeszedl
@@ -456,6 +780,7 @@ end
 Players.PlayerAdded:Connect(pilnuj)
 for _, gracz in Players:GetPlayers() do pilnuj(gracz) end
 Players.PlayerRemoving:Connect(function(gracz)
+	odloz(gracz)
 	gracze[gracz], powitani[gracz], zginal[gracz] = nil, nil, nil
 end)
 
@@ -466,7 +791,12 @@ local function reset()
 	wyczyscWrogow()
 	ustawSwiatlo(false)
 	table.clear(powitani)
-	kolejny, nastepnyWrog, mrugnieOd = 0, 0, math.huge
+	usunSygnal()
+	usunStraznika()
+	table.clear(worek)
+	kolejny, nastepnyWrog, wydarzenieOd, stojaDo = 0, 0, math.huge, 0
+	stan:SetAttribute("KropleDo", nil)
+	stan:SetAttribute("DoktorOd", nil)
 	stan:SetAttribute("LzyOd", nil)
 	stan:SetAttribute("Mrugniecie", nil)
 	zacznijEtap(1)
@@ -477,6 +807,8 @@ local function sprawdzGraczy(teraz)
 	for _, gracz in Players:GetPlayers() do
 		local root, hum = zywy(gracz)
 		local g = gracze[gracz]
+		local n = niesie[gracz]
+		if n and (not root or n.postac ~= gracz.Character or not Oczy.wOczach(root.Position)) then odloz(gracz) end -- obraz wraca do oka
 		if not root or not Oczy.wOczach(root.Position) then
 			if g and not root then zginal[gracz] = true end
 			gracze[gracz] = nil
@@ -486,27 +818,35 @@ local function sprawdzGraczy(teraz)
 		-- skonczony level zaczyna sie od nowa dla kogos, kto go jeszcze nie przeszedl i wchodzi do pustych oczu
 		if faza == "koniec" and not next(gracze) and not next(zginal) and not gracz:GetAttribute("PrzeszedlOczy") then reset() end
 		gracze[gracz] = { root = root, hum = hum, spokojDo = teraz + Dane.WROGOWIE.Spokoj }
-		if mrugnieOd == math.huge then nastepneMrugniecie(teraz) end
+		if wydarzenieOd == math.huge then nastepneWydarzenie(teraz + 8) end
 		if powitani[gracz] or faza == "koniec" or faza == "lzy" then continue end
 		if not next(powitani) then podpowiedzZa() end
 		powitani[gracz] = true
 		task.delay(4, function() -- najpierw nazwa obszaru z ObszaryKlient
 			if not gracze[gracz] then return end
 			powiedz(gracz, Dane.TEKST.Start)
-			if faza == "kolory" then powiedz(gracz, napisEtapu()) elseif faza == "strasz" then powiedz(gracz, Dane.TEKST.Strasz) end
+			local T = Dane.TEKST
+			local zadanie = if faza == "kolory" then napisEtapu() else ({ sygnal = T.Sygnal, krople = T.Krople, straznik = T.Straznik, strasz = T.Strasz })[faza]
+			if zadanie then powiedz(gracz, zadanie) end
 		end)
 	end
 	if next(gracze) then return end
 	if next(wrogowie) then wyczyscWrogow() end
-	mrugnieOd = math.huge
+	wydarzenieOd = math.huge
 end
 
--- SKIP ROOM / PHASE z panelu tworcy (TeleportSerwer): koniec etapu, potem straszenie. false, gdy nie ma juz czego pomijac.
+-- Pomija obecna faze. Teraz nic w grze tego nie uzywa (przyciski SKIP zniknely), przydaje sie do prob. false, gdy nie ma juz czego pomijac.
 local pomin = Instance.new("BindableFunction")
 pomin.Name = "PominOczy"
 pomin.OnInvoke = function()
 	if faza == "kolory" then
 		koniecEtapu()
+	elseif faza == "sygnal" then
+		koniecSygnalu()
+	elseif faza == "krople" then
+		koniecKropli()
+	elseif faza == "straznik" then
+		if szef then peknij(szef) end
 	elseif faza == "strasz" then
 		task.spawn(zacznijLzy)
 	else
@@ -516,10 +856,12 @@ pomin.OnInvoke = function()
 end
 pomin.Parent = ServerStorage
 
--- SKIP THIS LEVEL: gracz idzie do jelit, wiec droga tez ma byc otwarta
+-- Atrybut ustawia sie raz, po fali lez. Wtedy jest nagroda i otwarta droga do jelit.
 local function sprawdzPrzejscie(gracz)
 	gracz:GetAttributeChangedSignal("PrzeszedlOczy"):Connect(function()
-		if gracz:GetAttribute("PrzeszedlOczy") then otworzJelita() end
+		if not gracz:GetAttribute("PrzeszedlOczy") then return end
+		otworzJelita()
+		dajNagrode(gracz)
 	end)
 end
 Players.PlayerAdded:Connect(sprawdzPrzejscie)
@@ -533,7 +875,8 @@ RunService.Heartbeat:Connect(function(dt)
 		sprawdzGraczy(teraz)
 		wypuszczaj(teraz)
 		pilnujSwiatla(teraz)
-		if teraz >= mrugnieOd and faza == "kolory" then mrugnij(teraz) end -- przy straszeniu juz nie, bo odrzucalo od oka
+		pilnujKropli(teraz)
+		pilnujWydarzen(teraz)
 	end
 	zapas += dt
 	if zapas < 1 / 30 then return end

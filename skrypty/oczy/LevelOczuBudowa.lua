@@ -31,7 +31,7 @@ for i, s in { 1, -1 } do
 	part(level, "rama " .. i, BLOK, V(62, 42, 1), cf * CFrame.new(0, 0, 0.8), rgb(120, 30, 40), E.Fabric)
 	local ekran = part(level, "ekran " .. i, BLOK, V(58, 38, 0.6), cf, rgb(20, 20, 30))
 	local g = Instance.new("SurfaceGui")
-	g.Name, g.Face, g.CanvasSize, g.LightInfluence, g.Brightness, g.MaxDistance = "Widok", Enum.NormalId.Front, Vector2.new(1160, 760), 0, 1.3, 400
+	g.Name, g.Face, g.CanvasSize, g.LightInfluence, g.Brightness, g.MaxDistance = "Widok", Enum.NormalId.Front, Vector2.new(232, 152), 0, 1.3, 400 -- maly obraz, bo rysunki (emotki) maja najwyzej 100 px
 	g.Parent = ekran
 	local function ramka(nazwa, y, h, kolor)
 		local f = Instance.new("Frame")

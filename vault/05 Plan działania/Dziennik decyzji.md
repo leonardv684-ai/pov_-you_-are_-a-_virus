@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Level w oczach ma trwać ok. 15 minut. Nagroda: 2 potki poziomu 3 i 1 poziomu 4, z szansą 3% na poziom 5 zamiast 4 i z szansą na wersje z dłuższym czasem: [[Level w oczach]].
 - Wiadomość z panelu nie jest w ramce: duże zwykłe litery na samej górze ekranu, nick nadawcy z dwukropkiem, a pod nim tekst: [[Panel admina]].
 - Wiadomość z panelu można wysłać do drużyn zaznaczonych tikami na liście Games, a nie tylko do wpisanych nicków: [[Panel admina]].
 - Admin, który przenosi się do czyjejś gry z listy Games, od razu ma God Mode i jest niewidzialny: [[Panel admina]].
