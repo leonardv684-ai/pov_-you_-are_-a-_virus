@@ -132,9 +132,12 @@ end
 Dane.WIRUSY = {
 	["3"] = { HP = 60, Obrazenia = 8, Predkosc = 14.5, Skok = 25, Srednica = 4.6, Zasieg = 6.2, Przerwa = 1.8 },
 	["4"] = { HP = 85, Obrazenia = 10, Predkosc = 14.5, Skok = 25, Srednica = 5.4, Zasieg = 6.6, Przerwa = 2 },
-	jelitowy = { HP = 60, Obrazenia = 0, Predkosc = 11, Srednica = 4.8, Zasieg = 26, Przerwa = 4.5 },
+	jelitowy = { HP = 60, Obrazenia = 0, Predkosc = 11, Srednica = 4.8, Zasieg = 24, Przerwa = 3 },
 }
-Dane.GAZ = { CzasLotu = 1, R = 4.2, Boli = 5, Chmura = 4, ChmuraBoli = 1.5 } -- jelitowy rzuca smrodliwym gazem
+-- Atak jelitowego: nadyma sie (Nadyma s, pas na podlodze pokazuje droge) i pedzi prosto na wlasnym gazie.
+-- Kogo potraci, temu zabiera Boli i odrzuca go w bok. Za soba zostawia chmury gazu.
+Dane.SZARZA = { Nadyma = 1, Predkosc = 42, Dalej = 6, Maks = 28, Boli = 7, Odrzut = 34, Odpoczynek = 1.2,
+	CoChmura = 7, R = 2.8, Chmura = 3.5, ChmuraBoli = 1.5 }
 Dane.WROGOWIE = {
 	Kolejnosc = { "3", "jelitowy", "3", "3", "jelitowy", "3", "3", "4" },
 	Naraz = 2, NaGracza = 1, Co = 8, Spokoj = 6, Od = 16, Do = 36, Zgubiony = 80,

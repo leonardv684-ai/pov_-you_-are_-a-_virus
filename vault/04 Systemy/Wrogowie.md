@@ -29,4 +29,4 @@ Makrofag (nie do zabicia) i białe krwinki obrońcy: [[Level w płucach]].
 Białe krwinki i boss THE DEVOURER: [[Poziom 04 Krwiobieg]].
 
 ## Wrogowie w jelitach
-Bakterie poziomu 3 i 4 z nosa oraz wirus jelitowy, który rzuca chmurą gazu: [[Level w jelitach]].
+Bakterie poziomu 3 i 4 z nosa oraz wirus jelitowy, który pędzi na własnym gazie i zostawia chmury: [[Level w jelitach]].
