@@ -96,3 +96,9 @@ Nic nie jest zbudowane, czeka na decyzję zespołu. Miejsce: [[11 Oczy]].
 - **Sen (REM):** człowiek zasypia, a w oku pojawiają się rzeczy z jego snu, np. małe usta z początku gry.
 - **Martwa plamka:** w tarczy nerwu człowiek nic nie widzi, więc gracz jest tam niewidzialny i bezpieczny.
 - **Dwoje oczu, dwie drużyny:** oba oczy trzeba zepsuć w tej samej chwili, inaczej zdrowe naprawia chore.
+
+## Jelita: inne pomysły (propozycje Claude'a, 23.12.2026)
+Nic nie jest zbudowane, czeka na wybór zespołu. Obok „Undercover” wyżej.
+- **„Poop Ride”:** gracz jedzie przez całe jelita na wielkiej kupie jak na saniach. Zbiera resztki, kupa rośnie i przebija coraz większe zatory. Skurcze jelit ją rozpędzają. Koniec: wielki skok przez ostatnie drzwi.
+- **„Gas Factory”:** gracz karmi bakterie fasolą, cebulą i colą, a one robią gaz. Bańkami gazu lata się do wyższych pokoi. Pełny pasek gazu: gigantyczny bąk.
+- **„Worm Taxi”:** w jelitach mieszka wielki tasiemiec. Za jedzenie wozi gracza na grzbiecie i otwiera drogę, ale głodny zjada graczom rzeczy.
