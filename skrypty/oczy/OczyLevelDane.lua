@@ -48,8 +48,12 @@ Dane.EKRANY = { Oczy.punkt(Dane.EKRAN.u, Oczy.BOK, Dane.EKRAN.y), Oczy.punkt(Dan
 Dane.SWIATLA = { Oczy.punkt(186, Oczy.BOK, 0), Oczy.punkt(186, -Oczy.BOK, 0) }
 Dane.SWIATLO_R = 9
 
--- Lzy: woda sie podnosi, potem fala niesie wszystkich prosto przez kanal lzowy do nosa
-Dane.LZY = { Rosnie = 7, Wysoko = 16, Niesie = 5, Start = Oczy.punkt(-20, 0, 4), Koniec = Vector3.new(-206, Oczy.PODLOGA + 4, 303) }
+-- Lzy: woda sie podnosi, potem fala niesie wszystkich prosto przez kanal lzowy do nosa.
+-- Kamien stoi na x = -196: gdy jeszcze stoi (teleport z panelu), fala zatrzymuje sie przed nim.
+Dane.LZY = {
+	Rosnie = 7, Wysoko = 16, Niesie = 5, Start = Oczy.punkt(-20, 0, 4),
+	Koniec = Vector3.new(-180, Oczy.PODLOGA + 4, 303), PrzedKamieniem = Vector3.new(-212, Oczy.PODLOGA + 4, 303),
+}
 
 Dane.TEKST = {
 	Start = { "MAKE THEM SEE THINGS!", "The human trusts these eyes. Let's break them", 4 },

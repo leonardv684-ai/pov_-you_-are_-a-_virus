@@ -70,6 +70,10 @@ local function poBrzuchu(gracz)
 	gracz:SetAttribute("PoziomSkrobaka", 2) -- skrobak daje i ulepsza KamienSerwer
 end
 
+local function poOczach(gracz)
+	gracz:SetAttribute("PrzeszedlOczy", true) -- OczySerwer otwiera wtedy droge do jelit
+end
+
 ----------------------------------------------------------------- levele
 
 -- cel: gdzie postawic gracza, nastepny: dokad idzie po pominieciu, nagroda: co wtedy dostaje.
@@ -110,7 +114,7 @@ local LEVELE = {
 	},
 	oczy = {
 		cel = function() return CFrame.lookAlong(Oczy.ODRODZENIE, -Vector3.xAxis) end,
-		nastepny = "jelita",
+		nastepny = "jelita", nagroda = poOczach,
 	},
 	jelita = {
 		cel = function() return CFrame.lookAlong(Pluca.JELITA.POKOJE[1].odrodzenie, Vector3.xAxis) end,
@@ -174,6 +178,7 @@ local function pominEtap(gracz, nazwa)
 	if nazwa == "pluco1" or nazwa == "pluco2" then return wywolaj("PominPokoj", gracz) end
 	if nazwa == "nos" then return wywolaj("PominFaze", gracz) end
 	if nazwa == "brzuch" then return wywolaj("PominBrzuch", gracz) end
+	if nazwa == "oczy" then return wywolaj("PominOczy", gracz) end
 	if nazwa == "usta" then
 		if not maNarzedzie(gracz, "Dental Scraper") then
 			poUstach(gracz)

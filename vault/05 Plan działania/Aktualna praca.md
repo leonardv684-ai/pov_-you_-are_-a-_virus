@@ -108,7 +108,7 @@ tags: [plan, aktualne]
 - [x] Droga do jelit zamknięta ścianą, dopóki gracz nie przejdzie oczu: [[15 Jelita]] (czeka na test)
 - [x] Ulepszenie wirusa na końcu korytarza za gumą (+15% HP i obrażeń, nowy wygląd z rogami) i rzadkie potki w brzuchu: [[Postać wirusa]], [[Level w brzuchu]] (czeka na test)
 - [x] Oczy: dwoje ogromnych oczu i 22 mniejsze pokoje na równej podłodze, bez zadań: [[11 Oczy]] (czeka na test)
-- [ ] Wymyślić level w oczach (robi zespół) i po jego przejściu otworzyć drogę do jelit: [[11 Oczy]]
+- [x] Level w oczach „Make them see things” z bakterią oka, po nim otwiera się droga do jelit: [[Level w oczach]] (czeka na test)
 - [ ] Wymyślić level w jelitach i co dostaje się w nosie (robi zespół): [[15 Jelita]], [[02 Nos]]
 - [ ] Droga z nosa do wątroby, później: [[13 Wątroba]]
 - [ ] Wymyślić zadania do pokoi w brzuchu (robi zespół): [[06 Żołądek]]

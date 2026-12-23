@@ -3,7 +3,7 @@ tags: [region]
 numer: 11
 id: Eyes
 typ: poboczna
-status: wnętrze gotowe, bez zadań
+status: level zbudowany, czeka na test
 ---
 # 11 Oczy
 
@@ -12,7 +12,7 @@ status: wnętrze gotowe, bez zadań
 **Wysokość podłogi w planie AI:** Y = 920 (stopy = 0, czubek głowy ≈ 1000)
 
 ## Stan w naszej grze
-`Workspace.Oczy`: dwoje ogromnych oczu i 22 mniejsze pokoje, na wzór przekroju oka ze zdjęcia od zespołu. **Podłoga jest wszędzie płaska i na jednej wysokości** (Y = 112), bo zespół zrobi z tego level. Nie ma jeszcze zadań, wrogów ani muzyki.
+`Workspace.Oczy`: dwoje ogromnych oczu i 22 mniejsze pokoje, na wzór przekroju oka ze zdjęcia od zespołu. **Podłoga jest wszędzie płaska i na jednej wysokości** (Y = 112), bo jest tu [[Level w oczach]]. Nie ma jeszcze muzyki.
 
 ### Wielkie sale (po jednej na każde oko)
 | Sala | Nazwa w danych | Co tam jest ze zdjęcia |

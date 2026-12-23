@@ -1,0 +1,324 @@
+-- StarterPlayer.StarterPlayerScripts.OczyKlient (LocalScript)
+-- Level w oczach u gracza: ekran w galce, znikajace kolory, powieki, napisy, znaczniki i fala lez.
+-- Zasady liczy serwer (OczySerwer). Liczby i teksty: ReplicatedStorage.OczyLevelDane.
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+
+local Dane = require(ReplicatedStorage:WaitForChild("OczyLevelDane"))
+local Oczy = require(ReplicatedStorage:WaitForChild("OczyDane"))
+local stan = ReplicatedStorage:WaitForChild("OczyStan")
+local zdarzenie = ReplicatedStorage:WaitForChild("OczyZdarzenie")
+local gracz = Players.LocalPlayer
+local ekranGracza = gracz:WaitForChild("PlayerGui")
+local WODA = Color3.fromRGB(90, 170, 235)
+
+local function mojRoot()
+	local postac = gracz.Character
+	local hum = postac and postac:FindFirstChildOfClass("Humanoid")
+	return if hum and hum.Health > 0 then postac:FindFirstChild("HumanoidRootPart") else nil
+end
+
+local function dzwiek(plik)
+	local s = Instance.new("Sound")
+	s.SoundId = plik
+	s.Parent = SoundService
+	return function(glosnosc, wysokosc)
+		s.Volume, s.PlaybackSpeed = glosnosc, wysokosc
+		s:Play()
+	end
+end
+local dzwPlusk = dzwiek("rbxasset://sounds/impact_water.mp3")
+local dzwMlask = dzwiek("rbxasset://sounds/splat.wav")
+
+----------------------------------------------------------------- znikajace kolory i rozmazany obraz
+
+local kolory = Instance.new("ColorCorrectionEffect")
+kolory.Name = "OczyKolory"
+kolory.Parent = Lighting
+local mgla = Instance.new("BlurEffect")
+mgla.Name = "OczyRozmazanie"
+mgla.Size = 0
+mgla.Parent = Lighting
+
+local ustawione
+local function odswiezKolory(wSrodku)
+	local K = Dane.KOLORY[(stan:GetAttribute("Etap") or 1) - 1]
+	local cel = if wSrodku and K then K else false
+	if cel == ustawione then return end
+	ustawione = cel
+	TweenService:Create(kolory, TweenInfo.new(1.5), {
+		TintColor = if cel then cel.tint else Color3.new(1, 1, 1),
+		Saturation = if cel then cel.szaro else 0,
+	}):Play()
+end
+
+----------------------------------------------------------------- napisy, powieki, woda na ekranie
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "OczyGui"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 4
+gui.Enabled = false
+gui.Parent = ekranGracza
+local function napis(wys, y, maks)
+	local l = Instance.new("TextLabel")
+	l.AnchorPoint = Vector2.new(0.5, 0)
+	l.Size, l.Position = UDim2.fromScale(0.7, wys), UDim2.fromScale(0.5, y)
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.FredokaOne
+	l.TextColor3 = Color3.new(1, 1, 1)
+	l.TextScaled = true
+	l.Text = ""
+	local obrys = Instance.new("UIStroke")
+	obrys.Thickness = 2.5
+	obrys.Color = Color3.fromRGB(15, 25, 60)
+	obrys.Parent = l
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = maks
+	limit.Parent = l
+	l.Parent = gui
+	return l
+end
+local licznik = napis(0.05, 0.01, 28)
+local zadanie = napis(0.04, 0.062, 22)
+
+local zaslona = Instance.new("ScreenGui")
+zaslona.Name = "OczyPowieki"
+zaslona.ResetOnSpawn = false
+zaslona.IgnoreGuiInset = true
+zaslona.DisplayOrder = 3 -- pod napisami, zeby bylo widac, co sie dzieje
+zaslona.Parent = ekranGracza
+local function plama(kolor)
+	local f = Instance.new("Frame")
+	f.BackgroundColor3, f.BorderSizePixel, f.Visible = kolor, 0, false
+	f.Parent = zaslona
+	return f
+end
+local gorna, dolna = plama(Color3.fromRGB(38, 8, 12)), plama(Color3.fromRGB(38, 8, 12))
+gorna.Size, dolna.Size = UDim2.fromScale(1, 0.51), UDim2.fromScale(1, 0.51)
+dolna.AnchorPoint = Vector2.new(0, 1)
+local podWoda = plama(WODA)
+podWoda.Size = UDim2.fromScale(1, 1)
+
+-- 0 = oczy otwarte, 1 = zamkniete
+local function powieki(ile)
+	gorna.Visible, dolna.Visible = ile > 0, ile > 0
+	gorna.Position = UDim2.fromScale(0, (ile - 1) * 0.51)
+	dolna.Position = UDim2.fromScale(0, 1 + (1 - ile) * 0.51)
+end
+local function rysujMrugniecie(wSrodku)
+	local od = stan:GetAttribute("Mrugniecie")
+	local t = od and workspace:GetServerTimeNow() - od
+	local M = Dane.MRUGNIECIE
+	if not wSrodku or not t or t < 0 or t > M.Zamyka + M.Ciemno + M.Otwiera then return powieki(0) end
+	if t < M.Zamyka then return powieki(t / M.Zamyka) end
+	t -= M.Zamyka + M.Ciemno
+	powieki(if t < 0 then 1 else math.max(1 - t / M.Otwiera, 0))
+end
+
+----------------------------------------------------------------- znaczniki czopkow i swiatla
+
+local kotwice = Instance.new("Folder")
+kotwice.Name = "OczyEfekty"
+kotwice.Parent = workspace
+local znaczniki = {}
+for i = 1, 4 do
+	local p = Instance.new("Part")
+	p.Name = "znacznik"
+	p.Size, p.Transparency, p.Anchored = Vector3.one, 1, true
+	p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
+	p.Parent = kotwice
+	local b = Instance.new("BillboardGui")
+	b.Size, b.AlwaysOnTop, b.Adornee, b.Enabled, b.ResetOnSpawn = UDim2.fromOffset(150, 56), true, p, false, false
+	b.Parent = ekranGracza
+	local l = Instance.new("TextLabel")
+	l.Size, l.BackgroundTransparency, l.Font, l.TextSize = UDim2.fromScale(1, 1), 1, Enum.Font.FredokaOne, 22
+	l.Parent = b
+	local obrys = Instance.new("UIStroke")
+	obrys.Thickness = 2
+	obrys.Parent = l
+	znaczniki[i] = { p = p, b = b, l = l }
+end
+local function znacznik(i, miejsce, tekst, kolor)
+	local z = znaczniki[i]
+	z.b.Enabled = miejsce ~= nil
+	if not miejsce then return end
+	z.p.Position = miejsce + Vector3.new(0, 10, 0)
+	z.l.Text, z.l.TextColor3 = tekst, kolor
+end
+
+local function odswiezNapisy(root)
+	local faza, etap = stan:GetAttribute("Faza"), stan:GetAttribute("Etap") or 1
+	gui.Enabled = root ~= nil
+	if not root or (faza ~= "kolory" and faza ~= "strasz") then
+		for i = 1, 4 do znacznik(i) end
+		if faza == "lzy" then
+			licznik.Text, zadanie.Text = "The human is crying!", "Let the tears carry you"
+		else
+			licznik.Text, zadanie.Text = "The eyes are broken!", "The way to the intestines is open. It is at the end of the stomach"
+		end
+		return
+	end
+	local K = Dane.KOLORY[etap]
+	if faza == "strasz" or not K then
+		licznik.Text, zadanie.Text = "Scare the human!", "Step into the light inside an eye"
+		for i = 1, 4 do
+			local s = Dane.SWIATLA[i]
+			znacznik(i, s, s and ("LIGHT\n%d m"):format((root.Position - s).Magnitude), Color3.fromRGB(255, 240, 150))
+		end
+		return
+	end
+	local podpowiedz = workspace:GetServerTimeNow() > (stan:GetAttribute("PodpowiedzOd") or math.huge)
+	local najblizszy, dystans = nil, math.huge
+	for i = 1, 4 do
+		local c = stan:GetAttribute("C" .. i)
+		local d = c and (root.Position - c).Magnitude
+		if d and d < dystans then najblizszy, dystans = c, d end
+		znacznik(i, if podpowiedz then c else nil, d and ("CONE\n%d m"):format(d), K.kolor)
+	end
+	licznik.Text = ("%s cones: %d/%d"):format(K.nazwa:sub(1, 1) .. K.nazwa:sub(2):lower(), stan:GetAttribute("Wyrwane") or 0, K.ile)
+	local nazwa = najblizszy and Oczy.gdzie(najblizszy)
+	if nazwa and dystans < 26 then
+		zadanie.Text = "A cone is right here. Hold to rip it out"
+	elseif nazwa then
+		zadanie.Text = ("You are in: %s   Closest cone: %s, %d m"):format(Oczy.gdzie(root.Position) or "a passage", nazwa, dystans)
+	else
+		zadanie.Text = ""
+	end
+end
+
+----------------------------------------------------------------- ekran: to, co widzi czlowiek
+
+local ekrany = {}
+task.spawn(function()
+	local level = workspace:WaitForChild("OczyLevel") -- Persistent, wiec jest u kazdego
+	for i = 1, 2 do ekrany[i] = level:WaitForChild("ekran " .. i):WaitForChild("Widok") end
+end)
+local function rysujEkrany(czas)
+	local lzyOd = stan:GetAttribute("Faza") == "lzy" and stan:GetAttribute("LzyOd")
+	local widok = Dane.WIDOKI[math.floor(workspace:GetServerTimeNow() / Dane.WIDOK_CO) % #Dane.WIDOKI + 1]
+	for _, g in ekrany do
+		local niebo, ziemia, potwor = g:FindFirstChild("niebo"), g:FindFirstChild("ziemia"), g:FindFirstChild("rzecz5")
+		if not (niebo and ziemia and potwor) then continue end
+		niebo.BackgroundColor3 = if lzyOd then Color3.fromRGB(150, 20, 20) else widok.niebo
+		ziemia.BackgroundColor3 = if lzyOd then Color3.fromRGB(70, 8, 12) else widok.ziemia
+		for n = 1, 4 do
+			local l, r = g:FindFirstChild("rzecz" .. n), widok[n]
+			if not l then continue end
+			l.Visible = not lzyOd
+			l.Text = r[1]
+			-- czlowiek troche rusza glowa
+			l.Position = UDim2.fromScale(r[2] + math.sin(czas * 0.7) * 0.015, r[3] + math.sin(czas * 1.6 + n) * 0.012)
+			l.Size = UDim2.fromScale(r[4], r[4])
+		end
+		potwor.Visible = lzyOd ~= false and lzyOd ~= nil
+		if lzyOd then
+			local t = workspace:GetServerTimeNow() - lzyOd
+			local duzy = math.clamp(0.3 + t * 0.4, 0.3, 0.95)
+			potwor.Text = "\u{1F47E}"
+			potwor.Size = UDim2.fromScale(duzy, duzy)
+			potwor.Position = UDim2.fromScale(0.5 + math.sin(czas * 25) * 0.012, 0.5 + math.cos(czas * 21) * 0.012)
+		end
+	end
+end
+
+----------------------------------------------------------------- lzy
+
+local woda -- wielka tafla, ktora sie podnosi
+local splyw -- { od, start, koniec, czas }
+local function rysujLzy(root, wSrodku, dt)
+	local od = stan:GetAttribute("Faza") == "lzy" and stan:GetAttribute("LzyOd")
+	local L = Dane.LZY
+	local kamera = workspace.CurrentCamera
+	if od and wSrodku and not splyw then
+		if not woda then
+			woda = Instance.new("Part")
+			woda.Name = "lzy"
+			woda.Anchored, woda.CanCollide, woda.CanTouch, woda.CanQuery, woda.CastShadow = true, false, false, false, false
+			woda.Material, woda.Color, woda.Transparency = Enum.Material.SmoothPlastic, WODA, 0.4
+			woda.Parent = kotwice
+			dzwPlusk(0.8, 0.6)
+		end
+		local t = math.clamp((workspace:GetServerTimeNow() - od - 1.5) / (L.Rosnie - 1.5), 0, 1)
+		local wys = math.max(L.Wysoko * t, 0.1)
+		woda.Size = Vector3.new(480, wys, 820)
+		woda.Position = Vector3.new(-535, Oczy.PODLOGA + wys / 2 + math.sin(os.clock() * 3) * 0.15, 303)
+	elseif woda then
+		woda:Destroy()
+		woda = nil
+	end
+	if splyw then
+		local t = (os.clock() - splyw.od) / splyw.czas
+		if t >= 1 or not root then
+			splyw = nil
+			if root then root.AssemblyLinearVelocity = Vector3.new(15, 0, 0) end
+		else
+			local droga = splyw.koniec - splyw.start
+			local p = splyw.start + droga * t + Vector3.new(0, math.sin(t * 26) * 0.8, 0)
+			root.CFrame = CFrame.lookAlong(p, droga.Unit) * CFrame.Angles(0, 0, math.sin(t * 18) * 0.4)
+			root.AssemblyLinearVelocity = droga / splyw.czas
+			root.AssemblyAngularVelocity = Vector3.zero
+		end
+	end
+	local zalany = splyw ~= nil or (woda ~= nil and kamera.CFrame.Position.Y < woda.Position.Y + woda.Size.Y / 2)
+	podWoda.Visible = zalany
+	if zalany then podWoda.BackgroundTransparency = 0.5 + math.sin(os.clock() * 5) * 0.06 end
+	if od and wSrodku then -- czlowiek placze i wszystko sie trzesie
+		local r = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * 0.35
+		kamera.CFrame *= CFrame.new(r)
+	end
+end
+
+----------------------------------------------------------------- zdarzenia z serwera
+
+local function kawalki(srodek, kolor)
+	for _ = 1, 14 do
+		local p = Instance.new("Part")
+		p.Shape = Enum.PartType.Ball
+		p.Size = Vector3.one * (0.4 + math.random() * 0.6)
+		p.Color, p.Material = kolor, Enum.Material.Neon
+		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+		p.Position = srodek + Vector3.new(0, 4, 0)
+		p.Parent = kotwice
+		local kier = Vector3.new(math.random() - 0.5, math.random() * 0.8, math.random() - 0.5) * 22
+		TweenService:Create(p, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = p.Position + kier, Size = Vector3.one * 0.05 }):Play()
+		task.delay(0.7, p.Destroy, p)
+	end
+end
+local numerRozmazania = 0
+zdarzenie.OnClientEvent:Connect(function(co, a, b, c)
+	if co == "Wyrwany" then
+		kawalki(a, b)
+		dzwMlask(0.8, 0.7)
+	elseif co == "Rozmaz" then -- ugryzla bakteria oka
+		numerRozmazania += 1
+		local moj = numerRozmazania
+		mgla.Size = 22
+		task.wait(a * 0.4)
+		if moj == numerRozmazania then TweenService:Create(mgla, TweenInfo.new(a * 0.6), { Size = 0 }):Play() end
+	elseif co == "Splyw" then
+		splyw = { od = os.clock(), start = a, koniec = b, czas = c }
+		dzwPlusk(1, 0.8)
+	end
+end)
+
+----------------------------------------------------------------- petla
+
+local odswiezOd, bylo = 0, false
+RunService.RenderStepped:Connect(function(dt)
+	local root = mojRoot()
+	local wSrodku = root ~= nil and Oczy.wOczach(root.Position)
+	rysujMrugniecie(wSrodku)
+	rysujLzy(root, wSrodku, dt)
+	local teraz = os.clock()
+	if teraz < odswiezOd then return end
+	odswiezOd = teraz + 0.1
+	if root then odswiezKolory(wSrodku) end -- po smierci swiat zostaje taki, jaki byl
+	if wSrodku or bylo then odswiezNapisy(if wSrodku then root else nil) end
+	bylo = wSrodku
+	if wSrodku then rysujEkrany(teraz) end
+end)

@@ -666,7 +666,7 @@ local function sprawdzUlepszenie(gracz, root)
 	if gracz:GetAttribute("PrzeszedlBrzuch") or (root.Position - Dane.ULEPSZENIE).Magnitude > Dane.ULEPSZENIE_R then return end
 	gracz:SetAttribute("PrzeszedlBrzuch", true) -- +15% HP (WirusPoNosie) i +15% obrazen (NosWalkaSerwer)
 	powiedz(gracz, Dane.TEKST.Ulepszenie)
-	if Dane.JELITA_OTWARTE then return end
+	if Dane.JELITA_OTWARTE or not zapora.Parent then return end -- zapore usuwa tez OczySerwer po levelu w oczach
 	task.delay(5, function()
 		if gracz.Parent then powiedz(gracz, Dane.TEKST.Zamkniete) end
 	end)

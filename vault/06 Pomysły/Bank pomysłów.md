@@ -86,7 +86,7 @@ Nic nie jest zbudowane, czeka na decyzję zespołu. Zespół chce czegoś nietyp
 - **Na początek:** przebranie, pasek i jeden sabotaż w ogrodzie bakterii.
 
 ## Oczy: pomysły na level (propozycje Claude'a, 23.12.2026)
-Nic nie jest zbudowane, czeka na decyzję zespołu. Miejsce: [[11 Oczy]].
+Zbudowane: ekran, kradzież kolorów, mrugnięcie i finał z łzami, zobacz [[Level w oczach]]. Reszta czeka na decyzję zespołu. Miejsce: [[11 Oczy]].
 - **„Make them see things” (polecany):** gracz przejmuje wzrok człowieka. Tylna ściana gałki to ekran, na którym widać do góry nogami to, na co patrzy człowiek. Gracz psuje obraz kolejnymi sabotażami, a pomyłki człowieka zmieniają to, co dzieje się w oku.
   - Sabotaże: kradzież kolorów (świat robi się szary), zamiana kabli nerwów (lewe oko widzi to, co prawe), przyklejenie „mroczków”, halucynacja.
   - Finał: człowiek widzi potwora, wpada w panikę, płacze i fala łez wypłukuje gracza kanałem łzowym do nosa. Potem otwiera się droga do [[15 Jelita|jelit]].

@@ -1,3 +1,4 @@
+-- Uruchamiane w Edit. Mozna powtarzac: stare elementy levelu sa najpierw usuwane.
 ----------------------------------------------------------------- LEVEL W OCZACH: ekrany, swiatlo, wzor czopka i bakteria oka
 local RS = game:GetService("ReplicatedStorage")
 local Oczy = require(RS.OczyDane:Clone())
@@ -137,5 +138,4 @@ for nazwa, grupa in g do
 	if nazwa == "Cialo" then model.PrimaryPart = u end
 end
 model.Parent = RS.NosWzory
-local k = workspace.KamienOczy
-return tostring(model:GetExtentsSize()) .. " kamien " .. tostring(k:GetPivot().Position) .. " " .. tostring(k:GetExtentsSize())
+return "bakteria " .. tostring(model:GetExtentsSize())
