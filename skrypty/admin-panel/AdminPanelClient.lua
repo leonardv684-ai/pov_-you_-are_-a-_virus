@@ -8,6 +8,7 @@
 	Tab "Give Admin": makes someone an admin (level 2) by username. Only for level 3 (Owner).
 	Tab "Give": gives a player any tool or potion of the game. Only for level 2 (Admin) and up.
 	Tab "Messages": two tabs under it, "Some Players" and "Everyone". Shows a text on their screens. Level 2 (Admin) and up.
+		CHOOSE TEAMS in "Some Players" opens the Games tab with ticks (teamPick), to pick whole games instead of usernames.
 	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
 	Tab "Games": every game (server) that is running now, how many players and who. A click on one asks if you want to teleport there.
 	A new tab: mainTabs.add(name, fill) inside build(). fill(page) builds the page when the tab is first opened.
@@ -369,7 +370,13 @@ local function build(level, cfg, startOpen)
 		})
 		local list = {} -- in order: { button, page, fill }
 
-		local function show(index)
+		local function show(index) -- a number or the name of the tab
+			for i, t in list do
+				if t.page.Name == tostring(index) .. "Page" then
+					index = i
+					break
+				end
+			end
 			local fill = list[index].fill
 			if fill then
 				list[index].fill = nil
@@ -418,6 +425,8 @@ local function build(level, cfg, startOpen)
 
 	local mainTabs = makeTabs(content, 38, C.accent)
 	local mainPage = mainTabs.add("Main")
+	-- Set while teams for a message are being ticked in the Games tab: { chosen = { [game id] = player names }, changed = function }
+	local teamPick
 
 	-- Bans: two tabs inside, Ban and Unban. The player does not have to be online. ----
 	if level >= 2 then
@@ -708,9 +717,42 @@ local function build(level, cfg, startOpen)
 					})
 				end
 				local nameBox
+				local teams = {} -- ticked in the Games tab: { [game id] = player names }. Used instead of the usernames.
 				if withNames then
-					heading("Player usernames, with a comma between them (max 10)", 0)
+					local NAMES_TITLE = "Player usernames, with a comma between them (max 10)"
+					local title = heading(NAMES_TITLE, 0)
 					nameBox = inputBox(form, "Usernames", "Username1, Username2", 22)
+					nameBox.Size = UDim2.new(1, -158, 0, 38)
+					local teamNames = label(form, "", UDim2.new(1, -232, 0, 38), {
+						Font = Enum.Font.GothamMedium,
+						TextSize = 15,
+						Color = C.accent2,
+						Position = UDim2.fromOffset(0, 22),
+						Wrap = false,
+						Truncate = Enum.TextTruncate.AtEnd,
+					})
+					local clear
+					local function changed()
+						local count, names = 0, {}
+						for _, list in teams do
+							count += 1
+							table.move(list, 1, #list, #names + 1, names)
+						end
+						title.Text = count > 0 and "Teams: " .. count .. "    Players: " .. #names or NAMES_TITLE
+						teamNames.Text = table.concat(names, ", ")
+						teamNames.Visible = count > 0
+						clear.Visible = count > 0
+						nameBox.Visible = count == 0
+					end
+					button(form, "CHOOSE TEAMS", C.accent, function()
+						teamPick = { chosen = teams, changed = changed }
+						mainTabs.show("Games")
+					end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) }).TextSize = 15
+					clear = button(form, "CLEAR", C.item, function()
+						table.clear(teams)
+						changed()
+					end, { Size = UDim2.fromOffset(66, 38), Position = UDim2.new(1, -224, 0, 22) })
+					changed()
 				end
 				heading("Message", y)
 				local counter = label(form, "0/" .. MAX_LENGTH, UDim2.new(1, 0, 0, 18), {
@@ -753,7 +795,14 @@ local function build(level, cfg, startOpen)
 					busy = true
 					status.TextColor3 = C.sub
 					status.Text = "Please wait..."
-					local ok, success, message = pcall(remote.InvokeServer, remote, action, textBox.Text, nameBox and nameBox.Text)
+					local sendAction, target = action, nameBox and nameBox.Text
+					if next(teams) then
+						sendAction, target = "msggames", {}
+						for id in teams do
+							table.insert(target, id)
+						end
+					end
+					local ok, success, message = pcall(remote.InvokeServer, remote, sendAction, textBox.Text, target)
 					status.TextColor3 = ok and success and C.good or C.danger
 					status.Text = ok and tostring(message) or "Request failed. Try again."
 					if ok and success then
@@ -979,7 +1028,31 @@ local function build(level, cfg, startOpen)
 			end, { Size = UDim2.new(0.5, -26, 0, 44), Position = UDim2.new(0.5, 6, 0, 136) }).TextSize = 17
 		end
 
+		local last -- the newest list from the server
+		local function paintSummary()
+			if not last.complete then
+				summary.TextColor3 = C.warn
+				summary.Text = "Only this game: Roblox did not give the others."
+			elseif teamPick then
+				local count = 0
+				for _ in teamPick.chosen do
+					count += 1
+				end
+				summary.TextColor3 = C.accent2
+				summary.Text = "Choose the teams for your message: " .. count
+			else
+				local players = 0
+				for _, info in last.games do
+					players += #info.names
+				end
+				summary.TextColor3 = C.text
+				summary.Text = "Games: " .. #last.games .. "    Players: " .. players
+			end
+		end
+
 		local function addRow(index, info)
+			local pick = teamPick
+			local left = pick and 38 or 0 -- room for the tick
 			local row = new("TextButton", {
 				Name = "Game",
 				Text = "",
@@ -1000,10 +1073,11 @@ local function build(level, cfg, startOpen)
 					PaddingRight = UDim.new(0, 14),
 				}),
 			})
-			label(row, "Game " .. index .. (info.here and "  •  you are here" or ""), UDim2.new(1, -230, 0, 22), {
+			label(row, "Game " .. index .. (info.here and "  •  you are here" or ""), UDim2.new(1, -230 - left, 0, 22), {
 				Font = Enum.Font.GothamBold,
 				TextSize = 16,
 				Color = info.here and C.accent2 or C.text,
+				Position = UDim2.fromOffset(left, 0),
 				Wrap = false,
 			})
 			local time = info.minutes < 60 and info.minutes .. " min" or math.floor(info.minutes / 60) .. " h " .. info.minutes % 60 .. " min"
@@ -1015,12 +1089,31 @@ local function build(level, cfg, startOpen)
 				Position = UDim2.new(1, -220, 0, 0),
 				Wrap = false,
 			})
-			label(row, table.concat(info.names, ", "), UDim2.new(1, 0, 0, 18), {
+			label(row, table.concat(info.names, ", "), UDim2.new(1, -left, 0, 18), {
 				TextSize = 15,
-				Position = UDim2.fromOffset(0, 26),
+				Position = UDim2.fromOffset(left, 26),
 				AutomaticSize = Enum.AutomaticSize.Y,
 			})
-			if not info.here then
+			local tick
+			local function paintTick()
+				local on = pick.chosen[info.id] ~= nil
+				tick.Text = on and "✓" or ""
+				tick.BackgroundColor3 = on and C.good or C.bg
+			end
+			if pick then
+				tick = new("TextLabel", {
+					Name = "Tick",
+					Position = UDim2.fromOffset(0, 9),
+					Size = UDim2.fromOffset(24, 24),
+					BorderSizePixel = 0,
+					Font = Enum.Font.GothamBold,
+					TextSize = 18,
+					TextColor3 = WHITE,
+					Parent = row,
+				}, { corner(6), stroke(C.accent2, 1.5, 0.2) })
+				paintTick()
+			end
+			if pick or not info.here then
 				row.MouseEnter:Connect(function()
 					row.BackgroundColor3 = C.item
 				end)
@@ -1028,10 +1121,50 @@ local function build(level, cfg, startOpen)
 					row.BackgroundColor3 = C.panel
 				end)
 				row.Activated:Connect(function()
-					ask(index, info)
+					if pick then
+						pick.chosen[info.id] = not pick.chosen[info.id] and info.names or nil
+						paintTick()
+						paintSummary()
+						pick.changed()
+					else
+						ask(index, info)
+					end
 				end)
 			end
 		end
+
+		local doneBtn = button(page, "DONE", C.good, function()
+			mainTabs.show("Messages")
+		end, { Size = UDim2.fromOffset(120, 34), Position = UDim2.new(1, -260, 0, 0) })
+		doneBtn.TextSize = 15
+
+		local function paint()
+			doneBtn.Visible = teamPick ~= nil
+			summary.Size = UDim2.new(1, teamPick and -268 or -140, 0, 34)
+			if not last then
+				return
+			end
+			for _, row in list:GetChildren() do
+				if row.Name == "Game" then
+					row:Destroy()
+				end
+			end
+			if teamPick and last.complete then -- forget the ticked games that ended, and use the newest player names
+				local running = {}
+				for _, info in last.games do
+					running[info.id] = info.names
+				end
+				for id in table.clone(teamPick.chosen) do
+					teamPick.chosen[id] = running[id]
+				end
+				teamPick.changed()
+			end
+			for i, info in last.games do
+				addRow(i, info)
+			end
+			paintSummary()
+		end
+		paint()
 
 		local busy = false
 		local function load()
@@ -1049,18 +1182,8 @@ local function build(level, cfg, startOpen)
 				summary.Text = "Could not load the games. Try again."
 				return
 			end
-			for _, row in list:GetChildren() do
-				if row.Name == "Game" then
-					row:Destroy()
-				end
-			end
-			local players = 0
-			for i, info in data.games do
-				players += #info.names
-				addRow(i, info)
-			end
-			summary.TextColor3 = data.complete and C.text or C.warn
-			summary.Text = data.complete and "Games: " .. #data.games .. "    Players: " .. players or "Only this game: Roblox did not give the others."
+			last = data
+			paint()
 		end
 		local function isShown()
 			return main.Visible and page.Visible
@@ -1075,7 +1198,14 @@ local function build(level, cfg, startOpen)
 			Size = UDim2.fromOffset(120, 34),
 			Position = UDim2.new(1, -132, 0, 0),
 		})
-		track(page:GetPropertyChangedSignal("Visible"):Connect(loadIfShown))
+		track(page:GetPropertyChangedSignal("Visible"):Connect(function()
+			if page.Visible then
+				paint() -- with or without the ticks
+			else
+				teamPick = nil -- the ticks stay in the message form
+			end
+			loadIfShown()
+		end))
 		track(main:GetPropertyChangedSignal("Visible"):Connect(function()
 			if not main.Visible then
 				closeQuestion()
