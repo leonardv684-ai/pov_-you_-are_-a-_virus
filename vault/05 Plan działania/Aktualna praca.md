@@ -75,6 +75,8 @@ tags: [plan, aktualne]
 - [x] Windy trzymają gracza w środku aż do teleportu, zamiast wypuszczać go wcześniej do lobby: [[Lobby i windy]] (czeka na publikację lobby i test)
 - [x] Usta: zamknięta przezroczysta dziura w podłodze pod miejscem startu: [[01 Usta]] (czeka na publikację i test)
 
+- [x] Kopia panelu admina przed zmianami, żeby dało się wszystko cofnąć: [[Panel admina]]
+
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
 - [x] Jelita: 23 kolorowe pokoje, bez zadań: [[15 Jelita]] (czeka na test)

@@ -27,7 +27,7 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `UstaMuzyka` | StarterPlayerScripts | muzyka w ustach ([[01 Usta]]) |
 | `TeleportSerwer`, `TeleportKlient` | ServerScriptService | teleport i pomijanie leveli, tylko dla twórcy gry ([[Teleport do leveli]]) |
 | `player collision` | ServerScriptService | gracze w grupie kolizji `players` |
-| `AdminPanel` | ServerScriptService | gotowy panel admina, klawisz F2 |
+| `AdminPanel` | ServerScriptService | gotowy panel admina, klawisz F2 ([[Panel admina]]) |
 | `low 67 puca` | Workspace | strefa niskiej grawitacji ([[03 Płuca]]) |
 | `StarterCharacter` | StarterPlayer | model gracza ([[Postać wirusa]]) |
 | `IAV_Level04_*` | kilka miejsc | [[Poziom 04 Krwiobieg]] |
