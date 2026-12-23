@@ -9,7 +9,7 @@ Gotowy panel w miejscu „ludzkie ciało”: `ServerScriptService.AdminPanel`. O
 
 | Element | Typ | Co robi |
 | --- | --- | --- |
-| `AdminService` | Script | uprawnienia, akcje, bany, role, wydarzenia (okno używa tylko `selfinvisible`) |
+| `AdminService` | Script | uprawnienia, akcje, bany, role, wydarzenia (okno używa tylko `selfinvisible` i `flyshift`) |
 | `Config` | ModuleScript | ustawienia |
 | `AdminPanelClient` | LocalScript | ikonka i okno panelu, od 23.12.2026 tylko trzy przełączniki |
 | `AnnouncementClient` | LocalScript | ogłoszenia, pogoda, efekty, FPS i ping |
@@ -21,9 +21,9 @@ Wszystkie stare strony i opcje są usunięte. Działa ikonka na górnym pasku, k
 Nadal działają rzeczy spoza okna: licznik FPS i ping, podpisy ról nad głowami i sprawdzanie banów przy wejściu.
 
 ## Przełączniki (prawy dolny róg okna)
-Każdy ma z boku ON albo OFF. Nie mają klawiszy do włączania (decyzja na razie). Czeka na test.
+Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło albo samo ON/OFF. Nie mają klawiszy do włączania (decyzja na razie). Czeka na test.
 
-- **Fly:** WSAD leci tam, gdzie patrzy kamera, spacja w górę, Shift w dół, 60 studów na sekundę (`FLY_SPEED`). Na telefonie i padzie działa drążek, a w górę leci się, patrząc w górę. Na czas lotu wyłączony jest Shift Lock, żeby Shift nie blokował kamery. Ściany zatrzymują.
+- **Fly:** WSAD leci tam, gdzie patrzy kamera, spacja w górę, Shift w dół, 60 studów na sekundę (`FLY_SPEED`). Na telefonie i padzie działa drążek, a w górę leci się, patrząc w górę. Na czas lotu serwer wyłącza Shift Lock (`flyshift` w `AdminService`), żeby Shift nie blokował kamery. LocalScript nie może tego zmienić, bo zgłasza błąd. Ściany zatrzymują.
 - **Noclip:** gracz przechodzi przez ściany. Z Fly daje latanie przez ściany.
 - **Invisibility:** inni gracze nie widzą wirusa, narzędzia w ręce, nazwy ani podpisu roli. Admin też siebie nie widzi. Robi to serwer (`selfinvisible` w `AdminService`). Wrogowie dalej atakują, a światło wirusa zostaje.
 

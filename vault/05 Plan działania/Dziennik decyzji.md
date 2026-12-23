@@ -10,6 +10,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - Z panelu admina znikają wszystkie opcje. Zostaje ikonka, która otwiera puste okno: [[Panel admina]].
 - W prawym dolnym rogu panelu admina są osobne przełączniki ON/OFF: Fly, Noclip i Invisibility. Na razie bez klawiszy: [[Panel admina]].
 - W locie z panelu admina spacja to góra, Shift to dół, a WSAD to kierunki: [[Panel admina]].
+- Przełączniki w panelu admina działają po kliknięciu w dowolne miejsce wiersza, także w samo ON/OFF: [[Panel admina]].
 
 ## 22.12.2026
 - Handlarz stojący na środku lobby usunięty, bo nic tam nie robił: [[Lobby i windy]].

@@ -886,6 +886,14 @@ do
 	end)
 end
 
+-- Fly in the panel uses Shift for "down", so Shift Lock is off for that time.
+define("flyshift", 1, function(admin, flying)
+	local ok = pcall(function()
+		admin.DevEnableMouseLock = flying ~= true
+	end)
+	return ok
+end)
+
 define("sit", 1, function(admin, query)
 	return applyTo(admin, query, true, "Sat down", function(t)
 		assert(getHum(t)).Sit = true

@@ -354,11 +354,10 @@ local function build(cfg, startOpen)
 	}, { new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
 
 	-- One row: the name on the left, ON / OFF on the right. Returns paint(on).
+	-- A see-through button covers the whole row, so a click anywhere on it (also on ON / OFF) works.
 	local function switch(order, name, onClick)
-		local row = new("TextButton", {
+		local row = new("Frame", {
 			Name = name,
-			Text = "",
-			AutoButtonColor = false,
 			Size = UDim2.new(1, 0, 0, 44),
 			BackgroundColor3 = C.panel,
 			BorderSizePixel = 0,
@@ -388,14 +387,34 @@ local function build(cfg, startOpen)
 			state.BackgroundColor3 = on and C.good or C.danger
 		end
 		paint(false)
-		row.Activated:Connect(onClick)
+		local hit = new("TextButton", {
+			Name = "Hit",
+			Text = "",
+			AutoButtonColor = false,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			ZIndex = 10,
+			Parent = row,
+		})
+		hit.MouseEnter:Connect(function()
+			row.BackgroundColor3 = C.item
+		end)
+		hit.MouseLeave:Connect(function()
+			row.BackgroundColor3 = C.panel
+		end)
+		hit.Activated:Connect(onClick)
 		return paint
 	end
 
 	-- Fly: WSAD goes where the camera looks, Space up, Shift down. Walls still stop you, Noclip is separate.
 	local FLY_SPEED = 60
-	local fly -- { char, hum, root, velocity, turn, extras, mouseLock }
+	local fly -- { char, hum, root, velocity, turn, extras }
 	local paintFly
+
+	-- Shift means "down" while flying, so it must not switch Shift Lock. Only the server may change that setting.
+	local function blockShiftLock(on)
+		task.spawn(pcall, remote.InvokeServer, remote, "flyshift", on)
+	end
 
 	local function stopFly()
 		local f = fly
@@ -406,7 +425,8 @@ local function build(cfg, startOpen)
 		for _, o in f.extras do
 			o:Destroy()
 		end
-		player.DevEnableMouseLock = f.mouseLock
+		paintFly(false)
+		blockShiftLock(false)
 		f.char:SetAttribute("Lata", nil)
 		f.hum.PlatformStand = false
 		if f.root.Parent and f.hum.Health > 0 then
@@ -414,7 +434,6 @@ local function build(cfg, startOpen)
 			f.root.AssemblyAngularVelocity = Vector3.zero
 			f.hum:ChangeState(Enum.HumanoidStateType.Freefall)
 		end
-		paintFly(false)
 	end
 
 	local function startFly()
@@ -451,10 +470,9 @@ local function build(cfg, startOpen)
 			velocity = velocity,
 			turn = turn,
 			extras = { velocity, turn, att },
-			mouseLock = player.DevEnableMouseLock,
 		}
-		player.DevEnableMouseLock = false -- Shift means "down" now, so it must not switch Shift Lock
 		paintFly(true)
+		blockShiftLock(true)
 	end
 
 	paintFly = switch(1, "Fly", function()
@@ -546,12 +564,18 @@ local function build(cfg, startOpen)
 		local char = player.Character
 		return char ~= nil and char:GetAttribute("AdminInvisible") == true
 	end
-	local paintInvisible = switch(3, "Invisibility", function()
+	local paintInvisible
+	paintInvisible = switch(3, "Invisibility", function()
 		if invisibleBusy then
 			return
 		end
 		invisibleBusy = true
-		pcall(remote.InvokeServer, remote, "selfinvisible", not isInvisible())
+		local want = not isInvisible()
+		paintInvisible(want) -- right away, without waiting for the server
+		local ok, success = pcall(remote.InvokeServer, remote, "selfinvisible", want)
+		if not (ok and success) then
+			paintInvisible(isInvisible())
+		end
 		invisibleBusy = false
 	end)
 	local invisibleConn
