@@ -311,7 +311,11 @@ local faza, runda = "gra", 1
 ----------------------------------------------------------------- potki
 
 local wzoryPotek = {} -- kopie od razu na starcie, bo podniesiona potka znika z ziemi
-for _, potka in workspace:WaitForChild("Potki"):GetChildren() do wzoryPotek[potka.Name] = potka:Clone() end
+for _, skad in { "Boksy z potkami", "Potki" } do -- komplet stoi w boksach na arenie, a te z ust moga zniknac z mapy
+	for _, potka in workspace:WaitForChild(skad):GetDescendants() do
+		if potka:IsA("Model") and potka:GetAttribute("Moc") then wzoryPotek[potka.Name] = potka:Clone() end
+	end
+end
 local potki = {} -- [potka] = kiedy znika
 local potkaOd
 local ilePotek = 0 -- ile juz sie pojawilo w tym levelu

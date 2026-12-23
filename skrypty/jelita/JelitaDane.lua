@@ -31,11 +31,12 @@ Dane.POKOJE = {
 	{ id = "21 esica", nazwa = "The S bend", x0 = 892, x1 = 972, z0 = 216, z1 = 316, dol = -402, sufit = -356, odrodzenie = p(932, -398, 266) },
 	{ id = "22 jaskinia polipow", nazwa = "The polyp cave", x0 = 892, x1 = 972, z0 = 126, z1 = 216, dol = -402, sufit = -356, odrodzenie = p(932, -398, 171) },
 	{ id = "23 odbytnica", nazwa = "The last room", x0 = 892, x1 = 992, z0 = 36, z1 = 126, dol = -414, sufit = -364, odrodzenie = p(936, -410, 78) },
+	{ id = "24 wyjscie", nazwa = "The way out", x0 = 992, x1 = 1330, z0 = 36, z1 = 126, dol = -414, sufit = -364, odrodzenie = p(1290, -410, 78) },
 }
 
 -- numer pokoju w jelitach albo nil. Okreznica biegnie nad niskim tunelem, dlatego liczy sie tez wysokosc.
 function Dane.pokoj(q)
-	if q.X < 392 or q.X > 992 or q.Y > -300 or q.Y < -430 then return nil end
+	if q.X < 392 or q.X > 1330 or q.Y > -300 or q.Y < -430 then return nil end
 	for i, b in Dane.POKOJE do
 		if q.X >= b.x0 and q.X < b.x1 and q.Z >= b.z0 and q.Z < b.z1 and q.Y > b.dol - 6 and q.Y < b.sufit + 2 then return i end
 	end

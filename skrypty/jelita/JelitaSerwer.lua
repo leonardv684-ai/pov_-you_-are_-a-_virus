@@ -1,0 +1,1263 @@
+-- ServerScriptService.JelitaSerwer (Script)
+-- Level w jelitach "Poop Ride": wspolna jazda na kupie, zatory, 10 zadan, wrogowie, wydarzenia i wystrzal na koncu.
+-- Liczby i teksty: ReplicatedStorage.JelitaLevelDane. Wyglad i napisy: JelitaKlient. Odrodzenie w jelitach: PlucaSerwer.
+-- Fazy: start -> wsiadaj -> jazda -> bonk -> zadanie -> wsiadaj -> jazda ... -> final (wystrzal) -> koniec.
+local CollectionService = game:GetService("CollectionService")
+local PhysicsService = game:GetService("PhysicsService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
+local TweenService = game:GetService("TweenService")
+
+local Dane = require(ReplicatedStorage:WaitForChild("JelitaLevelDane"))
+local Pokoje = require(ReplicatedStorage:WaitForChild("JelitaDane"))
+local Nos = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
+local Ruch = require(ServerScriptService:WaitForChild("BakterieRuch"))
+-- atrybuty dla klienta: Faza, Etap, Zrobione, Cel, Punkty, SkurczOd (kiedy skoczyc), OdjazdO
+local stan = ReplicatedStorage:WaitForChild("JelitaStan")
+local zdarzenie = ReplicatedStorage:WaitForChild("JelitaZdarzenie") -- do gracza: efekty
+local ruch = ReplicatedStorage:WaitForChild("JelitaRuch") -- od gracza: skret i skok
+local brzuchEfekty = ReplicatedStorage:WaitForChild("BrzuchZdarzenie") -- spadajace rzeczy, gaz, wiatr i podrzut rysuje BrzuchKlient
+local napisy = ReplicatedStorage:WaitForChild("PlucaZdarzenie")
+local wzory = ReplicatedStorage:WaitForChild("JelitaWzory")
+local jelita = workspace:WaitForChild("Jelita")
+local level = workspace:WaitForChild("JelitaLevel")
+local PLASKO = Vector3.new(1, 0, 1)
+local J = Dane.JAZDA
+local los = Random.new()
+
+local folder = Instance.new("Folder")
+folder.Name = "JelitaWrogowie"
+folder.Parent = workspace
+local rzeczy = Instance.new("Folder")
+rzeczy.Name = "Rzeczy"
+rzeczy.Parent = level
+
+local sciany = RaycastParams.new()
+sciany.FilterType = Enum.RaycastFilterType.Include
+sciany.FilterDescendantsInstances = { jelita, level:WaitForChild("Zatory") }
+sciany.RespectCanCollide = true
+
+local faza, etap = "start", 1
+local function ustawFaze(nowa)
+	faza = nowa
+	stan:SetAttribute("Faza", nowa)
+end
+local function przystanek() return Dane.PRZYSTANKI[etap] end
+
+----------------------------------------------------------------- gracze
+
+local gracze = {} -- [gracz] = { root, hum, postac, pokoj, spokojDo, siedzi, ster }, tylko zywi w jelitach
+local powitani, zginal = {}, {}
+
+local function zywy(gracz)
+	local postac = gracz.Character
+	local hum = postac and postac:FindFirstChildOfClass("Humanoid")
+	local root = postac and postac:FindFirstChild("HumanoidRootPart")
+	if hum and root and hum.Health > 0 then return root, hum, postac end
+	return nil
+end
+local function ileGraczy()
+	local n = 0
+	for _ in gracze do n += 1 end
+	return n
+end
+local function powiedz(gracz, tekst) napisy:FireClient(gracz, "Napis", tekst[1], tekst[2], tekst[3]) end
+local function oglos(tekst)
+	for gracz in gracze do powiedz(gracz, tekst) end
+end
+local function pokaz(...)
+	for gracz in gracze do zdarzenie:FireClient(gracz, ...) end
+end
+local function efekt(...)
+	for gracz in gracze do brzuchEfekty:FireClient(gracz, ...) end
+end
+
+local nietykalnyDo = {}
+local function zran(gracz, g, ile, teraz)
+	if g.hum.Health <= 0 or teraz < (nietykalnyDo[gracz] or 0) then return false end
+	nietykalnyDo[gracz] = teraz + Dane.NIETYKALNY
+	g.hum:TakeDamage(ile)
+	return true
+end
+local function wKole(punkt, r, funkcja)
+	for gracz, g in gracze do
+		local d = g.root.Position - punkt
+		if (d * PLASKO).Magnitude < r + 1 and d.Y > -3 and d.Y < 8 then funkcja(gracz, g) end
+	end
+end
+
+----------------------------------------------------------------- miejsca na podlodze (jak w BrzuchSerwer)
+
+local BOKI = {}
+for i = 1, 8 do BOKI[i] = Vector3.new(math.cos(i * math.pi / 4), 0, math.sin(i * math.pi / 4)) end
+
+local function przewidz(g, czas)
+	local v = g.root.AssemblyLinearVelocity * PLASKO
+	if v.Magnitude > 24 then v = v.Unit * 24 end
+	local start, d = g.root.Position + Vector3.new(0, 1, 0), v * czas
+	if d.Magnitude > 0.5 then
+		local sciana = workspace:Raycast(start, d.Unit * (d.Magnitude + 2), sciany)
+		if sciana then d = d.Unit * math.max(sciana.Distance - 2, 0) end
+	end
+	local ziemia = workspace:Raycast(start + d, Vector3.new(0, -30, 0), sciany)
+	return ziemia and ziemia.Position
+end
+local function obok(g, rozrzut)
+	local kat, od = los:NextNumber(0, 2 * math.pi), math.sqrt(los:NextNumber()) * rozrzut
+	local start, d = g.root.Position + Vector3.new(0, 2, 0), Vector3.new(math.cos(kat) * od, 0, math.sin(kat) * od)
+	if d.Magnitude > 0.1 and workspace:Raycast(start, d, sciany) then return nil end
+	local ziemia = workspace:Raycast(start + d, Vector3.new(0, -25, 0), sciany)
+	return if ziemia and ziemia.Normal.Y > 0.5 then ziemia.Position else nil
+end
+local function wolneMiejsce(punkt, r)
+	if not punkt then return nil end
+	local luz
+	for proba = 1, 4 do
+		luz = r
+		local pchnij = Vector3.zero
+		for _, bok in BOKI do
+			local h = workspace:Raycast(punkt + Vector3.new(0, 3, 0), bok * r, sciany)
+			if h then
+				luz = math.min(luz, h.Distance)
+				pchnij -= bok * (r - h.Distance) * 0.5
+			end
+		end
+		if luz >= r or proba == 4 then break end
+		if pchnij.Magnitude > 4 then pchnij = pchnij.Unit * 4 end
+		punkt += pchnij
+	end
+	local ziemia = workspace:Raycast(punkt + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), sciany)
+	if luz < math.min(r, 2.5) or not ziemia or ziemia.Normal.Y < 0.8 then return nil end
+	return ziemia.Position, luz
+end
+local function podSufit(punkt)
+	local sufit = workspace:Raycast(punkt + Vector3.new(0, 1, 0), Vector3.new(0, 80, 0), sciany)
+	return math.clamp((if sufit then sufit.Distance else 40) - 8, 6, 45)
+end
+-- losowe wolne miejsce w pokoju tego zadania. zKad: od ktorego punktu szukac, zwykle od kupy.
+local function miejsceWPokoju(r, zKad, od, dalej)
+	local e = przystanek()
+	local punkt = Ruch.miejsce(zKad or (e.stoj + Vector3.new(0, 2, 0)), r * 2, od or 9, dalej or 40, sciany, los, function(q)
+		return Pokoje.pokoj(q + Vector3.new(0, 1, 0)) == e.pokoj and ((q - e.stoj) * PLASKO).Magnitude > 8
+	end)
+	return (wolneMiejsce(punkt, r + 0.8))
+end
+
+----------------------------------------------------------------- kupa
+
+local kupa, baza, prowadz, obracaj
+local s, u, v, uv = 0, 0, 0, 0 -- miejsce na trasie, przesuniecie w bok i ich predkosci
+local punkty = 0
+local WYS = 1.05 -- srodek bazy nad podloga
+local ROSNA = {} -- { czesc, spoina, c0, rozmiar }
+local SIEDZENIA = { Vector3.new(0, 0, 3.5), Vector3.new(-3.2, 0, 1.9), Vector3.new(3.2, 0, 1.9), Vector3.new(-3.7, 0, -1.3), Vector3.new(3.7, 0, -1.3), Vector3.new(0, 0, -4.2) }
+
+local szerokosc = {} -- co 4 kratki: { ile mozna w lewo, ile w prawo }
+do
+	for i = 0, math.ceil(Dane.DLUGOSC / 4) do
+		local rama = Dane.rama(i * 4)
+		local boki = {}
+		for k, strona in { -1, 1 } do
+			local d = 14
+			for _, wys in { 2.5, 7 } do
+				local h = workspace:Raycast(rama.Position + Vector3.new(0, wys, 0), rama.RightVector * strona * 14, sciany)
+				if h and h.Instance:IsDescendantOf(jelita) then d = math.min(d, h.Distance) end
+			end
+			boki[k] = math.max(d - 5.2, 0)
+		end
+		szerokosc[i] = boki
+	end
+end
+local function granice(gdzie)
+	local b = szerokosc[math.clamp(math.floor(gdzie / 4 + 0.5), 0, #szerokosc)]
+	return -b[1], b[2]
+end
+
+local function skala()
+	local R = Dane.ROZMIAR
+	return R.Od + (R.Do - R.Od) * math.clamp(punkty / R.Punkty, 0, 1)
+end
+local function rosnij()
+	local k, srodek = skala(), wzory.Kupa:GetAttribute("Srodek")
+	for _, c in ROSNA do
+		c.czesc.Size = c.rozmiar * k
+		c.spoina.C0 = (c.c0 - c.c0.Position) + srodek + (c.c0.Position - srodek) * k
+	end
+end
+local function dodajPunkty(ile)
+	punkty = math.max(punkty + ile, 0)
+	stan:SetAttribute("Punkty", math.floor(punkty))
+	rosnij()
+end
+
+local function celKupy()
+	local rama = Dane.rama(s)
+	return rama * CFrame.new(u, WYS, 0) * CFrame.Angles(0, -uv / J.Skret * J.Obrot, -uv / J.Skret * 0.12)
+end
+local function ustawKupe()
+	local cel = celKupy()
+	prowadz.Position = cel.Position
+	obracaj.CFrame = cel.Rotation
+	if (baza.Position - cel.Position).Magnitude > 9 then
+		kupa:PivotTo(cel)
+		baza.AssemblyLinearVelocity = Vector3.zero
+	end
+end
+
+local function zbudujKupe()
+	if kupa then kupa:Destroy() end
+	kupa = wzory.Kupa:Clone()
+	baza = kupa.PrimaryPart
+	baza.RootPriority = 127
+	table.clear(ROSNA)
+	for _, c in kupa:GetChildren() do
+		if c == baza then continue end
+		local spoina = Instance.new("Weld")
+		spoina.Part0, spoina.Part1, spoina.C0 = baza, c, baza.CFrame:ToObjectSpace(c.CFrame)
+		spoina.Parent = c
+		c.Massless, c.Anchored = true, false
+		if c:GetAttribute("Rosnie") then table.insert(ROSNA, { czesc = c, spoina = spoina, c0 = spoina.C0, rozmiar = c.Size }) end
+	end
+	local a = Instance.new("Attachment")
+	a.Parent = baza
+	prowadz = Instance.new("AlignPosition")
+	prowadz.Mode, prowadz.Attachment0 = Enum.PositionAlignmentMode.OneAttachment, a
+	prowadz.RigidityEnabled = true
+	obracaj = Instance.new("AlignOrientation")
+	obracaj.Mode, obracaj.Attachment0 = Enum.OrientationAlignmentMode.OneAttachment, a
+	obracaj.RigidityEnabled = true
+	local cel = celKupy()
+	kupa:PivotTo(cel)
+	prowadz.Position, obracaj.CFrame = cel.Position, cel.Rotation
+	prowadz.Parent, obracaj.Parent = baza, baza
+	baza.Anchored = false
+	local pr = Instance.new("ProximityPrompt")
+	pr.Name, pr.ActionText, pr.ObjectText = "Wsiadz", "Hop on", "Poop"
+	pr.HoldDuration, pr.MaxActivationDistance, pr.RequiresLineOfSight = 0.2, 14, false
+	pr.Enabled = false
+	pr.Parent = baza
+	kupa.Parent = level
+	baza:SetNetworkOwner(nil)
+	rosnij()
+	return pr
+end
+
+----------------------------------------------------------------- wsiadanie
+
+-- jadacy gracz przenika przez sciany i kosmki, inaczej kupa by sie szarpala
+local GRUPA = "JelitaJazda"
+if not PhysicsService:IsCollisionGroupRegistered(GRUPA) then PhysicsService:RegisterCollisionGroup(GRUPA) end
+local function ustawKolizje(g, jedzie)
+	if jedzie then
+		for _, x in PhysicsService:GetRegisteredCollisionGroups() do PhysicsService:CollisionGroupSetCollidable(GRUPA, x.name, false) end
+		g.grupy = {}
+		for _, c in g.postac:GetDescendants() do
+			if c:IsA("BasePart") then
+				g.grupy[c] = c.CollisionGroup
+				c.CollisionGroup = GRUPA
+			end
+		end
+	elseif g.grupy then
+		for c, stara in g.grupy do c.CollisionGroup = stara end
+		g.grupy = nil
+	end
+end
+
+local miejsca = {} -- [nr siedzenia] = gracz
+local function usiadz(gracz)
+	local g = gracze[gracz]
+	if not g or g.siedzi or g.hum.Health <= 0 then return end
+	local nr = 1
+	while miejsca[nr] do nr += 1 end
+	miejsca[nr] = gracz
+	g.siedzi = nr
+	g.ster = 0
+	local S = SIEDZENIA[(nr - 1) % #SIEDZENIA + 1] + Vector3.new(0, (nr - 1) // #SIEDZENIA * 3, 0) -- siodmy siada na glowie pierwszego
+	g.hum.Sit = false
+	g.hum.PlatformStand = true
+	g.root.AssemblyLinearVelocity = Vector3.zero
+	local spoina = Instance.new("Weld")
+	spoina.Name = "KupaSpoina"
+	spoina.Part0, spoina.Part1 = baza, g.root
+	spoina.C0 = CFrame.new(S + Vector3.new(0, 0.7 + math.max(g.hum.HipHeight, 0) + g.root.Size.Y / 2, 0))
+	spoina.Parent = g.root
+	g.spoina = spoina
+	ustawKolizje(g, true)
+	pcall(function() baza:SetNetworkOwner(nil) end)
+	gracz:SetAttribute("NaKupie", true)
+end
+local function zsiadz(gracz, g, zostaje)
+	if not g.siedzi then return end
+	miejsca[g.siedzi] = nil
+	g.siedzi = nil
+	if g.spoina then g.spoina:Destroy() end
+	g.spoina = nil
+	gracz:SetAttribute("NaKupie", nil)
+	ustawKolizje(g, false)
+	if not zostaje or not g.root.Parent then return end
+	g.hum.PlatformStand = false
+	-- odstawia obok kupy, zeby nikt nie stal w srodku
+	local bok = (g.root.Position - baza.Position) * PLASKO
+	bok = if bok.Magnitude > 0.5 then bok.Unit else -baza.CFrame.LookVector
+	local punkt = wolneMiejsce(baza.Position + bok * 8 - Vector3.new(0, WYS, 0), 2) or baza.Position
+	g.root.AssemblyLinearVelocity = Vector3.zero
+	g.postac:PivotTo(CFrame.new(punkt + Vector3.new(0, 1 + math.max(g.hum.HipHeight, 0) + g.root.Size.Y / 2, 0)) * baza.CFrame.Rotation)
+	pcall(function() g.root:SetNetworkOwner(gracz) end)
+end
+local function ktosSiedzi() return next(miejsca) ~= nil end
+local function doKupy(gracz, g)
+	if faza == "jazda" or faza == "final" then return usiadz(gracz) end
+	local punkt = wolneMiejsce(baza.Position - baza.CFrame.LookVector * 9 - Vector3.new(0, WYS, 0), 2) or baza.Position
+	g.root.AssemblyLinearVelocity = Vector3.zero
+	g.postac:PivotTo(CFrame.new(punkt + Vector3.new(0, 4, 0)) * baza.CFrame.Rotation)
+end
+
+----------------------------------------------------------------- wrogowie (jak w brzuchu: niewidzialna kula z HP, wyglad rysuje NosWalkaKlient)
+
+local wrogowie, chmury = {}, {}
+local WYJSCIE = 0.6
+local dodaj -- postep zadania, nizej
+
+local function peknij(model)
+	if not wrogowie[model] then return end
+	wrogowie[model] = nil
+	model:SetAttribute("Martwy", true)
+	task.delay(0.3, model.Destroy, model)
+end
+local function wyczyscWrogow()
+	for model in table.clone(wrogowie) do peknij(model) end
+	table.clear(chmury)
+end
+
+local function stworz(rodzaj, ziemia, teraz)
+	local cfg = table.clone(Dane.WIRUSY[rodzaj])
+	local r = cfg.Srednica / 2
+	local model = Instance.new("Model")
+	model.Name = if rodzaj == "jelitowy" then "Gut bacteria" else "Intestine bacteria " .. rodzaj
+	model:SetAttribute("Rodzaj", rodzaj)
+	local root = Instance.new("Part")
+	root.Name = "HumanoidRootPart"
+	root.Shape = Enum.PartType.Ball
+	root.Size = Vector3.one * cfg.Srednica
+	root.Position = ziemia - Vector3.new(0, r, 0)
+	root.Transparency, root.Anchored = 1, true
+	root.CanCollide, root.CanTouch = false, false
+	root.Parent = model
+	model.PrimaryPart = root
+	local hum = Instance.new("Humanoid")
+	hum.EvaluateStateMachine, hum.RequiresNeck, hum.BreakJointsOnDeath = false, false, false
+	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	hum.MaxHealth, hum.Health = cfg.HP, cfg.HP
+	hum.Parent = model
+	hum.HealthChanged:Connect(function(hp)
+		if hp > 0 or not wrogowie[model] then return end
+		peknij(model)
+		if faza == "zadanie" and przystanek().typ == "fala" then dodaj(1) end
+	end)
+	wrogowie[model] = {
+		model = model, root = root, cfg = cfg, rodzaj = rodzaj, r = r, bieg = cfg.Predkosc,
+		poz = root.Position, zPoz = root.Position, naPoz = ziemia + Vector3.new(0, r + 0.2, 0),
+		strona = if los:NextNumber() < 0.5 then 1 else -1,
+		start = teraz, nastepny = teraz + WYJSCIE + 0.5, sprawdz = teraz + 5, bylo = root.Position,
+	}
+	CollectionService:AddTag(model, "NosWirus")
+	model.Parent = folder
+end
+
+local function puscGaz(w, cel, teraz)
+	local G = Dane.GAZ
+	w.nastepny = teraz + w.cfg.Przerwa
+	w.model:SetAttribute("Zamach", workspace:GetServerTimeNow())
+	local punkt = przewidz(cel, G.CzasLotu * 0.7)
+	if not punkt then return end
+	pokaz("Pierd", w.poz, 0.35, 1.5)
+	efekt("Lob", "kwas", w.poz, punkt, G.CzasLotu, G.R)
+	task.delay(G.CzasLotu, function()
+		local t = os.clock()
+		wKole(punkt, G.R, function(gracz, g) zran(gracz, g, G.Boli, t) end)
+		table.insert(chmury, { punkt = punkt, r = G.R, doKiedy = t + G.Chmura, tyk = t + 0.5 })
+		efekt("Kaluza", punkt, G.R, G.Chmura, "kwas")
+	end)
+end
+local function pilnujChmur(teraz)
+	for i = #chmury, 1, -1 do
+		local c = chmury[i]
+		if teraz > c.doKiedy then
+			table.remove(chmury, i)
+		elseif teraz >= c.tyk then
+			c.tyk = teraz + 0.5
+			wKole(c.punkt, c.r - 0.6, function(_, g)
+				if g.root.Position.Y - c.punkt.Y < 4 then g.hum:TakeDamage(Dane.GAZ.ChmuraBoli) end
+			end)
+		end
+	end
+end
+
+local function odScian(w)
+	for _, bok in BOKI do
+		local h = workspace:Raycast(w.poz, bok * (w.r + 0.3), sciany)
+		if h then w.poz -= bok * (w.r + 0.3 - h.Distance) * 0.5 end
+	end
+end
+local function ruszaj(w, dt, teraz)
+	local wyszedl = (teraz - w.start) / WYJSCIE
+	if wyszedl < 1 then
+		w.poz = w.zPoz:Lerp(w.naPoz, wyszedl)
+		w.root.Position = w.poz
+		return
+	end
+	local cel, dystans = nil, math.huge
+	for _, g in gracze do
+		local d = (g.root.Position - w.poz).Magnitude
+		if d < dystans then cel, dystans = g, d end
+	end
+	if not cel then return end
+	local celPoz = cel.root.Position
+	if faza == "jazda" then
+		local d = w.poz - baza.Position
+		if v > 7 and (d * PLASKO).Magnitude < 5 + w.r and math.abs(d.Y) < 8 then -- rozjechany
+			pokaz("Plask", w.poz)
+			dodajPunkty(J.Plask)
+			return peknij(w.model)
+		end
+		if d:Dot(baza.CFrame.LookVector) < -25 then return peknij(w.model) end
+	end
+	if w.zamachDo then
+		if dystans > w.r + 1.5 then
+			w.cfg.Predkosc = w.cfg.Skok
+			Ruch.krok(w, celPoz, dt, teraz, sciany)
+			odScian(w)
+			w.root.Position = w.poz
+		end
+		if teraz < w.zamachDo then return end
+		w.zamachDo = nil
+		w.cfg.Predkosc = w.bieg
+		w.nastepny = teraz + w.cfg.Przerwa
+		if (celPoz - w.poz).Magnitude <= w.cfg.Zasieg then cel.hum:TakeDamage(w.cfg.Obrazenia) end
+		return
+	end
+	local blisko = w.cfg.Zasieg
+	if dystans > Dane.WROGOWIE.Zgubiony then return peknij(w.model) end
+	if teraz >= w.sprawdz then
+		if dystans > blisko + 2 and (w.poz - w.bylo).Magnitude < 3 then return peknij(w.model) end
+		w.sprawdz, w.bylo = teraz + 5, w.poz
+	end
+	local widzi = dystans <= blisko and not workspace:Raycast(w.poz, celPoz - w.poz, sciany)
+	if widzi and w.rodzaj == "jelitowy" then
+		if teraz >= w.nastepny then puscGaz(w, cel, teraz) end
+		if dystans < 18 then return end
+	elseif widzi then
+		if teraz >= w.nastepny then
+			w.zamachDo = teraz + Nos.ZAMACH
+			w.model:SetAttribute("Zamach", workspace:GetServerTimeNow())
+			return
+		end
+		if dystans <= w.r + 2.5 then return end
+	end
+	Ruch.krok(w, celPoz + Vector3.new(0, w.r - 1.5, 0), dt, teraz, sciany)
+	for _, inny in wrogowie do
+		local od = (w.poz - inny.poz) * PLASKO
+		local brak = w.r + inny.r + 0.5 - od.Magnitude
+		if inny ~= w and brak > 0 and od.Magnitude > 0.01 and not workspace:Raycast(w.poz, od.Unit * (w.r + 0.5), sciany) then
+			w.poz += od.Unit * math.min(brak, 6 * dt)
+		end
+	end
+	odScian(w)
+	w.root.Position = w.poz
+end
+
+local kolejny, nastepnyWrog = 0, 0
+local function wypuszczaj(teraz)
+	local W = Dane.WROGOWIE
+	if (faza ~= "zadanie" and faza ~= "jazda") or teraz < nastepnyWrog then return end
+	local typ = przystanek().typ
+	local cfg = if faza == "jazda" then W.Jazda elseif typ == "fala" then W.Fala elseif typ == "final" then W.Final else W
+	local cele = {}
+	for _, g in gracze do
+		if teraz >= g.spokojDo then table.insert(cele, g) end
+	end
+	if #cele == 0 then return end
+	local ile = 0
+	for _ in wrogowie do ile += 1 end
+	if ile >= cfg.Naraz + W.NaGracza * (ileGraczy() - 1) then
+		nastepnyWrog = teraz + cfg.Co / 2
+		return
+	end
+	local rodzaj = W.Kolejnosc[kolejny % #W.Kolejnosc + 1]
+	local r = Dane.WIRUSY[rodzaj].Srednica / 2
+	local ziemia
+	if faza == "jazda" then
+		local tam = s + W.Jazda.Przed
+		if tam > przystanek().sZator - 15 then return end
+		local lewo, prawo = granice(tam)
+		local h = workspace:Raycast((Dane.rama(tam) * CFrame.new(los:NextNumber(lewo, prawo), 5, 0)).Position, Vector3.new(0, -10, 0), sciany)
+		ziemia = h and h.Position
+		if rodzaj == "jelitowy" then rodzaj = "3" end -- z jazdy gaz i tak by nie trafil
+	else
+		ziemia = miejsceWPokoju(r, cele[los:NextInteger(1, #cele)].root.Position, W.Od, W.Do)
+	end
+	if not ziemia then return end
+	stworz(rodzaj, ziemia, teraz)
+	kolejny += 1
+	nastepnyWrog = teraz + cfg.Co
+end
+
+----------------------------------------------------------------- rzeczy na podlodze i na trasie
+
+local lezace = {} -- [model] = { rodzaj, punkt, znika, s, u }
+local function poloz(wzor, punkt, wys, dane)
+	local m = wzory[wzor]:Clone()
+	for _, c in m:GetDescendants() do
+		if c:IsA("BasePart") then c.Anchored = true end
+	end
+	m:PivotTo(CFrame.new(punkt + Vector3.new(0, wys, 0)) * CFrame.Angles(0, los:NextNumber(0, 6), 0))
+	CollectionService:AddTag(m, "JelitaRzecz") -- klient kreci i podskakuje
+	dane.punkt, dane.wzor = punkt, wzor
+	lezace[m] = dane
+	m.Parent = rzeczy
+	return m
+end
+local function zabierz(m)
+	lezace[m] = nil
+	m:Destroy()
+end
+local function wyczyscRzeczy()
+	table.clear(lezace)
+	rzeczy:ClearAllChildren()
+end
+local function ileLezy()
+	local n = 0
+	for _ in lezace do n += 1 end
+	return n
+end
+
+local RESZTKI = { "kukurydza", "groszek", "fasola", "marchew" }
+local function rozlozTrase(od, dokad)
+	wyczyscRzeczy()
+	local n = od + 24
+	while n < dokad - 16 do
+		local lewo, prawo = granice(n)
+		lewo, prawo = math.max(lewo, -9), math.min(prawo, 9)
+		local rama = Dane.rama(n)
+		local function daj(wzor, uu, wys)
+			local h = workspace:Raycast((rama * CFrame.new(uu, 5, 0)).Position, Vector3.new(0, -10, 0), sciany)
+			if h then poloz(wzor, h.Position, wys, { s = n, u = uu, rodzaj = if wzor == "pestka" then "pestka" else "resztka" }) end
+		end
+		local a = los:NextNumber(lewo, prawo)
+		if los:NextNumber() < J.Resztek or prawo - lewo < 7 then
+			daj(RESZTKI[los:NextInteger(1, #RESZTKI)], a, 1.6)
+		else -- pestka z jednej strony, jedzenie z drugiej
+			local srodek = (lewo + prawo) / 2
+			daj("pestka", a, 2.4)
+			daj(RESZTKI[los:NextInteger(1, #RESZTKI)], if a > srodek then lewo else prawo, 1.6)
+		end
+		n += J.Co
+	end
+end
+
+----------------------------------------------------------------- spadajaca fasola
+
+local function zrzuc(g, wzor, cfg)
+	local punkt, luz
+	if los:NextNumber() < cfg.Celnie then punkt = przewidz(g, cfg.Czas) else punkt = obok(g, cfg.Rozrzut) end
+	punkt, luz = wolneMiejsce(punkt, cfg.R + 1)
+	if not punkt then return end
+	local mniej = luz / (cfg.R + 1)
+	local r = cfg.R * mniej
+	efekt("Spada", wzor, punkt, podSufit(punkt), cfg.Czas, cfg.Skala * mniej, r)
+	task.delay(cfg.Czas, function()
+		wKole(punkt, r, function(gracz, gg)
+			if zran(gracz, gg, cfg.Boli, os.clock()) then pokaz("Trzes", 0.8) end
+		end)
+	end)
+end
+
+----------------------------------------------------------------- zadania
+
+local zad -- { typ, cel, zrobione, ... } tylko w fazie "zadanie"
+local zatory = {} -- [nr] = kopia modelu
+for _, z in level.Zatory:GetChildren() do zatory[tonumber(z.Name)] = z:Clone() end
+local koniecZadania -- nizej
+
+local function pokazPostep()
+	stan:SetAttribute("Zrobione", zad and math.floor(zad.zrobione) or 0)
+	stan:SetAttribute("Cel", zad and zad.cel or 0)
+end
+function dodaj(ile)
+	if not zad or zad.gotowe then return end
+	zad.zrobione = math.min(zad.zrobione + ile, zad.cel)
+	pokazPostep()
+	if zad.zrobione >= zad.cel then
+		zad.gotowe = true
+		koniecZadania()
+	end
+end
+
+local function nakarm(m, d) -- rzecz leci do kupy
+	pokaz("Lot", d.wzor, m:GetPivot().Position)
+	zabierz(m)
+	dodajPunkty(1)
+	dodaj(1)
+end
+local function coChwile(teraz, ile) -- dokladanie rzeczy: najwyzej Naraz, co Odstep sekund
+	local e = przystanek()
+	if ileLezy() >= math.min(e.Naraz + ileGraczy() - 1, ile or math.huge) or teraz < (zad.nastepna or 0) then return false end
+	zad.nastepna = teraz + e.Odstep
+	return true
+end
+local function dotyka(d, r)
+	for gracz, g in gracze do
+		local x = g.root.Position - d.punkt
+		if (x * PLASKO).Magnitude < r and x.Y > -2 and x.Y < 9 then return gracz, g end
+	end
+	return nil
+end
+
+local function oddajNiesione(gracz)
+	local g = gracze[gracz]
+	if g and g.niesie then g.niesie:Destroy() end
+	if g then g.niesie = nil end
+	gracz:SetAttribute("NiesieKupa", nil)
+end
+
+local PADY = { Color3.fromRGB(255, 80, 90), Color3.fromRGB(80, 170, 255), Color3.fromRGB(255, 215, 60), Color3.fromRGB(100, 225, 100) }
+local function nowaMelodia(teraz, dlugosc)
+	zad.melodia = {}
+	for i = 1, dlugosc do
+		local k
+		repeat k = los:NextInteger(1, #PADY) until k ~= zad.melodia[i - 1]
+		zad.melodia[i] = k
+	end
+	zad.zagraj = teraz + 1.2
+end
+local function zagraj(teraz)
+	zad.zagraj, zad.nuta = nil, 1
+	zad.sluchajDo = teraz + #zad.melodia * 0.75 + 0.2
+	for i, k in zad.melodia do
+		local ta = zad
+		task.delay((i - 1) * 0.75, function()
+			if zad == ta then pokaz("Nuta", k, true) end
+		end)
+	end
+end
+
+local zacznij = { -- raz, na poczatku zadania
+	pianino = function(teraz)
+		zad.pady = {}
+		local rama = Dane.rama(przystanek().s)
+		for k, q in { Vector3.new(-9, 3, 9), Vector3.new(9, 3, 9), Vector3.new(-9, 3, -11), Vector3.new(9, 3, -11) } do
+			local srodek = (rama * CFrame.new(q)).Position
+			local h = workspace:Raycast(srodek, Vector3.new(0, -10, 0), sciany)
+			local pad = Instance.new("Part")
+			pad.Name, pad.Shape = "Pad" .. k, Enum.PartType.Cylinder
+			pad.Size = Vector3.new(0.4, 7, 7)
+			pad.CFrame = CFrame.new((if h then h.Position else srodek - Vector3.new(0, 3, 0)) + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+			pad.Color, pad.Material = PADY[k], Enum.Material.SmoothPlastic
+			pad.Anchored, pad.CanCollide, pad.CanTouch, pad.CanQuery = true, false, false, false
+			pad.Parent = rzeczy
+			zad.pady[k] = pad
+		end
+		nowaMelodia(teraz + 2, 3)
+	end,
+	korek = function()
+		local e, z = przystanek(), level.Zatory[tostring(etap)]
+		local hum = Instance.new("Humanoid")
+		hum.EvaluateStateMachine, hum.RequiresNeck, hum.BreakJointsOnDeath = false, false, false
+		hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		hum.MaxHealth = (e.HP + e.HPNaGracza * (ileGraczy() - 1)) * (1 - zad.bonus)
+		hum.Health = hum.MaxHealth
+		hum.Parent = z
+		zad.hum = hum
+		hum.HealthChanged:Connect(function(hp)
+			if zad and zad.hum == hum then dodaj((1 - math.max(hp, 0) / hum.MaxHealth) * zad.cel - zad.zrobione) end
+		end)
+	end,
+}
+
+local tyk = { -- co 0,1 s
+	zbierz = function(teraz)
+		local e = przystanek()
+		if coChwile(teraz, zad.cel - zad.zrobione) then
+			local punkt = miejsceWPokoju(1.2)
+			if punkt then poloz(e.Wzory[los:NextInteger(1, #e.Wzory)], punkt, 1.6, {}) else zad.nastepna = 0 end
+		end
+		for m, d in table.clone(lezace) do
+			if zad and not zad.gotowe and dotyka(d, 3.6) then nakarm(m, d) end
+		end
+	end,
+	nies = function(teraz)
+		local e = przystanek()
+		if coChwile(teraz) then
+			local punkt = miejsceWPokoju(1.2, nil, 18, 45)
+			if punkt then poloz(e.Wzory[1], punkt, 1.6, {}) else zad.nastepna = 0 end
+		end
+		for m, d in table.clone(lezace) do
+			local gracz, g = dotyka(d, 3.6)
+			if not gracz or g.niesie then continue end
+			zabierz(m)
+			local n = wzory[d.wzor]:Clone()
+			n:ScaleTo(0.8)
+			for _, c in n:GetChildren() do
+				local spoina = Instance.new("Weld")
+				spoina.Part0, spoina.Part1, spoina.C0 = g.root, c, CFrame.new(0, 3.4, 0) * c.CFrame
+				spoina.Parent = c
+				c.Massless, c.Anchored = true, false
+			end
+			n.Name = "Niesie"
+			n.Parent = g.postac
+			g.niesie = n
+			gracz:SetAttribute("NiesieKupa", true)
+		end
+		for gracz, g in gracze do
+			if g.niesie and zad and ((g.root.Position - baza.Position) * PLASKO).Magnitude < 9 then
+				pokaz("Lot", e.Wzory[1], g.root.Position + Vector3.new(0, 3, 0))
+				oddajNiesione(gracz)
+				g.hum.Health = math.min(g.hum.Health + 10, g.hum.MaxHealth)
+				dodajPunkty(1)
+				dodaj(1)
+			end
+		end
+	end,
+	laskotki = function(teraz)
+		if not coChwile(teraz, zad.cel - zad.zrobione) then return end
+		local e = przystanek()
+		local punkt = miejsceWPokoju(2, nil, 14, 45)
+		if not punkt then zad.nastepna = 0 return end
+		local m = poloz("laskotka", punkt, 1.6, {})
+		local pr = Instance.new("ProximityPrompt")
+		pr.ActionText, pr.ObjectText = "Tickle", "Ticklish spot"
+		pr.HoldDuration, pr.MaxActivationDistance, pr.RequiresLineOfSight = e.Trzymaj, 9, false
+		pr.Parent = m.PrimaryPart
+		pr.Triggered:Connect(function(gracz)
+			if not lezace[m] or not gracze[gracz] then return end
+			pokaz("Smiech", punkt)
+			zabierz(m)
+			for inny, g in gracze do
+				if (g.root.Position - punkt).Magnitude < 40 then brzuchEfekty:FireClient(inny, "Rzut", Vector3.new(0, 32, 0)) end
+			end
+			dodaj(1)
+		end)
+	end,
+	babelki = function(teraz)
+		local e = przystanek()
+		if coChwile(teraz) then
+			local punkt = miejsceWPokoju(2)
+			if punkt then poloz("babelek", punkt, 2.8, { znika = teraz + e.Znika }) else zad.nastepna = 0 end
+		end
+		for m, d in table.clone(lezace) do
+			local gracz = dotyka(d, 4)
+			if gracz and zad then
+				pokaz("Pierd", d.punkt, 0.9, 1)
+				zabierz(m)
+				brzuchEfekty:FireClient(gracz, "Rzut", Vector3.new(0, 62, 0))
+				dodaj(e.NaBabelek or 1)
+			elseif d.znika and teraz > d.znika then
+				zabierz(m)
+			end
+		end
+	end,
+	zlota = function(teraz)
+		local e = przystanek()
+		if zad.model or teraz < (zad.nastepna or 0) then return end
+		local punkt = miejsceWPokoju(1.5, nil, 14, 40)
+		if not punkt then return end
+		local m = Instance.new("Part") -- niewidzialny srodek, wyglad plynnie rysuje klient
+		m.Name, m.Shape, m.Size = "Zlota", Enum.PartType.Ball, Vector3.one * 3
+		m.Position = punkt + Vector3.new(0, 1.8, 0)
+		m.Transparency, m.Anchored, m.CanCollide, m.CanTouch, m.CanQuery = 1, true, false, false, false
+		CollectionService:AddTag(m, "JelitaZlota")
+		m.Parent = rzeczy
+		zad.model = m
+		zad.ucieka = { poz = m.Position, r = 1.5, cfg = { Predkosc = e.Predkosc }, strona = 1, utknelaOd = teraz, bylo = m.Position }
+	end,
+	pianino = function(teraz)
+		if zad.zagraj then
+			if teraz >= zad.zagraj then zagraj(teraz) end
+			return
+		end
+		for _, g in gracze do
+			local na
+			for k, pad in zad.pady do
+				local d = g.root.Position - pad.Position
+				if (d * PLASKO).Magnitude < 3.6 and d.Y < 5 then na = k end
+			end
+			if na and na ~= g.pad and teraz > zad.sluchajDo then
+				if na == zad.melodia[zad.nuta] then
+					pokaz("Nuta", na)
+					zad.nuta += 1
+					if zad.nuta > #zad.melodia then
+						g.pad = na
+						dodaj(1)
+						if zad and not zad.gotowe then nowaMelodia(teraz + 0.6, 3 + zad.zrobione) end
+						return
+					end
+				else
+					pokaz("Zle", na)
+					zad.zagraj = teraz + 1.4 -- ta sama melodia jeszcze raz
+					g.pad = na
+					return
+				end
+			end
+			g.pad = na
+		end
+	end,
+}
+tyk.final = function(teraz)
+	tyk.babelki(teraz)
+	if zad and not zad.gotowe then dodaj(przystanek().NaSekunde * 0.1) end
+end
+
+-- zlota kukurydza ucieka od najblizszego gracza
+local function uciekaj(dt, teraz)
+	local w, e = zad.ucieka, przystanek()
+	if not w or not zad.model then return end
+	local blisko, naj = nil, math.huge
+	for _, g in gracze do
+		local d = (g.root.Position - w.poz).Magnitude
+		if d < naj then blisko, naj = g, d end
+	end
+	if not blisko then return end
+	if ((blisko.root.Position - w.poz) * PLASKO).Magnitude < 4.2 and naj < 8 then
+		pokaz("Lot", "zlota", w.poz)
+		zad.model:Destroy()
+		zad.model, zad.ucieka, zad.nastepna = nil, nil, teraz + 1.5
+		dodajPunkty(3)
+		return dodaj(1)
+	end
+	if naj > e.Ucieka then return end
+	local od = (w.poz - blisko.root.Position) * PLASKO
+	od = if od.Magnitude > 0.1 then od.Unit else Vector3.xAxis
+	local cel = w.poz + od * 9
+	local h = workspace:Raycast(w.poz, od * 7, sciany)
+	if h then cel = w.poz + (od + h.Normal * PLASKO * 0.9 + Vector3.new(-od.Z, 0, od.X) * w.strona).Unit * 9 end -- skreca przy scianie
+	if teraz - w.utknelaOd > 1 then
+		if (w.poz - w.bylo).Magnitude < 3 then w.strona = -w.strona end
+		w.utknelaOd, w.bylo = teraz, w.poz
+	end
+	local stare = w.poz
+	Ruch.krok(w, cel, dt, teraz, sciany)
+	odScian(w)
+	if Pokoje.pokoj(w.poz) ~= e.pokoj then w.poz = stare w.strona = -w.strona end
+	zad.model.Position = w.poz
+end
+
+----------------------------------------------------------------- wydarzenia
+
+local wydarzenie, nastepneWydarzenie = nil, math.huge
+local worek = {}
+local tykWydarzenia = {
+	bak = function(cfg)
+		local kat = los:NextNumber(0, 2 * math.pi)
+		pokaz("Pierd", nil, 1, 0.7)
+		efekt("Wiatr", Vector3.new(math.cos(kat), 0, math.sin(kat)) * cfg.Sila, cfg.Dmucha)
+	end,
+	skurcz = function(cfg)
+		pokaz("Trzes", 0.8)
+		efekt("Rzut", Vector3.new(0, cfg.Wyrzut, 0))
+	end,
+	fasola = function(cfg)
+		for _, g in gracze do zrzuc(g, "fasola", cfg) end
+	end,
+	cola = function(cfg)
+		for _, g in gracze do
+			local punkt, r = wolneMiejsce(przewidz(g, cfg.Czas), cfg.R)
+			if not punkt then continue end
+			efekt("Gejzer", punkt, cfg.Czas, r)
+			task.delay(cfg.Czas, function()
+				wKole(punkt, r, function(gracz, gg)
+					if zran(gracz, gg, cfg.Boli, os.clock()) then brzuchEfekty:FireClient(gracz, "Rzut", Vector3.new(0, cfg.Wyrzut, 0)) end
+				end)
+			end)
+		end
+	end,
+}
+local function pilnujWydarzen(teraz)
+	if faza ~= "zadanie" or zad.typ == "pianino" then -- przy melodii nic nie przeszkadza
+		wydarzenie = nil
+		return
+	end
+	if wydarzenie then
+		local cfg = Dane.WYDARZENIA[wydarzenie.nazwa]
+		if teraz > wydarzenie.doKiedy then
+			wydarzenie = nil
+			nastepneWydarzenie = teraz + los:NextNumber(Dane.PRZERWA[1], Dane.PRZERWA[2])
+		elseif teraz >= wydarzenie.tyk then
+			wydarzenie.tyk = teraz + cfg.Co
+			tykWydarzenia[wydarzenie.nazwa](cfg)
+		end
+	elseif teraz >= nastepneWydarzenie then
+		if #worek == 0 then
+			for nazwa in Dane.WYDARZENIA do table.insert(worek, nazwa) end
+			los:Shuffle(worek)
+		end
+		local nazwa = table.remove(worek)
+		wydarzenie = { nazwa = nazwa, doKiedy = teraz + Dane.WYDARZENIA[nazwa].Trwa, tyk = teraz + 1 }
+		oglos(Dane.WYDARZENIA[nazwa].Napis)
+	end
+end
+
+----------------------------------------------------------------- przebieg
+
+local przyciskWsiadz
+local odjazdO, bonkDo, bonkOd, skurcz, nastepnySkurcz, zrywDo
+local finalDo
+
+local function wsiadajcie(ile, bezNapisu)
+	ustawFaze("wsiadaj")
+	odjazdO = os.clock() + ile
+	stan:SetAttribute("OdjazdO", workspace:GetServerTimeNow() + ile)
+	przyciskWsiadz.Enabled = true
+	if not bezNapisu then oglos({ Dane.TEKST.Gotowe[1], Dane.TEKST.Gotowe[2]:format(ile) }) end
+end
+
+local function rozbij(nr)
+	local z = level.Zatory:FindFirstChild(tostring(nr))
+	if not z then return end
+	pokaz("Rozwal", z.PrimaryPart.Position, z:GetExtentsSize().Y / 2)
+	z:Destroy()
+end
+
+local zwieracz = {} -- [kulka] = CFrame zamkniety
+for _, d in jelita["23 odbytnica"]:GetDescendants() do
+	if d.Name == "zwieracz" and d:IsA("BasePart") then zwieracz[d] = d.CFrame end
+end
+local function ustawZwieracz(otwarty)
+	for k, cf in zwieracz do
+		local bok = Vector3.new(0, cf.Y + 403, cf.Z - 78)
+		bok = if bok.Magnitude > 0.1 then bok.Unit else Vector3.yAxis
+		local cel = if otwarty then CFrame.new(Vector3.new(cf.X, -403, 78) + bok * (12 + k.Size.Y / 2)) else cf
+		k.CanCollide = not otwarty
+		TweenService:Create(k, TweenInfo.new(0.6, Enum.EasingStyle.Back), { CFrame = cel }):Play()
+	end
+end
+
+function koniecZadania()
+	local typ = zad.typ
+	zad = nil
+	pokazPostep()
+	wydarzenie = nil
+	wyczyscRzeczy()
+	wyczyscWrogow()
+	for gracz in gracze do oddajNiesione(gracz) end
+	pokaz("Brawo")
+	if typ == "korek" then
+		rozbij(etap)
+		oglos(Dane.TEKST.Rozbity)
+		task.wait(1.5)
+		if faza ~= "zadanie" then return end
+	end
+	wsiadajcie(J.Wsiadanie, typ == "final")
+	if typ == "final" then oglos(Dane.TEKST.Final) end
+end
+
+local function zacznijZadanie()
+	local e, teraz = przystanek(), os.clock()
+	local bonus = Dane.BONUS * math.clamp(punkty / Dane.ROZMIAR.Punkty, 0, 1)
+	if e.typ == "final" or e.typ == "pianino" then bonus = 0 end
+	local ile = e.Ile + e.NaGracza * (ileGraczy() - 1)
+	zad = { typ = e.typ, zrobione = 0, bonus = bonus, cel = if e.typ == "korek" then ile else math.max(math.ceil(ile * (1 - bonus)), 1) }
+	ustawFaze("zadanie")
+	pokazPostep()
+	oglos(e.Napis)
+	nastepnyWrog = teraz + 4
+	nastepneWydarzenie = teraz + 15
+	if zacznij[e.typ] then zacznij[e.typ](teraz) end
+end
+
+local function odjazd()
+	przyciskWsiadz.Enabled = false
+	stan:SetAttribute("OdjazdO", nil)
+	for gracz, g in gracze do -- kto nie zdazyl, tez jedzie. Kto polecial daleko do przodu, zostaje.
+		if (g.root.Position - baza.Position).Magnitude < 130 then usiadz(gracz) end
+		if not g.siedzi and Dane.najblizej(g.root.Position) < s then usiadz(gracz) end
+		g.hum.Health = g.hum.MaxHealth
+	end
+	v, uv = 0, 0
+	if faza == "wsiadaj" and etap == #Dane.PRZYSTANKI and stan:GetAttribute("Wystrzal") then
+		ustawFaze("final")
+		ustawZwieracz(true)
+		pokaz("Pierd", nil, 1.6, 0.45)
+		pokaz("Wystrzal")
+		return
+	end
+	ustawFaze("jazda")
+	nastepnySkurcz = os.clock() + 6
+	nastepnyWrog = os.clock() + 4
+	rozlozTrase(s, przystanek().sZator)
+end
+
+-- jazda dojechala do nastepnego zatoru: odbija sie i cofa na przystanek
+local function bonk()
+	ustawFaze("bonk")
+	wyczyscRzeczy()
+	wyczyscWrogow()
+	skurcz = nil
+	stan:SetAttribute("SkurczOd", nil)
+	pokaz("Bonk")
+	oglos(Dane.TEKST.Bonk)
+	bonkOd, bonkDo = s, os.clock() + 1.6
+end
+
+local function koniec()
+	ustawFaze("koniec")
+	v, uv = 0, 0
+	for gracz, g in gracze do
+		zsiadz(gracz, g, true)
+		gracz:SetAttribute("PrzeszedlJelita", true)
+	end
+	pokaz("Final")
+	oglos(Dane.TEKST.Koniec)
+end
+
+local function skurczJazdy(teraz)
+	if skurcz then
+		if skurcz.udany or teraz > skurcz.kiedy + J.SkurczOkno then
+			if skurcz.udany then
+				zrywDo = teraz + J.ZrywTrwa
+				pokaz("Zryw")
+			else
+				dodajPunkty(-J.SkurczKara)
+				v *= 0.4
+				pokaz("Scisk")
+			end
+			skurcz = nil
+			stan:SetAttribute("SkurczOd", nil)
+			nastepnySkurcz = teraz + los:NextNumber(J.SkurczCo[1], J.SkurczCo[2])
+		end
+	elseif teraz >= nastepnySkurcz and przystanek().sZator - s > 55 then
+		skurcz = { kiedy = teraz + J.SkurczUprzedza }
+		stan:SetAttribute("SkurczOd", workspace:GetServerTimeNow() + J.SkurczUprzedza)
+	end
+end
+
+local pokojJazdy
+local function jedz(dt, teraz)
+	if faza == "bonk" then
+		local a = 1 - math.clamp((bonkDo - teraz) / 1.6, 0, 1)
+		s = bonkOd + (przystanek().s - bonkOd) * (1 - (1 - a) ^ 3)
+		u *= math.exp(-3 * dt)
+		uv = 0
+		if a >= 1 then
+			for gracz, g in gracze do zsiadz(gracz, g, true) end
+			zacznijZadanie()
+		end
+	elseif faza == "jazda" or faza == "final" then
+		if not ktosSiedzi() then v = 0 return end
+		local final = faza == "final"
+		local pokojTeraz = Dane.POKOJE_JAZDY[pokojJazdy or 0] or {}
+		local chce = if final then J.Wystrzal else J.Predkosc + math.min(punkty * J.NaPunkt, J.NaPunktMaks)
+		if zrywDo and teraz < zrywDo then chce *= J.Zryw end
+		v += (chce - v) * (1 - math.exp(-(if final then 1.2 else 1.6) * dt))
+		local ster, ile = 0, 0
+		for _, gracz in miejsca do
+			local g = gracze[gracz]
+			if g then ster += g.ster or 0 ile += 1 end
+		end
+		ster = if ile > 0 then ster / ile else 0
+		uv += (ster * J.Skret - uv) * (1 - math.exp(-(if pokojTeraz.slisko then 1.6 else 7) * dt))
+		s += v * dt
+		local lewo, prawo = granice(s)
+		local nowe = math.clamp(u + uv * dt, math.min(lewo, u), math.max(prawo, u))
+		-- w waskim miejscu kupa sama wraca na srodek
+		if nowe < lewo then nowe = math.min(nowe + 12 * dt, lewo) elseif nowe > prawo then nowe = math.max(nowe - 12 * dt, prawo) end
+		u = nowe
+		if final then
+			if s >= Dane.DLUGOSC - 14 then koniec() end
+		elseif s >= przystanek().sZator - 9 then
+			bonk()
+		else
+			for m, d in table.clone(lezace) do
+				if d.s < s - 14 then
+					zabierz(m)
+				elseif math.abs(d.s - s) < 4 and math.abs(d.u - u) < (if d.rodzaj == "pestka" then 4.6 else 5.4) then
+					if d.rodzaj == "pestka" then
+						dodajPunkty(J.Pestka)
+						v *= 0.35
+						zrywDo = nil
+						pokaz("Au", d.punkt)
+						zabierz(m)
+					else
+						pokaz("Lot", d.wzor, d.punkt + Vector3.new(0, 1.6, 0))
+						dodajPunkty(J.Resztka)
+						zabierz(m)
+					end
+				end
+			end
+		end
+	end
+end
+
+----------------------------------------------------------------- start, reset, petla
+
+local function reset()
+	for gracz, g in gracze do
+		zsiadz(gracz, g, true)
+		oddajNiesione(gracz)
+	end
+	table.clear(miejsca)
+	zad, wydarzenie, skurcz, zrywDo = nil, nil, nil, nil
+	pokazPostep()
+	wyczyscRzeczy()
+	wyczyscWrogow()
+	level.Zatory:ClearAllChildren()
+	for _, z in zatory do z:Clone().Parent = level.Zatory end
+	ustawZwieracz(false)
+	table.clear(powitani)
+	etap, punkty = 1, 0
+	s, u, v, uv = 14, 0, 0, 0
+	stan:SetAttribute("Etap", 1)
+	stan:SetAttribute("SkurczOd", nil)
+	stan:SetAttribute("OdjazdO", nil)
+	stan:SetAttribute("Wystrzal", nil)
+	stan:SetAttribute("Ruszyl", nil)
+	przyciskWsiadz = zbudujKupe()
+	przyciskWsiadz.Triggered:Connect(function(gracz)
+		if faza == "wsiadaj" then usiadz(gracz) end
+	end)
+	dodajPunkty(0)
+	ustawFaze("start")
+end
+reset()
+
+ruch.OnServerEvent:Connect(function(gracz, co, ile)
+	local g = gracze[gracz]
+	if not g or not g.siedzi then return end
+	if co == "Ster" and typeof(ile) == "number" and ile == ile then
+		g.ster = math.clamp(ile, -1, 1)
+	elseif co == "Skok" and skurcz and math.abs(os.clock() - skurcz.kiedy) <= J.SkurczOkno then
+		skurcz.udany = true
+	end
+end)
+
+local function rozbijAlboStrzelaj() -- koniec odliczania
+	if etap == #Dane.PRZYSTANKI then
+		stan:SetAttribute("Wystrzal", true)
+		odjazd()
+		return
+	end
+	if stan:GetAttribute("Ruszyl") then
+		rozbij(etap)
+		oglos(Dane.TEKST.Rozbity)
+		etap += 1
+		stan:SetAttribute("Etap", etap)
+	end
+	stan:SetAttribute("Ruszyl", true)
+	odjazd()
+end
+
+local pustoOd
+local function sprawdzGraczy(teraz)
+	for _, gracz in Players:GetPlayers() do
+		local root, hum, postac = zywy(gracz)
+		local pokoj = root and Pokoje.pokoj(root.Position)
+		local g = gracze[gracz]
+		if g and g.siedzi and root == g.root then pokoj = pokoj or g.pokoj end -- w czasie jazdy moze byc tuz za granica pokoju
+		if not pokoj then
+			if g then
+				if not root then zginal[gracz] = teraz end
+				oddajNiesione(gracz)
+				zsiadz(gracz, g, root ~= nil and root == g.root)
+				gracze[gracz] = nil
+			end
+			continue
+		end
+		if not g or g.root ~= root then
+			if g then
+				oddajNiesione(gracz)
+				zsiadz(gracz, g, false)
+			end
+			local pusto = next(gracze) == nil and next(zginal) == nil
+			if faza == "koniec" and pusto and not gracz:GetAttribute("PrzeszedlJelita") then reset() end
+			g = { root = root, hum = hum, postac = postac, spokojDo = teraz + Dane.WROGOWIE.Spokoj, ster = 0 }
+			gracze[gracz] = g
+			if zginal[gracz] then g.wrocO = teraz + 1.5 end
+			zginal[gracz] = nil
+			if not powitani[gracz] and faza ~= "koniec" then
+				powitani[gracz] = true
+				task.delay(3.5, function() if gracze[gracz] then powiedz(gracz, Dane.TEKST.Start) end end)
+				task.delay(9, function() if gracze[gracz] then powiedz(gracz, Dane.TEKST.Start2) end end)
+			end
+			if faza == "start" then wsiadajcie(J.PierwszeWsiadanie, true) end
+		end
+		g.pokoj = pokoj
+		if g.siedzi or faza == "koniec" or gracz:GetAttribute("PlucoWraca") then continue end
+		local daleko = (root.Position - baza.Position).Magnitude
+		if g.wrocO then -- po smierci wraca do kupy
+			if teraz > g.wrocO then
+				g.wrocO = nil
+				if faza == "jazda" or faza == "final" or daleko > 60 then doKupy(gracz, g) end
+			end
+		elseif daleko > 90 and Dane.najblizej(root.Position) < s - 70 then -- zostal z tylu
+			g.zTyluOd = g.zTyluOd or teraz
+			if teraz - g.zTyluOd > 4 then
+				g.zTyluOd = nil
+				doKupy(gracz, g)
+				powiedz(gracz, Dane.TEKST.Dogon)
+			end
+		else
+			g.zTyluOd = nil
+		end
+	end
+	for gracz, kiedy in zginal do
+		if teraz - kiedy > 20 then zginal[gracz] = nil end
+	end
+	if next(gracze) then
+		pustoOd = nil
+		return
+	end
+	pustoOd = pustoOd or teraz
+	if teraz - pustoOd > 2 and next(wrogowie) then wyczyscWrogow() end
+	if teraz - pustoOd > 25 and faza ~= "start" and faza ~= "koniec" then reset() end
+end
+
+Players.PlayerRemoving:Connect(function(gracz)
+	local g = gracze[gracz]
+	if g then zsiadz(gracz, g, false) end
+	gracze[gracz], powitani[gracz], nietykalnyDo[gracz], zginal[gracz] = nil, nil, nil, nil
+end)
+
+local zapas, sprawdzOd = 0, 0
+RunService.Heartbeat:Connect(function(dt)
+	local teraz = os.clock()
+	if teraz >= sprawdzOd then
+		sprawdzOd = teraz + 0.1
+		sprawdzGraczy(teraz)
+		if faza == "wsiadaj" and next(gracze) then
+			local wszyscy = true
+			for _, g in gracze do
+				if not g.siedzi then wszyscy = false end
+			end
+			if wszyscy and etap < #Dane.PRZYSTANKI and odjazdO - teraz > 2 then -- nie ma na kogo czekac
+				odjazdO = teraz + 2
+				stan:SetAttribute("OdjazdO", workspace:GetServerTimeNow() + 2)
+			end
+			if teraz >= odjazdO then rozbijAlboStrzelaj() end
+		elseif faza == "zadanie" and next(gracze) then
+			local robi = zad and tyk[zad.typ] -- fala i korek ida same
+			if robi then robi(teraz) end
+		elseif faza == "jazda" then
+			skurczJazdy(teraz)
+			pokojJazdy = Pokoje.pokoj(baza.Position)
+			local kruszy = (Dane.POKOJE_JAZDY[pokojJazdy or 0] or {}).kruszy
+			if kruszy and punkty > 5 then dodajPunkty(-kruszy * 0.1) end
+		end
+		if zad or faza ~= "zadanie" then
+			pilnujWydarzen(teraz)
+			wypuszczaj(teraz)
+		end
+		pilnujChmur(teraz)
+	end
+	if not next(gracze) then return end
+	jedz(math.min(dt, 0.1), teraz)
+	ustawKupe()
+	zapas += dt
+	if zapas < 1 / 30 then return end
+	local krok = math.min(zapas, 0.1)
+	zapas = 0
+	for _, w in wrogowie do ruszaj(w, krok, teraz) end
+	if zad and zad.typ == "zlota" then uciekaj(krok, teraz) end
+end)

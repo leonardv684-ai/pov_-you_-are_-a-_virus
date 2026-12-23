@@ -42,10 +42,14 @@ Na zdjęciu poziom 1:
 - Skrypty: `PotkiSerwer` (podnoszenie, picie, moc), `PotkiKlient` (kręcenie ikonki i licznik), `PotkiAnimacja` (animacja picia). Kod: `skrypty/potki/`.
 - Strefa `low 67 puca` w płucach uwzględnia potkę skoku.
 
+**23.12.2026: folder `Workspace.Potki` jest pusty**, ktoś usunął potki z ust ręcznie w Studio (nie wiadomo, czy celowo). Kopia leży w `ServerStorage."Stare potki (kopia)"`. Nos, brzuch i oczy biorą wzory potek także z boksów na arenie, więc działają dalej. Lista potek w panelu admina (`AdminService`) czyta tylko `Workspace.Potki`, więc teraz jest pusta.
+
+Zdarzenie `ServerStorage.DajPotki` (gracz, lista modeli) dodaje potki do ekwipunku i nie zabiera starych. Używa go nagroda w [[Level w oczach]].
+
 ## Boksy na zielonej arenie
 Na zielonej arenie modelowania stoi 5 otwartych boksów (bez dachu i przodu) z napisami „POTION 1” do „POTION 5”: `Workspace."Boksy z potkami"`. W każdym są trzy potki jednego poziomu: Speed, Jump i Health. To działające kopie, a potki w `Workspace.Potki` zostały na swoich miejscach.
 
-Przed nimi stoją 4 rzędy z dłuższymi wersjami: 20, 30, 40 i 60 s, każdy poziom w osobnym boksie („POTION 1 - 20s” itd.). Są tam Speed i Jump, razem 40 potek. Health nie ma dłuższych wersji, bo leczy od razu. Modele: `PotkaSpeed1_20s`, czas w atrybucie `Czas`, nazwa w grze „Speed Potion I (20s)”. Na razie są tylko na arenie, nie ma ich w ustach, w nagrodach ani w panelu admina.
+Przed nimi stoją 4 rzędy z dłuższymi wersjami: 20, 30, 40 i 60 s, każdy poziom w osobnym boksie („POTION 1 - 20s” itd.). Są tam Speed i Jump, razem 40 potek. Health nie ma dłuższych wersji, bo leczy od razu. Modele: `PotkaSpeed1_20s`, czas w atrybucie `Czas`, nazwa w grze „Speed Potion I (20s)”. Można je dostać w nagrodzie za [[Level w oczach|level w oczach]]. Nie ma ich w ustach ani w panelu admina.
 
 Czas widać po świecących pierścieniach krążących wokół wirusa i po napisie nad potką:
 

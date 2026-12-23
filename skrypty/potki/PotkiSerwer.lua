@@ -228,10 +228,28 @@ ServerStorage:WaitForChild("WymienPotki").Event:Connect(function(gracz, nowe)
 	for _, potka in nowe do zrobPrzedmiot(potka, root).Parent = plecak end
 end)
 
+-- Dodaje potki do ekwipunku, a stare zostaja (nagroda za level w oczach, OczySerwer). Kto nie zyje, dostaje je po odrodzeniu.
+local dajPotki = Instance.new("BindableEvent")
+dajPotki.Name = "DajPotki"
+dajPotki.Event:Connect(function(gracz, nowe)
+	local postac = gracz.Character
+	local hum = postac and postac:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 then postac = gracz.CharacterAdded:Wait() end
+	local root = postac:WaitForChild("HumanoidRootPart", 10)
+	local plecak = gracz:WaitForChild("Backpack", 10)
+	if not (root and plecak) then return end
+	for _, potka in nowe do zrobPrzedmiot(potka, root).Parent = plecak end
+end)
+dajPotki.Parent = ServerStorage
+
 -- Panel admina (zakladka Give, AdminService) dodaje jedna potke do ekwipunku, a stare zostaja.
 -- Kopie od razu na starcie, bo potki z podlogi znikaja po podniesieniu.
 local wzory = {}
-for _, potka in workspace:WaitForChild("Potki"):GetChildren() do wzory[potka.Name] = potka:Clone() end
+for _, skad in { "Boksy z potkami", "Potki" } do -- komplet stoi w boksach na arenie, a te z ust moga zniknac z mapy
+	for _, potka in workspace:WaitForChild(skad):GetDescendants() do
+		if potka:IsA("Model") and potka:GetAttribute("Moc") then wzory[potka.Name] = potka:Clone() end
+	end
+end
 task.spawn(function()
 	ServerStorage:WaitForChild("PanelDaj"):WaitForChild("Potka").OnInvoke = function(gracz, nazwa)
 		local root = gracz.Character and gracz.Character:FindFirstChild("HumanoidRootPart")

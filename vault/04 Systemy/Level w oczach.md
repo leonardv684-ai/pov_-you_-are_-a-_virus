@@ -7,15 +7,36 @@ status: zbudowany, czeka na test
 Miejsce: [[11 Oczy]]. Zespół wybrał pomysł 23.12.2026: ekran, kradzież kolorów, mruganie i łzy na koniec, do tego nowa dobra bakteria oka oraz bakterie poziomu 3 i czasem 4.
 
 ## Przebieg
-1. **Kradzież kolorów:** 4 czerwone czopki, potem 4 zielone, potem 4 niebieskie, każdy w innym, losowym pokoju. Trzeba przytrzymać „Rip out”. Po każdym etapie ten kolor znika ze świata, a na końcu wszystko jest szare.
-2. **Straszenie:** w obu gałkach zapala się światło ze źrenicy. Kto w nie wejdzie, na ekranie pojawia się jego cień jako potwór.
-3. **Łzy:** woda się podnosi i niesie wszystkich przez kanał łzowy do nosa.
-4. **Koniec:** znika `Workspace.Brzuch."zapora do jelit"`, czyli droga do [[15 Jelita|jelit]] jest otwarta dla całego serwera. Gracz dostaje atrybut `PrzeszedlOczy`.
+Ma trwać ok. 15 minut (zespół, 23.12.2026).
+1. **Czerwone czopki:** 5 sztuk, każdy w innym, losowym pokoju. Trzeba przytrzymać „Rip out”. Po ostatnim ten kolor znika ze świata.
+2. **Misja „Swap the two eyes”:** gracz bierze świecący obraz z jednego oka i wkłada go do gniazda w drugim, 3 razy. Po śmierci obraz wraca do oka.
+3. **Zielone czopki:** 5 sztuk.
+4. **Misja „Eye drops”:** przez 80 s z góry spadają krople. Kółko na podłodze pokazuje, gdzie.
+5. **Niebieskie czopki:** 5 sztuk, potem świat jest szary.
+6. **Misja „The eye guardian”:** wielka bakteria oka w prawym oku, z paskiem HP. Gryzie i co 3,6 s robi 3 czerwone kółka, które wybuchają.
+7. **Straszenie:** w obu gałkach zapala się światło ze źrenicy. Kto w nie wejdzie, na ekranie pojawia się jego cień jako potwór.
+8. **Łzy:** woda niesie wszystkich przez kanał łzowy do nosa.
+9. **Koniec:** znika `Workspace.Brzuch."zapora do jelit"`, czyli droga do [[15 Jelita|jelit]] jest otwarta dla całego serwera. Gracz dostaje atrybut `PrzeszedlOczy` i nagrodę.
 
 - **Ekran** na tylnej ścianie obu gałek pokazuje do góry nogami to, na co patrzy człowiek.
-- **Mrugnięcie** co 45–65 s, tylko w czasie szukania czopków: napis ostrzega 3 s wcześniej, robi się ciemno i każdy ląduje w innym pokoju. Bakterie wtedy znikają.
 - **Podpowiedzi:** u góry widać, w którym pokoju jest najbliższy czopek, a po 40 s bez postępu znacznik widać przez ściany.
 - Po śmierci w oczach gracz wraca do sali nerwów z tarczą na 6 s.
+
+## Wydarzenia
+W czasie szukania czopków, co 34–46 s, w losowej kolejności i nigdy to samo dwa razy z rzędu:
+
+| Wydarzenie | Co się dzieje |
+| --- | --- |
+| mrugnięcie | robi się ciemno i każdy ląduje w innym pokoju, bakterie znikają |
+| lekarz | świeci w oko przez 5 s, kto się rusza, traci HP. Bakterie też stoją |
+| spojrzenie w bok | oko się obraca i wszyscy zjeżdżają raz w jedną, raz w drugą stronę |
+| cebula | przez 14 s spadają łzy, trzeba omijać kółka |
+
+## Nagroda
+Raz na gracza, prosto do ekwipunku. Stare potki zostają.
+- 2 potki poziomu 3 i 1 poziomu 4 (zespół). Każda innej mocy: Speed, Jump, Health.
+- 3% szansy, że zamiast poziomu 4 jest poziom 5 (zespół).
+- Każda potka Speed i Jump może być wersją z dłuższym czasem (zespół). Szansa 25%, a najczęściej trafia się 20 s, najrzadziej 60 s (wybrał Claude).
 
 ## Wrogowie
 | Bakteria | HP | Obrażenia | Jak często (na 8) |
@@ -27,7 +48,7 @@ Miejsce: [[11 Oczy]]. Zespół wybrał pomysł 23.12.2026: ekran, kradzież kolo
 Naraz najwyżej 3 (w trzecim etapie 4), za każdego następnego gracza o 1 więcej.
 
 ## Do potwierdzenia (wybrał Claude)
-Liczby, teksty, po 4 czopki na kolor, rozmazanie obrazu po ugryzieniu, wygląd bakterii oka i to, że mrugnięcie przenosi gracza.
+Liczby, teksty, po 5 czopków na kolor, trzy misje, wydarzenia, siła strażnika, szansa na dłuższą potkę, rozmazanie obrazu po ugryzieniu, wygląd bakterii oka i to, że mrugnięcie przenosi gracza.
 
 ## Gdzie co jest
 - `ReplicatedStorage.OczyLevelDane`: wszystkie liczby i teksty.
@@ -39,4 +60,4 @@ Liczby, teksty, po 4 czopki na kolor, rozmazanie obrazu po ugryzieniu, wygląd b
 Mapa wczytuje się kawałkami (StreamingEnabled). `NosWalkaKlient` czeka na część bakterii tylko 10 s, więc bakteria utworzona daleko od gracza mogła zostać niewidzialna na zawsze. Tutaj ekrany, czopki i bakterie mają `ModelStreamingMode = Persistent`, czyli są u każdego od razu. W nosie i brzuchu tego jeszcze nie ma.
 
 ## Sprawdzone bez gry
-Cały serwer przeszedł próbę na sucho z udawanym graczem, od wejścia do otwarcia jelit. Do wszystkich 88 miejsc czopków, świateł i przednich komór da się dojść. Nie sprawdzone: wygląd i skrypt gracza w działaniu.
+Cały serwer przeszedł 5 prób na sucho z udawanym graczem, od wejścia do nagrody, bez błędów. Gracz, który nie robi uników, potrzebował ok. 18 minut (potem strażnik dostał jeszcze mniej HP: 1700). 20 000 losowań nagrody: poziom 5 w 2,8%, moce się nie powtarzają. Obejrzane w edytorze: ekran, czopek, bakterie, strażnik i stanowiska z obrazami. Nie sprawdzone: skrypt gracza w działaniu (napisy, kółka, zjeżdżanie, światło lekarza).

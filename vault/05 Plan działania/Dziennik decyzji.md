@@ -7,6 +7,8 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
 - W panelu admina jest głosowanie dla wybranych albo wszystkich graczy, a w Main pomijanie fazy i organu: [[Panel admina]].
+- W jelitach będzie level „Poop Ride”: jazda na kupie, ok. 15 minut, bakterie poziomu 3 i czasem 4 oraz nowy wirus jelitowy. Kupa jest kreskówkowa, nie realistyczna, bo gra jest dla dzieci: [[Level w jelitach]].
+- Level w oczach ma trwać ok. 15 minut. Nagroda: 2 potki poziomu 3 i 1 poziomu 4, z szansą 3% na poziom 5 zamiast 4 i z szansą na wersje z dłuższym czasem: [[Level w oczach]].
 - Wiadomość z panelu nie jest w ramce: duże zwykłe litery na samej górze ekranu, nick nadawcy z dwukropkiem, a pod nim tekst: [[Panel admina]].
 - Wiadomość z panelu można wysłać do drużyn zaznaczonych tikami na liście Games, a nie tylko do wpisanych nicków: [[Panel admina]].
 - Admin, który przenosi się do czyjejś gry z listy Games, od razu ma God Mode i jest niewidzialny: [[Panel admina]].

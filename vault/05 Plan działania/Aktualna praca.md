@@ -32,7 +32,7 @@ tags: [plan, aktualne]
 - [x] Bulgotanie w krwiobiegu od wejścia do wyjścia: [[04 Krwiobieg]] (czeka na test)
 - [x] Krwinki nie wchodzą w ściany i podłogę, także w wąskim wyjściu do nosa: [[04 Krwiobieg]] (czeka na test)
 - [x] Zatkana dziura nad rurą przy wyjściu do nosa: [[04 Krwiobieg]] (czeka na test)
-- [x] Potki w ustach wróciły na swoje miejsca, położenie całego ciała sprawdzone: [[Potki]] (czeka na test)
+- [ ] Potki w ustach: folder znowu pusty, ktoś usunął je ręcznie. Zapytać, czy mają wrócić: [[Potki]]
 - [x] Nos wrócił na swoje miejsce, wylot rury znowu wolny: [[02 Nos]] (czeka na test)
 - [x] Trzy potki poziomu 1 obok spawnu w ustach, zbierane do ekwipunku: [[Potki]] (czeka na test)
 - [x] Trzy potki poziomu 2 (+20%) po drugiej stronie spawnu: [[Potki]] (czeka na test)
@@ -123,8 +123,10 @@ tags: [plan, aktualne]
 - [x] Droga do jelit zamknięta ścianą, dopóki gracz nie przejdzie oczu: [[15 Jelita]] (czeka na test)
 - [x] Ulepszenie wirusa na końcu korytarza za gumą (+15% HP i obrażeń, nowy wygląd z rogami) i rzadkie potki w brzuchu: [[Postać wirusa]], [[Level w brzuchu]] (czeka na test)
 - [x] Oczy: dwoje ogromnych oczu i 22 mniejsze pokoje na równej podłodze, bez zadań: [[11 Oczy]] (czeka na test)
-- [x] Level w oczach „Make them see things” z bakterią oka, po nim otwiera się droga do jelit: [[Level w oczach]] (czeka na test)
-- [ ] Wymyślić level w jelitach i co dostaje się w nosie (robi zespół): [[15 Jelita]], [[02 Nos]]
+- [x] Level w oczach „Make them see things” na ok. 15 minut: 15 czopków, 3 misje, 4 wydarzenia, strażnik i nagroda z potek, potem droga do jelit: [[Level w oczach]] (czeka na test)
+- [x] Level w jelitach „Poop Ride” na ok. 15 minut: 10 przystanków, jazda na kupie, wirus jelitowy: [[Level w jelitach]] (czeka na test)
+- [ ] Wymyślić nagrodę za jelita (robi zespół): [[Level w jelitach]]
+- [ ] Wymyślić, co dostaje się w nosie (robi zespół): [[02 Nos]]
 - [ ] Droga z nosa do wątroby, później: [[13 Wątroba]]
 - [ ] Wymyślić zadania do pokoi w brzuchu (robi zespół): [[06 Żołądek]]
 - [ ] Przejść level w płucach i ocenić, co zostaje: [[Level w płucach]]

@@ -1,16 +1,18 @@
 -- ReplicatedStorage.OczyLevelDane (ModuleScript)
 -- Level w oczach "Make them see things": wszystkie liczby, miejsca i teksty. Trudnosc zmienia sie tylko tutaj.
--- Gracze kradna czopki (czerwone, zielone, niebieskie), strasza czlowieka w swietle zrenicy, a lzy wynosza ich do nosa.
+-- Gracze kradna czopki (czerwone, zielone, niebieskie), a po kazdym kolorze maja inna misje: zamiana obrazow, krople do oczu, straznik.
+-- Potem strasza czlowieka w swietle zrenicy, a lzy wynosza ich do nosa. Calosc ma trwac ok. 15 minut.
 local Oczy = require(game:GetService("ReplicatedStorage"):WaitForChild("OczyDane"))
 local Dane = {}
 local rgb = Color3.fromRGB
 
 -- Etapy: kolor czopkow, ile ich jest i jak wyglada swiat, gdy wszystkie sa juz skradzione
 Dane.KOLORY = {
-	{ nazwa = "RED", kolor = rgb(255, 60, 50), ile = 4, tint = rgb(110, 255, 255), szaro = 0 },
-	{ nazwa = "GREEN", kolor = rgb(70, 230, 80), ile = 4, tint = rgb(115, 135, 255), szaro = 0 },
-	{ nazwa = "BLUE", kolor = rgb(60, 130, 255), ile = 4, tint = rgb(235, 235, 235), szaro = -1 },
+	{ nazwa = "RED", kolor = rgb(255, 60, 50), ile = 5, tint = rgb(110, 255, 255), szaro = 0 },
+	{ nazwa = "GREEN", kolor = rgb(70, 230, 80), ile = 5, tint = rgb(115, 135, 255), szaro = 0 },
+	{ nazwa = "BLUE", kolor = rgb(60, 130, 255), ile = 5, tint = rgb(235, 235, 235), szaro = -1 },
 }
+Dane.NAJWIECEJ_CZOPKOW = 5 -- najwieksze "ile" z tabeli wyzej
 Dane.LECZY = 30 -- tyle HP daje wyrwany czopek
 Dane.PODPOWIEDZ = 40 -- po tylu sekundach bez nowego czopka widac znacznik przez sciany
 Dane.BEZ_CZOPKOW = { ["00 kanal lzowy"] = true, ["01 sala nerwow"] = true } -- tu wchodzi sie do oczu
@@ -39,8 +41,41 @@ Dane.WROGOWIE = {
 	Od = 12, Do = 34, Zgubiony = 90,
 }
 
+-- Misja 1: obraz z jednego oka trzeba zaniesc do gniazda w drugim oku
+Dane.SYGNAL = {
+	Ile = 3, -- tyle przeniesien
+	Zrodla = { Oczy.punkt(165, Oczy.BOK + 28), Oczy.punkt(165, -Oczy.BOK - 28) },
+	Gniazda = { Oczy.punkt(165, Oczy.BOK - 28), Oczy.punkt(165, -Oczy.BOK + 28) },
+	Kolory = { rgb(255, 205, 70), rgb(90, 220, 255) }, -- prawe oko, lewe oko
+}
+-- Misja 2: czlowiek zakrapla oczy, trzeba przetrwac
+Dane.KROPLE = { Trwa = 80, Co = 1.1, Czas = 1.2, R = 5, Boli = 9, Rozrzut = 16, Celnie = 0.45, kolor = rgb(120, 230, 255) }
+-- Misja 3: wielka bakteria oka w prawym oku. Co Strzela sekund patrzy na podloge i to miejsce wybucha.
+Dane.STRAZNIK = {
+	HP = 1700, NaGracza = 1000, Miejsce = Oczy.punkt(190, Oczy.BOK), Promien = 46,
+	Cfg = { nazwa = "Eye guardian", Obrazenia = 10, Predkosc = 10, Skok = 22, Srednica = 10, Zasieg = 9.5, Przerwa = 2.4, Rozmazuje = 1.2 },
+	Strzela = 3.6, Strzaly = 3, Naraz = 1,
+	Plama = { Czas = 1.1, R = 5.5, Boli = 8, Rozrzut = 14, kolor = rgb(255, 90, 60) },
+}
+
+-- Wydarzenia w czasie szukania czopkow, w losowej kolejnosci. Kazde inne, zanim ktores sie powtorzy.
+Dane.WYDARZENIA = {
+	CoOd = 34, CoDo = 46, Kolejnosc = { "mrugniecie", "doktor", "spojrzenie", "deszcz" },
+	doktor = { Ostrzega = 3, Trwa = 5, Co = 0.5, Boli = 5, Predkosc = 4 }, -- kto sie rusza szybciej niz Predkosc, traci HP
+	spojrzenie = { Razy = 4, Co = 1.7, Trwa = 0.8, Sila = 26 },
+	deszcz = { Trwa = 14, Co = 1.2, Czas = 1.2, R = 4.5, Boli = 7, Rozrzut = 14, Celnie = 0.35, kolor = rgb(140, 190, 255) },
+}
+
+-- Nagroda za caly level, raz na gracza, prosto do ekwipunku: dwie potki poziomu 3 i jedna 4, kazda innej mocy.
+Dane.NAGRODA = {
+	Moce = { "Speed", "Jump", "Health" },
+	Piatka = 0.03, -- szansa, ze zamiast poziomu 4 jest 5
+	Dluzej = 0.25, -- szansa kazdej potki Speed i Jump na wersje z dluzszym czasem
+	Czasy = { { 20, 50 }, { 30, 28 }, { 40, 15 }, { 60, 7 } }, -- ktora dluzsza wersja: { sekundy, waga }
+}
+
 -- Mrugniecie: ostrzezenie, powieki sie zamykaja, w ciemnosci kazdy laduje w innym pokoju
-Dane.MRUGNIECIE = { CoOd = 45, CoDo = 65, Ostrzega = 3, Zamyka = 0.3, Ciemno = 1.2, Otwiera = 0.5 }
+Dane.MRUGNIECIE = { Ostrzega = 3, Zamyka = 0.3, Ciemno = 1.2, Otwiera = 0.5 }
 
 -- Ekran na tylnej scianie galki i swiatlo ze zrenicy, w ktorym straszy sie czlowieka
 Dane.EKRAN = { u = 131, y = 45, szer = 58, wys = 38 }
@@ -64,6 +99,19 @@ Dane.TEKST = {
 		{ "GREEN IS GONE!", "Human: \"Who painted the grass blue?!\"", 4.5 },
 		{ "BLUE IS GONE!", "Human: \"Am I in an old movie?!\"", 4.5 },
 	},
+	Sygnal = { "SWAP THE TWO EYES!", "Take the picture from one eye and plug it into the other eye", 5 },
+	SygnalJeden = { "PICTURE SWAPPED!", "%d more to go" },
+	SygnalPelne = { "YOU ALREADY CARRY A PICTURE!", "Plug it into the other eye" },
+	SygnalZle = { "WRONG EYE!", "This picture must go into the other eye" },
+	SygnalKoniec = { "THE EYES ARE SWAPPED!", "Human: \"Why do I walk into every door?!\"", 4.5 },
+	Krople = { "EYE DROPS!", "The human uses medicine. Survive and keep off the circles", 5 },
+	KropleKoniec = { "THE BOTTLE IS EMPTY!", "The medicine did not help. You are still here", 4 },
+	Straznik = { "THE EYE GUARDIAN WOKE UP!", "It waits inside the right eye. Go there and destroy it", 5 },
+	StraznikKoniec = { "THE GUARDIAN IS DEAD!", "Nobody protects these eyes now", 4 },
+	doktor = { "THE DOCTOR LOOKS INSIDE!", "When the light is on, DON'T MOVE" },
+	spojrzenie = { "THE HUMAN LOOKS AROUND!", "The whole eye rolls from side to side" },
+	deszcz = { "THE HUMAN CUTS ONIONS!", "Tears are falling. Keep off the circles" },
+	Nagroda = { "YOU GOT 3 POTIONS!", "%s", 6 },
 	Mrugniecie = { "THE HUMAN IS GOING TO BLINK!", "After the dark, you will be somewhere else" },
 	Strasz = { "NOW SCARE THE HUMAN!", "Go inside an eye and step into the light. Your shadow will be a monster", 6 },
 	Potwor = { "AAAAAH! A MONSTER!", "The human sees your giant shadow and starts to cry", 4 },

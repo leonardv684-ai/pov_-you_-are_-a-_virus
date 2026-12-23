@@ -98,7 +98,7 @@ Zbudowane: ekran, kradzież kolorów, mrugnięcie i finał z łzami, zobacz [[Le
 - **Dwoje oczu, dwie drużyny:** oba oczy trzeba zepsuć w tej samej chwili, inaczej zdrowe naprawia chore.
 
 ## Jelita: inne pomysły (propozycje Claude'a, 23.12.2026)
-Nic nie jest zbudowane, czeka na wybór zespołu. Obok „Undercover” wyżej.
-- **„Poop Ride”:** gracz jedzie przez całe jelita na wielkiej kupie jak na saniach. Zbiera resztki, kupa rośnie i przebija coraz większe zatory. Skurcze jelit ją rozpędzają. Koniec: wielki skok przez ostatnie drzwi.
+Zespół wybrał „Poop Ride”. Reszta to dalej propozycje, tak jak „Undercover” wyżej.
+- **„Poop Ride” (wybrany i zbudowany: [[Level w jelitach]]):** gracz jedzie przez całe jelita na wielkiej kupie jak na saniach. Zbiera resztki, kupa rośnie i przebija coraz większe zatory. Skurcze jelit ją rozpędzają. Koniec: wielki skok przez ostatnie drzwi.
 - **„Gas Factory”:** gracz karmi bakterie fasolą, cebulą i colą, a one robią gaz. Bańkami gazu lata się do wyższych pokoi. Pełny pasek gazu: gigantyczny bąk.
 - **„Worm Taxi”:** w jelitach mieszka wielki tasiemiec. Za jedzenie wozi gracza na grzbiecie i otwiera drogę, ale głodny zjada graczom rzeczy.
