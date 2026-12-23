@@ -203,6 +203,12 @@ zdarzenie.OnClientEvent:Connect(function(co, a, b, c)
 	end
 end)
 
+-- bez narzedzia Cell Infector nie da sie zakazac (pilnuje PlucaSerwer)
+local function maInfektor()
+	local postac, plecak = gracz.Character, gracz:FindFirstChildOfClass("Backpack")
+	return (postac and postac:FindFirstChild("Cell Infector") or plecak and plecak:FindFirstChild("Cell Infector")) ~= nil
+end
+
 local WSKAZOWKI = {
 	"Hold INFECT at the yellow dots. Blue dots: jump up and hold it in the air",
 	"Jump over the mucus waves and keep off the red hairs. Both hurt!",
@@ -232,7 +238,9 @@ local function odswiezNapisy(nr, pokoj, f)
 		licznik.Text, zadanie.Text = "The body is sneezing!", ""
 	else
 		licznik.Text = ("Room %d/5   Infected: %d/%d"):format(pokoj, ile, cale)
-		zadanie.Text = if ile >= cale then DALEJ[pokoj] or "" else WSKAZOWKI[pokoj]
+		zadanie.Text = if ile >= cale then DALEJ[pokoj] or ""
+			elseif not maInfektor() then (if pokoj == 1 then "Pick up the CELL INFECTOR first" else "You need the CELL INFECTOR from the first room")
+			else WSKAZOWKI[pokoj]
 	end
 	oddechNapis.Text = if f > 0 then "BREATHING OUT" else "BREATHING IN"
 	oddechNapis.TextColor3 = if f > 0 then Color3.fromRGB(170, 235, 255) else Color3.fromRGB(255, 170, 160)
@@ -286,6 +294,19 @@ local function odswiezZnaczniki(nr, pokoj)
 			znaczniki[c], poswiaty[c] = nil, nil
 		end
 	end
+	-- lezacy Cell Infector: kto juz ma swoj, nie widzi przycisku ani napisu, a kto stoi przy nim bez narzedzia, widzi tylko jego przycisk
+	local ma, przyNim = maInfektor(), false
+	local root = mojaPostac()
+	local infektory = workspace:FindFirstChild("Infektory")
+	for _, model in if infektory then infektory:GetChildren() else {} do
+		local glowna = model:FindFirstChild("Handle")
+		local przycisk = glowna and glowna:FindFirstChildOfClass("ProximityPrompt")
+		if not przycisk then continue end
+		przycisk.Enabled = not ma
+		local znak = glowna:FindFirstChild("Znak")
+		if znak then znak.Enabled = not ma end
+		if not ma and root and (root.Position - glowna.Position).Magnitude < przycisk.MaxActivationDistance then przyNim = true end
+	end
 	local moje = {}
 	for numer = 1, 2 do
 		local gra = numer == nr and stany[numer]:GetAttribute("Faza") == "gra"
@@ -296,7 +317,8 @@ local function odswiezZnaczniki(nr, pokoj)
 					local jego = if c.Name == "Kulka" then 5 else c:GetAttribute("Pokoj")
 					local moja = gra and jego == pokoj and not c:GetAttribute("Zakazona")
 					-- przycisk tylko w moim pokoju, zeby nic nie bylo widac przez sciane
-					prompt.Enabled = moja
+					prompt.Enabled = moja and not przyNim
+					prompt.ActionText = if ma then "Infect" else "Needs Cell Infector"
 					if moja then
 						moje[c] = true
 						znacznik(c, true)

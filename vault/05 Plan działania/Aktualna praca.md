@@ -18,6 +18,7 @@ tags: [plan, aktualne]
 - [x] Potki na ziemi mniejsze o 25%: [[Potki]] (czeka na test)
 - [x] Bakterie podobne do prawdziwych i nowy, świecący brązowy wirus, +10% HP, potki znikają z podłogi po walce: [[Walka w nosie]] (czeka na test)
 - [x] Napis o ulepszeniu wirusa po nosie, 5 sekund: [[Walka w nosie]] (czeka na test)
+- [x] Cell Infector: narzędzie do zakażania komórek w płucach: [[Level w płucach]] (czeka na test)
 - [x] Plucie wygląda jak strumień zielonej wody zamiast kulki: [[Walka w nosie]] (czeka na test)
 - [x] Przejście do gardła zaczęte (10 elementów)
 - [x] Naprawione błędy w skryptach: [[Błędy do naprawy]]

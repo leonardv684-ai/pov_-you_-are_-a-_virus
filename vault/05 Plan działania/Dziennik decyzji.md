@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Komórki w płucach zakaża się tylko narzędziem Cell Infector. Miejsce (hol płuc) i wygląd wybrał Claude: [[Level w płucach]].
 - Języka nie można zamknąć, gdy pod nim jest gracz: [[Język]]. Napis na przycisku i powrót języka do góry w trakcie opadania dodał Claude, do oceny.
 - W brzuchu są 4 potki poziomu 2 i 1 poziomu 3, a napis mówi, w którym pokoju leżą: [[Level w brzuchu]].
 - Oczy nie mogą mieć wszędzie tej samej czerwonej tekstury ciała: w części miejsc są inne materiały. Które i gdzie, wybrał Claude: [[11 Oczy]].
