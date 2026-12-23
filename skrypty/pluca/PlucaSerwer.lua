@@ -571,6 +571,7 @@ local jezyk = workspace:WaitForChild("język")
 local podnosJezyk = ServerStorage:WaitForChild("PodnoszenieJezyka") -- slucha JezykSerwer
 local wylatuja = {} -- [gracz] = do kiedy czekamy, az wyleci
 local podnieslismy = false -- opuszczamy tylko jezyk, ktory sami podnieslismy
+local opuszczamy = false -- to my kazalismy mu opasc
 local pustoPodJezykiem = 0
 
 -- klient wie, od kiedy jezyk jest calkiem podniesiony
@@ -578,7 +579,13 @@ local function ogloszJezyk()
 	local start = jezyk:GetAttribute("Start")
 	local otwarty = jezyk:GetAttribute("Cel") == 1
 	stanAll:SetAttribute("JezykOtwartyOd", if otwarty then (if typeof(start) == "number" then start + JezykRuch.CZAS else 0) else nil)
-	if not otwarty then podnieslismy = false end -- ktos go opuscil wykalaczka
+	if not otwarty then
+		podnieslismy = false -- opadl: przez nas albo ktos go opuscil wykalaczka
+	elseif opuszczamy then
+		-- ktos wszedl pod opadajacy jezyk i JezykSerwer go cofnal: sprobujemy jeszcze raz
+		if jezyk:GetAttribute("PrzerwaneZamykanie") then podnieslismy = true end
+		opuszczamy = false
+	end
 end
 jezyk:GetAttributeChangedSignal("Cel"):Connect(ogloszJezyk)
 jezyk:GetAttributeChangedSignal("Start"):Connect(ogloszJezyk)
@@ -614,7 +621,8 @@ local function pilnujJezyka(teraz)
 		end
 	end
 	if teraz - pustoPodJezykiem > 1.5 then
-		podnieslismy = false
+		-- JezykSerwer moze odmowic, gdy ktos jest pod jezykiem. Wtedy podnieslismy zostaje i probujemy dalej.
+		opuszczamy = true
 		podnosJezyk:Fire(false)
 	end
 end
