@@ -16,6 +16,8 @@
 	A new tab: mainTabs.add(name, fill) inside build(). fill(page) builds the page when the tab is first opened.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
+
+	The same script runs in the lobby (cfg.lobby). There is no Teleport tab and no SKIP there, and Give has only teeth.
 ]]
 
 local Players = game:GetService("Players")
@@ -1167,7 +1169,7 @@ local function build(level, cfg, startOpen)
 			line("Teleport to Game " .. index .. "?", 18, 28, 22, Enum.Font.GothamBold, C.text)
 			local names = line("👥 " .. #info.names .. "   " .. table.concat(info.names, ", "), 54, 40, 15, Enum.Font.GothamMedium, C.accent2)
 			names.TextTruncate = Enum.TextTruncate.AtEnd
-			line("You will leave the game you are in now.", 98, 20, 15, Enum.Font.Gotham, C.sub)
+			line(cfg.lobby and "You will leave the lobby." or "You will leave the game you are in now.", 98, 20, 15, Enum.Font.Gotham, C.sub)
 			local status = line("", 192, 44, 15, Enum.Font.GothamMedium, C.sub)
 
 			local sending = false
@@ -1194,7 +1196,7 @@ local function build(level, cfg, startOpen)
 		local function paintSummary()
 			if not last.complete then
 				summary.TextColor3 = C.warn
-				summary.Text = "Only this game: Roblox did not give the others."
+				summary.Text = cfg.lobby and "Roblox did not give the list of games." or "Only this game: Roblox did not give the others."
 			elseif teamPick then
 				local count = 0
 				for _ in teamPick.chosen do
@@ -1382,57 +1384,59 @@ local function build(level, cfg, startOpen)
 		end)
 	end)
 
-	-- Teleport: one button per level, in the order of the journey. ----
-	mainTabs.add("Teleport", function(page)
-		local LEVELS = { -- { key in TeleportSerwer, text }
-			{ "usta", "Mouth" },
-			{ "krwiobieg", "Bloodstream" },
-			{ "nos", "Nose" },
-			{ "pluco1", "Lung 1" },
-			{ "pluco2", "Lung 2" },
-			{ "przelyk", "Esophagus" },
-			{ "brzuch", "Stomach" },
-			{ "oczy", "Eyes" },
-			{ "jelita", "Intestines" },
-		}
-		local grid = new("Frame", {
-			Name = "Levels",
-			Position = UDim2.fromOffset(4, 8),
-			Size = UDim2.new(1, -8, 0, 160),
-			BackgroundTransparency = 1,
-			Parent = page,
-		}, {
-			new("UIGridLayout", {
-				CellSize = UDim2.new(1 / 3, -6, 0, 48),
-				CellPadding = UDim2.fromOffset(8, 8),
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			}),
-		})
-		local status = label(page, "", UDim2.new(1, -8, 0, 24), {
-			TextSize = 15,
-			Font = Enum.Font.GothamMedium,
-			Position = UDim2.fromOffset(4, 180),
-		})
-		local busy = false
-		for i, l in LEVELS do
-			button(grid, l[2], C.item, function()
-				if busy then
-					return
-				end
-				busy = true
-				status.TextColor3 = C.sub
-				status.Text = "Please wait..."
-				local ok, success, message = pcall(remote.InvokeServer, remote, "tplevel", l[1])
-				status.TextColor3 = ok and success and C.good or C.danger
-				status.Text = ok and success and "Teleported: " .. l[2] or ok and tostring(message) or "Request failed. Try again."
-				busy = false
-			end, { LayoutOrder = i }).TextSize = 16
-		end
-	end)
+	-- Teleport: one button per level, in the order of the journey. Not in the lobby. ----
+	if not cfg.lobby then
+		mainTabs.add("Teleport", function(page)
+			local LEVELS = { -- { key in TeleportSerwer, text }
+				{ "usta", "Mouth" },
+				{ "krwiobieg", "Bloodstream" },
+				{ "nos", "Nose" },
+				{ "pluco1", "Lung 1" },
+				{ "pluco2", "Lung 2" },
+				{ "przelyk", "Esophagus" },
+				{ "brzuch", "Stomach" },
+				{ "oczy", "Eyes" },
+				{ "jelita", "Intestines" },
+			}
+			local grid = new("Frame", {
+				Name = "Levels",
+				Position = UDim2.fromOffset(4, 8),
+				Size = UDim2.new(1, -8, 0, 160),
+				BackgroundTransparency = 1,
+				Parent = page,
+			}, {
+				new("UIGridLayout", {
+					CellSize = UDim2.new(1 / 3, -6, 0, 48),
+					CellPadding = UDim2.fromOffset(8, 8),
+					SortOrder = Enum.SortOrder.LayoutOrder,
+				}),
+			})
+			local status = label(page, "", UDim2.new(1, -8, 0, 24), {
+				TextSize = 15,
+				Font = Enum.Font.GothamMedium,
+				Position = UDim2.fromOffset(4, 180),
+			})
+			local busy = false
+			for i, l in LEVELS do
+				button(grid, l[2], C.item, function()
+					if busy then
+						return
+					end
+					busy = true
+					status.TextColor3 = C.sub
+					status.Text = "Please wait..."
+					local ok, success, message = pcall(remote.InvokeServer, remote, "tplevel", l[1])
+					status.TextColor3 = ok and success and C.good or C.danger
+					status.Text = ok and success and "Teleported: " .. l[2] or ok and tostring(message) or "Request failed. Try again."
+					busy = false
+				end, { LayoutOrder = i }).TextSize = 16
+			end
+		end)
+	end
 	mainTabs.show(1)
 
-	-- SKIP PHASE and SKIP ORGAN: the server checks where you are. ------------------------
-	if level >= 2 then
+	-- SKIP PHASE and SKIP ORGAN: the server checks where you are. Not in the lobby. ------
+	if level >= 2 and not cfg.lobby then
 		local skipBox = new("Frame", {
 			Name = "Skip",
 			AnchorPoint = Vector2.new(0, 1),
@@ -1751,7 +1755,7 @@ local function build(level, cfg, startOpen)
 		if d:IsA("Light") then
 			d.Enabled = old
 		elseif old < 1 then
-			local shown = d == g.body or d:FindFirstAncestorOfClass("Tool") ~= nil
+			local shown = d == g.body or g.body == g.char or d:FindFirstAncestorOfClass("Tool") ~= nil
 			d.Transparency = shown and math.max(old, GHOST_TRANSPARENCY) or 1
 		end
 	end
@@ -1760,6 +1764,9 @@ local function build(level, cfg, startOpen)
 	local function pickBody(g)
 		local look = g.char:FindFirstChild("NowyWyglad")
 		local body = look and look:FindFirstChild("Cialo") or g.char:FindFirstChild("Cialo")
+		if not body and cfg.lobby then
+			body = g.char -- players in the lobby are normal avatars, so the whole one is shown
+		end
 		if body == g.body then
 			return
 		end

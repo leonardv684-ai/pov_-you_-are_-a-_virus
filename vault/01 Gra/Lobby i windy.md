@@ -22,6 +22,9 @@ Miejsce „pov:Jesteś wirusem”. Styl: neonowe wnętrze organizmu, z żyłkami
 - Budki sprzedawców: „I sell TEETH for Robux” i „I sell CLASSES for teeth”. Zobacz [[Zęby i sklep]].
 - Na środku lobby nie ma już drugiej kopii białego handlarza (usunięta 22.12.2026). Został ten w budce z zębami.
 
+## Panel admina
+Od 23.12.2026 lobby też go ma: [[Panel admina]].
+
 ## Do posprzątania
 - `LobbyMatchmaking` to stara kolejka z przykładowym Place ID 1818, nadal włączona.
 - `ElevatorHandler_Old` i `RobuxShop_Old` leżą w ServerStorage.

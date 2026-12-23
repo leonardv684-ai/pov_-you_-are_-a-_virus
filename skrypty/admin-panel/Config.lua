@@ -32,6 +32,10 @@ Config.GroupRanks = {
 -- In Roblox Studio, everyone who tests is treated as Owner so you can try the panel.
 Config.StudioIsOwner = true
 
+-- The two places of the game. The same panel runs in both: in the lobby it hides what only works in the body.
+Config.LobbyPlaceId = 98201125735510
+Config.BodyPlaceId = 131229731857651
+
 -- Key that opens/closes the panel (an on-screen button is also shown for mobile).
 Config.ToggleKey = "F2"
 

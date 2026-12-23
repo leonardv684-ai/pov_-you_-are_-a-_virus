@@ -3,7 +3,19 @@ tags: [system]
 ---
 # Panel admina
 
-Gotowy panel w miejscu „ludzkie ciało”: `ServerScriptService.AdminPanel`. Otwiera się klawiszem F2 albo przyciskiem na górnym pasku. W lobby go nie ma (sprawdzone 23.12.2026).
+Panel jest w obu miejscach, w lobby i w „ludzkim ciele”: `ServerScriptService.AdminPanel`. Otwiera się klawiszem F2 albo przyciskiem na górnym pasku.
+
+## Panel w lobby (23.12.2026)
+Czeka na zapisanie i publikację lobby oraz test.
+
+- **Działa:** Main (Fly, Noclip, Invisibility, God Mode), Bans, Give Admin, Give (tylko ząbki), Messages, Voting, Players i Games. Z Games można wejść z lobby do trwającej gry.
+- **Nie ma:** SKIP PHASE, SKIP ORGAN i zakładki Teleport oraz narzędzi i potek w Give, bo levele i przedmioty są tylko w ciele.
+- **Bany są wspólne:** ban z lobby działa w ciele i na odwrót. Role też są wspólne.
+- Lobby samo nie pojawia się na liście Games. Tylko ją czyta.
+- Przy Invisibility admin widzi w lobby całego siebie lekko, bo gracz jest tam zwykłą postacią, a nie wirusem.
+- Gracze w lobby widzą też licznik FPS i ping, bo rysuje je ten sam skrypt co wiadomości.
+- Kod jest jeden dla obu miejsc (`skrypty/admin-panel`). Lobby rozpoznaje po `Config.LobbyPlaceId`. **Zmieniasz w jednym miejscu, zmień też w drugim.**
+- W Studio w „ludzkim ciele” jest jeszcze wersja sprzed tej zmiany. Działa tam tak samo, a nową można wgrać przy następnej zmianie panelu.
 
 ## Z czego się składa
 
@@ -76,7 +88,7 @@ Wiadomość od admina na ekranie graczy. Pod spodem są dwie zakładki: **Some P
 - Do 200 znaków. Tekst sprawdza filtr Robloxa: gdy coś zablokuje, wiadomość nie idzie i trzeba ją zmienić.
 - Jeden admin może wysłać jedną wiadomość na minutę. To zasada Robloxa dla tekstów pisanych przez graczy (`COOLDOWN` w `AdminService`).
 - Na inne serwery wiadomość idzie przez `MessagingService`. **W Studio to nie działa**, tam widać ją tylko na serwerze testowym.
-- **Nie dociera do lobby**, bo panel jest tylko w miejscu „ludzkie ciało”.
+- Dociera też do graczy w lobby, gdy lobby z panelem jest opublikowane.
 - Akcje `msgsome` i `msgall` w `AdminService`, napis rysuje `AnnouncementClient`. Nazwy zakładek i wygląd wybrał Claude, do oceny.
 
 ## Zakładka Voting (głosowanie)
@@ -97,7 +109,7 @@ Przewijana lista wszystkich gier, które teraz trwają. Każda grupa z windy tra
 - Najstarsza gra jest pierwsza. Lista odświeża się sama co 10 sekund, gdy jest otwarta, albo przyciskiem **REFRESH**.
 - Każdy serwer sam zgłasza się do wspólnej listy w `MemoryStoreService` (`AdminPanelGames_v1`): 3 sekundy po wejściu lub wyjściu gracza i co 30 sekund. Serwer, który padł, znika po 90 sekundach.
 - **W Studio widać tylko grę testową**, bo Roblox oddziela dane Studia od prawdziwej gry.
-- Nie ma tu graczy, którzy stoją w lobby, bo panel jest tylko w miejscu „ludzkie ciało”.
+- Nie ma tu graczy, którzy stoją w lobby, bo lobby nie jest grą.
 - **Wejście do gry:** kliknięcie w grę pokazuje na środku panelu pytanie „Teleport to Game …?” z YES i NO. YES przenosi admina do tej gry i zabiera go z obecnej. Gdy gra jest pełna albo już się skończyła, panel to napisze.
 - **Po wejściu Invisibility i God Mode włączają się same.** Niewidzialność działa od pierwszej chwili, więc gracze nie widzą admina na mapie. Można je wyłączyć w Main, a po śmierci wyłączają się jak zawsze. Dotyczy tylko przejścia z Games, nie wejścia z lobby ani zakładki Teleport.
 - Do prywatnego serwera wchodzi się przez jego `PrivateServerId` (`ReservedServerId` w `TeleportOptions`). Zna go tylko serwer, gracze go nie dostają. W Studio nie da się tego sprawdzić, bo nie widać tam innych gier.

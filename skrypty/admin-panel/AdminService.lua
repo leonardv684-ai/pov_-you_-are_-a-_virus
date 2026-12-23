@@ -18,6 +18,7 @@ local TeleportService = game:GetService("TeleportService")
 local HttpService = game:GetService("HttpService")
 
 local Config = require(script.Parent:WaitForChild("Config"))
+local IN_LOBBY = game.PlaceId == Config.LobbyPlaceId -- no levels, tools or potions there
 local PanelTemplate = script.Parent:WaitForChild("AdminPanelClient")
 local AnnounceTemplate = script.Parent:WaitForChild("AnnouncementClient")
 
@@ -717,20 +718,23 @@ define("giveteeth", 2, function(admin, query, amountText)
 end)
 
 -- "Teleport" tab: takes the admin to the start of a level. TeleportSerwer knows the places and does the move.
-local teleportToLevel = Instance.new("BindableFunction")
-teleportToLevel.Name = "PanelTeleport"
-teleportToLevel.Parent = game:GetService("ServerStorage")
+-- Not in the lobby: nothing would answer there.
+if not IN_LOBBY then
+	local teleportToLevel = Instance.new("BindableFunction")
+	teleportToLevel.Name = "PanelTeleport"
+	teleportToLevel.Parent = game:GetService("ServerStorage")
 
-define("tplevel", 1, function(admin, level)
-	if not teleportToLevel:Invoke(admin, str(level, 20)) then
-		return false, "Could not teleport. Try again in a moment."
-	end
-	return true, "Teleported."
-end)
+	define("tplevel", 1, function(admin, level)
+		if not teleportToLevel:Invoke(admin, str(level, 20)) then
+			return false, "Could not teleport. Try again in a moment."
+		end
+		return true, "Teleported."
+	end)
+end
 
 -- SKIP PHASE and SKIP ORGAN in the "Main" tab. TeleportSerwer knows where the admin is and what comes next.
 -- A phase ends for everyone on the server. An organ is skipped only by the admin who clicked.
-do
+if not IN_LOBBY then
 	local skip = Instance.new("BindableFunction")
 	skip.Name = "PanelSkip"
 	skip.Parent = game:GetService("ServerStorage")
@@ -744,7 +748,7 @@ do
 end
 
 -- "Messages" tab: a text on the screen of chosen players or of everyone, on every server of the game.
--- Other servers get it through MessagingService. It only reaches places that have this panel (not the lobby).
+-- Other servers get it through MessagingService. It reaches the body and the lobby, because both have this panel.
 do
 	local TOPIC = "AdminPanelMessage"
 	local MAX_LENGTH = 200 -- same in AdminPanelClient
@@ -1229,7 +1233,7 @@ do
 		end
 	end
 
-	if gotMap then
+	if gotMap and not IN_LOBBY then -- a lobby is not a game, it only reads the list
 		Players.PlayerAdded:Connect(function()
 			changed = true
 		end)
@@ -1297,7 +1301,9 @@ do
 				here = here,
 			})
 		end
-		add(serverId, describe(), true) -- this server is always up to date
+		if not IN_LOBBY then
+			add(serverId, describe(), true) -- this server is always up to date
+		end
 		for _, item in cached do
 			local info = item.value
 			if item.key ~= serverId and type(info) == "table" and type(info.names) == "table" and type(info.started) == "number" then
@@ -1353,7 +1359,7 @@ do
 			end
 		end)
 		log(admin, "Joining the game of " .. table.concat(info.names, ", "))
-		local sent, problem = pcall(TeleportService.TeleportAsync, TeleportService, game.PlaceId, { admin }, options)
+		local sent, problem = pcall(TeleportService.TeleportAsync, TeleportService, Config.BodyPlaceId, { admin }, options)
 		local deadline = os.clock() + 30
 		while sent and not failed and admin.Parent and os.clock() < deadline do
 			task.wait(0.5)
@@ -1432,6 +1438,7 @@ remote.OnServerInvoke = function(player, action, ...)
 			level = level,
 			toggleKey = Config.ToggleKey,
 			topbarAlign = Config.TopbarAlign or "Left",
+			lobby = IN_LOBBY,
 			items = giveList, -- for the Give tab (sent to everyone: someone can become an admin later)
 			prefs = { theme = pr.theme, scale = pr.scale },
 		}
