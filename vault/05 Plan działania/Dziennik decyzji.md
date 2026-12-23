@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- W brzuchu człowiek pije Bloxy, a nie colę, żeby nie było znaku prawdziwej firmy: [[Level w brzuchu]].
 - W oczach nie ma żartobliwych tekstów „Human: …” (np. o trawie). Napisy mówią zwyczajnie, co się stało: [[Level w oczach]].
 - W jelitach na końcu kupa musi mieć 285 punktów, pojawia się 8 potek poziomu 3–5, a gracz wsiada na kupę od razu, bez odliczania: [[Level w jelitach]].
 - W jelitach trudniej powiększyć kupę, bo po teście zostawało ok. 300 punktów. Ma być trochę trudniej, ale nie za trudno: [[Level w jelitach]].

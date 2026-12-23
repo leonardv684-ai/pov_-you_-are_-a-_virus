@@ -112,7 +112,7 @@ Dane.WYDARZENIA = {
 	woda = { Trwa = 25, Co = 2.2, Czas = 0.9, R = 4.5, Boli = 7, Wysoko = 2.6, Wolniej = 0.75,
 		Napis = { "THE HUMAN DRINKS WATER!", "The stomach is flooding. Keep away from the waterfalls" } },
 	napoj = { Trwa = 22, Co = 1.8, Czas = 1, R = 4, Boli = 5, Wyrzut = 75,
-		Napis = { "THE HUMAN DRINKS SODA!", "Bubbles explode under your feet" } },
+		Napis = { "THE HUMAN DRINKS BLOXY!", "Bubbles explode under your feet" } },
 	chili = { Trwa = 22, Co = 1.8, Czas = 1.4, Skala = 2, R = 4, Boli = 8, Rozrzut = 14, Celnie = 0.3, Ogien = 5, OgienBoli = 3,
 		Napis = { "THE HUMAN ATE HOT CHILI!", "The floor is on fire" } },
 	bekniecie = { Trwa = 16, Co = 3.2, Dmucha = 1.3, Sila = 30,
