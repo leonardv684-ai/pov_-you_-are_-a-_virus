@@ -1,5 +1,5 @@
 -- StarterPlayer.StarterPlayerScripts.JelitaKlient (LocalScript)
--- Level w jelitach "Poop Ride", strona gracza: panel, sterowanie kupa, skok przy SQUEEZE, efekty i dzwieki.
+-- Level w jelitach "Poop Ride", strona gracza: panel, sterowanie kupa, efekty i dzwieki.
 -- Postep, jazde i obrazenia liczy JelitaSerwer. Liczby i teksty: ReplicatedStorage.JelitaLevelDane.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -102,20 +102,20 @@ local function lot(wzor, skad)
 	table.insert(lecace, { m = m, skad = skad, t = 0 })
 end
 
-local zlote = {} -- [part] = { wyglad, poz }
-local function dodajZlota(p)
-	if zlote[p] or not p:IsDescendantOf(workspace) then return end
-	local m = wzory.zlota:Clone()
+local poslancy = {} -- [part] = { wyglad, poz }
+local function dodajPoslanca(p)
+	if poslancy[p] or not p:IsDescendantOf(workspace) then return end
+	local m = wzory.poslaniec:Clone()
 	m:PivotTo(p.CFrame)
 	m.Parent = efekty
-	zlote[p] = { m = m, poz = p.Position, patrzy = Vector3.zAxis }
+	poslancy[p] = { m = m, poz = p.Position, patrzy = Vector3.zAxis }
 end
-CollectionService:GetInstanceAddedSignal("JelitaZlota"):Connect(dodajZlota)
-CollectionService:GetInstanceRemovedSignal("JelitaZlota"):Connect(function(p)
-	if zlote[p] then zlote[p].m:Destroy() end
-	zlote[p] = nil
+CollectionService:GetInstanceAddedSignal("JelitaPoslaniec"):Connect(dodajPoslanca)
+CollectionService:GetInstanceRemovedSignal("JelitaPoslaniec"):Connect(function(p)
+	if poslancy[p] then poslancy[p].m:Destroy() end
+	poslancy[p] = nil
 end)
-for _, p in CollectionService:GetTagged("JelitaZlota") do dodajZlota(p) end
+for _, p in CollectionService:GetTagged("JelitaPoslaniec") do dodajPoslanca(p) end
 
 local rzeczy = {} -- [model] = CFrame na starcie
 CollectionService:GetInstanceAddedSignal("JelitaRzecz"):Connect(function(m) rzeczy[m] = m:GetPivot() end)
@@ -162,23 +162,15 @@ local rozmiar = napis(gui, UDim2.fromScale(0.2, 0.035), UDim2.new(0, 12, 0.4, 0)
 rozmiar.TextXAlignment = Enum.TextXAlignment.Left
 local droga = napis(gui, UDim2.fromScale(0.2, 0.03), UDim2.new(0, 12, 0.44, 0), 18)
 droga.TextXAlignment = Enum.TextXAlignment.Left
+-- pasek zakazenia calych jelit i komorki na tym przystanku
+local zakaz = napis(gui, UDim2.fromScale(0.5, 0.035), UDim2.fromScale(0.25, 0.138), 20)
+zakaz.TextColor3 = rgb(255, 150, 200)
+local jelitaTekst = napis(gui, UDim2.fromScale(0.24, 0.035), UDim2.new(0, 12, 0.36, 0), 22)
+jelitaTekst.TextXAlignment = Enum.TextXAlignment.Left
+jelitaTekst.TextColor3 = rgb(170, 255, 90)
 local wielki = napis(gui, UDim2.fromScale(0.3, 0.2), UDim2.fromScale(0.35, 0.28), 130)
 wielki.TextColor3 = rgb(255, 215, 70)
 
--- SQUEEZE: duzy pierscien zmniejsza sie do malego
-local skurczTekst = napis(gui, UDim2.fromScale(0.6, 0.06), UDim2.fromScale(0.2, 0.3), 34)
-skurczTekst.TextColor3 = rgb(255, 120, 160)
-skurczTekst.Text = Dane.TEKST.Skurcz
-local function pierscien(kolor, grubosc)
-	local f = ramka(gui, UDim2.fromOffset(90, 90), UDim2.fromScale(0.5, 0.48), kolor, 1)
-	f.AnchorPoint = Vector2.new(0.5, 0.5)
-	local o = Instance.new("UIStroke")
-	o.Color, o.Thickness = kolor, grubosc
-	o.Parent = f
-	return f, o
-end
-local maly, malyObrys = pierscien(Color3.new(1, 1, 1), 5)
-local duzy, duzyObrys = pierscien(rgb(255, 120, 160), 7)
 local blysk = Instance.new("Frame")
 blysk.Size, blysk.BackgroundColor3, blysk.BackgroundTransparency, blysk.BorderSizePixel = UDim2.fromScale(1, 1), rgb(255, 252, 235), 1, 0
 blysk.ZIndex = 5
@@ -192,7 +184,7 @@ znacznik.AlwaysOnTop, znacznik.MaxDistance, znacznik.ResetOnSpawn, znacznik.Enab
 local znacznikTekst = napis(znacznik, UDim2.fromScale(1, 1), UDim2.new(), 26)
 znacznik.Parent = gracz.PlayerGui
 
------------------------------------------------------------------ jazda: skret i skok
+----------------------------------------------------------------- jazda: skret
 
 local wJelitach = false
 local function naKupie() return gracz:GetAttribute("NaKupie") == true end
@@ -220,18 +212,6 @@ local function steruj(teraz)
 		ruch:FireServer("Ster", x)
 	end
 end
-
-local skoczylO = 0
-UserInputService.JumpRequest:Connect(function() -- JumpRequest przychodzi wiele razy przy jednym nacisnieciu
-	if not naKupie() or os.clock() - skoczylO < 0.35 then return end
-	skoczylO = os.clock()
-	local od = stan:GetAttribute("SkurczOd")
-	if od and math.abs(workspace:GetServerTimeNow() - od) < Dane.JAZDA.SkurczOkno * 0.9 then
-		maly.BackgroundTransparency = 0.4
-		task.delay(0.2, function() maly.BackgroundTransparency = 1 end)
-	end
-	ruch:FireServer("Skok")
-end)
 
 ----------------------------------------------------------------- zdarzenia
 
@@ -270,15 +250,9 @@ local akcje = {
 		pokazTekst("OUCH!", rgb(255, 90, 80))
 	end,
 	Zryw = function()
-		pokazTekst("ZOOM!", rgb(130, 255, 130))
 		dzwBak(0.8, 1.35)
 		local p = gdzieKupa()
 		if p then chmura(p, 6, 10) end
-	end,
-	Scisk = function()
-		trzesie = 1
-		dzwPlask(0.9, 0.45)
-		pokazTekst("SQUEEZED!", rgb(255, 120, 160))
 	end,
 	Rozwal = function(punkt, r)
 		trzesie = 1
@@ -286,37 +260,23 @@ local akcje = {
 		dzwPlask(1, 0.5)
 		rozprysk(punkt, { BRAZ, rgb(120, 70, 40), rgb(255, 214, 60), rgb(120, 205, 70) }, 45, r * 1.5, 3, 1.1)
 	end,
-	Smiech = function(punkt)
-		for i = 0, 4 do task.delay(i * 0.09, dzwNuta, 0.6, 1.3 + (i % 2) * 0.35, punkt) end
-		rozprysk(punkt + Vector3.new(0, 2, 0), TECZA, 14, 6, 0.7)
-		pokazTekst("HEE HEE!", rgb(255, 160, 200))
+	Zakazona = function(punkt)
+		dzwPlask(0.9, 0.7, punkt)
+		dzwNuta(0.5, 0.6, punkt)
+		rozprysk(punkt + Vector3.new(0, 1.5, 0), { rgb(150, 235, 60), rgb(90, 180, 40), rgb(190, 90, 220) }, 20, 7, 1)
+		pokazTekst("INFECTED!", rgb(170, 255, 90))
+	end,
+	Nerw = function(punkt)
+		dzwNuta(0.8, 0.5, punkt)
+		dzwPlask(0.7, 0.8, punkt)
+		rozprysk(punkt + Vector3.new(0, 2, 0), { rgb(255, 225, 70), rgb(255, 250, 190), rgb(120, 200, 60) }, 20, 7, 0.7)
+		trzesie = math.max(trzesie, 0.4)
+		pokazTekst("NERVE INFECTED!", rgb(170, 255, 90))
 	end,
 	Brawo = function()
 		for i = 0, 3 do task.delay(i * 0.12, dzwNuta, 0.7, NUTY[i + 1]) end
 		local p = gdzieKupa()
 		if p then rozprysk(p + Vector3.new(0, 4, 0), TECZA, 30, 12, 0.8, 1.2) end
-	end,
-	Nuta = function(k, pokaz)
-		dzwNuta(1, NUTY[k])
-		dzwBak(0.4, 0.8 + k * 0.3)
-		local pad = level.Rzeczy:FindFirstChild("Pad" .. k)
-		if not pad then return end
-		local kolor = pad:GetAttribute("Kolor") or pad.Color
-		pad:SetAttribute("Kolor", kolor)
-		pad.Material, pad.Color = Enum.Material.Neon, kolor:Lerp(Color3.new(1, 1, 1), 0.55)
-		if pokaz then chmura(pad.Position, 4, 3) end
-		task.delay(0.45, function()
-			if not pad.Parent then return end
-			pad.Material = Enum.Material.SmoothPlastic
-			TweenService:Create(pad, PRZEGLAD, { Color = kolor }):Play()
-		end)
-	end,
-	Zle = function(k)
-		dzwBak(1, 0.55)
-		trzesie = 0.6
-		pokazTekst("WRONG NOTE!", rgb(255, 90, 80))
-		local pad = level.Rzeczy:FindFirstChild("Pad" .. k)
-		if pad then chmura(pad.Position, 5, 8) end
 	end,
 	Trzes = function(ile) trzesie = math.max(trzesie, ile) end,
 	Wystrzal = function()
@@ -370,14 +330,16 @@ local function odswiez()
 	local niesie = gracz:GetAttribute("NiesieKupa")
 	pasek.Visible = faza == "zadanie" and cel > 0
 	pelny.Size = UDim2.fromScale(if cel > 0 then math.clamp(zrobione / cel, 0, 1) else 0, 1)
-	if faza == "zadanie" and cel > 0 then
+	if faza == "zadanie" and cel > 0 and zrobione >= cel then
+		zadanie.Text = "Now infect the pink cells!"
+	elseif faza == "zadanie" and cel > 0 then
 		zadanie.Text = if niesie then "Bring it to the poop!"
-			elseif e.typ == "korek" or e.typ == "final" then ("%s: %d%%"):format(e.Zadanie, zrobione)
+			elseif e.typ == "korek" or e.typ == "final" or e.typ == "kolonie" then ("%s: %d%%"):format(e.Zadanie, zrobione)
 			else ("%s: %d / %d"):format(e.Zadanie, zrobione, cel)
 	elseif faza == "wsiadaj" then
 		zadanie.Text = if naKupie() then ("Leaving in %d..."):format(zostalo or 0) else ("Hop on the poop! It leaves in %d"):format(zostalo or 0)
 	elseif faza == "jazda" then
-		zadanie.Text = "Steer left and right. Eat the food, avoid the spiky stones!"
+		zadanie.Text = "Steer! Hit pink cells and food, avoid the spiky stones"
 	elseif faza == "final" then
 		zadanie.Text = "WEEEEEE!"
 	elseif faza == "koniec" then
@@ -385,6 +347,11 @@ local function odswiez()
 	else
 		zadanie.Text = ""
 	end
+	local celZ, maZ = stan:GetAttribute("CelZakaz") or 0, stan:GetAttribute("Zakazone") or 0
+	zakaz.Visible = faza == "zadanie" and celZ > 0
+	zakaz.Text = if maZ >= celZ then "Cells infected!" else ("Infect the pink cells: %d / %d"):format(maZ, celZ)
+	zakaz.TextColor3 = if maZ >= celZ then rgb(170, 255, 90) else rgb(255, 150, 200)
+	jelitaTekst.Text = ("INTESTINES INFECTED: %d%%"):format(stan:GetAttribute("Zakazenie") or 0)
 	rozmiar.Text = ("POOP SIZE: %d"):format(stan:GetAttribute("Punkty") or 0)
 	droga.Text = ("STOP %d OF %d"):format(etap, #Dane.PRZYSTANKI)
 	droga.Visible = faza ~= "koniec"
@@ -425,13 +392,12 @@ RunService:BindToRenderStep("JelitaKlient", Enum.RenderPriority.Camera.Value + 3
 		end
 	end
 	if not wJelitach then
-		skurczTekst.Visible, malyObrys.Enabled, duzyObrys.Enabled = false, false, false
 		return
 	end
 	for m, cf in rzeczy do
 		m:PivotTo(cf * CFrame.new(0, math.sin(teraz * 3 + cf.X) * 0.3, 0) * CFrame.Angles(0, teraz * 1.5, 0))
 	end
-	for p, z in zlote do
+	for p, z in poslancy do
 		local nowa = z.poz:Lerp(p.Position, 1 - math.exp(-14 * dt))
 		local d = (nowa - z.poz) * Vector3.new(1, 0, 1)
 		if d.Magnitude > 0.02 then z.patrzy = z.patrzy:Lerp(d.Unit, 0.2) end
@@ -440,14 +406,6 @@ RunService:BindToRenderStep("JelitaKlient", Enum.RenderPriority.Camera.Value + 3
 		z.m:PivotTo(CFrame.lookAlong(nowa + Vector3.new(0, hop, 0), z.patrzy + Vector3.new(0, 0.001, 0)) * CFrame.Angles(0, 0, math.sin(teraz * 11) * 0.2))
 	end
 	if naKupie() then steruj(teraz) end
-	local od = stan:GetAttribute("SkurczOd")
-	local widac = od ~= nil and naKupie()
-	skurczTekst.Visible, malyObrys.Enabled, duzyObrys.Enabled = widac, widac, widac
-	if widac then
-		local zostalo = od - workspace:GetServerTimeNow()
-		duzy.Size = UDim2.fromOffset(90 + math.max(zostalo, 0) * 170, 90 + math.max(zostalo, 0) * 170)
-		malyObrys.Color = if math.abs(zostalo) < Dane.JAZDA.SkurczOkno * 0.8 then rgb(130, 255, 130) else Color3.new(1, 1, 1)
-	end
 	if trzesie > 0.02 then
 		trzesie *= math.exp(-4 * dt)
 		workspace.CurrentCamera.CFrame *= CFrame.new((math.random() - 0.5) * trzesie, (math.random() - 0.5) * trzesie, 0)
