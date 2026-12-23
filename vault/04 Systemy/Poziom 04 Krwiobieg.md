@@ -19,4 +19,4 @@ Osobny grywalny poziom wygenerowany przez AI (`IAV_Level04_*`). **Nie był czę�
 
 ## Technicznie
 - Cztery punkty kontrolne; gracz bez miecza dostaje go na czas poziomu.
-- Wejście było w mapie ciała. Po jej usunięciu zostaje tylko przycisk PLAY LEVEL 04, widoczny w Studio. **W opublikowanej grze nie ma wejścia.**
+- Wejście było w mapie ciała. **Teraz nie ma żadnego wejścia:** przycisk PLAY LEVEL 04 usunięty z ekranu 23.12.2026. Sam poziom dalej stoi w Studio.

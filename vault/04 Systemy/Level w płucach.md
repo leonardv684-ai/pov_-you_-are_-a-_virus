@@ -5,7 +5,7 @@ tags: [system, aktualne]
 
 Level w [[03 Płuca|płucach]], cel to **około 15 minut** solo: dwa płuca po 5 pokoi. Czas trzeba zmierzyć w grze i ewentualnie dodać komórek.
 
-W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, zasięg 14 studów, przy pęcherzykach 24). Przycisk działa tylko dla komórek z pokoju, w którym gracz stoi, więc nic nie da się zakazić przez ścianę. Gdy zakazi wszystkie, otwiera się błona do następnego pokoju. **Potrzebne jest do tego narzędzie Cell Infector** (strzykawka z zielonym płynem), które leży w holu: bez niego nic się nie zakazi, a na ekranie jest napis, że trzeba je podnieść. Skrypt: `InfektorSerwer`, model: `ReplicatedStorage."Cell Infector"`.
+W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, zasięg 14 studów, przy pęcherzykach 24). Przycisk działa tylko dla komórek z pokoju, w którym gracz stoi, więc nic nie da się zakazić przez ścianę. Gdy zakazi wszystkie, otwiera się błona do następnego pokoju. Nie trzeba do tego żadnego narzędzia.
 
 **HP za nowy pokój:** pierwsze wejście do pokoju 2–5 każdego płuca daje pełne HP. Każdy pokój tylko raz na wejście do gry, więc chodzenie tam i z powrotem nic nie daje.
 
@@ -48,7 +48,6 @@ W każdym pokoju gracz zakaża komórki (trzyma przycisk **Infect** przez 1 s, z
 ## Do sprawdzenia w grze
 - [ ] Ile naprawdę trwa całość, solo i we dwóch
 - [ ] Czy zakażanie działa w każdym pokoju (naprawione: komórki były za wysoko, a trzymanie trwało 3 s)
-- [ ] Cell Infector: podniesienie w holu, zakażanie tylko z nim, powrót po śmierci
 - [ ] Wiatr: czy z obu płuc wynosi do ust i czy nie zawraca przy wchodzeniu
 - [ ] Język: czy podnosi się przy wylocie i opada, gdy nikogo pod nim nie ma
 - [ ] Pełne HP przy pierwszym wejściu do pokoju, drugi raz nic

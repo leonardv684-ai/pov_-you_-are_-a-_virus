@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Cell Infector znika, bo nie ma sensu: komórki w płucach zakaża się bez narzędzia. Z ekranu znikają też BODY MAP i PLAY LEVEL 04: [[Level w płucach]], [[Poziom 04 Krwiobieg]].
 - Mrugnięcie w oczach nie przenosi już gracza do innego pokoju, bo po teście było to bez sensu i nic nie było widać: [[Level w oczach]].
 - Level w jelitach ma trwać ok. 25 minut (wcześniej 15) i trzeba w nim zakażać jelita. Znikają cola, skoki przy „SQUEEZE!” i łaskotanie, bo nie miały sensu: [[Level w jelitach]].
 - W jelitach będzie level „Poop Ride”: jazda na kupie, bakterie poziomu 3 i czasem 4 oraz nowy wirus jelitowy. Kupa jest kreskówkowa, nie realistyczna, bo gra jest dla dzieci: [[Level w jelitach]].

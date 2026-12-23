@@ -250,21 +250,6 @@ local function zakaz(s, pokoj, k, gracz)
 	oglos(s.nr, POKOJ_GOTOWY[pokoj][1], POKOJ_GOTOWY[pokoj][2])
 end
 
--- Zakaza sie tylko narzedziem Cell Infector (InfektorSerwer). Schowany w ekwipunku sam trafia do reki.
-local function maInfektor(gracz)
-	local root, hum = zywy(gracz)
-	if not root then return false end
-	if root.Parent:FindFirstChild("Cell Infector") then return true end
-	local plecak = gracz:FindFirstChildOfClass("Backpack")
-	local tool = plecak and plecak:FindFirstChild("Cell Infector")
-	if not tool then
-		zdarzenie:FireClient(gracz, "Napis", "YOU NEED THE CELL INFECTOR!", "Pick it up in the first room of the lung")
-		return false
-	end
-	hum:EquipTool(tool)
-	return true
-end
-
 for nr, cfg in Dane.PLUCA do
 	local s = {
 		nr = nr, cfg = cfg, obroncy = {}, zakazone = {}, blony = {},
@@ -284,9 +269,7 @@ for nr, cfg in Dane.PLUCA do
 		prompt.RequiresLineOfSight = false
 		prompt.Parent = czesc
 		local k = { czesc = czesc, prompt = prompt, zakazona = false }
-		prompt.Triggered:Connect(function(gracz)
-			if maInfektor(gracz) then zakaz(s, pokoj, k, gracz) end
-		end)
+		prompt.Triggered:Connect(function(gracz) zakaz(s, pokoj, k, gracz) end)
 		table.insert(s.komorki[pokoj], k)
 	end
 	for _, czesc in level:WaitForChild("komorki " .. nr):GetChildren() do
@@ -774,7 +757,6 @@ pominPokoj.OnInvoke = function(gracz)
 	if faza == "kaszel" then return true end -- zaraz otworzy sie dziura
 	if faza ~= "gra" then return false end
 	for _, k in s.komorki[pokoj] do zakaz(s, pokoj, k, gracz) end
-	ServerStorage:WaitForChild("DajInfektor"):Invoke(gracz, false) -- w nastepnych pokojach juz nie lezy
 	if pokoj < 5 then
 		przenies(gracz, Dane.lustro(s.nr, Dane.ODRODZENIA[pokoj + 1]))
 		task.wait(0.5) -- serwer musi zobaczyc gracza w nowym pokoju
