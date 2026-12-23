@@ -3,7 +3,7 @@
 	Lives in StarterPlayerScripts (so it survives death / respawn).
 	It asks the server for your admin level and only builds the UI if you have one.
 
-	The window has only three switches (bottom right): Fly, Noclip and Invisibility. No hotkeys for them yet.
+	The window has only three switches (bottom right): Fly, Noclip and Invisibility. No hotkeys to switch them yet.
 	New content goes into the "Content" frame inside build().
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 ]]
@@ -392,9 +392,9 @@ local function build(cfg, startOpen)
 		return paint
 	end
 
-	-- Fly: goes where the camera looks (look up to go up). Walls still stop you, Noclip is separate.
+	-- Fly: WSAD goes where the camera looks, Space up, Shift down. Walls still stop you, Noclip is separate.
 	local FLY_SPEED = 60
-	local fly -- { char, hum, root, velocity, turn, extras }
+	local fly -- { char, hum, root, velocity, turn, extras, mouseLock }
 	local paintFly
 
 	local function stopFly()
@@ -406,6 +406,7 @@ local function build(cfg, startOpen)
 		for _, o in f.extras do
 			o:Destroy()
 		end
+		player.DevEnableMouseLock = f.mouseLock
 		f.char:SetAttribute("Lata", nil)
 		f.hum.PlatformStand = false
 		if f.root.Parent and f.hum.Health > 0 then
@@ -443,7 +444,16 @@ local function build(cfg, startOpen)
 		hum.Sit = false
 		hum.PlatformStand = true
 		char:SetAttribute("Lata", true) -- PlucaKlient does not grab a flying player with the wind
-		fly = { char = char, hum = hum, root = root, velocity = velocity, turn = turn, extras = { velocity, turn, att } }
+		fly = {
+			char = char,
+			hum = hum,
+			root = root,
+			velocity = velocity,
+			turn = turn,
+			extras = { velocity, turn, att },
+			mouseLock = player.DevEnableMouseLock,
+		}
+		player.DevEnableMouseLock = false -- Shift means "down" now, so it must not switch Shift Lock
 		paintFly(true)
 	end
 
@@ -502,12 +512,31 @@ local function build(cfg, startOpen)
 		if f.hum:GetState() ~= Enum.HumanoidStateType.PlatformStanding then
 			f.hum:ChangeState(Enum.HumanoidStateType.PlatformStanding)
 		end
-		-- MoveDirection works on keyboard, phone and gamepad but is flat, so add the camera's tilt
 		local cam = Workspace.CurrentCamera.CFrame
 		local right = cam.RightVector
 		local forward = Vector3.yAxis:Cross(right)
-		local move = f.hum.MoveDirection
-		f.velocity.VectorVelocity = (cam.LookVector * move:Dot(forward) + right * move:Dot(right)) * FLY_SPEED
+		local ahead, side, up = 0, 0, 0
+		if not UserInputService:GetFocusedTextBox() then
+			local function axis(plus, minus)
+				return (UserInputService:IsKeyDown(plus) and 1 or 0) - (UserInputService:IsKeyDown(minus) and 1 or 0)
+			end
+			ahead = axis(Enum.KeyCode.W, Enum.KeyCode.S)
+			side = axis(Enum.KeyCode.D, Enum.KeyCode.A)
+			up = axis(Enum.KeyCode.Space, Enum.KeyCode.LeftShift)
+			if UserInputService:IsKeyDown(Enum.KeyCode.RightShift) then
+				up = math.max(up - 1, -1)
+			end
+		end
+		if ahead == 0 and side == 0 then
+			-- phone joystick, gamepad, arrow keys
+			local move = f.hum.MoveDirection
+			ahead, side = move:Dot(forward), move:Dot(right)
+		end
+		local dir = cam.LookVector * ahead + right * side + Vector3.yAxis * up
+		if dir.Magnitude > 1 then
+			dir = dir.Unit
+		end
+		f.velocity.VectorVelocity = dir * FLY_SPEED
 		f.turn.CFrame = CFrame.lookAlong(Vector3.zero, forward)
 	end))
 

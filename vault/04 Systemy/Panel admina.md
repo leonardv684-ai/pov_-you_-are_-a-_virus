@@ -21,9 +21,9 @@ Wszystkie stare strony i opcje są usunięte. Działa ikonka na górnym pasku, k
 Nadal działają rzeczy spoza okna: licznik FPS i ping, podpisy ról nad głowami i sprawdzanie banów przy wejściu.
 
 ## Przełączniki (prawy dolny róg okna)
-Każdy ma z boku ON albo OFF. Nie mają klawiszy (decyzja na razie). Czeka na test.
+Każdy ma z boku ON albo OFF. Nie mają klawiszy do włączania (decyzja na razie). Czeka na test.
 
-- **Fly:** leci tam, gdzie patrzy kamera, 60 studów na sekundę (`FLY_SPEED`). Żeby lecieć w górę, trzeba patrzeć w górę. Ściany zatrzymują.
+- **Fly:** WSAD leci tam, gdzie patrzy kamera, spacja w górę, Shift w dół, 60 studów na sekundę (`FLY_SPEED`). Na telefonie i padzie działa drążek, a w górę leci się, patrząc w górę. Na czas lotu wyłączony jest Shift Lock, żeby Shift nie blokował kamery. Ściany zatrzymują.
 - **Noclip:** gracz przechodzi przez ściany. Z Fly daje latanie przez ściany.
 - **Invisibility:** inni gracze nie widzą wirusa, narzędzia w ręce, nazwy ani podpisu roli. Admin też siebie nie widzi. Robi to serwer (`selfinvisible` w `AdminService`). Wrogowie dalej atakują, a światło wirusa zostaje.
 
