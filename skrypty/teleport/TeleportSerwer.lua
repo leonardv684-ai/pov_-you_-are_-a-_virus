@@ -60,8 +60,11 @@ local function przenies(gracz, nazwa)
 	pcall(function() gracz:RequestStreamAroundAsync(cel.Position, 5) end)
 	local postac, root = zywy(gracz) -- mogl zginac w czasie wczytywania
 	if not postac then return end
+	local zejdz = gracz:GetAttribute("NaKupie") and ServerStorage:FindFirstChild("ZejdzZKupy")
+	if zejdz then zejdz:Invoke(gracz) end
 	postac:PivotTo(cel)
 	root.AssemblyLinearVelocity = Vector3.zero
+	gracz:SetAttribute("WNosie", nazwa == "nos" or nil) -- NosWalkaSerwer sprawdza to dopiero po chwili, a SKIP mozna kliknac od razu
 end
 
 -- Zakladka Teleport w panelu admina (AdminService). Zwraca false, gdy sie nie udalo.
@@ -168,7 +171,7 @@ end
 ----------------------------------------------------------------- SKIP PHASE: faza konczy sie dla wszystkich na serwerze
 
 -- Funkcje tworza skrypty leveli. Zwracaja false, gdy nie ma juz czego pomijac.
-local FAZY = { nos = "PominFaze", pluco1 = "PominPokoj", pluco2 = "PominPokoj", brzuch = "PominBrzuch", oczy = "PominOczy", usta = "PominKamien" }
+local FAZY = { nos = "PominFaze", pluco1 = "PominPokoj", pluco2 = "PominPokoj", brzuch = "PominBrzuch", oczy = "PominOczy", jelita = "PominJelita", usta = "PominKamien" }
 
 local function pominFaze(gracz, nazwa)
 	local organ = ORGANY[nazwa][1]

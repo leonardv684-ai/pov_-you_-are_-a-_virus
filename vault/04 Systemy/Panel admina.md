@@ -35,7 +35,7 @@ Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło
 ## SKIP PHASE i SKIP ORGAN (zakładka Main, lewy dolny róg)
 Pomijają to, gdzie admin akurat stoi. Widzi je Admin i Owner. Czeka na test.
 
-- **SKIP PHASE:** kończy fazę dla wszystkich na serwerze. Nos: faza walki, płuca: pokój, brzuch: runda, wrzenie albo guma, oczy: etap, usta: najpierw hak, potem kamień. W krwiobiegu, przełyku i jelitach nie ma faz, panel to wtedy napisze.
+- **SKIP PHASE:** kończy fazę dla wszystkich na serwerze. Nos: faza walki, płuca: pokój, brzuch: runda, wrzenie albo guma, oczy: etap, jelita: odjazd, jazda albo zadanie na przystanku (3 kliknięcia na przystanek), usta: najpierw hak, potem kamień. W krwiobiegu i przełyku nie ma faz, panel to wtedy napisze.
 - **SKIP ORGAN:** tylko ten admin dostaje nagrody za organ i idzie do następnego, reszta gra dalej. Płuco 1 i płuco 2 liczą się osobno. Jelita są na razie ostatnie. Po nosie gra zabiera stare potki i daje nowe, jak po zwykłym przejściu.
 - Robi to `TeleportSerwer` (`ORGANY`, `FAZY`), panel prosi go przez `ServerStorage.PanelSkip`. Nowy level trzeba tam dopisać ([[Teleport do leveli]]).
 

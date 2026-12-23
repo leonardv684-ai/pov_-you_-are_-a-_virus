@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
 
 local Dane = require(ReplicatedStorage:WaitForChild("JelitaLevelDane"))
@@ -1231,6 +1232,44 @@ local function rozbijAlboStrzelaj() -- koniec odliczania
 	stan:SetAttribute("Ruszyl", true)
 	odjazd()
 end
+
+-- SKIP PHASE z panelu admina (TeleportSerwer): czekanie -> jazda -> zadanie na przystanku, i tak do konca.
+-- false, gdy level jest juz przejechany.
+local pomin = Instance.new("BindableFunction")
+pomin.Name = "PominJelita"
+pomin.OnInvoke = function()
+	if faza == "wsiadaj" then -- odjazd od razu, kto stoi blisko, tez jedzie
+		odjazdO = os.clock()
+		stan:SetAttribute("OdjazdO", workspace:GetServerTimeNow())
+	elseif faza == "jazda" then -- kupa jest juz przy zatorze i odbija sie na przystanek
+		s, u, uv, zrywDo = przystanek().sZator - 9, 0, 0, nil
+		ustawKupe()
+		bonk()
+	elseif faza == "zadanie" then
+		if zad then
+			if zad.typ == "final" and punkty < Dane.KUPA.Final then dodajPunkty(Dane.KUPA.Final - punkty) end -- za mala kupa by sie rozpadla
+			zad.gotowe, zad.zakazone = true, zad.celZakaz
+			task.spawn(koniecZadania)
+		end
+	elseif faza == "final" then
+		s, u, uv = Dane.DLUGOSC - 14, 0, 0
+		ustawKupe()
+		koniec()
+	else
+		return faza == "bonk" or faza == "rozpad"
+	end
+	return true
+end
+pomin.Parent = ServerStorage
+
+-- Teleport i SKIP ORGAN z panelu admina: kto siedzi, musi najpierw zejsc, bo jest przyczepiony do kupy.
+local zejdz = Instance.new("BindableFunction")
+zejdz.Name = "ZejdzZKupy"
+zejdz.OnInvoke = function(gracz)
+	local g = gracze[gracz]
+	if g then zsiadz(gracz, g, true) end
+end
+zejdz.Parent = ServerStorage
 
 local pustoOd
 local function sprawdzGraczy(teraz)
