@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Zakładka Give ma jeden pasek na przedmiot, a poziom (hak 1–2, potki 1–5) wybiera się obok po kliknięciu, żeby lista nie zajmowała pół panelu: [[Panel admina]].
 - Dental Scraper z zakładki Give działa dokładnie tak jak podniesienie z ziemi (kopia, na mapie nic nie znika): [[Panel admina]].
 - Panel admina ma zakładkę Give z przedmiotami z gry: [[Panel admina]].
 - W zakładce Players na środku paska, przed ząbkami, widać rangę, np. Owner z koroną z ikonki panelu: [[Panel admina]].

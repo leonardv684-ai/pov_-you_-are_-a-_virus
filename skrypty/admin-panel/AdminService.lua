@@ -1584,7 +1584,7 @@ end)
 -- This script is sandboxed, and so is everything it clones: a tool made here could not fire the game's remotes.
 -- So the game's own scripts make the items, with the same code as when a player picks one up. They answer these
 -- functions: KamienSerwer (Dental Scraper), WykalaczkaSerwer (Toothpick), SwordService (Sword), PotkiSerwer (Potka).
-local giveItems, giveList = {}, {} -- [id] = { name, maker }; list for the client, in order
+local giveItems, giveList = {}, {} -- [id] = { name, label, level, maker }; rows for the client, in order
 do
 	local folder = Instance.new("Folder")
 	folder.Name = "PanelDaj"
@@ -1596,36 +1596,47 @@ do
 	end
 	folder.Parent = game:GetService("ServerStorage")
 
-	local function add(id, name, icon, maker)
-		giveItems[id] = { name = name, maker = makers[maker], potion = maker == "Potka" }
-		table.insert(giveList, { id = id, text = icon .. " " .. name })
+	-- One row per kind of item. With more than one level the client lets you pick which one.
+	local function add(name, icon, maker, items)
+		table.sort(items, function(a, b)
+			return a.level < b.level
+		end)
+		local levels = {}
+		for _, item in items do
+			giveItems[item.id] = {
+				name = item.name,
+				label = (maker ~= "Potka" and #items > 1) and item.name .. " level " .. item.level or item.name,
+				level = item.level,
+				maker = makers[maker],
+				potion = maker == "Potka",
+			}
+			table.insert(levels, { id = item.id, level = item.level })
+		end
+		table.insert(giveList, { text = icon .. " " .. name, levels = levels })
 	end
-	for _, name in { "Sword", "Toothpick", "Dental Scraper" } do
-		local tool = ReplicatedStorage:FindFirstChild(name)
-		if tool and tool:IsA("Tool") then
-			add(name, name, ITEM_ICONS[name], name)
+	-- Tools and how many levels each one has.
+	for _, t in { { "Sword", 1 }, { "Toothpick", 1 }, { "Dental Scraper", 2 } } do
+		local name, items = t[1], {}
+		for level = 1, t[2] do
+			items[level] = { id = name .. " " .. level, name = name, level = level }
+		end
+		if ReplicatedStorage:FindFirstChild(name) then
+			add(name, ITEM_ICONS[name], name, items)
 		end
 	end
-	local POWERS = { Speed = { 1, "⚡" }, Jump = { 2, "⬆️" }, Health = { 3, "❤️" } }
-	local potions = {}
+	-- Potions: every level that stands on the map.
 	local onMap = Workspace:FindFirstChild("Potki")
-	for _, potion in onMap and onMap:GetChildren() or {} do
-		local prompt = potion:FindFirstChildWhichIsA("ProximityPrompt", true)
-		local power = POWERS[potion:GetAttribute("Moc")]
-		if prompt and power then
-			table.insert(potions, {
-				order = (potion:GetAttribute("Poziom") or 1) * 10 + power[1],
-				id = potion.Name,
-				name = prompt.ObjectText,
-				icon = power[2],
-			})
+	for _, power in { { "Speed", "⚡" }, { "Jump", "⬆️" }, { "Health", "❤️" } } do
+		local items = {}
+		for _, potion in onMap and onMap:GetChildren() or {} do
+			local prompt = potion:FindFirstChildWhichIsA("ProximityPrompt", true)
+			if prompt and potion:GetAttribute("Moc") == power[1] then
+				table.insert(items, { id = potion.Name, name = prompt.ObjectText, level = potion:GetAttribute("Poziom") or 1 })
+			end
 		end
-	end
-	table.sort(potions, function(a, b)
-		return a.order < b.order
-	end)
-	for _, p in potions do
-		add(p.id, p.name, p.icon, "Potka")
+		if #items > 0 then
+			add(power[1] .. " Potion", power[2], "Potka", items)
+		end
 	end
 end
 
@@ -1650,15 +1661,21 @@ define("giveitem", 2, function(admin, query, id)
 	local function has()
 		return char:FindFirstChild(item.name) or backpack:FindFirstChild(item.name)
 	end
-	if not item.potion and has() then
-		return false, target.Name .. " already has " .. item.name .. "."
+	local function hasLevel()
+		return has() and (has():GetAttribute("Poziom") or 1)
 	end
-	item.maker:Invoke(target, item.id)
+	if not item.potion and hasLevel() == item.level then
+		return false, target.Name .. " already has " .. item.label .. "."
+	end
+	item.maker:Invoke(target, item.id, item.level) -- another level of a tool replaces the one they have
 	if not has() then
-		return false, "Could not give " .. item.name .. ". Try again."
+		return false, "Could not give " .. item.label .. ". Try again."
 	end
-	log(admin, "Gave " .. item.name .. " to " .. target.Name)
-	return true, "Gave " .. item.name .. " to " .. target.Name .. "."
+	if not item.potion and hasLevel() ~= item.level then
+		return false, target.Name .. " has unlocked level " .. hasLevel() .. ", so they always get that one."
+	end
+	log(admin, "Gave " .. item.label .. " to " .. target.Name)
+	return true, "Gave " .. item.label .. " to " .. target.Name .. "."
 end)
 
 -- Preferences -------------------------------------------------------

@@ -568,7 +568,8 @@ local function build(level, cfg, startOpen)
 			form.Position = UDim2.fromOffset(4, 8)
 		end
 
-		-- Give: the username at the top left, below it every item. A click gives it right away. ----
+		-- Give: the username at the top left, below it a row per item. ----
+		-- One level: a click gives it. More levels: a click shows them next to it (built only then).
 		do
 			local page = mainTabs.add("Give")
 			local form = new("Frame", {
@@ -602,12 +603,7 @@ local function build(level, cfg, startOpen)
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				Parent = page,
 			}, {
-				-- three in a row: tools, then Speed / Jump / Health of each level
-				new("UIGridLayout", {
-					CellSize = UDim2.new(1 / 3, -8, 0, 48),
-					CellPadding = UDim2.fromOffset(8, 8),
-					SortOrder = Enum.SortOrder.LayoutOrder,
-				}),
+				new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
 				new("UIPadding", {
 					PaddingTop = UDim.new(0, 2),
 					PaddingBottom = UDim.new(0, 2),
@@ -616,19 +612,58 @@ local function build(level, cfg, startOpen)
 				}),
 			})
 			local busy = false
+			local function give(id)
+				if busy then
+					return
+				end
+				busy = true
+				status.TextColor3 = C.sub
+				status.Text = "Please wait..."
+				local ok, success, message = pcall(remote.InvokeServer, remote, "giveitem", nameBox.Text, id)
+				status.TextColor3 = ok and success and C.good or C.danger
+				status.Text = ok and tostring(message) or "Request failed. Try again."
+				busy = false
+			end
+
+			local strip -- the levels that are open now, only one row at a time
 			for i, item in cfg.items or {} do
-				button(list, item.text, C.item, function()
-					if busy then
-						return
+				local row = new("Frame", {
+					Name = "Row",
+					Size = UDim2.new(1, 0, 0, 48),
+					BackgroundTransparency = 1,
+					LayoutOrder = i,
+					Parent = list,
+				})
+				local many = #item.levels > 1
+				button(row, item.text .. (many and "  ›" or ""), C.item, function()
+					local wasOpen = strip and strip.Parent == row
+					if strip then
+						strip:Destroy()
+						strip = nil
 					end
-					busy = true
-					status.TextColor3 = C.sub
-					status.Text = "Please wait..."
-					local ok, success, message = pcall(remote.InvokeServer, remote, "giveitem", nameBox.Text, item.id)
-					status.TextColor3 = ok and success and C.good or C.danger
-					status.Text = ok and tostring(message) or "Request failed. Try again."
-					busy = false
-				end, { LayoutOrder = i }).TextSize = 16
+					if not many then
+						give(item.levels[1].id)
+					elseif not wasOpen then
+						strip = new("Frame", {
+							Name = "Levels",
+							Position = UDim2.fromOffset(268, 0),
+							Size = UDim2.new(1, -268, 1, 0),
+							BackgroundTransparency = 1,
+							Parent = row,
+						}, {
+							new("UIListLayout", {
+								FillDirection = Enum.FillDirection.Horizontal,
+								Padding = UDim.new(0, 8),
+								SortOrder = Enum.SortOrder.LayoutOrder,
+							}),
+						})
+						for _, l in item.levels do
+							button(strip, tostring(l.level), C.accent, function()
+								give(l.id)
+							end, { Size = UDim2.fromOffset(48, 48), LayoutOrder = l.level }).TextSize = 18
+						end
+					end
+				end, { Size = UDim2.new(0, 260, 1, 0) }).TextSize = 16
 			end
 		end
 	end

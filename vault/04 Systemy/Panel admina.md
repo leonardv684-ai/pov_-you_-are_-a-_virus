@@ -52,10 +52,11 @@ W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną),
 - W panelu nie ma jeszcze zabierania admina.
 
 ## Zakładka Give
-W lewym górnym rogu wpisuje się nick gracza z tego samego serwera (puste pole = Ty), a pod spodem są wszystkie przedmioty z gry: miecz, wykałaczka, hak dentystyczny i 15 potek (Speed, Jump, Health, poziomy I–V). Kliknięcie działa dokładnie tak jak podniesienie z ziemi: gracz dostaje kopię, a przedmiot na mapie zostaje. Narzędzie trafia od razu do ręki, a potka do ekwipunku. Widzi ją Admin i Owner. Czeka na test.
+W lewym górnym rogu wpisuje się nick gracza z tego samego serwera (puste pole = Ty), a pod spodem jest przewijana lista: jeden pasek na rodzaj przedmiotu (miecz, wykałaczka, hak dentystyczny, potki Speed, Jump i Health). Gdy przedmiot ma poziomy, po kliknięciu obok pokazują się numery do wyboru: hak 1–2 (2 = złoty), potki 1–5. Otwarty jest tylko jeden pasek naraz, a numery powstają dopiero po kliknięciu. Kliknięcie działa dokładnie tak jak podniesienie z ziemi: gracz dostaje kopię, a przedmiot na mapie zostaje. Narzędzie trafia od razu do ręki, a potka do ekwipunku. Widzi ją Admin i Owner. Czeka na test.
 
+- Hak innego poziomu zastępuje ten, który gracz ma. Postęp gracza (`PoziomSkrobaka`) się nie zmienia, więc po śmierci złoty hak z panelu przepada. Kto odblokował poziom 2 w brzuchu, zawsze dostaje złoty.
 - Narzędzie można mieć jedno każdego rodzaju, a potek dowolnie dużo ([[Narzędzia]], [[Potki]]).
-- Nowa potka w `Workspace.Potki` sama pojawi się na liście. Nowe narzędzie trzeba dopisać w `AdminService` i w skrypcie, który je daje.
+- Nowa potka w `Workspace.Potki` sama pojawi się na liście. Nowe narzędzie i liczbę jego poziomów trzeba dopisać w `AdminService` i w skrypcie, który je daje.
 - Przedmiot robi zawsze skrypt gry, nie panel: `KamienSerwer` (hak), `WykalaczkaSerwer`, `SwordService` i `PotkiSerwer` odpowiadają na funkcje w `ServerStorage.PanelDaj` (tworzy je `AdminService`). Panel ma w Robloxie włączony tryb `Sandboxed`, więc wszystko, co sam sklonuje, też jest ograniczone. Przez to hak z panelu nie skrobał (naprawione 23.12.2026).
 
 ## Zakładka Players

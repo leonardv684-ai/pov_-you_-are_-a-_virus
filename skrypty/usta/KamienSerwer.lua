@@ -54,14 +54,8 @@ local function daj(gracz)
 	hum:EquipTool(tool)
 end
 
--- Panel admina (zakladka Give) daje skrobak dokladnie tak samo, jak podniesienie go z grudy.
-task.spawn(function()
-	game:GetService("ServerStorage"):WaitForChild("PanelDaj"):WaitForChild(NAZWA).OnInvoke = daj
-end)
-
 local ZLOTO, FIOLET, CIEMNY = Color3.fromRGB(255, 200, 60), Color3.fromRGB(125, 60, 215), Color3.fromRGB(75, 30, 140)
-local function ulepsz(gracz, tool)
-	local poziom = gracz:GetAttribute("PoziomSkrobaka") or 1
+local function ustawPoziom(tool, poziom)
 	if poziom < 2 or tool.Name ~= NAZWA or not tool:IsA("Tool") or tool:GetAttribute("Poziom") == poziom then return end
 	tool:SetAttribute("Poziom", poziom)
 	tool.ToolTip = NAZWA .. " - LEVEL " .. poziom
@@ -78,6 +72,23 @@ local function ulepsz(gracz, tool)
 	blask.Color, blask.Range, blask.Brightness = ZLOTO, 7, 0.8
 	blask.Parent = tool:FindFirstChild("Czubek")
 end
+
+local function ulepsz(gracz, tool) ustawPoziom(tool, gracz:GetAttribute("PoziomSkrobaka") or 1) end
+
+-- Panel admina (zakladka Give) daje skrobak tak samo, jak podniesienie go z grudy, w wybranym poziomie.
+-- Inny poziom zastepuje skrobak, ktory gracz juz ma. Postep gracza (PoziomSkrobaka) sie nie zmienia.
+task.spawn(function()
+	game:GetService("ServerStorage"):WaitForChild("PanelDaj"):WaitForChild(NAZWA).OnInvoke = function(gracz, _, poziom)
+		local postac = zywy(gracz)
+		local plecak = gracz:FindFirstChildOfClass("Backpack")
+		if not (postac and plecak) then return end
+		local stary = postac:FindFirstChild(NAZWA) or plecak:FindFirstChild(NAZWA)
+		if stary then stary:Destroy() end
+		daj(gracz)
+		local nowy = postac:FindFirstChild(NAZWA) or plecak:FindFirstChild(NAZWA)
+		if nowy then ustawPoziom(nowy, poziom) end
+	end
+end)
 
 local function dajUlepszony(gracz)
 	if (gracz:GetAttribute("PoziomSkrobaka") or 1) < 2 then return end
