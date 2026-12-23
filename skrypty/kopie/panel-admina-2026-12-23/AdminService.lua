@@ -1,0 +1,873 @@
+--[[
+	ADMIN PANEL - SERVER
+	Permissions, bans, admin roles and everything the window (AdminPanelClient) can ask for.
+	The old actions (kick, events, weather, pranks, polls...) are in the repo, commit 4f533c1.
+	Every action is re-checked here, so the client can never give itself extra powers.
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DataStoreService = game:GetService("DataStoreService")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local Config = require(script.Parent:WaitForChild("Config"))
+local PanelTemplate = script.Parent:WaitForChild("AdminPanelClient")
+local AnnounceTemplate = script.Parent:WaitForChild("AnnouncementClient")
+
+---------------------------------------------------------------------
+-- Install client scripts FIRST (before any DataStore call can yield).
+-- They live in StarterPlayerScripts, which are NOT reset on death / respawn.
+---------------------------------------------------------------------
+local function installClients()
+	local starterScripts = StarterPlayer:WaitForChild("StarterPlayerScripts")
+	PanelTemplate:Clone().Parent = starterScripts
+	AnnounceTemplate:Clone().Parent = starterScripts
+
+	-- Players who somehow joined before this ran still get the scripts.
+	for _, p in Players:GetPlayers() do
+		local ps = p:FindFirstChild("PlayerScripts")
+		local target = ps or p:FindFirstChildOfClass("PlayerGui")
+		if target then
+			PanelTemplate:Clone().Parent = target
+			AnnounceTemplate:Clone().Parent = target
+		end
+	end
+end
+installClients()
+
+---------------------------------------------------------------------
+-- Small helpers
+---------------------------------------------------------------------
+local function str(v, max)
+	if type(v) ~= "string" then
+		return ""
+	end
+	v = string.sub(v, 1, max or 200)
+	return string.match(v, "^%s*(.-)%s*$") or ""
+end
+
+local function getRoot(p)
+	return p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+end
+
+local function getHum(p)
+	return p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+end
+
+local function parseColor(hex)
+	hex = tostring(hex or "")
+	local r, g, b = tonumber(string.sub(hex, 1, 2), 16), tonumber(string.sub(hex, 3, 4), 16), tonumber(string.sub(hex, 5, 6), 16)
+	if r and g and b and #hex == 6 then
+		return Color3.fromRGB(r, g, b)
+	end
+	return Color3.new(1, 1, 1)
+end
+
+---------------------------------------------------------------------
+-- Bans (DataStore)
+---------------------------------------------------------------------
+local banStore = DataStoreService:GetDataStore(Config.BanDataStoreName)
+local banIndex = {} -- ["userId"] = { name, reason, by, time, expires }
+local lastBanRefresh = -math.huge
+
+local function refreshBans(force)
+	if not force and os.clock() - lastBanRefresh < 30 then
+		return
+	end
+	lastBanRefresh = os.clock()
+	local ok, data = pcall(function()
+		return banStore:GetAsync("Index")
+	end)
+	if ok then
+		if type(data) == "table" then
+			banIndex = data
+		end
+	else
+		warn("[AdminPanel] Could not load bans (is API access enabled?): " .. tostring(data))
+	end
+end
+
+local function mutateBans(fn)
+	local ok, result = pcall(function()
+		return banStore:UpdateAsync("Index", function(old)
+			old = type(old) == "table" and old or {}
+			fn(old)
+			return old
+		end)
+	end)
+	if ok and type(result) == "table" then
+		banIndex = result
+	else
+		fn(banIndex)
+		warn("[AdminPanel] Ban only saved for this server: " .. tostring(result))
+	end
+end
+
+local function banMessage(info)
+	local msg = "You are banned from this game.\nReason: " .. (info.reason or "No reason given")
+	if info.expires then
+		msg ..= "\nExpires in " .. math.max(1, math.ceil((info.expires - os.time()) / 60)) .. " minute(s)."
+	else
+		msg ..= "\nThis ban is permanent."
+	end
+	return msg
+end
+
+local function checkBan(player)
+	refreshBans(false)
+	local key = tostring(player.UserId)
+	local info = banIndex[key]
+	if not info then
+		return false
+	end
+	if info.expires and os.time() >= info.expires then
+		mutateBans(function(t)
+			t[key] = nil
+		end)
+		return false
+	end
+	player:Kick(banMessage(info))
+	return true
+end
+
+---------------------------------------------------------------------
+-- Roles (DataStore)
+---------------------------------------------------------------------
+local roleStore = DataStoreService:GetDataStore(Config.RolesDataStoreName)
+local roleData = { roles = {}, assign = {} } -- roles[id] = {name, icon, color, level}; assign["userId"] = id
+local lastRoleRefresh = -math.huge
+
+local function makeId(existing, name)
+	local base = string.lower(name):gsub("%W", "")
+	if base == "" then
+		base = "role"
+	end
+	local id = base
+	while existing[id] do
+		id = base .. math.random(100, 999)
+	end
+	return id
+end
+
+local function normalize(data)
+	if type(data) ~= "table" then
+		data = {}
+	end
+	if type(data.roles) ~= "table" then
+		data.roles = {}
+	end
+	if type(data.assign) ~= "table" then
+		data.assign = {}
+	end
+	if not data.seeded and next(data.roles) == nil then
+		data.seeded = true
+		for _, r in Config.DefaultRoles do
+			data.roles[makeId(data.roles, r.name)] = { name = r.name, icon = r.icon, color = r.color, level = r.level }
+		end
+	end
+	return data
+end
+
+local function refreshRoles(force)
+	if not force and os.clock() - lastRoleRefresh < 30 then
+		return
+	end
+	lastRoleRefresh = os.clock()
+	local ok, data = pcall(function()
+		return roleStore:GetAsync("Data")
+	end)
+	if ok then
+		roleData = normalize(data)
+	else
+		roleData = normalize(roleData)
+		warn("[AdminPanel] Could not load roles (is API access enabled?): " .. tostring(data))
+	end
+end
+
+-- Returns true when the change was saved for good, false when only this server knows about it.
+local function mutateRoles(fn)
+	local ok, result = pcall(function()
+		return roleStore:UpdateAsync("Data", function(old)
+			old = normalize(old)
+			fn(old)
+			return old
+		end)
+	end)
+	if ok and type(result) == "table" then
+		roleData = normalize(result)
+		return true
+	end
+	fn(roleData)
+	warn("[AdminPanel] Role change only saved for this server: " .. tostring(result))
+	return false
+end
+
+local function roleOf(userId)
+	local id = roleData.assign[tostring(userId)]
+	if id then
+		return roleData.roles[id], id
+	end
+	return nil
+end
+
+-- Load saved data BEFORE anything else can ask for it.
+refreshBans(true)
+refreshRoles(true)
+
+---------------------------------------------------------------------
+-- Remotes
+---------------------------------------------------------------------
+local remote = Instance.new("RemoteFunction")
+remote.Name = "AdminPanelRemote"
+remote.Parent = ReplicatedStorage
+
+local levelEvent = Instance.new("RemoteEvent")
+levelEvent.Name = "AdminLevelChanged"
+levelEvent.Parent = ReplicatedStorage
+
+-- Saved look of the window (theme, UI size). Read once, when the client of an admin starts.
+local prefStore = DataStoreService:GetDataStore(Config.PrefsDataStoreName or "AdminPanelPrefs_v1")
+
+local function loadPrefs(player)
+	local ok, data = pcall(function()
+		return prefStore:GetAsync(tostring(player.UserId))
+	end)
+	return (ok and type(data) == "table") and data or {}
+end
+
+---------------------------------------------------------------------
+-- Permission levels
+---------------------------------------------------------------------
+local levels = {}
+
+local function computeLevel(player)
+	if RunService:IsStudio() and Config.StudioIsOwner then
+		return 3
+	end
+
+	local level = 0
+
+	if game.CreatorType == Enum.CreatorType.User then
+		if player.UserId == game.CreatorId then
+			return 3
+		end
+	elseif game.CreatorType == Enum.CreatorType.Group then
+		local ok, rank = pcall(function()
+			return player:GetRankInGroup(game.CreatorId)
+		end)
+		if ok and rank >= 255 then
+			return 3
+		end
+	end
+
+	local listed = Config.Admins[player.UserId]
+	if listed then
+		level = math.max(level, listed == true and 2 or (tonumber(listed) or 0))
+	end
+
+	if Config.GroupId and Config.GroupId > 0 then
+		local ok, rank = pcall(function()
+			return player:GetRankInGroup(Config.GroupId)
+		end)
+		if ok then
+			for _, entry in Config.GroupRanks do
+				if rank >= entry.rank and entry.level > level then
+					level = entry.level
+				end
+			end
+		end
+	end
+
+	local role = roleOf(player.UserId)
+	if role then
+		level = math.max(level, tonumber(role.level) or 0)
+	end
+
+	return math.clamp(level, 0, 3)
+end
+
+local function getLevel(player)
+	local level = levels[player]
+	if level == nil then
+		level = computeLevel(player)
+		levels[player] = level
+		player:SetAttribute("AdminLevel", level > 0 and level or nil) -- shown in the Players tab
+	end
+	return level
+end
+
+local function canTarget(admin, target)
+	return target == admin or getLevel(target) < getLevel(admin)
+end
+
+---------------------------------------------------------------------
+-- Role tags
+---------------------------------------------------------------------
+local function applyTag(player)
+	local char = player.Character
+	local head = char and char:WaitForChild("Head", 5)
+	if not head then
+		return
+	end
+	local old = head:FindFirstChild("AdminRoleTag")
+	if old then
+		old:Destroy()
+	end
+	if not Config.ShowRoleTags then
+		return
+	end
+	local role = roleOf(player.UserId)
+	if not role then
+		return
+	end
+
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "AdminRoleTag"
+	bb.Adornee = head
+	bb.Size = UDim2.fromOffset(220, 24)
+	bb.StudsOffset = Vector3.new(0, 2.7, 0)
+	bb.MaxDistance = 90
+	bb.ResetOnSpawn = false
+
+	local text = Instance.new("TextLabel")
+	text.BackgroundTransparency = 1
+	text.Size = UDim2.fromScale(1, 1)
+	text.Font = Enum.Font.GothamBold
+	text.TextSize = 16
+	text.Text = (role.icon or "") .. " " .. (role.name or "")
+	text.TextColor3 = parseColor(role.color)
+	text.TextStrokeTransparency = 0.35
+	text.Parent = bb
+
+	bb.Parent = head
+end
+
+local function refreshPlayerRole(player)
+	task.spawn(applyTag, player)
+	local before = levels[player]
+	levels[player] = nil
+	local after = getLevel(player)
+	if before ~= after then
+		levelEvent:FireClient(player, after)
+	end
+end
+
+---------------------------------------------------------------------
+-- Logs
+---------------------------------------------------------------------
+local function log(admin, text)
+	print("[AdminPanel] " .. admin.Name .. ": " .. text)
+end
+
+---------------------------------------------------------------------
+-- Player lookup
+---------------------------------------------------------------------
+local function findPlayers(admin, query)
+	query = string.lower(query)
+	local result = {}
+	if query == "" then
+		return result
+	end
+	if query == "all" or query == "others" then
+		for _, p in Players:GetPlayers() do
+			if query == "all" or p ~= admin then
+				table.insert(result, p)
+			end
+		end
+		return result
+	end
+	if query == "me" then
+		return { admin }
+	end
+	for _, p in Players:GetPlayers() do
+		if string.lower(p.Name) == query or string.lower(p.DisplayName) == query then
+			return { p }
+		end
+	end
+	for _, p in Players:GetPlayers() do
+		if string.sub(string.lower(p.Name), 1, #query) == query or string.sub(string.lower(p.DisplayName), 1, #query) == query then
+			return { p }
+		end
+	end
+	return result
+end
+
+---------------------------------------------------------------------
+-- Actions
+---------------------------------------------------------------------
+local actions = {}
+local function define(name, level, fn)
+	actions[name] = { level = level, fn = fn }
+end
+
+-- Ban / unban by exact username, online or offline. Uses Roblox's own ban system (Players:BanAsync), so it
+-- covers every place of the game, the lobby too, and removes the player from all servers at once.
+-- The old DataStore list ("Index") is no longer written to: checkBan still respects bans made before.
+-- Returns userId, name, errorMessage
+local function userFromName(query)
+	local name = string.match(str(query, 50), "^%s*@?([%w_]+)%s*$")
+	if not name then
+		return nil, nil, "Type the player's username first."
+	end
+	for _, p in Players:GetPlayers() do
+		if string.lower(p.Name) == string.lower(name) then
+			return p.UserId, p.Name
+		end
+	end
+	local ok, userId = pcall(Players.GetUserIdFromNameAsync, Players, name)
+	if not ok or type(userId) ~= "number" then
+		return nil, nil, "Player not found: " .. name
+	end
+	return userId, name
+end
+
+-- Roblox does not apply bans made in a Studio test to the real game.
+local STUDIO_NOTE = RunService:IsStudio() and " Studio test only: use the published game for a real ban/unban." or ""
+
+-- Ban length chosen in the panel. "forever" = until someone unbans them.
+local DAY = 24 * 60 * 60
+local BAN_UNITS = {
+	days = { seconds = DAY, max = 3650, one = "day", many = "days" },
+	months = { seconds = 30 * DAY, max = 120, one = "month", many = "months" },
+}
+
+-- Returns seconds (-1 = no end), text, errorMessage
+local function banLength(unit, amount)
+	if unit == "forever" then
+		return -1, "until you unban them"
+	end
+	local u = type(unit) == "string" and BAN_UNITS[unit]
+	if not u then
+		return nil, nil, "Choose the ban time first."
+	end
+	if type(amount) ~= "number" or amount ~= math.floor(amount) or amount < 1 or amount > u.max then
+		return nil, nil, "Type how many " .. u.many .. " (1-" .. u.max .. ")."
+	end
+	return amount * u.seconds, "for " .. amount .. " " .. (amount == 1 and u.one or u.many)
+end
+
+define("ban", 2, function(admin, query, unit, amount)
+	local userId, name, err = userFromName(query)
+	if not userId then
+		return false, err
+	end
+	local seconds, lengthText, lengthErr = banLength(unit, amount)
+	if not seconds then
+		return false, lengthErr
+	end
+
+	local online = Players:GetPlayerByUserId(userId)
+	local listed = Config.Admins[userId]
+	local theirRole = roleOf(userId)
+	if
+		userId == admin.UserId
+		or (game.CreatorType == Enum.CreatorType.User and userId == game.CreatorId)
+		or (online and not canTarget(admin, online))
+		or (listed and (listed == true and 2 or listed) >= getLevel(admin))
+		or (theirRole and (tonumber(theirRole.level) or 0) >= getLevel(admin))
+	then
+		return false, "You can't ban that player."
+	end
+
+	local ok, problem = pcall(Players.BanAsync, Players, {
+		UserIds = { userId },
+		ApplyToUniverse = true,
+		Duration = seconds,
+		DisplayReason = "You are banned from this game.",
+		PrivateReason = "Admin panel, banned by " .. admin.Name,
+		ExcludeAltAccounts = true, -- only this one account
+	})
+	if not ok then
+		warn("[AdminPanel] Ban failed: " .. tostring(problem))
+		return false, "Roblox did not accept the ban. Try again."
+	end
+	log(admin, "Banned " .. name .. " " .. lengthText)
+	return true, "Banned " .. name .. " " .. lengthText .. "." .. STUDIO_NOTE
+end)
+
+define("unban", 2, function(admin, query)
+	local userId, name, err = userFromName(query)
+	if not userId then
+		return false, err
+	end
+	local ok, problem = pcall(Players.UnbanAsync, Players, { UserIds = { userId }, ApplyToUniverse = true })
+	if not ok then
+		warn("[AdminPanel] Unban failed: " .. tostring(problem))
+		return false, "Roblox did not accept the unban. Try again."
+	end
+	refreshBans(true)
+	local key = tostring(userId)
+	if banIndex[key] then -- a ban from the old list
+		mutateBans(function(t)
+			t[key] = nil
+		end)
+	end
+	log(admin, "Unbanned " .. name)
+	return true, "Unbanned " .. name .. "." .. STUDIO_NOTE
+end)
+
+-- Invisibility switch in the panel: only for the admin who clicked it, ends on death.
+-- Also covers things added later (new virus look, tools, role tag) and gives back their look when they leave.
+do
+	local hidden = {} -- [character] = { saved = { [instance] = { property, old value } }, conns }
+
+	local function hideOne(state, d)
+		if state.saved[d] then
+			return
+		end
+		local prop, off
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			prop, off = "Transparency", 1
+		elseif d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") or d:IsA("Highlight") or d:IsA("Light") then
+			prop, off = "Enabled", false
+		elseif d:IsA("Humanoid") then
+			prop, off = "DisplayDistanceType", Enum.HumanoidDisplayDistanceType.None -- name and health bar
+		else
+			return
+		end
+		state.saved[d] = { prop, d[prop] }
+		-- The admin's own screen (AdminPanelClient) reads this to show a faint ghost. Must be set before the property.
+		if d:IsA("BasePart") or d:IsA("Light") then
+			d:SetAttribute("AdminOld", d[prop])
+		end
+		d[prop] = off
+	end
+
+	local function showOne(state, d)
+		local old = state.saved[d]
+		if old then
+			state.saved[d] = nil
+			d:SetAttribute("AdminOld", nil) -- before the property, so the ghost lets go of it
+			d[old[1]] = old[2]
+		end
+	end
+
+	local function show(char)
+		local state = hidden[char]
+		if not state then
+			return
+		end
+		hidden[char] = nil
+		for _, c in state.conns do
+			c:Disconnect()
+		end
+		-- "Cialo" is the first virus body. WirusPoNosie hides it under the new look, so it stays hidden.
+		local body = char:FindFirstChild("NowyWyglad") and char:FindFirstChild("Cialo")
+		if body then
+			state.saved[body] = nil
+			body:SetAttribute("AdminOld", nil)
+		end
+		for d in table.clone(state.saved) do
+			showOne(state, d)
+		end
+		char:SetAttribute("AdminInvisible", nil)
+	end
+
+	local function hide(char)
+		if hidden[char] then
+			return
+		end
+		local state = { saved = {}, conns = {} }
+		hidden[char] = state
+		for _, d in char:GetDescendants() do
+			hideOne(state, d)
+		end
+		table.insert(state.conns, char.DescendantAdded:Connect(function(d)
+			hideOne(state, d)
+		end))
+		table.insert(state.conns, char.DescendantRemoving:Connect(function(d)
+			showOne(state, d)
+		end))
+		table.insert(state.conns, char.Destroying:Connect(function()
+			hidden[char] = nil
+		end))
+		char:SetAttribute("AdminInvisible", true)
+	end
+
+	define("selfinvisible", 1, function(admin, on)
+		local char = admin.Character
+		if not char then
+			return false, "Your character isn't loaded."
+		end
+		if on == true then
+			hide(char)
+		else
+			show(char)
+		end
+		return true
+	end)
+end
+
+-- God Mode switch in the panel: only for the admin who clicked it, ends on death.
+-- Everything in the game hurts players with Humanoid:TakeDamage, which a ForceField blocks completely.
+define("selfgod", 1, function(admin, on)
+	local char, hum = admin.Character, getHum(admin)
+	if not (char and hum) or hum.Health <= 0 then
+		return false, "Your character isn't loaded."
+	end
+	local shield = char:FindFirstChild("AdminGodShield")
+	if on == true then
+		if not shield then
+			shield = Instance.new("ForceField")
+			shield.Name = "AdminGodShield"
+			shield.Visible = false
+			shield.Parent = char
+		end
+		hum.Health = hum.MaxHealth
+		char:SetAttribute("AdminGod", true)
+	else
+		if shield then
+			shield:Destroy()
+		end
+		char:SetAttribute("AdminGod", nil)
+	end
+	return true
+end)
+
+-- Fly in the panel uses Shift for "down", so Shift Lock is off for that time.
+define("flyshift", 1, function(admin, flying)
+	local ok = pcall(function()
+		admin.DevEnableMouseLock = flying ~= true
+	end)
+	return ok
+end)
+
+-- Game items --------------------------------------------------------
+local ITEM_ICONS = {
+	["Dental Scraper"] = "🦷",
+	Sword = "⚔️",
+	Toothpick = "🥢",
+}
+
+-- "Give" tab: the tools and potions of this game. The client gets the list with "init".
+-- This script is sandboxed, and so is everything it clones: a tool made here could not fire the game's remotes.
+-- So the game's own scripts make the items, with the same code as when a player picks one up. They answer these
+-- functions: KamienSerwer (Dental Scraper), WykalaczkaSerwer (Toothpick), SwordService (Sword), PotkiSerwer (Potka).
+local giveItems, giveList = {}, {} -- [id] = { name, label, level, maker }; rows for the client, in order
+do
+	local folder = Instance.new("Folder")
+	folder.Name = "PanelDaj"
+	local makers = {}
+	for _, name in { "Sword", "Toothpick", "Dental Scraper", "Potka" } do
+		makers[name] = Instance.new("BindableFunction")
+		makers[name].Name = name
+		makers[name].Parent = folder
+	end
+	folder.Parent = game:GetService("ServerStorage")
+
+	-- One row per kind of item. With more than one level the client lets you pick which one.
+	local function add(name, icon, maker, items)
+		table.sort(items, function(a, b)
+			return a.level < b.level
+		end)
+		local levels = {}
+		for _, item in items do
+			giveItems[item.id] = {
+				name = item.name,
+				label = (maker ~= "Potka" and #items > 1) and item.name .. " level " .. item.level or item.name,
+				level = item.level,
+				maker = makers[maker],
+				potion = maker == "Potka",
+			}
+			table.insert(levels, { id = item.id, level = item.level })
+		end
+		table.insert(giveList, { text = icon .. " " .. name, levels = levels })
+	end
+	-- Tools and how many levels each one has.
+	for _, t in { { "Sword", 1 }, { "Toothpick", 1 }, { "Dental Scraper", 2 } } do
+		local name, items = t[1], {}
+		for level = 1, t[2] do
+			items[level] = { id = name .. " " .. level, name = name, level = level }
+		end
+		if ReplicatedStorage:FindFirstChild(name) then
+			add(name, ITEM_ICONS[name], name, items)
+		end
+	end
+	-- Potions: every level that stands on the map.
+	local onMap = Workspace:FindFirstChild("Potki")
+	for _, power in { { "Speed", "⚡" }, { "Jump", "⬆️" }, { "Health", "❤️" } } do
+		local items = {}
+		for _, potion in onMap and onMap:GetChildren() or {} do
+			local prompt = potion:FindFirstChildWhichIsA("ProximityPrompt", true)
+			if prompt and potion:GetAttribute("Moc") == power[1] then
+				table.insert(items, { id = potion.Name, name = prompt.ObjectText, level = potion:GetAttribute("Poziom") or 1 })
+			end
+		end
+		if #items > 0 then
+			add(power[1] .. " Potion", power[2], "Potka", items)
+		end
+	end
+end
+
+-- Exactly like picking it up. Tools: one of each, straight into the hand. Potions: as many as you want, to the backpack.
+define("giveitem", 2, function(admin, query, id)
+	local item = giveItems[str(id, 60)]
+	if not item then
+		return false, "Item not found."
+	end
+	query = str(query, 50)
+	local target = query == "" and admin or findPlayers(admin, query)[1]
+	if not target then
+		return false, "Player is not on this server: " .. query
+	end
+	local char = target.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local backpack = target:FindFirstChildOfClass("Backpack")
+	if not (hum and hum.Health > 0 and getRoot(target) and backpack) then
+		return false, target.Name .. " is dead right now. Try again in a moment."
+	end
+
+	local function has()
+		return char:FindFirstChild(item.name) or backpack:FindFirstChild(item.name)
+	end
+	local function hasLevel()
+		return has() and (has():GetAttribute("Poziom") or 1)
+	end
+	if not item.potion and hasLevel() == item.level then
+		return false, target.Name .. " already has " .. item.label .. "."
+	end
+	item.maker:Invoke(target, item.id, item.level) -- another level of a tool replaces the one they have
+	if not has() then
+		return false, "Could not give " .. item.label .. ". Try again."
+	end
+	if not item.potion and hasLevel() ~= item.level then
+		return false, target.Name .. " has unlocked level " .. hasLevel() .. ", so they always get that one."
+	end
+	log(admin, "Gave " .. item.label .. " to " .. target.Name)
+	return true, "Gave " .. item.label .. " to " .. target.Name .. "."
+end)
+
+-- "Teleport" tab: takes the admin to the start of a level. TeleportSerwer knows the places and does the move.
+local teleportToLevel = Instance.new("BindableFunction")
+teleportToLevel.Name = "PanelTeleport"
+teleportToLevel.Parent = game:GetService("ServerStorage")
+
+define("tplevel", 1, function(admin, level)
+	if not teleportToLevel:Invoke(admin, str(level, 20)) then
+		return false, "Could not teleport. Try again in a moment."
+	end
+	return true, "Teleported."
+end)
+
+-- "Give Admin" tab: gives the Admin role (level 2) by username, online or offline. Saved for good.
+-- Only level 3 (Owner) can do it, so new admins can't make more admins.
+define("giveadmin", 3, function(admin, query)
+	local userId, name, err = userFromName(query)
+	if not userId then
+		return false, err
+	end
+	refreshRoles(true)
+	local online = Players:GetPlayerByUserId(userId)
+	local listed = Config.Admins[userId]
+	local current = roleOf(userId)
+	if
+		userId == admin.UserId
+		or (game.CreatorType == Enum.CreatorType.User and userId == game.CreatorId)
+		or (listed and (listed == true and 2 or listed) >= 2)
+		or (current and (tonumber(current.level) or 0) >= 2)
+	then
+		return false, name .. " is already an admin."
+	end
+
+	local saved = mutateRoles(function(t)
+		local roleId
+		for id, r in t.roles do
+			if r.name == "Admin" and tonumber(r.level) == 2 then
+				roleId = id
+				break
+			end
+		end
+		if not roleId then -- someone deleted the role
+			roleId = makeId(t.roles, "Admin")
+			t.roles[roleId] = { name = "Admin", icon = "⚔️", color = "FF7A59", level = 2 }
+		end
+		t.assign[tostring(userId)] = roleId
+	end)
+	if online and online.Parent then
+		refreshPlayerRole(online) -- the panel shows up for them right away
+	end
+	log(admin, "Gave admin to " .. name)
+	if not saved then
+		return false, name .. " is an admin only on this server. Roblox did not save it. Try again later."
+	end
+	return true, name .. " is now an admin." .. (online and "" or " They get the panel when they join.")
+end)
+
+---------------------------------------------------------------------
+-- Remote handler
+---------------------------------------------------------------------
+local lastCall = {}
+
+remote.OnServerInvoke = function(player, action, ...)
+	if type(action) ~= "string" then
+		return false, "Bad request."
+	end
+
+	local level = getLevel(player)
+
+	if action == "init" then
+		local pr = level > 0 and loadPrefs(player) or {}
+		return true, {
+			level = level,
+			toggleKey = Config.ToggleKey,
+			topbarAlign = Config.TopbarAlign or "Left",
+			items = giveList, -- for the Give tab (sent to everyone: someone can become an admin later)
+			prefs = { theme = pr.theme, scale = pr.scale },
+		}
+	end
+
+	local def = actions[action]
+	if not def or level < def.level then
+		return false, "You don't have permission to do that."
+	end
+
+	local now = os.clock()
+	if lastCall[player] and now - lastCall[player] < 0.05 then
+		return false, "Slow down."
+	end
+	lastCall[player] = now
+
+	local ok, a, b = pcall(def.fn, player, ...)
+	if not ok then
+		warn("[AdminPanel] Error in '" .. action .. "': " .. tostring(a))
+		return false, "Something went wrong."
+	end
+	return a, b
+end
+
+---------------------------------------------------------------------
+-- Player setup
+---------------------------------------------------------------------
+local function setup(player)
+	player.CharacterAdded:Connect(function()
+		task.spawn(applyTag, player)
+	end)
+
+	task.spawn(function()
+		if checkBan(player) then
+			return
+		end
+		local before = levels[player]
+		refreshRoles(false)
+		levels[player] = nil
+		local after = getLevel(player)
+		if before ~= nil and before ~= after then
+			levelEvent:FireClient(player, after)
+		end
+		task.spawn(applyTag, player)
+	end)
+end
+
+Players.PlayerAdded:Connect(setup)
+for _, p in Players:GetPlayers() do
+	setup(p)
+end
+
+Players.PlayerRemoving:Connect(function(p)
+	levels[p] = nil
+	lastCall[p] = nil
+end)
+
+print("[AdminPanel] Ready.")

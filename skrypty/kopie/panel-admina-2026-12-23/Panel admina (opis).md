@@ -1,0 +1,77 @@
+---
+tags: [system]
+---
+# Panel admina
+
+Gotowy panel w miejscu „ludzkie ciało”: `ServerScriptService.AdminPanel`. Otwiera się klawiszem F2 albo przyciskiem na górnym pasku. W lobby go nie ma (sprawdzone 23.12.2026).
+
+## Z czego się składa
+
+| Element | Typ | Co robi |
+| --- | --- | --- |
+| `AdminService` | Script | uprawnienia, akcje, bany, role, wydarzenia (okno używa tylko `ban`, `unban`, `selfinvisible`, `selfgod` i `flyshift`) |
+| `Config` | ModuleScript | ustawienia |
+| `AdminPanelClient` | LocalScript | ikonka i okno panelu, od 23.12.2026 zakładki Main i Bans |
+| `AnnouncementClient` | LocalScript | ogłoszenia, pogoda, efekty, FPS i ping |
+| `Tools` | Folder | pusty |
+
+## Stan na 23.12.2026
+Wszystkie stare strony i opcje są usunięte. Działa ikonka na górnym pasku, klawisz F2, krzyżyk i przesuwanie okna. Nową zakładkę dodaje `mainTabs.add(nazwa)` w `AdminPanelClient`.
+
+Gdy okno jest otwarte, nie da się wybierać przedmiotów: pasek z przedmiotami i klawisze 1, 2, 3 są wyłączone. Przedmiot trzymany w ręce zostaje. Po zamknięciu okna wszystko wraca. Czeka na test.
+
+Nadal działają rzeczy spoza okna: licznik FPS i ping, podpisy ról nad głowami i sprawdzanie banów przy wejściu.
+
+## Przełączniki (zakładka Main, prawy dolny róg)
+Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło albo samo ON/OFF. Nie mają klawiszy do włączania (decyzja na razie). Czeka na test.
+
+- **Fly:** WSAD leci tam, gdzie patrzy kamera, spacja w górę, Shift w dół, 60 studów na sekundę (`FLY_SPEED`). Na telefonie i padzie działa drążek, a w górę leci się, patrząc w górę. Na czas lotu serwer wyłącza Shift Lock (`flyshift` w `AdminService`), żeby Shift nie blokował kamery. LocalScript nie może tego zmienić, bo zgłasza błąd. Ściany zatrzymują.
+- **Noclip:** gracz przechodzi przez ściany. Z Fly daje latanie przez ściany.
+- **Invisibility:** inni gracze nie widzą nic: ani wirusa, ani jego światła, narzędzia w ręce, nazwy, ani podpisu roli. Robi to serwer (`selfinvisible` w `AdminService`). Tylko admin, na swoim ekranie, widzi siebie lekko (`GHOST_TRANSPARENCY` = 0,7) z białym obrysem, żeby wiedzieć, co robi. Obrys ma tylko korpus, a oprócz niego lekko widać narzędzie w ręce, bo obrys całego ulepszonego wirusa lagował ([[Postać wirusa]]). Wrogowie dalej atakują, a plucie i dźwięki nadal widać i słychać u innych. Czeka na test w 2 osoby.
+- **God Mode:** na samym dole listy. Nic nie zabiera HP, włączenie leczy do pełna, a pasek HP znika z ekranu. Robi to serwer (`selfgod` w `AdminService`) niewidzialną tarczą `ForceField`, która blokuje `TakeDamage`, czyli wszystkie obrażenia w grze. Wrogowie dalej atakują i odpychają. Reset postaci i spadnięcie pod mapę nadal zabijają. Czeka na test.
+
+Śmierć wyłącza wszystkie cztery. Fly nie włączy się, gdy gracza niesie wiatr w płucach albo działa osobny przycisk FLY: [[Teleport do leveli]].
+
+## Zakładka Bans
+W oknie jest sześć zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give**, **Players** i **Teleport**. Czeka na test w opublikowanej grze.
+
+- Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
+- Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
+- Pod nickiem jest **Time** z trzema tikami, zaznaczony może być jeden: **Days** (ile dni), **Months** (ile miesięcy, miesiąc to 30 dni) i **Till unban** (do ręcznego odbanowania, zaznaczone na starcie). Dzień to równe 24 godziny: ban o 12:00 na 1 dzień kończy się następnego dnia o 12:00. Najwięcej 3650 dni albo 120 miesięcy. Koniec bana pilnuje Roblox.
+- To oficjalny system Robloxa (`Players:BanAsync`): blokuje całą grę, razem z lobby, i od razu wyrzuca gracza ze wszystkich serwerów. Dotyczy tylko tego jednego konta.
+- Nie da się zbanować siebie, twórcy gry ani admina z takim samym lub wyższym poziomem. Zakładkę widzi poziom 2 (Admin) i wyższy.
+- **Ban zrobiony w teście w Studio nie działa w prawdziwej grze.** Panel sam o tym przypomina.
+- UNBAN zdejmuje też stare bany z poprzedniego panelu.
+
+## Zakładka Give Admin
+W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną), a pod spodem jest przycisk **GIVE ADMIN**. Gracz nie musi być online. Czeka na test.
+
+- Gracz dostaje rolę Admin (poziom 2): panel z zakładkami Main, Bans i Players oraz podpis „⚔️ Admin” nad głową. Jeśli jest na tym samym serwerze, panel pojawia się od razu, a na innym po ponownym wejściu.
+- Zapisuje się na stałe (`AdminPanelRoles_v1`), akcja `giveadmin` w `AdminService`.
+- Zakładkę widzi tylko poziom 3 (Owner). Ownerzy są wpisani w `Config.Admins`: CapibaraAnarchia (Leonard, twórca gry) i Aderto267. Dzięki temu nowi admini nie rozdają admina dalej (wybrał Claude, do potwierdzenia).
+- W panelu nie ma jeszcze zabierania admina.
+
+## Zakładka Give
+W lewym górnym rogu wpisuje się nick gracza z tego samego serwera (puste pole = Ty), a pod spodem jest przewijana lista: jeden pasek na rodzaj przedmiotu (miecz, wykałaczka, hak dentystyczny, potki Speed, Jump i Health). Gdy przedmiot ma poziomy, po kliknięciu obok pokazują się numery do wyboru: hak 1–2 (2 = złoty), potki 1–5. Otwarty jest tylko jeden pasek naraz, a numery powstają dopiero po kliknięciu. Kliknięcie działa dokładnie tak jak podniesienie z ziemi: gracz dostaje kopię, a przedmiot na mapie zostaje. Narzędzie trafia od razu do ręki, a potka do ekwipunku. Widzi ją Admin i Owner. Czeka na test.
+
+- Hak innego poziomu zastępuje ten, który gracz ma. Postęp gracza (`PoziomSkrobaka`) się nie zmienia, więc po śmierci złoty hak z panelu przepada. Kto odblokował poziom 2 w brzuchu, zawsze dostaje złoty.
+- Narzędzie można mieć jedno każdego rodzaju, a potek dowolnie dużo ([[Narzędzia]], [[Potki]]).
+- Nowa potka w `Workspace.Potki` sama pojawi się na liście. Nowe narzędzie i liczbę jego poziomów trzeba dopisać w `AdminService` i w skrypcie, który je daje.
+- Przedmiot robi zawsze skrypt gry, nie panel: `KamienSerwer` (hak), `WykalaczkaSerwer`, `SwordService` i `PotkiSerwer` odpowiadają na funkcje w `ServerStorage.PanelDaj` (tworzy je `AdminService`). Panel ma w Robloxie włączony tryb `Sandboxed`, więc wszystko, co sam sklonuje, też jest ograniczone. Przez to hak z panelu nie skrobał (naprawione 23.12.2026).
+
+## Zakładka Players
+Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Na środku paska jest ranga: 👑 Owner (ta sama korona co w ikonce panelu), ⚔️ Admin albo 🛡️ Moderator, a u zwykłego gracza puste miejsce (atrybut `AdminLevel`, ustawia go `AdminService`). Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Tylko pokazuje, niczego nie zmienia. Zakładkę widzi każdy admin. Czeka na test.
+
+## Zakładka Teleport
+Przenosi Ciebie na początek levelu: Mouth (zwykły spawn), Bloodstream (za kamieniem nazębnym), Nose, Lung 1, Lung 2, Esophagus, Stomach, Eyes, Intestines. Widzi ją każdy admin. Czeka na test.
+
+- Miejsca są w tabeli `LEVELE` w `TeleportSerwer`, tej samej, której używa panel „TELEPORT TO LEVELS”. Panel admina prosi go przez `ServerStorage.PanelTeleport`.
+- Nowy level: dopisać w `TeleportSerwer` i w `LEVELS` w `AdminPanelClient`.
+- Teleport niczego nie zalicza i nie daje nagród.
+
+## Kopia sprzed zmian
+Pełna wersja z 23.12.2026 jest w commicie `4f533c1` („Panel admina: kopia przed zmianami”), folder `skrypty/admin-panel/`. Wszystkie 4 skrypty zgadzały się wtedy z oryginałem ze Studia co do bajta. W samym folderze leży teraz obecna wersja.
+
+**Jak cofnąć zmiany:** wziąć pliki z commita `4f533c1` i wkleić ich treść do skryptów o tych samych nazwach w `ServerScriptService.AdminPanel`.
+
+Kopia nie obejmuje danych zapisanych na serwerach Robloxa: banów, nadanych ról i wyglądu panelu (`AdminPanelBans_v1`, `AdminPanelRoles_v1`, `AdminPanelPrefs_v1`).

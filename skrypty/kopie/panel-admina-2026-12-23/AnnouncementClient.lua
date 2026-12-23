@@ -1,0 +1,122 @@
+--[[
+	FPS + PING (runs for every player)
+	Two counters in the top bar. The panel button itself is only created for admins (AdminPanelClient).
+	The old announcements, weather, pranks, sounds and polls are in the repo, commit 4f533c1.
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local GuiService = game:GetService("GuiService")
+
+local player = Players.LocalPlayer
+if player:GetAttribute("AdminAnnounceLoaded") then
+	return
+end
+player:SetAttribute("AdminAnnounceLoaded", true)
+
+local playerGui = player:WaitForChild("PlayerGui")
+
+local GAP, PILL_W = 8, 82
+local GREEN, ORANGE, RED = Color3.fromRGB(24, 224, 130), Color3.fromRGB(245, 166, 35), Color3.fromRGB(255, 59, 83)
+
+local statsGui = Instance.new("ScreenGui")
+statsGui.Name = "AdminStats"
+statsGui.ResetOnSpawn = false
+statsGui.DisplayOrder = 98
+statsGui.IgnoreGuiInset = true
+statsGui.Parent = playerGui
+
+local function makePill(name, text)
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.Size = UDim2.fromOffset(PILL_W, 44)
+	f.BackgroundColor3 = Color3.fromRGB(18, 18, 21)
+	f.BackgroundTransparency = 0.3
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 22)
+	c.Parent = f
+	local st = Instance.new("UIStroke")
+	st.Color = Color3.new(1, 1, 1)
+	st.Transparency = 0.9
+	st.Parent = f
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.fromScale(1, 1)
+	l.Font = Enum.Font.GothamBold
+	l.TextSize = 14
+	l.TextColor3 = GREEN
+	l.Text = text
+	l.Parent = f
+	f.Parent = statsGui
+	return f, l, c
+end
+local pingPill, pingLabel, pingCorner = makePill("PingCounter", "-- ms")
+local fpsPill, fpsLabel, fpsCorner = makePill("FpsCounter", "-- FPS")
+
+-- Sit at the right end of the free space inside Roblox's top bar (same row as the other icons).
+local function place()
+	local size, y, right = 44, 12, statsGui.AbsoluteSize.X
+	local room = true
+	local ok, inset = pcall(function()
+		return GuiService.TopbarInset
+	end)
+	if ok and inset and inset.Height > 10 then
+		if inset.Height >= 56 then
+			y = inset.Min.Y + 12
+		else
+			size = math.clamp(math.floor(inset.Height) - 8, 28, 44)
+			y = inset.Min.Y + math.floor((inset.Height - size) / 2)
+		end
+		right = inset.Max.X
+		-- leave space for the admin panel button when this player is an admin and it sits on the left
+		local adminGui = playerGui:FindFirstChild("AdminPanelTopbar")
+		local reserved = (adminGui and adminGui.Enabled) and (size + GAP) or 0
+		room = inset.Width >= reserved + PILL_W * 2 + GAP * 3
+	end
+	fpsPill.Visible = room
+	pingPill.Visible = room
+	for _, pair in { { fpsPill, fpsCorner }, { pingPill, pingCorner } } do
+		pair[1].Size = UDim2.fromOffset(PILL_W, size)
+		pair[2].CornerRadius = UDim.new(0, size / 2)
+	end
+	fpsPill.Position = UDim2.fromOffset(right - PILL_W - GAP, y)
+	pingPill.Position = UDim2.fromOffset(right - PILL_W * 2 - GAP * 2, y)
+end
+
+-- Only when something really changes: the top bar, the screen size or the admin button.
+local function watchAdminButton(gui)
+	if gui.Name == "AdminPanelTopbar" then
+		gui:GetPropertyChangedSignal("Enabled"):Connect(place)
+		place()
+	end
+end
+pcall(function()
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(place)
+end)
+statsGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+playerGui.ChildAdded:Connect(watchAdminButton)
+place()
+local adminButton = playerGui:FindFirstChild("AdminPanelTopbar")
+if adminButton then
+	watchAdminButton(adminButton)
+end
+
+local frames, acc = 0, 0
+RunService.RenderStepped:Connect(function(dt)
+	frames += 1
+	acc += dt
+	if acc >= 0.5 then
+		local fps = math.floor(frames / acc + 0.5)
+		frames, acc = 0, 0
+		fpsLabel.Text = fps .. " FPS"
+		fpsLabel.TextColor3 = fps >= 50 and GREEN or (fps >= 30 and ORANGE or RED)
+	end
+end)
+
+-- Every player measures their own ping, so the server does not have to send it to everyone.
+while true do
+	local ping = math.floor(player:GetNetworkPing() * 2000)
+	pingLabel.Text = ping .. " ms"
+	pingLabel.TextColor3 = ping <= 100 and GREEN or (ping <= 200 and ORANGE or RED)
+	task.wait(3)
+end

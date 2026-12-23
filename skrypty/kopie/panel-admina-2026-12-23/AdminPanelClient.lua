@@ -1,0 +1,1515 @@
+--[[
+	ADMIN PANEL - CLIENT UI
+	Lives in StarterPlayerScripts (so it survives death / respawn).
+	It asks the server for your admin level and only builds the UI if you have one.
+
+	Tab "Main": four switches (bottom right): Fly, Noclip, Invisibility and God Mode. No hotkeys to switch them yet.
+	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
+	Tab "Give Admin": makes someone an admin (level 2) by username. Only for level 3 (Owner).
+	Tab "Give": gives a player any tool or potion of the game. Only for level 2 (Admin) and up.
+	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
+	A new tab: mainTabs.add(name, fill) inside build(). fill(page) builds the page when the tab is first opened.
+	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
+	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+if player:GetAttribute("AdminPanelClientLoaded") then
+	return
+end
+player:SetAttribute("AdminPanelClientLoaded", true)
+
+local remote = ReplicatedStorage:WaitForChild("AdminPanelRemote")
+local levelEvent = ReplicatedStorage:WaitForChild("AdminLevelChanged")
+local playerGui = player:WaitForChild("PlayerGui")
+
+---------------------------------------------------------------------
+-- Theme / icons
+---------------------------------------------------------------------
+local C = {
+	bg = Color3.fromRGB(6, 14, 38),
+	side = Color3.fromRGB(5, 11, 30),
+	panel = Color3.fromRGB(10, 22, 58),
+	item = Color3.fromRGB(16, 34, 86),
+	line = Color3.fromRGB(30, 78, 168),
+	accent = Color3.fromRGB(28, 124, 255),
+	accent2 = Color3.fromRGB(0, 212, 255),
+	danger = Color3.fromRGB(226, 38, 72),
+	good = Color3.fromRGB(18, 200, 126),
+	warn = Color3.fromRGB(245, 166, 35),
+	text = Color3.fromRGB(255, 255, 255),
+	sub = Color3.fromRGB(150, 176, 226),
+}
+
+local ICONS = {
+	logo = "👑",
+}
+
+---------------------------------------------------------------------
+-- UI helpers
+---------------------------------------------------------------------
+local function new(class, props, children)
+	local inst = Instance.new(class)
+	for k, v in props do
+		if k ~= "Parent" then
+			inst[k] = v
+		end
+	end
+	for _, child in children or {} do
+		child.Parent = inst
+	end
+	if props.Parent then
+		inst.Parent = props.Parent
+	end
+	return inst
+end
+
+local function corner(r)
+	return new("UICorner", { CornerRadius = UDim.new(0, r or 8) })
+end
+
+local function stroke(color, thickness, transparency)
+	return new("UIStroke", {
+		Color = color or C.line,
+		Thickness = thickness or 1,
+		Transparency = transparency or 0.3,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	})
+end
+
+local function gradient(parent, a, b, rotation)
+	return new("UIGradient", { Color = ColorSequence.new(a, b), Rotation = rotation or 90, Parent = parent })
+end
+
+local function isImage(s)
+	return type(s) == "string" and (string.find(s, "rbxassetid://", 1, true) ~= nil or string.find(s, "rbxthumb://", 1, true) ~= nil)
+end
+
+local function hexColor(h)
+	h = string.gsub(tostring(h or ""), "#", "")
+	if #h ~= 6 then
+		return C.accent
+	end
+	local r, g, b = tonumber(string.sub(h, 1, 2), 16), tonumber(string.sub(h, 3, 4), 16), tonumber(string.sub(h, 5, 6), 16)
+	if not (r and g and b) then
+		return C.accent
+	end
+	return Color3.fromRGB(r, g, b)
+end
+
+-- Emoji or image icon (works with rbxassetid:// strings)
+local function icon(parent, glyph, size, props)
+	props = props or {}
+	if isImage(glyph) then
+		return new("ImageLabel", {
+			BackgroundTransparency = 1,
+			Image = glyph,
+			Size = UDim2.fromOffset(size, size),
+			Position = props.Position or UDim2.new(),
+			LayoutOrder = props.LayoutOrder or 0,
+			Parent = parent,
+		})
+	end
+	return new("TextLabel", {
+		BackgroundTransparency = 1,
+		Text = glyph,
+		Font = Enum.Font.GothamBold,
+		TextSize = math.floor(size * 0.8),
+		TextColor3 = Color3.new(1, 1, 1),
+		Size = UDim2.fromOffset(size, size),
+		Position = props.Position or UDim2.new(),
+		LayoutOrder = props.LayoutOrder or 0,
+		Parent = parent,
+	})
+end
+
+local function label(parent, text, size, props)
+	props = props or {}
+	return new("TextLabel", {
+		BackgroundTransparency = 1,
+		Text = text,
+		Font = props.Font or Enum.Font.Gotham,
+		TextSize = props.TextSize or 13,
+		TextColor3 = props.Color or C.sub,
+		TextXAlignment = props.Align or Enum.TextXAlignment.Left,
+		TextYAlignment = props.YAlign or Enum.TextYAlignment.Center,
+		TextWrapped = props.Wrap ~= false,
+		TextTruncate = props.Truncate or Enum.TextTruncate.None,
+		Size = size,
+		Position = props.Position or UDim2.new(),
+		AutomaticSize = props.AutomaticSize or Enum.AutomaticSize.None,
+		LayoutOrder = props.LayoutOrder or 0,
+		Parent = parent,
+	})
+end
+
+local function textOn(color)
+	local lum = 0.299 * color.R + 0.587 * color.G + 0.114 * color.B
+	return lum > 0.62 and Color3.fromRGB(20, 24, 34) or Color3.new(1, 1, 1)
+end
+
+local function button(parent, text, color, callback, props)
+	props = props or {}
+	local base = color or C.item
+	local b = new("TextButton", {
+		Text = text,
+		Font = Enum.Font.GothamMedium,
+		TextSize = 13,
+		TextColor3 = textOn(base),
+		BackgroundColor3 = base,
+		AutoButtonColor = false,
+		Size = props.Size or UDim2.new(0, 120, 0, 34),
+		Position = props.Position or UDim2.new(),
+		LayoutOrder = props.LayoutOrder or 0,
+		Parent = parent,
+	}, { corner(9), stroke(base:Lerp(Color3.new(1, 1, 1), 0.45), 1, 0.55) })
+	new("UIGradient", {
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 205)),
+		Rotation = 90,
+		Parent = b,
+	})
+	b.MouseEnter:Connect(function()
+		TweenService:Create(b, TweenInfo.new(0.12), { BackgroundColor3 = base:Lerp(Color3.new(1, 1, 1), 0.2) }):Play()
+	end)
+	b.MouseLeave:Connect(function()
+		TweenService:Create(b, TweenInfo.new(0.12), { BackgroundColor3 = base }):Play()
+	end)
+	b.MouseButton1Click:Connect(callback)
+	return b
+end
+
+---------------------------------------------------------------------
+-- Themes
+---------------------------------------------------------------------
+local THEMES = {
+	{ name = "Neon", c = { bg = "060E26", side = "050B1E", panel = "0A163A", item = "102256", line = "1E4EA8", accent = "1C7CFF", accent2 = "00D4FF", text = "FFFFFF", sub = "96B0E2" } },
+	{ name = "Midnight", c = { bg = "161820", side = "11131A", panel = "202330", item = "2C303F", line = "3A3F52", accent = "5E81FF", accent2 = "9662FF", text = "F0F2F9", sub = "929AAF" } },
+	{ name = "Ocean", c = { bg = "0E1A24", side = "0A131B", panel = "15283A", item = "1E3A52", line = "2B5272", accent = "2DA8F0", accent2 = "28D9C0", text = "EAF6FF", sub = "88A9C2" } },
+	{ name = "Forest", c = { bg = "121A15", side = "0D130F", panel = "1B2A21", item = "25392D", line = "36533F", accent = "2FB878", accent2 = "8FCB2A", text = "EAF7EF", sub = "8DB09C" } },
+	{ name = "Sunset", c = { bg = "1F1416", side = "170E10", panel = "2D1B1F", item = "3B262B", line = "573640", accent = "F26A47", accent2 = "F2A93B", text = "FFF1EC", sub = "C79A92" } },
+	{ name = "Rose", c = { bg = "1E1219", side = "160D13", panel = "2C1A25", item = "3B2433", line = "573449", accent = "F0488C", accent2 = "B46EF0", text = "FFEEF6", sub = "C795B1" } },
+	{ name = "Cyber", c = { bg = "0A0A14", side = "06060D", panel = "13132A", item = "1C1C3D", line = "2E2E66", accent = "00C8D8", accent2 = "E025B8", text = "E8FBFF", sub = "7F8BC9" } },
+	{ name = "Mono", c = { bg = "1A1A1A", side = "121212", panel = "252525", item = "303030", line = "444444", accent = "7C7C7C", accent2 = "AAAAAA", text = "FFFFFF", sub = "9A9A9A" } },
+	{ name = "Light", c = { bg = "EEF1F6", side = "E0E5EE", panel = "FFFFFF", item = "E6EAF2", line = "C9D1E0", accent = "3B6EF5", accent2 = "8B5CF6", text = "1B2230", sub = "66708A" } },
+	{ name = "Dracula", c = { bg = "1E1F29", side = "191A23", panel = "282A36", item = "343746", line = "44475A", accent = "A57FF0", accent2 = "F068B8", text = "F8F8F2", sub = "8A91B5" } },
+	{ name = "Nord", c = { bg = "232831", side = "1D222A", panel = "2E3440", item = "3B4252", line = "4C566A", accent = "6FA9BC", accent2 = "7794B8", text = "ECEFF4", sub = "8F9BB3" } },
+	{ name = "Lavender", c = { bg = "1A1726", side = "130F1D", panel = "251F38", item = "322A4B", line = "483E6B", accent = "9370F0", accent2 = "D67BEB", text = "F3EEFF", sub = "A59BC9" } },
+	{ name = "Crimson", c = { bg = "1A1012", side = "130B0D", panel = "291619", item = "361F23", line = "54303A", accent = "D92D30", accent2 = "F0607E", text = "FFEFEF", sub = "BF8F94" } },
+	{ name = "Gold", c = { bg = "1B1810", side = "14120B", panel = "292317", item = "372F1E", line = "524626", accent = "E8A800", accent2 = "F5D04A", text = "FFF8E1", sub = "B8AA7F" } },
+	{ name = "Mint", c = { bg = "101A19", side = "0B1312", panel = "172826", item = "203735", line = "2E524F", accent = "20B8A4", accent2 = "6FE09A", text = "E8FFFB", sub = "86B5AE" } },
+	{ name = "Coffee", c = { bg = "1C1512", side = "15100D", panel = "2A201B", item = "382C25", line = "52413A", accent = "B87A45", accent2 = "D9A872", text = "F7EBDD", sub = "B79F8C" } },
+	{ name = "AMOLED", c = { bg = "000000", side = "000000", panel = "0E0E12", item = "18181F", line = "2A2A36", accent = "5E81FF", accent2 = "9662FF", text = "FFFFFF", sub = "8A8FA3" } },
+	{ name = "Candy", c = { bg = "201826", side = "17101D", panel = "2E2238", item = "3C2D4A", line = "5A4570", accent = "F060B4", accent2 = "5EC8F0", text = "FFF0FA", sub = "C7A6D6" } },
+	{ name = "Matrix", c = { bg = "050B07", side = "030805", panel = "0B1A10", item = "112A19", line = "1D4A2B", accent = "00C850", accent2 = "86D400", text = "D6FFE6", sub = "5FA877" } },
+}
+
+local function applyTheme(name)
+	for _, t in THEMES do
+		if t.name == name then
+			for key, hex in t.c do
+				C[key] = hexColor(hex)
+			end
+			return true
+		end
+	end
+	return false
+end
+
+local prefs = {} -- { theme, scale } saved on the server for this admin
+local current -- the live UI handle
+local onVisibility -- set by the top bar button
+
+---------------------------------------------------------------------
+-- The whole UI lives in build() so it can be rebuilt when your level changes
+---------------------------------------------------------------------
+local function build(level, cfg, startOpen)
+	local conns = {}
+	local function track(c)
+		table.insert(conns, c)
+		return c
+	end
+
+	local gui = new("ScreenGui", {
+		Name = "AdminPanelUI",
+		ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		DisplayOrder = 100,
+		Parent = playerGui,
+	})
+
+	-- Everything lives inside `root`, which is scaled to fit the device (phones get a smaller UI).
+	local root = new("Frame", {
+		Name = "Root",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Parent = gui,
+	})
+	local rootScale = new("UIScale", { Scale = 1, Parent = root })
+	local function updateRootScale()
+		local vp = gui.AbsoluteSize
+		if vp.X < 10 then
+			vp = Vector2.new(1280, 720)
+		end
+		local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+		local base = math.min(vp.X / 1000, vp.Y / 640)
+		local s = math.clamp(base, touch and 0.72 or 0.55, 1) * (prefs.scale or 1)
+		rootScale.Scale = s
+		root.Size = UDim2.fromScale(1 / s, 1 / s)
+	end
+
+	-- Window -----------------------------------------------------------
+	local WHITE = Color3.new(1, 1, 1)
+	local HEADER_H = 80
+	local main = new("Frame", {
+		Name = "Main",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.96, 0.92),
+		BackgroundColor3 = WHITE,
+		BorderSizePixel = 0,
+		Visible = false,
+		Parent = root,
+	}, {
+		corner(18),
+		new("UISizeConstraint", { MinSize = Vector2.new(300, 240), MaxSize = Vector2.new(1040, 660) }),
+	})
+	gradient(main, C.bg:Lerp(C.accent, 0.08), C.bg:Lerp(Color3.new(0, 0, 0), 0.25), 90)
+	do
+		local ms = stroke(C.accent2, 2, 0.05)
+		ms.Parent = main
+		new("UIGradient", { Color = ColorSequence.new(C.accent2, C.accent), Rotation = 35, Parent = ms })
+	end
+	local pop = new("UIScale", { Scale = 1, Parent = main })
+	updateRootScale()
+	track(gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateRootScale))
+
+	-- Header (logo, title, close) --------------------------------------------
+	local header = new("Frame", {
+		Name = "Header",
+		Size = UDim2.new(1, 0, 0, HEADER_H),
+		BackgroundColor3 = WHITE,
+		BorderSizePixel = 0,
+		Parent = main,
+	}, { corner(18) })
+	gradient(header, C.panel:Lerp(C.accent, 0.16), C.side, 0)
+	local headerFill = new("Frame", {
+		Position = UDim2.new(0, 0, 1, -20),
+		Size = UDim2.new(1, 0, 0, 20),
+		BackgroundColor3 = WHITE,
+		BorderSizePixel = 0,
+		Parent = header,
+	})
+	gradient(headerFill, C.panel:Lerp(C.accent, 0.16), C.side, 0)
+	new("Frame", {
+		Position = UDim2.new(0, 0, 1, -1),
+		Size = UDim2.new(1, 0, 0, 1),
+		BackgroundColor3 = C.accent,
+		BackgroundTransparency = 0.25,
+		BorderSizePixel = 0,
+		ZIndex = 2,
+		Parent = header,
+	})
+
+	icon(header, ICONS.logo, 46, { Position = UDim2.new(0, 16, 0.5, -23) })
+	local title = label(header, "", UDim2.new(1, -140, 1, 0), {
+		Font = Enum.Font.GothamBlack,
+		TextSize = 30,
+		Color = C.text,
+		Position = UDim2.new(0, 72, 0, 0),
+		Wrap = false,
+	})
+	title.RichText = true
+	title.Text = string.format('<i>ADMIN</i> <font color="#%s"><i>PANEL</i></font>', C.accent:ToHex())
+
+	local closeBtn = button(header, "✕", C.item, function()
+		main.Visible = false
+	end, { Size = UDim2.fromOffset(38, 38) })
+	closeBtn.AnchorPoint = Vector2.new(1, 0.5)
+	closeBtn.Position = UDim2.new(1, -16, 0.5, 0)
+	closeBtn.TextSize = 16
+	closeBtn.Font = Enum.Font.GothamBold
+	closeBtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+
+	-- Content (new options go here) ---------------------------------------------
+	local content = new("Frame", {
+		Name = "Content",
+		Position = UDim2.new(0, 12, 0, HEADER_H + 12),
+		Size = UDim2.new(1, -24, 1, -HEADER_H - 24),
+		BackgroundTransparency = 1,
+		Parent = main,
+	})
+
+	-- Tabs ----------------------------------------------------------------------
+	-- A row of tabs at the top of `parent`, each with its own page below. Also used for tabs inside a tab.
+	-- A page is built by its fill(page) when it is opened for the first time, so unopened tabs cost nothing.
+	local function makeTabs(parent, height, color)
+		local bar = new("Frame", {
+			Name = "Tabs",
+			Size = UDim2.new(1, 0, 0, height),
+			BackgroundTransparency = 1,
+			Parent = parent,
+		}, {
+			new("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				Padding = UDim.new(0, 8),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+			}),
+		})
+		local list = {} -- in order: { button, page, fill }
+
+		local function show(index)
+			local fill = list[index].fill
+			if fill then
+				list[index].fill = nil
+				fill(list[index].page)
+			end
+			for i, t in list do
+				t.page.Visible = i == index
+				t.button.BackgroundColor3 = i == index and color or C.panel
+				t.button.TextColor3 = i == index and textOn(color) or C.sub
+			end
+		end
+
+		local function add(name, fill)
+			local index = #list + 1
+			local tabBtn = new("TextButton", {
+				Name = name,
+				Text = name,
+				AutoButtonColor = false,
+				Font = Enum.Font.GothamBold,
+				TextSize = 15,
+				Size = UDim2.fromOffset(120, height),
+				BorderSizePixel = 0,
+				LayoutOrder = index,
+				Parent = bar,
+			}, { corner(10), stroke(C.accent, 1, 0.45) })
+			local page = new("Frame", {
+				Name = name .. "Page",
+				Position = UDim2.new(0, 0, 0, height + 10),
+				Size = UDim2.new(1, 0, 1, -height - 10),
+				BackgroundTransparency = 1,
+				Parent = parent,
+			})
+			list[index] = { button = tabBtn, page = page, fill = fill }
+			tabBtn.Activated:Connect(function()
+				show(index)
+			end)
+			return page
+		end
+
+		return { add = add, show = show }
+	end
+
+	local mainTabs = makeTabs(content, 38, C.accent)
+	local mainPage = mainTabs.add("Main")
+
+	-- Bans: two tabs inside, Ban and Unban. The player does not have to be online. ----
+	if level >= 2 then
+		local function inputBox(form, name, placeholder, y)
+			return new("TextBox", {
+				Name = name,
+				PlaceholderText = placeholder,
+				PlaceholderColor3 = C.sub,
+				Text = "",
+				TextColor3 = C.text,
+				Font = Enum.Font.Gotham,
+				TextSize = 16,
+				ClearTextOnFocus = false,
+				BackgroundColor3 = C.panel,
+				BorderSizePixel = 0,
+				Position = UDim2.fromOffset(0, y),
+				Size = UDim2.new(1, 0, 0, 38),
+				Parent = form,
+			}, { corner(10), stroke(C.accent, 1, 0.45) })
+		end
+
+		-- "Time" with ticks: Days, Months, Till unban. Only one can be ticked. Days and Months ask how many.
+		-- onChange(needsAmount) runs after every choice. Returns get() -> unit, amount
+		local function timePicker(form, y, onChange)
+			label(form, "Time", UDim2.new(1, 0, 0, 18), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 14,
+				Color = C.text,
+				Position = UDim2.fromOffset(0, y),
+			})
+			local amountBox = inputBox(form, "Amount", "", y + 64)
+			amountBox:GetPropertyChangedSignal("Text"):Connect(function()
+				local digits = string.sub(string.gsub(amountBox.Text, "%D", ""), 1, 4)
+				if digits ~= amountBox.Text then
+					amountBox.Text = digits
+				end
+			end)
+
+			local options = {
+				{ unit = "days", text = "Days", ask = "How many days?" },
+				{ unit = "months", text = "Months", ask = "How many months? (1 month = 30 days)" },
+				{ unit = "forever", text = "Till unban" },
+			}
+			local chosen
+			local function choose(option)
+				chosen = option
+				for _, o in options do
+					o.tick.Text = o == option and "✓" or ""
+					o.tick.BackgroundColor3 = o == option and C.good or C.panel
+				end
+				amountBox.Visible = option.ask ~= nil
+				amountBox.PlaceholderText = option.ask or ""
+				onChange(option.ask ~= nil)
+			end
+			for i, o in options do
+				local cell = new("Frame", {
+					Name = o.text,
+					Position = UDim2.new((i - 1) / 3, 0, 0, y + 22),
+					Size = UDim2.new(1 / 3, -4, 0, 34),
+					BackgroundTransparency = 1,
+					Parent = form,
+				})
+				o.tick = new("TextLabel", {
+					Name = "Tick",
+					Position = UDim2.new(0, 2, 0.5, -12),
+					Size = UDim2.fromOffset(24, 24),
+					BorderSizePixel = 0,
+					Font = Enum.Font.GothamBold,
+					TextSize = 18,
+					TextColor3 = WHITE,
+					Parent = cell,
+				}, { corner(6), stroke(C.accent2, 1.5, 0.2) })
+				label(cell, o.text, UDim2.new(1, -34, 1, 0), {
+					Font = Enum.Font.GothamMedium,
+					TextSize = 15,
+					Color = C.text,
+					Position = UDim2.fromOffset(34, 0),
+					Wrap = false,
+				})
+				new("TextButton", {
+					Name = "Hit",
+					Text = "",
+					AutoButtonColor = false,
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					ZIndex = 10,
+					Parent = cell,
+				}).Activated:Connect(function()
+					choose(o)
+				end)
+			end
+			choose(options[3])
+			return function()
+				return chosen.unit, tonumber(amountBox.Text)
+			end
+		end
+
+		local function nameForm(page, action, buttonText, buttonColor, withTime)
+			local form = new("Frame", {
+				Name = "Form",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 0, 8),
+				Size = UDim2.new(1, -8, 0, 270),
+				BackgroundTransparency = 1,
+				Parent = page,
+			}, { new("UISizeConstraint", { MaxSize = Vector2.new(420, 270) }) })
+			label(form, "Player username (online or offline)", UDim2.new(1, 0, 0, 18), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 14,
+				Color = C.text,
+			})
+			local nameBox = inputBox(form, "Username", "Username", 22)
+			local status = label(form, "", UDim2.new(1, 0, 0, 40), {
+				TextSize = 15,
+				Font = Enum.Font.GothamMedium,
+				Align = Enum.TextXAlignment.Center,
+			})
+			local getTime
+			local busy = false
+			local sendBtn = button(form, buttonText, buttonColor, function()
+				if busy then
+					return
+				end
+				busy = true
+				status.TextColor3 = C.sub
+				status.Text = "Please wait..."
+				local unit, amount
+				if getTime then
+					unit, amount = getTime()
+				end
+				local ok, success, message = pcall(remote.InvokeServer, remote, action, nameBox.Text, unit, amount)
+				status.TextColor3 = ok and success and C.good or C.danger
+				status.Text = ok and tostring(message) or "Request failed. Try again."
+				busy = false
+			end, { Size = UDim2.new(1, 0, 0, 40) })
+			sendBtn.TextSize = 16
+			local function placeButton(y)
+				sendBtn.Position = UDim2.fromOffset(0, y)
+				status.Position = UDim2.fromOffset(0, y + 44)
+			end
+			if withTime then
+				getTime = timePicker(form, 70, function(needsAmount)
+					placeButton(needsAmount and 182 or 136)
+				end)
+			else
+				placeButton(72)
+			end
+			return form
+		end
+
+		mainTabs.add("Bans", function(page)
+			local banTabs = makeTabs(page, 34, C.accent2)
+			banTabs.add("Ban", function(banPage)
+				nameForm(banPage, "ban", "BAN", C.danger, true)
+			end)
+			banTabs.add("Unban", function(unbanPage)
+				nameForm(unbanPage, "unban", "UNBAN", C.good, false)
+			end)
+			banTabs.show(1)
+		end)
+
+		-- Give Admin: the username at the top left, the button under it. ----
+		if level >= 3 then
+			mainTabs.add("Give Admin", function(page)
+				local form = nameForm(page, "giveadmin", "GIVE ADMIN", C.good, false)
+				form.AnchorPoint = Vector2.zero
+				form.Position = UDim2.fromOffset(4, 8)
+			end)
+		end
+
+		-- Give: the username at the top left, below it a row per item. ----
+		-- One level: a click gives it. More levels: a click shows them next to it (built only then).
+		mainTabs.add("Give", function(page)
+			local form = new("Frame", {
+				Name = "Form",
+				Position = UDim2.fromOffset(4, 8),
+				Size = UDim2.new(0.5, -12, 0, 60),
+				BackgroundTransparency = 1,
+				Parent = page,
+			}, { new("UISizeConstraint", { MaxSize = Vector2.new(420, 60) }) })
+			label(form, "Player username (empty = you)", UDim2.new(1, 0, 0, 18), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 14,
+				Color = C.text,
+			})
+			local nameBox = inputBox(form, "Username", "Username", 22)
+			local status = label(page, "", UDim2.new(0.5, -12, 0, 38), {
+				TextSize = 15,
+				Font = Enum.Font.GothamMedium,
+				Position = UDim2.new(0.5, 4, 0, 30),
+			})
+			local list = new("ScrollingFrame", {
+				Name = "Items",
+				Position = UDim2.fromOffset(0, 80),
+				Size = UDim2.new(1, 0, 1, -80),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				ScrollBarThickness = 6,
+				ScrollBarImageColor3 = C.accent,
+				ScrollingDirection = Enum.ScrollingDirection.Y,
+				CanvasSize = UDim2.new(),
+				AutomaticCanvasSize = Enum.AutomaticSize.Y,
+				Parent = page,
+			}, {
+				new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+				new("UIPadding", {
+					PaddingTop = UDim.new(0, 2),
+					PaddingBottom = UDim.new(0, 2),
+					PaddingLeft = UDim.new(0, 4),
+					PaddingRight = UDim.new(0, 12),
+				}),
+			})
+			local busy = false
+			local function give(id)
+				if busy then
+					return
+				end
+				busy = true
+				status.TextColor3 = C.sub
+				status.Text = "Please wait..."
+				local ok, success, message = pcall(remote.InvokeServer, remote, "giveitem", nameBox.Text, id)
+				status.TextColor3 = ok and success and C.good or C.danger
+				status.Text = ok and tostring(message) or "Request failed. Try again."
+				busy = false
+			end
+
+			local strip -- the levels that are open now, only one row at a time
+			for i, item in cfg.items or {} do
+				local row = new("Frame", {
+					Name = "Row",
+					Size = UDim2.new(1, 0, 0, 48),
+					BackgroundTransparency = 1,
+					LayoutOrder = i,
+					Parent = list,
+				})
+				local many = #item.levels > 1
+				button(row, item.text .. (many and "  ›" or ""), C.item, function()
+					local wasOpen = strip and strip.Parent == row
+					if strip then
+						strip:Destroy()
+						strip = nil
+					end
+					if not many then
+						give(item.levels[1].id)
+					elseif not wasOpen then
+						strip = new("Frame", {
+							Name = "Levels",
+							Position = UDim2.fromOffset(268, 0),
+							Size = UDim2.new(1, -268, 1, 0),
+							BackgroundTransparency = 1,
+							Parent = row,
+						}, {
+							new("UIListLayout", {
+								FillDirection = Enum.FillDirection.Horizontal,
+								Padding = UDim.new(0, 8),
+								SortOrder = Enum.SortOrder.LayoutOrder,
+							}),
+						})
+						for _, l in item.levels do
+							button(strip, tostring(l.level), C.accent, function()
+								give(l.id)
+							end, { Size = UDim2.fromOffset(48, 48), LayoutOrder = l.level }).TextSize = 18
+						end
+					end
+				end, { Size = UDim2.new(0, 260, 1, 0) }).TextSize = 16
+			end
+		end)
+	end
+
+	-- Players: everyone on this server and their teeth (leaderstats.Teeth, the value the game saves). Live. ----
+	mainTabs.add("Players", function(page)
+		local list = new("ScrollingFrame", {
+			Name = "List",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ScrollBarThickness = 6,
+			ScrollBarImageColor3 = C.accent,
+			ScrollingDirection = Enum.ScrollingDirection.Y,
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			Parent = page,
+		}, {
+			new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.Name }),
+			-- room for the outlines and the scroll bar
+			new("UIPadding", {
+				PaddingTop = UDim.new(0, 2),
+				PaddingBottom = UDim.new(0, 2),
+				PaddingLeft = UDim.new(0, 2),
+				PaddingRight = UDim.new(0, 12),
+			}),
+		})
+		local rows = {} -- [player] = row
+		local RANKS = { -- by admin level (attribute "AdminLevel", set by AdminService)
+			{ text = "🛡️ Moderator", color = Color3.fromRGB(79, 163, 255) },
+			{ text = "⚔️ Admin", color = Color3.fromRGB(255, 122, 89) },
+			{ text = ICONS.logo .. " Owner", color = Color3.fromRGB(255, 201, 77) },
+		}
+
+		local function addRow(p)
+			if rows[p] then
+				return
+			end
+			local row = new("Frame", {
+				Name = string.lower(p.Name), -- the list is sorted by this
+				Size = UDim2.new(1, 0, 0, 44),
+				BackgroundColor3 = C.panel,
+				BorderSizePixel = 0,
+				Parent = list,
+			}, { corner(10), stroke(C.accent, 1, 0.45) })
+			rows[p] = row
+			label(row, p.DisplayName == p.Name and p.Name or p.DisplayName .. " (@" .. p.Name .. ")", UDim2.new(0.5, -90, 1, 0), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 16,
+				Color = C.text,
+				Position = UDim2.fromOffset(14, 0),
+				Wrap = false,
+				Truncate = Enum.TextTruncate.AtEnd,
+			})
+			local rank = label(row, "", UDim2.new(0, 140, 1, 0), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 16,
+				Align = Enum.TextXAlignment.Center,
+				Position = UDim2.new(0.5, -70, 0, 0),
+				Wrap = false,
+			})
+			local function refreshRank()
+				local r = RANKS[p:GetAttribute("AdminLevel")]
+				rank.Text = r and r.text or ""
+				rank.TextColor3 = r and r.color or C.text
+			end
+			track(p:GetAttributeChangedSignal("AdminLevel"):Connect(refreshRank))
+			refreshRank()
+			local count = label(row, "🦷 ...", UDim2.new(0, 140, 1, 0), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 16,
+				Color = C.text,
+				Align = Enum.TextXAlignment.Right,
+				Position = UDim2.new(1, -154, 0, 0),
+				Wrap = false,
+			})
+			task.spawn(function()
+				local stats = p:WaitForChild("leaderstats", 30)
+				local teeth = stats and stats:WaitForChild("Teeth", 30)
+				if rows[p] ~= row or not gui.Parent then
+					return -- the player left or the panel was rebuilt in the meantime
+				end
+				if not teeth then
+					count.Text = "🦷 ?"
+					return
+				end
+				local function refresh()
+					count.Text = string.format("🦷 %.0f", teeth.Value)
+				end
+				track(teeth.Changed:Connect(refresh))
+				refresh()
+			end)
+		end
+
+		track(Players.PlayerAdded:Connect(addRow))
+		track(Players.PlayerRemoving:Connect(function(p)
+			if rows[p] then
+				rows[p]:Destroy()
+				rows[p] = nil
+			end
+		end))
+		for _, p in Players:GetPlayers() do
+			addRow(p)
+		end
+	end)
+
+	-- Teleport: one button per level, in the order of the journey. ----
+	mainTabs.add("Teleport", function(page)
+		local LEVELS = { -- { key in TeleportSerwer, text }
+			{ "usta", "Mouth" },
+			{ "krwiobieg", "Bloodstream" },
+			{ "nos", "Nose" },
+			{ "pluco1", "Lung 1" },
+			{ "pluco2", "Lung 2" },
+			{ "przelyk", "Esophagus" },
+			{ "brzuch", "Stomach" },
+			{ "oczy", "Eyes" },
+			{ "jelita", "Intestines" },
+		}
+		local grid = new("Frame", {
+			Name = "Levels",
+			Position = UDim2.fromOffset(4, 8),
+			Size = UDim2.new(1, -8, 0, 160),
+			BackgroundTransparency = 1,
+			Parent = page,
+		}, {
+			new("UIGridLayout", {
+				CellSize = UDim2.new(1 / 3, -6, 0, 48),
+				CellPadding = UDim2.fromOffset(8, 8),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+			}),
+		})
+		local status = label(page, "", UDim2.new(1, -8, 0, 24), {
+			TextSize = 15,
+			Font = Enum.Font.GothamMedium,
+			Position = UDim2.fromOffset(4, 180),
+		})
+		local busy = false
+		for i, l in LEVELS do
+			button(grid, l[2], C.item, function()
+				if busy then
+					return
+				end
+				busy = true
+				status.TextColor3 = C.sub
+				status.Text = "Please wait..."
+				local ok, success, message = pcall(remote.InvokeServer, remote, "tplevel", l[1])
+				status.TextColor3 = ok and success and C.good or C.danger
+				status.Text = ok and success and "Teleported: " .. l[2] or ok and tostring(message) or "Request failed. Try again."
+				busy = false
+			end, { LayoutOrder = i }).TextSize = 16
+		end
+	end)
+	mainTabs.show(1)
+
+	-- Switches: Fly / Noclip / Invisibility / God Mode ------------------------
+	local switchBox = new("Frame", {
+		Name = "Switches",
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -4, 1, -4),
+		Size = UDim2.fromOffset(250, 200),
+		BackgroundTransparency = 1,
+		Parent = mainPage,
+	}, { new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
+
+	-- One row: the name on the left, ON / OFF on the right. Returns paint(on).
+	-- A see-through button covers the whole row, so a click anywhere on it (also on ON / OFF) works.
+	local function switch(order, name, onClick)
+		local row = new("Frame", {
+			Name = name,
+			Size = UDim2.new(1, 0, 0, 44),
+			BackgroundColor3 = C.panel,
+			BorderSizePixel = 0,
+			LayoutOrder = order,
+			Parent = switchBox,
+		}, { corner(10), stroke(C.accent, 1, 0.45) })
+		label(row, name, UDim2.new(1, -96, 1, 0), {
+			Font = Enum.Font.GothamBold,
+			TextSize = 16,
+			Color = C.text,
+			Position = UDim2.new(0, 14, 0, 0),
+			Wrap = false,
+		})
+		local state = new("TextLabel", {
+			Name = "State",
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -8, 0.5, 0),
+			Size = UDim2.fromOffset(64, 28),
+			BorderSizePixel = 0,
+			Font = Enum.Font.GothamBold,
+			TextSize = 14,
+			TextColor3 = WHITE,
+			Parent = row,
+		}, { corner(14) })
+		local function paint(on)
+			state.Text = on and "ON" or "OFF"
+			state.BackgroundColor3 = on and C.good or C.danger
+		end
+		paint(false)
+		local hit = new("TextButton", {
+			Name = "Hit",
+			Text = "",
+			AutoButtonColor = false,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			ZIndex = 10,
+			Parent = row,
+		})
+		hit.MouseEnter:Connect(function()
+			row.BackgroundColor3 = C.item
+		end)
+		hit.MouseLeave:Connect(function()
+			row.BackgroundColor3 = C.panel
+		end)
+		hit.Activated:Connect(onClick)
+		return paint
+	end
+
+	-- Fly: WSAD goes where the camera looks, Space up, Shift down. Walls still stop you, Noclip is separate.
+	local FLY_SPEED = 60
+	local fly -- { char, hum, root, velocity, turn, extras }
+	local paintFly
+	local updateLoop -- the per-frame work runs only while Fly or Noclip is on
+
+	-- Shift means "down" while flying, so it must not switch Shift Lock. Only the server may change that setting.
+	local function blockShiftLock(on)
+		task.spawn(pcall, remote.InvokeServer, remote, "flyshift", on)
+	end
+
+	local function stopFly()
+		local f = fly
+		if not f then
+			return
+		end
+		fly = nil
+		updateLoop()
+		for _, o in f.extras do
+			o:Destroy()
+		end
+		paintFly(false)
+		blockShiftLock(false)
+		f.char:SetAttribute("Lata", nil)
+		f.hum.PlatformStand = false
+		if f.root.Parent and f.hum.Health > 0 then
+			f.root.AssemblyLinearVelocity = Vector3.zero
+			f.root.AssemblyAngularVelocity = Vector3.zero
+			f.hum:ChangeState(Enum.HumanoidStateType.Freefall)
+		end
+	end
+
+	local function startFly()
+		local char = player.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		-- PlatformStand: the wind in the lungs or the other FLY button is already moving the player
+		if not (hum and root) or hum.Health <= 0 or hum.PlatformStand then
+			return
+		end
+		local att = new("Attachment", { Name = "AdminFlyAttachment", Parent = root })
+		local velocity = new("LinearVelocity", {
+			Attachment0 = att,
+			RelativeTo = Enum.ActuatorRelativeTo.World,
+			ForceLimitsEnabled = false,
+			VectorVelocity = Vector3.zero,
+			Parent = root,
+		})
+		local turn = new("AlignOrientation", {
+			Mode = Enum.OrientationAlignmentMode.OneAttachment,
+			Attachment0 = att,
+			MaxTorque = math.huge,
+			Responsiveness = 50,
+			CFrame = root.CFrame.Rotation,
+			Parent = root,
+		})
+		hum.Sit = false
+		hum.PlatformStand = true
+		char:SetAttribute("Lata", true) -- PlucaKlient does not grab a flying player with the wind
+		fly = {
+			char = char,
+			hum = hum,
+			root = root,
+			velocity = velocity,
+			turn = turn,
+			extras = { velocity, turn, att },
+		}
+		updateLoop()
+		paintFly(true)
+		blockShiftLock(true)
+	end
+
+	paintFly = switch(1, "Fly", function()
+		if fly then
+			stopFly()
+		else
+			startFly()
+		end
+	end)
+
+	-- Noclip: turns collisions of your own character off, and gives them back when switched off.
+	local noclip -- { parts = every part of the character, off = parts that had collisions, conns }
+	local paintNoclip
+
+	local function stopNoclip()
+		local n = noclip
+		if not n then
+			return
+		end
+		noclip = nil
+		updateLoop()
+		for _, c in n.conns do
+			c:Disconnect()
+		end
+		for part in n.off do
+			part.CanCollide = true
+		end
+		paintNoclip(false)
+	end
+
+	local function startNoclip(char)
+		local n = { parts = {}, off = {}, conns = {} }
+		local function add(d)
+			if d:IsA("BasePart") then
+				n.parts[d] = true
+			end
+		end
+		-- tools and a new look can come and go at any time
+		n.conns[1] = char.DescendantAdded:Connect(add)
+		n.conns[2] = char.DescendantRemoving:Connect(function(d)
+			n.parts[d] = nil
+		end)
+		for _, d in char:GetDescendants() do
+			add(d)
+		end
+		noclip = n
+		updateLoop()
+		paintNoclip(true)
+	end
+
+	paintNoclip = switch(2, "Noclip", function()
+		if noclip then
+			stopNoclip()
+		elseif player.Character then
+			startNoclip(player.Character)
+		end
+	end)
+
+	local function step()
+		if noclip then
+			-- every frame, because the Humanoid keeps restoring collisions
+			for part in noclip.parts do
+				if part.CanCollide then
+					noclip.off[part] = true
+					part.CanCollide = false
+				end
+			end
+		end
+
+		local f = fly
+		if not f then
+			return
+		end
+		if f.char ~= player.Character or not f.root.Parent or f.hum.Health <= 0 then
+			stopFly()
+			return
+		end
+		f.hum.PlatformStand = true
+		if f.hum:GetState() ~= Enum.HumanoidStateType.PlatformStanding then
+			f.hum:ChangeState(Enum.HumanoidStateType.PlatformStanding)
+		end
+		local cam = Workspace.CurrentCamera.CFrame
+		local right = cam.RightVector
+		local forward = Vector3.yAxis:Cross(right)
+		local ahead, side, up = 0, 0, 0
+		if not UserInputService:GetFocusedTextBox() then
+			local function axis(plus, minus)
+				return (UserInputService:IsKeyDown(plus) and 1 or 0) - (UserInputService:IsKeyDown(minus) and 1 or 0)
+			end
+			ahead = axis(Enum.KeyCode.W, Enum.KeyCode.S)
+			side = axis(Enum.KeyCode.D, Enum.KeyCode.A)
+			up = axis(Enum.KeyCode.Space, Enum.KeyCode.LeftShift)
+			if UserInputService:IsKeyDown(Enum.KeyCode.RightShift) then
+				up = math.max(up - 1, -1)
+			end
+		end
+		if ahead == 0 and side == 0 then
+			-- phone joystick, gamepad, arrow keys
+			local move = f.hum.MoveDirection
+			ahead, side = move:Dot(forward), move:Dot(right)
+		end
+		local dir = cam.LookVector * ahead + right * side + Vector3.yAxis * up
+		if dir.Magnitude > 1 then
+			dir = dir.Unit
+		end
+		f.velocity.VectorVelocity = dir * FLY_SPEED
+		f.turn.CFrame = CFrame.lookAlong(Vector3.zero, forward)
+	end
+
+	local loopConn
+	function updateLoop()
+		local needed = fly ~= nil or noclip ~= nil
+		if needed and not loopConn then
+			loopConn = RunService.PreSimulation:Connect(step)
+		elseif not needed and loopConn then
+			loopConn:Disconnect()
+			loopConn = nil
+		end
+	end
+
+	-- Invisibility: done by the server, so every player sees it. The state is an attribute on the character.
+	local invisibleBusy = false
+	local function isInvisible()
+		local char = player.Character
+		return char ~= nil and char:GetAttribute("AdminInvisible") == true
+	end
+	local paintInvisible
+	paintInvisible = switch(3, "Invisibility", function()
+		if invisibleBusy then
+			return
+		end
+		invisibleBusy = true
+		local want = not isInvisible()
+		paintInvisible(want) -- right away, without waiting for the server
+		local ok, success = pcall(remote.InvokeServer, remote, "selfinvisible", want)
+		if not (ok and success) then
+			paintInvisible(isInvisible())
+		end
+		invisibleBusy = false
+	end)
+
+	-- Ghost: while invisible, you alone see your virus faintly, with an outline. All of it is local, so the server and
+	-- the other players still have you fully hidden. AdminService leaves the old look in the attribute "AdminOld".
+	-- Only the body and the held tool are shown: an outline around the whole upgraded virus (69k triangles) lagged.
+	local GHOST_TRANSPARENCY = 0.7
+	local ghost -- { char, body, outline, conns, watched }
+
+	local function paintGhost(g, d)
+		local old = d:GetAttribute("AdminOld")
+		if old == nil then
+			return -- not hidden by the server (any more)
+		end
+		if d:IsA("Light") then
+			d.Enabled = old
+		elseif old < 1 then
+			local shown = d == g.body or d:FindFirstAncestorOfClass("Tool") ~= nil
+			d.Transparency = shown and math.max(old, GHOST_TRANSPARENCY) or 1
+		end
+	end
+
+	-- The body of the current look: the upgraded virus covers the first one.
+	local function pickBody(g)
+		local look = g.char:FindFirstChild("NowyWyglad")
+		local body = look and look:FindFirstChild("Cialo") or g.char:FindFirstChild("Cialo")
+		if body == g.body then
+			return
+		end
+		local before = g.body
+		g.body = body
+		g.outline.Adornee = body
+		if before then
+			paintGhost(g, before)
+		end
+		if body then
+			paintGhost(g, body)
+		end
+	end
+
+	local function stopGhost()
+		local g = ghost
+		if not g then
+			return
+		end
+		ghost = nil
+		for _, c in g.conns do
+			c:Disconnect()
+		end
+		g.outline:Destroy()
+		for d in g.watched do
+			if d:GetAttribute("AdminOld") ~= nil then -- still hidden by the server
+				if d:IsA("Light") then
+					d.Enabled = false
+				else
+					d.Transparency = 1
+				end
+			end
+		end
+	end
+
+	local function startGhost(char)
+		if ghost and ghost.char == char then
+			return
+		end
+		stopGhost()
+		local g = { char = char, conns = {}, watched = {} }
+		ghost = g
+		g.outline = new("Highlight", {
+			Name = "AdminGhostOutline",
+			FillTransparency = 1,
+			OutlineColor = Color3.new(1, 1, 1),
+			OutlineTransparency = 0.2,
+			DepthMode = Enum.HighlightDepthMode.Occluded,
+			Parent = gui,
+		})
+		local function watch(d)
+			if g.watched[d] or not (d:IsA("BasePart") or d:IsA("Light")) then
+				return
+			end
+			g.watched[d] = true
+			-- the server may hide it a moment later (new look, tool taken out)
+			local prop = d:IsA("Light") and "Enabled" or "Transparency"
+			table.insert(g.conns, d:GetPropertyChangedSignal(prop):Connect(function()
+				paintGhost(g, d)
+			end))
+			paintGhost(g, d)
+		end
+		pickBody(g)
+		for _, d in char:GetDescendants() do
+			watch(d)
+		end
+		table.insert(g.conns, char.DescendantAdded:Connect(function(d)
+			if d.Name == "Cialo" then
+				pickBody(g)
+			end
+			watch(d)
+		end))
+	end
+
+	local function updateGhost()
+		if isInvisible() then
+			startGhost(player.Character)
+		else
+			stopGhost()
+		end
+	end
+
+	-- God Mode: done by the server too (attribute "AdminGod" on the character). Here only the health bar is hidden.
+	local godBusy = false
+	local function isGod()
+		local char = player.Character
+		return char ~= nil and char:GetAttribute("AdminGod") == true
+	end
+	local paintGod
+	paintGod = switch(4, "God Mode", function()
+		if godBusy then
+			return
+		end
+		godBusy = true
+		local want = not isGod()
+		paintGod(want) -- right away, without waiting for the server
+		local ok, success = pcall(remote.InvokeServer, remote, "selfgod", want)
+		if not (ok and success) then
+			paintGod(isGod())
+		end
+		godBusy = false
+	end)
+	local healthHidden = false
+	local function hideHealth(hide)
+		if hide ~= healthHidden then
+			healthHidden = hide
+			game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health, not hide)
+		end
+	end
+	local function updateGod()
+		paintGod(isGod())
+		hideHealth(isGod())
+	end
+
+	local godConn
+	local invisibleConn
+	local function watchCharacter(char)
+		if invisibleConn then
+			invisibleConn:Disconnect()
+		end
+		invisibleConn = char:GetAttributeChangedSignal("AdminInvisible"):Connect(function()
+			paintInvisible(isInvisible())
+			updateGhost()
+		end)
+		paintInvisible(isInvisible())
+		updateGhost()
+		if godConn then
+			godConn:Disconnect()
+		end
+		godConn = char:GetAttributeChangedSignal("AdminGod"):Connect(updateGod)
+		updateGod()
+	end
+	if player.Character then
+		watchCharacter(player.Character)
+	end
+
+	-- After death everything starts switched off.
+	track(player.CharacterAdded:Connect(function(char)
+		stopFly()
+		stopNoclip()
+		watchCharacter(char)
+	end))
+
+	-- Dragging (grab the header) ---------------------------------------------
+	do
+		local moveConn -- listens to the mouse only while the window is being dragged
+		header.InputBegan:Connect(function(input)
+			if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+				return
+			end
+			if moveConn then
+				moveConn:Disconnect()
+			end
+			local dragStart, startPos = input.Position, main.Position
+			local conn = UserInputService.InputChanged:Connect(function(moved)
+				if moved.UserInputType == Enum.UserInputType.MouseMovement or moved.UserInputType == Enum.UserInputType.Touch then
+					local d = (moved.Position - dragStart) / (pop.Scale * rootScale.Scale)
+					main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+				end
+			end)
+			moveConn = conn
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					conn:Disconnect()
+				end
+			end)
+		end)
+	end
+
+	---------------------------------------------------------------------
+	-- Open / close
+	---------------------------------------------------------------------
+	local function setOpen(open)
+		main.Visible = open
+		if open then
+			pop.Scale = 0.92
+			TweenService:Create(pop, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		end
+	end
+	-- While the window is open, items can't be picked: the item bar and its keys (1, 2, 3...) are off.
+	-- The item already in the hand stays there.
+	local itemsLocked = false
+	local function lockItems(on)
+		if on == itemsLocked then
+			return
+		end
+		if on and not StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Backpack) then
+			return -- something else has already hidden the bar, so leave it alone
+		end
+		itemsLocked = on
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, not on)
+	end
+
+	track(main:GetPropertyChangedSignal("Visible"):Connect(function()
+		lockItems(main.Visible)
+		if onVisibility then
+			onVisibility(main.Visible)
+		end
+	end))
+
+	local okKey, toggleKey = pcall(function()
+		return Enum.KeyCode[cfg.toggleKey or "F2"]
+	end)
+	track(UserInputService.InputBegan:Connect(function(input, processed)
+		if processed then
+			return
+		end
+		if okKey and toggleKey and input.KeyCode == toggleKey then
+			setOpen(not main.Visible)
+		end
+	end))
+
+	if startOpen then
+		setOpen(true)
+	end
+
+	-- Cleanup handle
+	return {
+		isOpen = function()
+			return main.Visible
+		end,
+		toggle = function()
+			setOpen(not main.Visible)
+		end,
+		destroy = function()
+			for _, c in conns do
+				c:Disconnect()
+			end
+			if invisibleConn then
+				invisibleConn:Disconnect()
+			end
+			if godConn then
+				godConn:Disconnect()
+			end
+			hideHealth(false)
+			stopGhost()
+			stopFly()
+			stopNoclip()
+			lockItems(false)
+			gui:Destroy()
+		end,
+	}
+end
+
+---------------------------------------------------------------------
+-- Roblox top bar button (lives inside the top bar)
+---------------------------------------------------------------------
+local topbarGui, topbarBtn
+local topbarAlign = "Left"
+local function setupTopbarButton(align)
+	if topbarGui then
+		return
+	end
+	topbarAlign = align == "Right" and "Right" or "Left"
+	local GuiService = game:GetService("GuiService")
+	local GAP = 8
+
+	topbarGui = new("ScreenGui", {
+		Name = "AdminPanelTopbar",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		DisplayOrder = 99,
+		Parent = playerGui,
+	})
+	topbarBtn = new("TextButton", {
+		Name = "AdminButton",
+		Text = "",
+		AutoButtonColor = false,
+		Size = UDim2.fromOffset(44, 44),
+		BackgroundColor3 = Color3.fromRGB(18, 18, 21),
+		BackgroundTransparency = 0.3,
+		Parent = topbarGui,
+	}, { corner(22), stroke(Color3.fromRGB(255, 255, 255), 1, 0.9) })
+	local topCorner = topbarBtn:FindFirstChildOfClass("UICorner")
+	local logo = icon(topbarBtn, ICONS.logo, 26, { Position = UDim2.new(0.5, -13, 0.5, -13) })
+	local glow = stroke(C.accent2, 2, 1)
+	glow.Parent = topbarBtn
+
+	-- GuiService.TopbarInset is the free space INSIDE Roblox's top bar (Roblox's own icons are
+	-- outside it and it moves when menus open), so the button always sits in the bar, vertically centred.
+	local function place()
+		local size, x, y = 44, 12 + 44 + GAP, 7
+		local ok, inset = pcall(function()
+			return GuiService.TopbarInset
+		end)
+		if ok and inset and inset.Height > 10 then
+			if inset.Height >= 56 then
+				size = 44
+				y = inset.Min.Y + 12 -- Roblox's own icons are 44px tall, 12px below the top edge
+			else
+				size = math.clamp(math.floor(inset.Height) - 8, 28, 44)
+				y = inset.Min.Y + math.floor((inset.Height - size) / 2)
+			end
+			if topbarAlign == "Right" then
+				-- the FPS + ping pills (shown to every player) occupy the far right end
+				x = inset.Max.X - GAP - (82 * 2 + GAP) - GAP - size
+			else
+				x = inset.Min.X + GAP
+			end
+		end
+		topbarBtn.Size = UDim2.fromOffset(size, size)
+		topbarBtn.Position = UDim2.fromOffset(x, y)
+		topCorner.CornerRadius = UDim.new(0, size / 2)
+		local g = math.floor(size * 0.6)
+		logo.Size = UDim2.fromOffset(g, g)
+		logo.Position = UDim2.new(0.5, -g / 2, 0.5, -g / 2)
+		if logo:IsA("TextLabel") then
+			logo.TextSize = math.floor(g * 0.8)
+		end
+	end
+	place()
+	pcall(function()
+		GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(place)
+	end)
+	pcall(function()
+		Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
+	end)
+
+	topbarBtn.MouseEnter:Connect(function()
+		TweenService:Create(topbarBtn, TweenInfo.new(0.12), { BackgroundTransparency = 0.05 }):Play()
+	end)
+	topbarBtn.MouseLeave:Connect(function()
+		TweenService:Create(topbarBtn, TweenInfo.new(0.12), { BackgroundTransparency = 0.3 }):Play()
+	end)
+	topbarBtn.MouseButton1Click:Connect(function()
+		if current then
+			current.toggle()
+		end
+	end)
+	onVisibility = function(open)
+		TweenService:Create(glow, TweenInfo.new(0.15), { Transparency = open and 0.1 or 1 }):Play()
+		TweenService:Create(topbarBtn, TweenInfo.new(0.15), {
+			BackgroundColor3 = open and C.accent:Lerp(Color3.new(0, 0, 0), 0.5) or Color3.fromRGB(18, 18, 21),
+		}):Play()
+	end
+end
+
+---------------------------------------------------------------------
+-- Start up + react to level changes (e.g. someone gives you a role)
+---------------------------------------------------------------------
+local lastCfg
+
+local function rebuild(level, cfg)
+	if cfg then
+		lastCfg = cfg
+	end
+	local wasOpen = false
+	if current then
+		wasOpen = current.isOpen()
+		current.destroy()
+		current = nil
+	end
+	if level >= 1 and lastCfg then
+		current = build(level, lastCfg, wasOpen)
+		setupTopbarButton(lastCfg.topbarAlign)
+		topbarGui.Enabled = true
+	elseif topbarGui then
+		topbarGui.Enabled = false
+	end
+end
+
+local ok, success, data = pcall(remote.InvokeServer, remote, "init")
+if ok and success and type(data) == "table" then
+	print("[AdminPanel] Client loaded. Your admin level: " .. tostring(data.level))
+	if data.level < 1 then
+		print("[AdminPanel] You are not an admin. Add your UserId to Config.Admins.")
+	end
+	if type(data.prefs) == "table" then
+		prefs = data.prefs
+		if prefs.theme then
+			applyTheme(prefs.theme)
+		end
+	end
+	rebuild(data.level, data)
+else
+	warn("[AdminPanel] Could not reach the server: " .. tostring(success))
+end
+
+levelEvent.OnClientEvent:Connect(function(level)
+	if type(level) == "number" then
+		rebuild(level)
+	end
+end)
