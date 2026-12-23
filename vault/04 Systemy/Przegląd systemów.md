@@ -34,3 +34,10 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 
 `ServerStorage.BlockLuaScripts` to dane wtyczki do kodowania blokami. Nie ruszać ręcznie.
 W Workspace leży też darmowy model `Rainbow Star Periastron`.
+
+## Wydajność (zmierzone 23.12.2026)
+- `low 67 puca` sprawdza same pozycje graczy. Wcześniej 10 razy na sekundę przeszukiwała 729 części, za każdym razem 4–5 ms serwera, nawet gdy nikogo w niej nie było.
+- `PotkiKlient` pamięta ruchome części potek i przesuwa je jednym `BulkMoveTo`: 8 potek 0,46 → 0,20 ms na klatkę, wygląd ten sam.
+- Panel admina zajmował tylko 0,05 ms na klatkę. Jego pętla działa teraz tylko przy włączonym Fly albo Noclip.
+- Zasada: nie używać w pętli `GetPartsInPart` na dużej strefie, gdy wystarczy sprawdzić pozycje graczy.
+- Skrypt strefy i skrypty lobby są tylko w Studio.

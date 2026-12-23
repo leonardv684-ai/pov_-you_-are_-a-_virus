@@ -85,6 +85,8 @@ tags: [plan, aktualne]
 
 - [x] Potki animują się do 70 studów od kamery zamiast 150, a budki w lobby obracają się lżej: [[Potki]], [[Lobby i windy]] (czeka na publikację i test)
 
+- [x] Mniej laga: strefa grawitacji w płucach, potki, żyłki w lobby i panel admina: [[Przegląd systemów]] (oba miejsca czekają na publikację i test)
+
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
 - [x] Jelita: 23 kolorowe pokoje, bez zadań: [[15 Jelita]] (czeka na test)

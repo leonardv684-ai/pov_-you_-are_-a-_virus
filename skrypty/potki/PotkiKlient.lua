@@ -65,27 +65,85 @@ local function ruchIkony(t, faza, skala)
 	return CFrame.new(0, y, 0) * CFrame.Angles(0, t * OBROT + faza, 0)
 end
 
+-- Ruchome czesci kazdej potki zapamietane raz, zeby nie szukac ich co klatke.
+-- Przy streamingu czesci dochodza i znikaja, wtedy lista robi sie od nowa.
+local pamiec = {} -- [potka] = { ikona = { {czesc, polozenie wzgledem ikony} }, babelki = { {czesc, nr} }, orbity = { czesc } }
+-- Polozenie czesci w ikonie liczymy tylko raz, od pozycji ikony sprzed animacji: pozniej czesci sa juz przesuniete.
+local wIkonie = {} -- [potka] = { pivot = pozycja ikony na poczatku, [czesc] = polozenie }
+local function ruchome(potka)
+	local r = pamiec[potka]
+	if r then return r end
+	r = { ikona = {}, babelki = {}, orbity = {} }
+	local ikona = potka:FindFirstChild("Ikona")
+	if ikona then
+		local polozenia = wIkonie[potka]
+		if not polozenia then
+			polozenia = { pivot = ikona:GetPivot() }
+			wIkonie[potka] = polozenia
+		end
+		for _, czesc in ikona:GetDescendants() do
+			if czesc:IsA("BasePart") then
+				polozenia[czesc] = polozenia[czesc] or polozenia.pivot:ToObjectSpace(czesc.CFrame)
+				table.insert(r.ikona, { czesc, polozenia[czesc] })
+			end
+		end
+	end
+	for _, czesc in potka:GetChildren() do
+		if czesc.Name == "Babelek" then
+			table.insert(r.babelki, { czesc, czesc:GetAttribute("Nr") })
+		elseif czesc.Name == "Orbita" then
+			table.insert(r.orbity, czesc)
+		end
+	end
+	pamiec[potka] = r
+	return r
+end
+local pilnowane = {}
+local function pilnuj(potka)
+	if pilnowane[potka] then return end -- ta sama potka wraca po streamingu
+	pilnowane[potka] = true
+	potka.Destroying:Connect(function() pilnowane[potka], pamiec[potka], wIkonie[potka] = nil, nil, nil end)
+	local function odNowa() pamiec[potka] = nil end
+	potka.DescendantAdded:Connect(odNowa)
+	potka.DescendantRemoving:Connect(function() task.defer(odNowa) end) -- po usunieciu, nie przed
+end
+for _, tag in { "Potka", "PotkaLezaca" } do
+	for _, potka in CollectionService:GetTagged(tag) do pilnuj(potka) end
+	CollectionService:GetInstanceAddedSignal(tag):Connect(pilnuj)
+	CollectionService:GetInstanceRemovedSignal(tag):Connect(function(potka) pamiec[potka] = nil end)
+end
+
+local czesci, miejsca = {}, {} -- wszystko przesuwamy jednym zbiorczym ruchem
+
 RunService.RenderStepped:Connect(function()
 	local t = os.clock()
+	table.clear(czesci)
+	table.clear(miejsca)
 	local kamera = workspace.CurrentCamera.CFrame.Position
 	local naZiemi = CollectionService:GetTagged("Potka")
 	for _, potka in CollectionService:GetTagged("PotkaLezaca") do table.insert(naZiemi, potka) end -- upuszczone przez graczy
 	for _, potka in naZiemi do
 		local szklo = potka.PrimaryPart
-		local ikona = potka:FindFirstChild("Ikona")
-		if szklo and ikona and potka:IsDescendantOf(workspace) and (szklo.Position - kamera).Magnitude < ZASIEG then
+		if szklo and potka:IsDescendantOf(workspace) and (szklo.Position - kamera).Magnitude < ZASIEG then
 			local srodek = potka:GetPivot()
 			local skala = szklo.Size.X / 2.2 -- potki wyzszego poziomu sa wieksze, a upuszczone mniejsze
-			ikona:PivotTo(srodek * ruchIkony(t, srodek.X, skala)) -- X: sasiednie potki nie ruszaja sie identycznie
-			for _, czesc in potka:GetChildren() do
-				if czesc.Name == "Babelek" then
-					czesc.CFrame = srodek * PotkiAnimacja.babelek(czesc:GetAttribute("Nr"), t + srodek.X, skala)
-				elseif czesc.Name == "Orbita" then
-					czesc.CFrame = srodek * PotkiAnimacja.orbita(czesc, t, skala)
-				end
+			local r = ruchome(potka)
+			local ikona = srodek * ruchIkony(t, srodek.X, skala) -- X: sasiednie potki nie ruszaja sie identycznie
+			for _, d in r.ikona do
+				table.insert(czesci, d[1])
+				table.insert(miejsca, ikona * d[2])
+			end
+			for _, d in r.babelki do
+				table.insert(czesci, d[1])
+				table.insert(miejsca, srodek * PotkiAnimacja.babelek(d[2], t + srodek.X, skala))
+			end
+			for _, czesc in r.orbity do
+				table.insert(czesci, czesc)
+				table.insert(miejsca, srodek * PotkiAnimacja.orbita(czesc, t, skala))
 			end
 		end
 	end
+	if #czesci > 0 then workspace:BulkMoveTo(czesci, miejsca, Enum.BulkMoveMode.FireCFrameChanged) end
 	for _, tool in CollectionService:GetTagged("PotkaWRece") do
 		local szklo = tool:IsDescendantOf(workspace) and tool:FindFirstChild("Szklo")
 		if szklo and (szklo.Position - kamera).Magnitude < ZASIEG then
