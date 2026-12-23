@@ -29,7 +29,7 @@ Na zdjęciu poziom 1:
 ![[potki.jpg]]
 
 ## Jak działa
-- Stoją w ustach obok spawnu: `Workspace.Potki`. Podnosi się je promptem „Pick up” i trafiają do ekwipunku.
+- Stoją w ustach obok spawnu: `Workspace.Potki`. 23.12.2026 wszystkie 15 wisiało w pustce poza ustami (nie wiadomo, kto je przesunął) i zostały odstawione według `ServerStorage."Stare potki (kopia)"`, na najbliższe wolne miejsca (część starych zajmują dziś kulki). Podnosi się je promptem „Pick up” i trafiają do ekwipunku.
 - Klawisz 1 (albo 2, 3, zależnie od miejsca w ekwipunku) wyjmuje potkę, lewy przycisk myszy ją wypija. Na telefonie: dotknięcie.
 - Picie trwa 2,1 s: korek luzuje się i wyskakuje, kula przechyla się do wirusa, woda ubywa, a krople i ikonka są wsysane. Są dźwięki otwierania i siorbania (oficjalne Roblox).
 - Po wygranej [[Walka w nosie|walce w nosie]] stare potki znikają z ekwipunku (zdarzenie `ServerStorage.WymienPotki`), a 2 losowe leżą obok wykałaczki.
