@@ -74,3 +74,13 @@ Nic nie jest zbudowane, czeka na decyzję zespołu. Powstała po uwadze użytkow
 - **Zdzieranie śluzu:** śluz chroni ściany. Gracz niszczy jego płaty, a kwas zaczyna palić sam żołądek.
 - **Obrona:** białe krwinki, a przy 50% człowiek bierze tabletkę, która spada i leczy brzuch. Trzeba ją zniszczyć.
 - **Finał:** kwas wypala dziurę we wrzodzie (`09`), brzuch dostaje skurczów, człowiek wymiotuje. Trzeba się trzymać, potem ucieka się dziurą dalej.
+
+## Jelita: „Undercover” (propozycja Claude'a, 23.12.2026)
+Nic nie jest zbudowane, czeka na decyzję zespołu. Zespół chce czegoś nietypowego, bez pokonywania wrogów.
+- **Pomysł:** jelita to miasto dobrych bakterii. Gracz jest złym wirusem w przebraniu dobrej bakterii i psuje miasto od środka. Walki nie ma, a plucie od razu zdradza.
+- **Przebranie:** w dwunastnicy gracz moczy się w zielonej żółci i wygląda jak bakteria. Pasek SUSPICION rośnie, gdy biega, skacze albo pluje obok bakterii. Pełny: strażnicy gonią, trzeba schować się w lesie kosmków i przebrać od nowa.
+- **Udawanie:** co jakiś czas bakterie robią coś razem (taniec, stop, kolejka, ukłon) i trzeba zrobić to samo.
+- **Praca i sabotaż:** praca (np. noszenie jedzenia) obniża podejrzenia. Gdy nikt nie patrzy, gracz robi sabotaż: zatyka rurę gazu, podmienia jedzenie, budzi śpiące bakterie, przestawia znaki.
+- **Finał:** po 5 sabotażach zbiera się gaz, jelita puchną i wielki pierd wyrzuca wszystkich przez długi korytarz jak na zjeżdżalni.
+- **W kilka osób:** jeden zagaduje bakterie, drugi robi sabotaż.
+- **Na początek:** przebranie, pasek i jeden sabotaż w ogrodzie bakterii.

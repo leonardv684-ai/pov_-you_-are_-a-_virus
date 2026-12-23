@@ -142,7 +142,7 @@ Dane.WYDARZENIA = {
 
 
 Dane.TEKST = {
-	Start = { "GUM BLOCKS THE INTESTINES!", "You want to infect them, so melt the gum with super acid" },
+	Start = { "GUM BLOCKS THE INTESTINES!", "You want to infect them, so melt the gum with super stomach acid" },
 	Start2 = { "FIND THE HIDDEN PUDDLES", "Take the acid in your mouth and spit it into the big lake" },
 	Buzia = { "YOUR MOUTH IS FULL!", "Spit it into the big lake first" },
 	Kolega = { "ALREADY TAKEN!", "Another virus has this acid in its mouth" },
@@ -150,10 +150,10 @@ Dane.TEKST = {
 	Wrzenie = { "THE LAKE IS BOILING!", "Survive until it is ready" },
 	Burgery = { "THE HUMAN WENT TO McBURGERS!", "They ordered 1000 burgers and ate them ALL. Don't get crushed!" },
 	Licznik = "BURGERS EATEN: %d / %d",
-	Gotowe = { "SUPER ACID IS READY!", "Take one mouthful at the lake and pour it on the gum" },
-	Slabe = { "THE GUM IS TOO TOUGH!", "Only super acid from the lake can melt it" },
+	Gotowe = { "SUPER STOMACH ACID IS READY!", "Take one mouthful at the lake and pour it on the gum" },
+	Slabe = { "THE GUM IS TOO TOUGH!", "Only super stomach acid from the lake can melt it" },
 	Tabletka = { "THE PILL IS BROKEN!", "The human stays sick. You feel better" },
-	Topi = { "THE GUM IS MELTING!", "Nothing can stop super acid" },
+	Topi = { "THE GUM IS MELTING!", "Nothing can stop super stomach acid" },
 	Koniec = { "THE GUM IS GONE!", "Go to the end of the tunnel" },
 	Potka = { "A POTION APPEARED!", "Look around on the floor" },
 	Zamkniete = { "GO BACK TO THE NOSE!", "The intestines are closed. Break the way to the eyes at the top of the nose", 6 },

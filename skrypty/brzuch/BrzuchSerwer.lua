@@ -705,7 +705,7 @@ local function postawGume()
 	end)
 	-- przycisk widac tylko z super kwasem w buzi. Zwykle plucie w gume dziala tak samo (NosWalkaSerwer).
 	local pr = Instance.new("ProximityPrompt")
-	pr.Name, pr.ActionText, pr.ObjectText = "Wylej", "Pour the super acid", "Gum"
+	pr.Name, pr.ActionText, pr.ObjectText = "Wylej", "Pour the super stomach acid", "Gum"
 	pr.HoldDuration, pr.MaxActivationDistance, pr.RequiresLineOfSight = 0.7, Dane.GUMA.Zasieg, false
 	pr.Enabled = false
 	pr.Triggered:Connect(function(gracz)
@@ -926,7 +926,7 @@ jezioro.CanCollide, jezioro.CanTouch, jezioro.CanQuery = false, false, false
 jezioro.Parent = level
 -- klient pokazuje ten przycisk tylko temu, kto ma pelna buzie, a drugi tylko, gdy super kwas jest gotowy
 przycisk(jezioro, "Wlej", "Spit out", "Acid lake", 0.4, Dane.JEZIORO_R).Triggered:Connect(wypluj)
-przycisk(jezioro, "Nabierz", "Take a mouthful", "Super acid", 0.8, Dane.JEZIORO_R).Triggered:Connect(function(gracz)
+przycisk(jezioro, "Nabierz", "Take a mouthful", "Super stomach acid", 0.8, Dane.JEZIORO_R).Triggered:Connect(function(gracz)
 	if faza ~= "guma" or guma:GetAttribute("Topi") or buzia[gracz] or not blisko(gracz) then return end
 	local root, _, postac = zywy(gracz)
 	napelnijBuzie(gracz, postac, root, SUPER)

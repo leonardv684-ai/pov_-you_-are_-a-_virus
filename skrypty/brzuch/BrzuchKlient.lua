@@ -604,8 +604,8 @@ local function odswiez()
 		zadanie.Text = ("The acid is boiling. Survive! %d"):format(math.max(math.ceil((stan:GetAttribute("WrzenieDo") or teraz) - teraz), 0))
 	elseif faza == "guma" then
 		zadanie.Text = if topi then "The gum is melting!"
-			elseif ladunki > 0 then "Pour the super acid on the gum at the exit!"
-			else "Take one mouthful of super acid at the lake"
+			elseif ladunki > 0 then "Pour the super stomach acid on the gum at the exit!"
+			else "Take one mouthful of super stomach acid at the lake"
 	else
 		zadanie.Text = if not gracz:GetAttribute("PrzeszedlBrzuch") then "Go to the end of the tunnel"
 			else "The intestines are closed. Go to the top of the nose and break the way to the eyes"
