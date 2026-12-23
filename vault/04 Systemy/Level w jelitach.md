@@ -9,7 +9,7 @@ Miejsce: [[15 Jelita]]. Pomysł zespołu z 23.12.2026: jazda na kupie przez cał
 Po teście zespół odrzucił: colę, łaskotanie i skoki przy „SQUEEZE!”, bo nie miały sensu. Każde zadanie ma być zrozumiałe dla wirusa w jelitach.
 
 ## Przebieg
-1. Gracze wsiadają na wspólną kupę („Hop on”). Kto nie zdąży, zostaje zabrany przy odjeździe.
+1. **Nikt nie wsiada sam.** Gracz siedzi na wspólnej kupie od razu po wejściu i po każdym skończonym przystanku, a kupa rusza po ok. 1,5 s (pierwszy raz po 5 s). Odliczania nie ma. Decyzja zespołu z 23.12.2026.
 2. **Jazda:** wszyscy razem skręcają w lewo i w prawo. Jedzenie powiększa kupę, kolczaste pestki ją zmniejszają. Rozjechana różowa komórka zostaje zakażona i daje rozpęd. Niczego nie trzeba naciskać.
 3. **Zator:** kupa się odbija („BONK!”), gracze zsiadają.
 4. **Przystanek:** trzeba zrobić zadanie **i zakazić różowe komórki** (przytrzymać „Infect”), zwykle 4–7. Zakażone robią się zielone i zostają do końca. Komórki rozjechane w drodze odejmują do 3.
@@ -36,7 +36,8 @@ Duża kupa zmniejsza zadanie do 25%.
 - **Na kupie podwójny skok nie działa** (`PlucaKlient`), wcześniej szarpał całą kupą.
 - **Sala żółci** jest śliska, w **suchej okrężnicy** kupa się kruszy.
 - **Kupa może się skończyć:** każda kolczasta pestka odłupuje kawałek (6 punktów). Gdy nic nie zostanie, wszyscy giną i zaczynają jazdę od ostatniego przystanku z tyloma punktami, z iloma ruszyli.
-- **Na końcu kupa musi mieć 120 punktów.** Po teście zespołu było za łatwo (ok. 300 punktów na końcu), więc jedzenie na trasie daje 1 punkt zamiast 2, jest go mniej, a kamieni więcej. Według obliczeń średni gracz dojeżdża z ok. 150. Za małą wystrzał rozrywa, wszyscy giną i ostatni przystanek zaczyna się od nowa. Kto ma za mało, znajdzie w ostatnim pokoju jedzenie. Decyzja zespołu, liczby wybrał Claude (`KUPA` w `JelitaLevelDane`).
+- **Na końcu kupa musi mieć 285 punktów** (decyzja zespołu). Jedzenie na trasie daje 2 punkty, ale jest go mniej niż na początku, a kamieni więcej. Według obliczeń średni gracz dojeżdża z ok. 310, słaby z ok. 240. Za małą wystrzał rozrywa, wszyscy giną i ostatni przystanek zaczyna się od nowa, a kupa zostaje tej samej wielkości. Kto ma za mało, znajdzie w ostatnim pokoju jedzenie (+4). Liczby: `KUPA` w `JelitaLevelDane`.
+- **8 potek na level**, poziom 3 (25%), 4 (35%) i 5 (40%): im wyższy, tym większa szansa. Speed i Jump mają 35% szansy na dłuższy czas (20–60 s). Najwyżej jedna nowa na przystanek, a niepodniesiona pojawia się jeszcze raz na następnym. Napis mówi, jaka to potka i w którym pokoju. Liczbę i poziomy wybrał zespół, dokładne szanse Claude (`POTKI`).
 - **Zwykła śmierć:** gracz wraca do kupy. Kto zostanie daleko z tyłu, też.
 - Po przejściu gracz dostaje atrybut `PrzeszedlJelita`. Zatory nie odrastają, dopóki nie wejdzie do pustych jelit ktoś, kto levelu nie przeszedł. **Nagrody nie ma**, decyduje zespół.
 
@@ -53,7 +54,9 @@ Zadania, liczby i kolejność zaproponował Claude, do oceny po teście.
 - [ ] Czy jazda jest płynna i czy sterowanie działa, także na telefonie
 - [ ] Czy wiadomo, co robić na każdym przystanku
 - [ ] Wygląd komórek, nerwów i kolonii (nieobejrzane)
-- [ ] Czas i trudność
+- [ ] Czas i trudność, zwłaszcza próg 285
+- [ ] Potki i automatyczne wsiadanie, także w kilka osób
+- [ ] Czy białe komórki biegają po podłodze
 - [ ] Jazda w kilka osób
 - [ ] Zaznaczyć humor o kupie i bąkach w ankiecie treści Robloxa
 

@@ -75,14 +75,14 @@ Dane.JAZDA = {
 	Skret = 13, Obrot = 0.35,
 	Zryw = 1.7, ZrywTrwa = 1.5, -- rozped po rozjechaniu i zakazeniu komorki
 	Co = 9, Resztek = 0.58, ObokPestki = 0.5, -- co tyle kratek cos lezy na trasie; jaka czesc to samo jedzenie, reszta to pestki (ObokPestki: szansa, ze po drugiej stronie jest jedzenie)
-	Resztka = 1, Pestka = -6, Plask = 1, ZasiegResztki = 4.4, -- punkty: jedzenie, pestka, rozjechany wrog
-	Wsiadanie = 8, PierwszeWsiadanie = 15,
+	Resztka = 2, Pestka = -6, Plask = 2, ZasiegResztki = 4.4, -- punkty: jedzenie, pestka, rozjechany wrog
+	Wsiadanie = 1.5, PierwszeWsiadanie = 5, PrzedWystrzalem = 3, -- gracz siedzi na kupie od razu, a ona rusza po tylu sekundach
 	Wystrzal = 70, -- predkosc w tunelu na koncu
 }
 -- Kupa rozbita do zera: wszyscy gina i wracaja na poprzedni przystanek z tyloma punktami, z iloma ruszyli.
 -- Na koncu musi miec co najmniej Final punktow, inaczej wystrzal ja rozrywa i ostatni przystanek zaczyna sie od nowa.
-Dane.KUPA = { Start = 20, Final = 120, Wraca = 4, Resztka = 4 } -- Resztka: tyle daje jedzenie lezace na ostatnim przystanku
-Dane.ROZMIAR = { Od = 0.75, Do = 1.45, Punkty = 150 } -- tyle razy wiekszy czubek kupy
+Dane.KUPA = { Start = 20, Final = 285, Wraca = 4, Resztka = 4 } -- Resztka: tyle daje jedzenie lezace na ostatnim przystanku
+Dane.ROZMIAR = { Od = 0.75, Do = 1.45, Punkty = 285 } -- tyle razy wiekszy czubek kupy
 -- co dziwnego robi sie w czasie jazdy w tych pokojach
 Dane.POKOJE_JAZDY = {
 	[2] = { slisko = true }, [11] = { slisko = true }, [17] = { slisko = true },
@@ -157,17 +157,30 @@ Dane.WYDARZENIA = {
 	alarm = { Trwa = 9, Co = 2.5, Napis = { "THE BODY FOUND YOU!", "More good bacteria are coming" } },
 }
 
+----------------------------------------------------------------- potki
+
+-- Na caly level Ile potek, najwyzej jedna nowa na przystanek (ktore przystanki, losuje sie w kazdej grze).
+-- Niepodniesiona nie przepada: pojawia sie jeszcze raz na nastepnym przystanku.
+Dane.POTKI = {
+	Ile = 8, CoOd = 12, CoDo = 35, -- tyle sekund od poczatku przystanku albo od poprzedniej potki
+	Poziomy = { { 3, 25 }, { 4, 35 }, { 5, 40 } }, -- { poziom, waga }: im wyzszy poziom, tym wieksza szansa
+	Moce = { "Speed", "Jump", "Health" },
+	Dluzej = 0.35, -- szansa potki Speed i Jump na wersje z dluzszym czasem
+	Czasy = { { 20, 50 }, { 30, 28 }, { 40, 15 }, { 60, 7 } }, -- ktora dluzsza wersja: { sekundy, waga }
+}
+
 Dane.TEKST = {
-	Start = { "WELCOME TO THE INTESTINES!", "Infect them all! Hop on the poop, it carries your virus", 5 },
+	Start = { "WELCOME TO THE INTESTINES!", "Infect them all! The poop carries your virus", 5 },
 	Start2 = { "HOW TO RIDE", "Steer left and right. Hit the pink cells to infect them and the food to grow. Spiky stones break pieces off. No poop left = you die!", 7 },
 	Bonk = { "BONK!", "A plug blocks the way" },
 	Zakaz = { "NOW INFECT THE PINK CELLS!", "The poop won't leave until this part is infected" },
 	Zakazone = { "THIS PART IS INFECTED!", "Now finish the task" },
-	Gotowe = { "THE POOP IS READY!", "Hop on! It leaves in %d seconds" },
+	Gotowe = { "SMASH! THE WAY IS OPEN!", "Hold on, the poop is rolling to the next stop" },
 	Rozbity = { "SMASH!", "The way is open" },
 	Rozpad = { "NOTHING IS LEFT OF YOUR POOP!", "Spiky stones broke it piece by piece. Try again from the last stop", 5 },
 	Mala = { "THE POOP WAS TOO SMALL!", "The blast tore it apart. Make it bigger and try again", 5 },
 	Uwaga = { "YOUR POOP IS TOO SMALL FOR THE BLAST!", "Feed it: collect the food in this room before the gas is full", 6 },
+	Potka = { "%s POTION LEVEL %d%s APPEARED!", "Look on the floor in: %s", 6 }, -- moc, poziom, dluzszy czas, pokoj
 	Dogon = { "CATCH UP!", "Your friends are here" },
 	Final = { "HOLD ON TIGHT!", "The gas is going to blast you out" },
 	Koniec = { "YOU MADE IT OUT!", "The intestines are 100% infected by the fastest poop in history", 6 },

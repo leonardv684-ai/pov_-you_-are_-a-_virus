@@ -344,7 +344,6 @@ end)
 
 ----------------------------------------------------------------- co chwile
 
-local ostatniaLiczba
 local function odswiez()
 	local root = mojaPostac()
 	if root then wJelitach = naKupie() or Pokoje.pokoj(root.Position) ~= nil end
@@ -356,8 +355,6 @@ local function odswiez()
 	local faza, etap = stan:GetAttribute("Faza"), stan:GetAttribute("Etap") or 1
 	local e = Dane.PRZYSTANKI[etap]
 	local cel, zrobione = stan:GetAttribute("Cel") or 0, stan:GetAttribute("Zrobione") or 0
-	local odjazd = stan:GetAttribute("OdjazdO")
-	local zostalo = odjazd and math.max(math.ceil(odjazd - workspace:GetServerTimeNow()), 0)
 	local niesie = gracz:GetAttribute("NiesieKupa")
 	pasek.Visible = faza == "zadanie" and cel > 0
 	pelny.Size = UDim2.fromScale(if cel > 0 then math.clamp(zrobione / cel, 0, 1) else 0, 1)
@@ -368,7 +365,7 @@ local function odswiez()
 			elseif e.typ == "korek" or e.typ == "final" or e.typ == "kolonie" then ("%s: %d%%"):format(e.Zadanie, zrobione)
 			else ("%s: %d / %d"):format(e.Zadanie, zrobione, cel)
 	elseif faza == "wsiadaj" then
-		zadanie.Text = if naKupie() then ("Leaving in %d..."):format(zostalo or 0) else ("Hop on the poop! It leaves in %d"):format(zostalo or 0)
+		zadanie.Text = "Hold on!"
 	elseif faza == "jazda" then
 		zadanie.Text = "Steer! Hit pink cells and food, avoid the spiky stones"
 	elseif faza == "final" then
@@ -389,21 +386,10 @@ local function odswiez()
 	droga.Text = ("STOP %d OF %d"):format(etap, #Dane.PRZYSTANKI)
 	droga.Visible = faza ~= "koniec"
 
-	-- 3, 2, 1 przed odjazdem
-	if faza == "wsiadaj" and zostalo and zostalo > 0 and zostalo <= 3 then
-		if ostatniaLiczba ~= zostalo then
-			ostatniaLiczba = zostalo
-			pokazTekst(tostring(zostalo), rgb(255, 215, 70))
-			dzwNuta(0.7, 0.9)
-		end
-	else
-		ostatniaLiczba = nil
-	end
-
 	local k = kupa()
 	znacznik.Adornee = k and k.PrimaryPart
-	znacznik.Enabled = k ~= nil and not naKupie() and (faza == "wsiadaj" or niesie == true)
-	znacznikTekst.Text = if niesie then "BRING IT HERE" else "HOP ON"
+	znacznik.Enabled = k ~= nil and niesie == true
+	znacznikTekst.Text = "BRING IT HERE"
 end
 
 local odswiezOd = 0

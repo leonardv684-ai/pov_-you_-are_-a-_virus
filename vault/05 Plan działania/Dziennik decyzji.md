@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- W jelitach na końcu kupa musi mieć 285 punktów, pojawia się 8 potek poziomu 3–5, a gracz wsiada na kupę od razu, bez odliczania: [[Level w jelitach]].
 - W jelitach trudniej powiększyć kupę, bo po teście zostawało ok. 300 punktów. Ma być trochę trudniej, ale nie za trudno: [[Level w jelitach]].
 - Admin może zbanować admina. Zbanowany nie wchodzi do gry wcale, nawet do lobby (wcześniejszy pomysł z ekranem w grze odpada): [[Panel admina]].
 - Voting to osobna zakładka obok Messages, z tymi samymi dwiema w środku (Some Players i Everyone), a nie część Messages: [[Panel admina]].

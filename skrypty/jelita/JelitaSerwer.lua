@@ -15,7 +15,7 @@ local Dane = require(ReplicatedStorage:WaitForChild("JelitaLevelDane"))
 local Pokoje = require(ReplicatedStorage:WaitForChild("JelitaDane"))
 local Nos = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
 local Ruch = require(ServerScriptService:WaitForChild("BakterieRuch"))
--- atrybuty dla klienta: Faza, Etap, Zrobione, Cel, Punkty, Zakazone, CelZakaz, Zakazenie (procent calych jelit), OdjazdO
+-- atrybuty dla klienta: Faza, Etap, Zrobione, Cel, Punkty, Zakazone, CelZakaz, Zakazenie (procent calych jelit)
 local stan = ReplicatedStorage:WaitForChild("JelitaStan")
 local zdarzenie = ReplicatedStorage:WaitForChild("JelitaZdarzenie") -- do gracza: efekty
 local ruch = ReplicatedStorage:WaitForChild("JelitaRuch") -- od gracza: skret
@@ -237,15 +237,9 @@ local function zbudujKupe()
 	prowadz.Position, obracaj.CFrame = cel.Position, cel.Rotation
 	prowadz.Parent, obracaj.Parent = baza, baza
 	baza.Anchored = false
-	local pr = Instance.new("ProximityPrompt")
-	pr.Name, pr.ActionText, pr.ObjectText = "Wsiadz", "Hop on", "Poop"
-	pr.HoldDuration, pr.MaxActivationDistance, pr.RequiresLineOfSight = 0.2, 14, false
-	pr.Enabled = false
-	pr.Parent = baza
 	kupa.Parent = level
 	baza:SetNetworkOwner(nil)
 	rosnij()
-	return pr
 end
 
 ----------------------------------------------------------------- wsiadanie
@@ -309,6 +303,11 @@ local function zsiadz(gracz, g, zostaje)
 	g.root.AssemblyLinearVelocity = Vector3.zero
 	g.postac:PivotTo(CFrame.new(punkt + Vector3.new(0, 1 + math.max(g.hum.HipHeight, 0) + g.root.Size.Y / 2, 0)) * baza.CFrame.Rotation)
 	pcall(function() g.root:SetNetworkOwner(gracz) end)
+end
+local function wsadzWszystkich()
+	for gracz, g in gracze do -- kto wlasnie sie odrodzil albo sie teleportuje, wsiada za chwile sam (sprawdzGraczy)
+		if not g.wrocO and os.clock() >= (g.bezKupyDo or 0) and not gracz:GetAttribute("PlucoWraca") then usiadz(gracz) end
+	end
 end
 local function ktosSiedzi() return next(miejsca) ~= nil end
 local function doKupy(gracz, g)
@@ -913,7 +912,16 @@ local function uciekaj(dt, teraz)
 	local stare = w.poz
 	Ruch.krok(w, cel, dt, teraz, sciany)
 	odScian(w)
-	if Pokoje.pokoj(w.poz) ~= e.pokoj then w.poz = stare w.strona = -w.strona end
+	-- biega tylko po podlodze: z gorki spada, a na sciane ani wysoki prog nie wejdzie
+	w.poz = Vector3.new(w.poz.X, math.min(w.poz.Y, stare.Y + 1), w.poz.Z)
+	local ziemia = workspace:Raycast(w.poz + Vector3.new(0, 1.5, 0), Vector3.new(0, -40, 0), sciany)
+	local wys = ziemia and ziemia.Position.Y + w.r + 0.2
+	if not wys or wys > stare.Y + 2 or ziemia.Normal.Y < 0.5 or Pokoje.pokoj(w.poz) ~= e.pokoj then
+		w.poz = stare
+		w.strona = -w.strona
+	else
+		w.poz = Vector3.new(w.poz.X, math.max(wys, w.poz.Y - 40 * dt), w.poz.Z)
+	end
 	zad.model.Position = w.poz
 end
 
@@ -977,9 +985,80 @@ local function pilnujWydarzen(teraz)
 	end
 end
 
+----------------------------------------------------------------- potki
+
+local wzoryPotek = {} -- kopie od razu na starcie, bo podniesiona potka znika z ziemi
+for _, skad in { "Potki", "Boksy z potkami" } do -- dluzsze wersje stoja w boksach na arenie
+	local m = workspace:WaitForChild(skad, 10)
+	for _, potka in if m then m:GetDescendants() else {} do
+		if potka:IsA("Model") and potka:GetAttribute("Moc") then wzoryPotek[potka.Name] = potka:Clone() end
+	end
+end
+local potki = {} -- [potka] = true, leza na podlodze
+local potkiNa = {} -- [nr przystanku] = true, gdy dochodzi tam nowa potka
+local czekaPotek, potkaOd = 0, nil
+
+local function losujWage(lista)
+	local suma = 0
+	for _, x in lista do suma += x[2] end
+	local traf = los:NextNumber() * suma
+	for _, x in lista do
+		traf -= x[2]
+		if traf <= 0 then return x[1] end
+	end
+	return lista[#lista][1]
+end
+local function zabierzPotki() -- niepodniesione czekaja na nastepny przystanek
+	for potka in potki do
+		if potka.Parent then
+			czekaPotek += 1
+			potka:Destroy()
+		end
+	end
+	table.clear(potki)
+	potkaOd = nil
+end
+local function nowePotki()
+	zabierzPotki()
+	czekaPotek = 0
+	table.clear(potkiNa)
+	local nr = {}
+	for i = 1, #Dane.PRZYSTANKI do nr[i] = i end
+	los:Shuffle(nr)
+	for i = 1, Dane.POTKI.Ile do potkiNa[nr[i]] = true end
+end
+local function pilnujPotek(teraz)
+	local P = Dane.POTKI
+	if czekaPotek <= 0 then return end
+	potkaOd = potkaOd or teraz + los:NextNumber(P.CoOd, P.CoDo)
+	if teraz < potkaOd then return end
+	local punkt = miejsceWPokoju(2.5, nil, 10, 36)
+	if not punkt then
+		potkaOd = teraz + 2 -- ciasno: nastepna proba za chwile
+		return
+	end
+	potkaOd = nil
+	czekaPotek -= 1
+	local moc, poziom = P.Moce[los:NextInteger(1, #P.Moce)], losujWage(P.Poziomy)
+	local nazwa = "Potka" .. moc .. poziom
+	local wzor, dluzej = wzoryPotek[nazwa], ""
+	if moc ~= "Health" and los:NextNumber() < P.Dluzej then -- Health leczy od razu, wiec nie ma dluzszej wersji
+		local czas = losujWage(P.Czasy)
+		local dlugi = wzoryPotek[nazwa .. "_" .. czas .. "s"]
+		if dlugi then wzor, dluzej = dlugi, (" (%d SECONDS)"):format(czas) end
+	end
+	if not wzor then return warn("JelitaSerwer: brak potki " .. nazwa) end
+	local potka = wzor:Clone()
+	potka:SetAttribute("Odnowienie", 1e9) -- po podniesieniu nie wraca
+	potka:PivotTo(CFrame.new(punkt + Vector3.new(0, 0.34 + 1.26 * wzor:GetScale(), 0)) * wzor:GetPivot().Rotation)
+	potki[potka] = true
+	potka.Parent = folder
+	local T, pokoj = Dane.TEKST.Potka, Pokoje.POKOJE and Pokoje.POKOJE[przystanek().pokoj]
+	oglos({ T[1]:format(moc:upper(), poziom, dluzej), T[2]:format(pokoj and pokoj.nazwa or "this room"), T[3] })
+end
+
 ----------------------------------------------------------------- przebieg
 
-local przyciskWsiadz
 local zacznijZadanie -- nizej
 local odS, odPunkty = 14, Dane.KUPA.Start -- skad i z iloma punktami ruszyla ostatnia jazda
 local odjazdO, bonkDo, bonkOd, zrywDo
@@ -988,9 +1067,8 @@ local finalDo
 local function wsiadajcie(ile, bezNapisu)
 	ustawFaze("wsiadaj")
 	odjazdO = os.clock() + ile
-	stan:SetAttribute("OdjazdO", workspace:GetServerTimeNow() + ile)
-	przyciskWsiadz.Enabled = true
-	if not bezNapisu then oglos({ Dane.TEKST.Gotowe[1], Dane.TEKST.Gotowe[2]:format(ile) }) end
+	wsadzWszystkich()
+	if not bezNapisu then oglos(Dane.TEKST.Gotowe) end
 end
 
 local function rozbij(nr)
@@ -1054,6 +1132,7 @@ function koniecZadania()
 	wydarzenie = nil
 	wyczyscRzeczy()
 	wyczyscWrogow()
+	zabierzPotki()
 	for gracz in gracze do oddajNiesione(gracz) end
 	pokaz("Brawo")
 	if typ == "korek" then
@@ -1062,7 +1141,7 @@ function koniecZadania()
 		task.wait(1.5)
 		if faza ~= "zadanie" then return end
 	end
-	wsiadajcie(J.Wsiadanie, typ == "final")
+	wsiadajcie(if typ == "final" then J.PrzedWystrzalem else J.Wsiadanie, typ == "final" or typ == "korek")
 	if typ == "final" then oglos(Dane.TEKST.Final) end
 end
 
@@ -1083,6 +1162,10 @@ function zacznijZadanie(znowu) -- znowu: komorki sa juz zakazone
 		end)
 	end
 	zTrasy = 0
+	if potkiNa[etap] then
+		potkiNa[etap] = nil
+		czekaPotek += 1
+	end
 	ustawFaze("zadanie")
 	pokazPostep()
 	pokazZakazenie()
@@ -1093,12 +1176,9 @@ function zacznijZadanie(znowu) -- znowu: komorki sa juz zakazone
 end
 
 local function odjazd()
-	przyciskWsiadz.Enabled = false
-	stan:SetAttribute("OdjazdO", nil)
-	for gracz, g in gracze do -- kto nie zdazyl, tez jedzie. Kto polecial daleko do przodu, zostaje.
-		if (g.root.Position - baza.Position).Magnitude < 130 then usiadz(gracz) end
-		if not g.siedzi and Dane.najblizej(g.root.Position) < s then usiadz(gracz) end
-		g.hum.Health = g.hum.MaxHealth
+	wsadzWszystkich()
+	for _, g in gracze do
+		if g.hum.Health > 0 then g.hum.Health = g.hum.MaxHealth end
 	end
 	v, uv = 0, 0
 	odS, odPunkty = s, math.max(punkty, Dane.KUPA.Start)
@@ -1181,7 +1261,7 @@ local function jedz(dt, teraz)
 							return rozpad(Dane.TEKST.Rozpad, function()
 								s, u = odS, 0
 								dodajPunkty(odPunkty)
-								wsiadajcie(J.Wsiadanie)
+								wsiadajcie(J.Wsiadanie, true)
 							end)
 						end
 						v *= 0.35
@@ -1226,13 +1306,10 @@ local function reset()
 	etap, punkty = 1, Dane.KUPA.Start
 	s, u, v, uv = 14, 0, 0, 0
 	stan:SetAttribute("Etap", 1)
-	stan:SetAttribute("OdjazdO", nil)
 	stan:SetAttribute("Wystrzal", nil)
 	stan:SetAttribute("Ruszyl", nil)
-	przyciskWsiadz = zbudujKupe()
-	przyciskWsiadz.Triggered:Connect(function(gracz)
-		if faza == "wsiadaj" then usiadz(gracz) end
-	end)
+	zbudujKupe()
+	nowePotki()
 	dodajPunkty(0)
 	zTrasy = 0
 	stan:SetAttribute("Zaliczony", nil)
@@ -1256,7 +1333,6 @@ local function rozbijAlboStrzelaj() -- koniec odliczania
 		return
 	end
 	if stan:GetAttribute("Ruszyl") and stan:GetAttribute("Zaliczony") then
-		if level.Zatory:FindFirstChild(tostring(etap)) then oglos(Dane.TEKST.Rozbity) end -- korek pekl juz wczesniej
 		rozbij(etap)
 		etap += 1
 		stan:SetAttribute("Etap", etap)
@@ -1272,9 +1348,8 @@ end
 local pomin = Instance.new("BindableFunction")
 pomin.Name = "PominJelita"
 pomin.OnInvoke = function()
-	if faza == "wsiadaj" then -- odjazd od razu, kto stoi blisko, tez jedzie
+	if faza == "wsiadaj" then -- odjazd od razu
 		odjazdO = os.clock()
-		stan:SetAttribute("OdjazdO", workspace:GetServerTimeNow())
 	elseif faza == "jazda" then -- kupa jest juz przy zatorze i odbija sie na przystanek
 		s, u, uv, zrywDo = przystanek().sZator - 9, 0, 0, nil
 		ustawKupe()
@@ -1301,7 +1376,10 @@ local zejdz = Instance.new("BindableFunction")
 zejdz.Name = "ZejdzZKupy"
 zejdz.OnInvoke = function(gracz)
 	local g = gracze[gracz]
-	if g then zsiadz(gracz, g, true) end
+	if g then
+		g.bezKupyDo = os.clock() + 3
+		zsiadz(gracz, g, true)
+	end
 end
 zejdz.Parent = ServerStorage
 
@@ -1328,7 +1406,7 @@ local function sprawdzGraczy(teraz)
 			end
 			local pusto = next(gracze) == nil and next(zginal) == nil
 			if faza == "koniec" and pusto and not gracz:GetAttribute("PrzeszedlJelita") then reset() end
-			g = { root = root, hum = hum, postac = postac, spokojDo = teraz + Dane.WROGOWIE.Spokoj, ster = 0 }
+			g = { root = root, hum = hum, postac = postac, spokojDo = teraz + Dane.WROGOWIE.Spokoj, ster = 0, bezKupyDo = teraz + 1 }
 			gracze[gracz] = g
 			if zginal[gracz] then g.wrocO = teraz + 1.5 end
 			zginal[gracz] = nil
@@ -1346,6 +1424,11 @@ local function sprawdzGraczy(teraz)
 			if teraz > g.wrocO then
 				g.wrocO = nil
 				if faza == "jazda" or faza == "final" or daleko > 60 then doKupy(gracz, g) end
+			end
+		elseif faza == "wsiadaj" or faza == "jazda" or faza == "final" then -- nikt nie wsiada sam: kazdy od razu siedzi
+			if teraz >= g.bezKupyDo then
+				usiadz(gracz)
+				if daleko > 90 then powiedz(gracz, Dane.TEKST.Dogon) end
 			end
 		elseif daleko > 90 and Dane.najblizej(root.Position) < s - 70 then -- zostal z tylu
 			g.zTyluOd = g.zTyluOd or teraz
@@ -1383,19 +1466,12 @@ RunService.Heartbeat:Connect(function(dt)
 		sprawdzOd = teraz + 0.1
 		sprawdzGraczy(teraz)
 		if faza == "wsiadaj" and next(gracze) then
-			local wszyscy = true
-			for _, g in gracze do
-				if not g.siedzi then wszyscy = false end
-			end
-			if wszyscy and etap < #Dane.PRZYSTANKI and odjazdO - teraz > 2 then -- nie ma na kogo czekac
-				odjazdO = teraz + 2
-				stan:SetAttribute("OdjazdO", workspace:GetServerTimeNow() + 2)
-			end
-			if teraz >= odjazdO then rozbijAlboStrzelaj() end
+			if teraz >= odjazdO and ktosSiedzi() then rozbijAlboStrzelaj() end
 		elseif faza == "zadanie" and next(gracze) then
 			local robi = zad and not zad.gotowe and tyk[zad.typ] -- fala i korek ida same
 			if robi then robi(teraz) end
 			if zad then pilnujKomorek(teraz) end
+			if zad then pilnujPotek(teraz) end
 		elseif faza == "jazda" then
 			pokojJazdy = Pokoje.pokoj(baza.Position)
 			local kruszy = (Dane.POKOJE_JAZDY[pokojJazdy or 0] or {}).kruszy
