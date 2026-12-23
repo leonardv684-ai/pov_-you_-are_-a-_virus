@@ -404,6 +404,7 @@ local function getLevel(player)
 	if level == nil then
 		level = computeLevel(player)
 		levels[player] = level
+		player:SetAttribute("AdminLevel", level > 0 and level or nil) -- shown in the Players tab
 	end
 	return level
 end

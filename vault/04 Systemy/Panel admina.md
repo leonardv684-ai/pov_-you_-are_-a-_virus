@@ -52,7 +52,7 @@ W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną),
 - W panelu nie ma jeszcze zabierania admina.
 
 ## Zakładka Players
-Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Tylko pokazuje, niczego nie zmienia. Zakładkę widzi każdy admin. Czeka na test.
+Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Na środku paska jest ranga: 👑 Owner (ta sama korona co w ikonce panelu), ⚔️ Admin albo 🛡️ Moderator, a u zwykłego gracza puste miejsce (atrybut `AdminLevel`, ustawia go `AdminService`). Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Tylko pokazuje, niczego nie zmienia. Zakładkę widzi każdy admin. Czeka na test.
 
 ## Kopia sprzed zmian
 Pełna wersja z 23.12.2026 jest w commicie `4f533c1` („Panel admina: kopia przed zmianami”), folder `skrypty/admin-panel/`. Wszystkie 4 skrypty zgadzały się wtedy z oryginałem ze Studia co do bajta. W samym folderze leży teraz obecna wersja.

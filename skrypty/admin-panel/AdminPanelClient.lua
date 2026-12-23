@@ -6,7 +6,7 @@
 	Tab "Main": four switches (bottom right): Fly, Noclip, Invisibility and God Mode. No hotkeys to switch them yet.
 	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
 	Tab "Give Admin": makes someone an admin (level 2) by username. Only for level 3 (Owner).
-	Tab "Players": everyone on this server and how many teeth they have.
+	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
 	A new tab: mainTabs.add(name) inside build() returns its empty page.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 ]]
@@ -592,6 +592,11 @@ local function build(level, cfg, startOpen)
 			}),
 		})
 		local rows = {} -- [player] = row
+		local RANKS = { -- by admin level (attribute "AdminLevel", set by AdminService)
+			{ text = "🛡️ Moderator", color = Color3.fromRGB(79, 163, 255) },
+			{ text = "⚔️ Admin", color = Color3.fromRGB(255, 122, 89) },
+			{ text = ICONS.logo .. " Owner", color = Color3.fromRGB(255, 201, 77) },
+		}
 
 		local function addRow(p)
 			if rows[p] then
@@ -605,7 +610,7 @@ local function build(level, cfg, startOpen)
 				Parent = list,
 			}, { corner(10), stroke(C.accent, 1, 0.45) })
 			rows[p] = row
-			label(row, p.DisplayName == p.Name and p.Name or p.DisplayName .. " (@" .. p.Name .. ")", UDim2.new(1, -178, 1, 0), {
+			label(row, p.DisplayName == p.Name and p.Name or p.DisplayName .. " (@" .. p.Name .. ")", UDim2.new(0.5, -90, 1, 0), {
 				Font = Enum.Font.GothamBold,
 				TextSize = 16,
 				Color = C.text,
@@ -613,6 +618,20 @@ local function build(level, cfg, startOpen)
 				Wrap = false,
 				Truncate = Enum.TextTruncate.AtEnd,
 			})
+			local rank = label(row, "", UDim2.new(0, 140, 1, 0), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 16,
+				Align = Enum.TextXAlignment.Center,
+				Position = UDim2.new(0.5, -70, 0, 0),
+				Wrap = false,
+			})
+			local function refreshRank()
+				local r = RANKS[p:GetAttribute("AdminLevel")]
+				rank.Text = r and r.text or ""
+				rank.TextColor3 = r and r.color or C.text
+			end
+			track(p:GetAttributeChangedSignal("AdminLevel"):Connect(refreshRank))
+			refreshRank()
 			local count = label(row, "🦷 ...", UDim2.new(0, 140, 1, 0), {
 				Font = Enum.Font.GothamBold,
 				TextSize = 16,

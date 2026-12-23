@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- W zakładce Players na środku paska, przed ząbkami, widać rangę, np. Owner z koroną z ikonki panelu: [[Panel admina]].
 - Ownerami panelu admina są Leonard (CapibaraAnarchia) i Aderto267: [[Panel admina]].
 - Panel admina ma zakładkę Give Admin: nick w lewym górnym rogu i przycisk pod spodem: [[Panel admina]].
 - Panel admina ma zakładkę Players: nazwy graczy i obok liczba ich ząbków: [[Panel admina]].
