@@ -76,6 +76,7 @@ tags: [plan, aktualne]
 - [x] Usta: zamknięta przezroczysta dziura w podłodze pod miejscem startu: [[01 Usta]] (czeka na publikację i test)
 
 - [x] Kopia panelu admina przed zmianami, żeby dało się wszystko cofnąć: [[Panel admina]]
+- [x] Panel admina opróżniony: zostaje ikonka i puste okno: [[Panel admina]] (czeka na publikację i test)
 
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)

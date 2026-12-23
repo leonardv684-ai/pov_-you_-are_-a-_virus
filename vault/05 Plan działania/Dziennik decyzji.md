@@ -7,6 +7,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
 - Będziemy zmieniać panel admina. Przed zmianami zapisana jest jego kopia, żeby dało się wszystko cofnąć: [[Panel admina]].
+- Z panelu admina znikają wszystkie opcje. Zostaje ikonka, która otwiera puste okno: [[Panel admina]].
 
 ## 22.12.2026
 - Handlarz stojący na środku lobby usunięty, bo nic tam nie robił: [[Lobby i windy]].
