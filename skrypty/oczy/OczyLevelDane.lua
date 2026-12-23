@@ -60,8 +60,8 @@ Dane.STRAZNIK = {
 
 -- Wydarzenia w czasie szukania czopkow, w losowej kolejnosci. Kazde inne, zanim ktores sie powtorzy.
 Dane.WYDARZENIA = {
-	CoOd = 34, CoDo = 46, Kolejnosc = { "mrugniecie", "doktor", "spojrzenie", "deszcz" },
-	doktor = { Ostrzega = 3, Trwa = 5, Co = 0.5, Boli = 5, Predkosc = 4 }, -- kto sie rusza szybciej niz Predkosc, traci HP
+	CoOd = 34, CoDo = 46, Kolejnosc = { "mrugniecie", "tarcie", "spojrzenie", "deszcz" },
+	tarcie = { Palce = 6, Co = 1.9, Czas = 1.7, R = 8, Boli = 14, Rozrzut = 10, Celnie = 0.5, Rodzaj = "Palec", kolor = rgb(240, 178, 140) }, -- palec zgniata tez bakterie
 	spojrzenie = { Razy = 4, Co = 1.7, Trwa = 0.8, Sila = 26 },
 	deszcz = { Trwa = 14, Co = 1.2, Czas = 1.2, R = 4.5, Boli = 7, Rozrzut = 14, Celnie = 0.35, kolor = rgb(140, 190, 255) },
 }
@@ -108,7 +108,7 @@ Dane.TEKST = {
 	KropleKoniec = { "THE BOTTLE IS EMPTY!", "The medicine did not help. You are still here", 4 },
 	Straznik = { "THE EYE GUARDIAN WOKE UP!", "It waits inside the right eye. Go there and destroy it", 5 },
 	StraznikKoniec = { "THE GUARDIAN IS DEAD!", "Nobody protects these eyes now", 4 },
-	doktor = { "THE DOCTOR LOOKS INSIDE!", "When the light is on, DON'T MOVE" },
+	tarcie = { "THE EYES ARE ITCHY!", "The human rubs them. Run away from the giant fingers" },
 	spojrzenie = { "THE HUMAN LOOKS AROUND!", "The whole eye rolls from side to side" },
 	deszcz = { "THE HUMAN CUTS ONIONS!", "Tears are falling. Keep off the circles" },
 	Ulepszenie = { "YOUR SPIT GOT AN UPGRADE!", "It is red now, always double and +25% stronger", 5 },

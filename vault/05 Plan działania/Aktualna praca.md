@@ -130,6 +130,7 @@ tags: [plan, aktualne]
 - [x] Ulepszenie wirusa na końcu korytarza za gumą (+15% HP i obrażeń, nowy wygląd z rogami) i rzadkie potki w brzuchu: [[Postać wirusa]], [[Level w brzuchu]] (czeka na test)
 - [x] Oczy: dwoje ogromnych oczu i 22 mniejsze pokoje na równej podłodze, bez zadań: [[11 Oczy]] (czeka na test)
 - [x] Po oczach plucie jest czerwone, zawsze podwójne i mocniejsze, i rozwala ścianę z brzucha do jelit: [[Level w oczach]], [[Level w brzuchu]] (Claude sprawdził w Play sam, czeka na test we dwóch i na telefonie)
+- [x] Oczy: zamiast lekarza człowiek trze oczy wielkimi palcami: [[Level w oczach]] (czeka na test)
 - [x] Level w oczach „Make them see things” na ok. 15 minut: 15 czopków, 3 misje, 4 wydarzenia, strażnik i nagroda z potek, potem droga do jelit: [[Level w oczach]] (czeka na test)
 - [x] Level w jelitach „Poop Ride” na ok. 25 minut: 10 przystanków, jazda na kupie, zakażanie jelit, wirus jelitowy: [[Level w jelitach]] (czeka na test)
 - [ ] Wymyślić nagrodę za jelita (robi zespół): [[Level w jelitach]]
