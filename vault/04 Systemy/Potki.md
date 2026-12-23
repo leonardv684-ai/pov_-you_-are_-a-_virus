@@ -47,6 +47,18 @@ Na zielonej arenie modelowania stoi 5 otwartych boksów (bez dachu i przodu) z n
 
 Przed nimi stoją 4 rzędy z dłuższymi wersjami: 20, 30, 40 i 60 s, każdy poziom w osobnym boksie („POTION 1 - 20s” itd.). Są tam Speed i Jump, razem 40 potek. Health nie ma dłuższych wersji, bo leczy od razu. Modele: `PotkaSpeed1_20s`, czas w atrybucie `Czas`, nazwa w grze „Speed Potion I (20s)”. Na razie są tylko na arenie, nie ma ich w ustach, w nagrodach ani w panelu admina.
 
+Czas widać po świecących pierścieniach krążących wokół wirusa i po napisie nad potką:
+
+| Czas | Pierścienie | Kolor |
+| --- | --- | --- |
+| 10 s | brak | brak |
+| 20 s | 1 | miętowy |
+| 30 s | 2 | pomarańczowy |
+| 40 s | 3 | różowy |
+| 60 s | 4 | czerwony |
+
+Pierścień to część `Orbita` w modelu potki, więc kopiuje się razem z nią, widać go w ręce i przy piciu wpada do środka. Napis z czasem jest w folderze boksu, więc nie przenosi się do ręki. Kolory i liczbę pierścieni wybrał Claude.
+
 ## Jak dodać następną
 Skopiuj model z `Workspace.Potki` i postaw gdziekolwiek. Tag `Potka` kopiuje się sam. Atrybuty modelu: `Moc`, `Poziom`, `Procent`, `Czas`, `Odnowienie`. `Poziom` to tylko oznaczenie, siłę ustawia `Procent`.
 
