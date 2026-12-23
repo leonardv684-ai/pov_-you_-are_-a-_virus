@@ -103,7 +103,7 @@ if adminButton then
 	watchAdminButton(adminButton)
 end
 
--- Messages from the admin panel (Messages tab): big plain letters in the middle of the screen, one message after another.
+-- Messages from the admin panel (Messages tab): big plain letters at the very top of the screen, one message after another.
 -- On top who wrote it ("Name:"), under it the text. The letters have one size, however long the message is.
 task.spawn(function()
 	local messageEvent = ReplicatedStorage:WaitForChild("AdminMessage")
@@ -113,19 +113,17 @@ task.spawn(function()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "AdminMessages"
 	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = true -- the real middle of the screen
+	gui.IgnoreGuiInset = true -- from the real top of the screen
 	gui.DisplayOrder = 110 -- above the admin panel, so the admin sees it too
 	gui.Enabled = false
 
 	local box = Instance.new("Frame")
 	box.Name = "Message"
-	box.AnchorPoint = Vector2.new(0.5, 0.5)
-	box.Position = UDim2.fromScale(0.5, 0.5)
+	box.AnchorPoint = Vector2.new(0.5, 0)
 	box.Size = UDim2.fromScale(WIDTH, HEIGHT)
 	box.BackgroundTransparency = 1
 	local list = Instance.new("UIListLayout")
 	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.VerticalAlignment = Enum.VerticalAlignment.Center
 	list.Parent = box
 
 	local function letters(name, order, color)
@@ -151,11 +149,13 @@ task.spawn(function()
 	local body, bodyEdge = letters("Text", 2, Color3.new(1, 1, 1))
 	box.Parent = gui
 
-	-- The biggest letters with which the longest message still fits in the box.
+	-- A bit smaller than the biggest letters with which the longest message still fits in the box.
 	local function resize()
 		local screen = gui.AbsoluteSize
 		local size = math.sqrt(screen.X * WIDTH * screen.Y * HEIGHT / (LONGEST * 0.72))
-		size = math.clamp(math.floor(math.min(size, screen.Y * 0.072)), 16, 100)
+		size = math.clamp(math.floor(math.min(size, screen.Y * 0.072) * 0.88), 14, 100)
+		-- The name is next to Roblox's top bar icons. On small screens it moves down a bit, so the text starts under them.
+		box.Position = UDim2.new(0.5, 0, 0, math.max(6, GuiService:GetGuiInset().Y - size))
 		author.TextSize, body.TextSize = size, size
 		authorEdge.Thickness, bodyEdge.Thickness = size / 20, size / 20
 	end
