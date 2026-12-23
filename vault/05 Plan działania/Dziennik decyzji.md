@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- Ownerami panelu admina są Leonard (CapibaraAnarchia) i Aderto267: [[Panel admina]].
 - Panel admina ma zakładkę Give Admin: nick w lewym górnym rogu i przycisk pod spodem: [[Panel admina]].
 - Panel admina ma zakładkę Players: nazwy graczy i obok liczba ich ząbków: [[Panel admina]].
 - Panel admina ma na dole zakładki Main przełącznik God Mode: nic nie rani admina, a pasek HP znika: [[Panel admina]].

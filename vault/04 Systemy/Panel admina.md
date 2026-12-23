@@ -48,7 +48,7 @@ W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną),
 
 - Gracz dostaje rolę Admin (poziom 2): panel z zakładkami Main, Bans i Players oraz podpis „⚔️ Admin” nad głową. Jeśli jest na tym samym serwerze, panel pojawia się od razu, a na innym po ponownym wejściu.
 - Zapisuje się na stałe (`AdminPanelRoles_v1`), akcja `giveadmin` w `AdminService`.
-- Zakładkę widzi tylko poziom 3 (Owner), czyli w opublikowanej grze twórca gry. Dzięki temu nowi admini nie rozdają admina dalej (wybrał Claude, do potwierdzenia).
+- Zakładkę widzi tylko poziom 3 (Owner). Ownerzy są wpisani w `Config.Admins`: CapibaraAnarchia (Leonard, twórca gry) i Aderto267. Dzięki temu nowi admini nie rozdają admina dalej (wybrał Claude, do potwierdzenia).
 - W panelu nie ma jeszcze zabierania admina.
 
 ## Zakładka Players

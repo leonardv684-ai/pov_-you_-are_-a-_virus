@@ -15,6 +15,8 @@ local Config = {}
 -- [UserId] = level  (1, 2 or 3).  `true` means level 2.
 -- Find a UserId in the URL of a player's Roblox profile.
 Config.Admins = {
+	[8499878493] = 3, -- CapibaraAnarchia (Leonard, creator of the game)
+	[10296597218] = 3, -- Aderto267
 	-- [12345678] = 3,
 	-- [87654321] = 1,
 }
