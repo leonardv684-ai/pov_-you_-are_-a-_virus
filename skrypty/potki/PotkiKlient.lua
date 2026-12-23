@@ -11,7 +11,7 @@ local gracz = Players.LocalPlayer
 local OBROT = math.rad(110) -- na sekunde
 local WYSOKOSC = 0.2 -- o ile ikonka idzie w gore i w dol
 local OKRES = 2.4 -- sekundy na jeden ruch gora-dol
-local ZASIEG = 150 -- dalej nie animujemy
+local ZASIEG = 70 -- dalej nie animujemy (150 ruszalo tez potki schowane za scianami, 0,5 ms w kazdej klatce)
 
 local KOLORY = {
 	Speed = Color3.fromRGB(255, 205, 40),

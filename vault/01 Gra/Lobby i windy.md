@@ -18,6 +18,7 @@ Miejsce „pov:Jesteś wirusem”. Styl: neonowe wnętrze organizmu, z żyłkami
 ## Wystrój
 - Ściany, podłoga i sufit „żyją”: żyłki pulsują, serce bije, krew płynie.
 - **Lag przy obracaniu kamerą (23.12.2026):** żyłki (ok. 3000 części) pulsują kolorem, a nie przezroczystością. Zmiana przezroczystości tylu części naraz podnosiła klatkę z 17 do 35–44 ms. Skrypty: `WallDecor.Alive`, `FloorDecor.Alive`, `CeilingDecor.Alive`, `Elevators.WallPulse`. Zasada: nie zmieniać w pętli `Transparency` setek części. Czeka na publikację lobby i test.
+- Wirusy na budkach (`BoothViruses.Spin`) obracają się w dwóch grupach na zmianę, żeby klatka miała o połowę mniej pracy (23.12.2026). Czeka na publikację lobby i test.
 - Budki sprzedawców: „I sell TEETH for Robux” i „I sell CLASSES for teeth”. Zobacz [[Zęby i sklep]].
 - Na środku lobby nie ma już drugiej kopii białego handlarza (usunięta 22.12.2026). Został ten w budce z zębami.
 
