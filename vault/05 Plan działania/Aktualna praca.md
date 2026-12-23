@@ -79,6 +79,8 @@ tags: [plan, aktualne]
 - [x] Panel admina opróżniony: zostaje ikonka i puste okno: [[Panel admina]] (czeka na publikację i test)
 - [x] Panel admina: przełączniki ON/OFF Fly, Noclip i Invisibility w prawym dolnym rogu, lot na WSAD, spację i Shift: [[Panel admina]] (czeka na publikację i test)
 
+- [x] Lobby: usunięte szarpanie obrazu przy ruszaniu kamerą: [[Lobby i windy]] (czeka na publikację lobby i test)
+
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
 - [x] Jelita: 23 kolorowe pokoje, bez zadań: [[15 Jelita]] (czeka na test)
