@@ -31,7 +31,7 @@ Po teście zespół odrzucił: colę, łaskotanie i skoki przy „SQUEEZE!”, b
 
 Duża kupa zmniejsza zadanie do 25%.
 
-- **Wrogowie:** bakterie poziomu 3, czasem 4, i **wirus jelitowy**, który rzuca chmurą gazu. W czasie jazdy można je rozjechać.
+- **Wrogowie:** bakterie poziomu 3, czasem 4, i **wirus jelitowy**: nadyma się przez sekundę (zielony pas pokazuje drogę), pędzi prosto na własnym gazie, odrzuca trafionych w bok (7 HP) i zostawia za sobą chmury gazu. Zespół nie chciał rzucania kulką jak w brzuchu. Liczby: `SZARZA`. W czasie jazdy można je rozjechać.
 - **Wydarzenia** na przystankach: pęd gazu (wiatr), jedzenie spadające z żołądka, gaz wybuchający z podłogi, „THE BODY FOUND YOU!” (dodatkowe bakterie).
 - **Na kupie podwójny skok nie działa** (`PlucaKlient`), wcześniej szarpał całą kupą.
 - **Sala żółci** jest śliska, w **suchej okrężnicy** kupa się kruszy.

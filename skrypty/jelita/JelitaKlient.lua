@@ -287,6 +287,28 @@ local akcje = {
 		local p = gdzieKupa()
 		if p then rozprysk(p + Vector3.new(0, 4, 0), TECZA, 30, 12, 0.8, 1.2) end
 	end,
+	Szarza = function(punkt, kier, dl, czas, r) -- jelitowy sie nadyma: pas na podlodze pokazuje, ktoredy popedzi
+		local p = czesc(1, punkt, GAZ)
+		p.Shape = Enum.PartType.Block
+		p.Material, p.Transparency = Enum.Material.Neon, 0.75
+		local start = CFrame.lookAlong(punkt + Vector3.new(0, 0.25, 0), kier)
+		p.Size, p.CFrame = Vector3.new(r * 2, 0.15, 0.2), start
+		TweenService:Create(p, TweenInfo.new(czas * 0.8), { Size = Vector3.new(r * 2, 0.15, dl), CFrame = start * CFrame.new(0, 0, -dl / 2), Transparency = 0.5 }):Play()
+		task.delay(czas + dl / Dane.SZARZA.Predkosc, function()
+			TweenService:Create(p, TweenInfo.new(0.25), { Transparency = 1 }):Play()
+			task.delay(0.25, p.Destroy, p)
+		end)
+		for i = 0, 3 do task.delay(i * czas / 4, dzwNuta, 0.3, 0.4 + i * 0.15, punkt) end -- nadyma sie coraz wyzej
+	end,
+	Chmura = function(punkt, r, czas)
+		for i = 1, 6 do
+			local a = i / 6 * math.pi * 2
+			local p = czesc(r * 0.9, punkt + Vector3.new(math.cos(a) * r * 0.6, 0.7, math.sin(a) * r * 0.6), GAZ)
+			p.Transparency = 0.5
+			TweenService:Create(p, TweenInfo.new(czas, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = Vector3.one * r * 1.3, Position = p.Position + Vector3.new(0, 1, 0), Transparency = 1 }):Play()
+			task.delay(czas, p.Destroy, p)
+		end
+	end,
 	Trzes = function(ile) trzesie = math.max(trzesie, ile) end,
 	Wystrzal = function()
 		pokazTekst("PFFFFFFT!", GAZ)

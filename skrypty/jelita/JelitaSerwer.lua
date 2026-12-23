@@ -370,20 +370,53 @@ local function stworz(rodzaj, ziemia, teraz)
 	model.Parent = folder
 end
 
-local function puscGaz(w, cel, teraz)
-	local G = Dane.GAZ
-	w.nastepny = teraz + w.cfg.Przerwa
+local function zacznijSzarze(w, cel)
+	local Z = Dane.SZARZA
+	local punkt = przewidz(cel, Z.Nadyma * 0.6) or cel.root.Position
+	local d = (punkt - w.poz) * PLASKO
+	if d.Magnitude < 1 then return false end
+	local kier, dl = d.Unit, math.min(d.Magnitude + Z.Dalej, Z.Maks)
+	local sciana = workspace:Raycast(w.poz, kier * (dl + w.r), sciany)
+	if sciana then dl = sciana.Distance - w.r end
+	if dl < 4 then return false end
+	w.szarza = { kier = kier, dl = dl, s = 0, gazO = Z.CoChmura / 2, rusza = os.clock() + Z.Nadyma, trafieni = {} }
 	w.model:SetAttribute("Zamach", workspace:GetServerTimeNow())
-	local punkt = przewidz(cel, G.CzasLotu * 0.7)
-	if not punkt then return end
-	pokaz("Pierd", w.poz, 0.35, 1.5)
-	efekt("Lob", "kwas", w.poz, punkt, G.CzasLotu, G.R)
-	task.delay(G.CzasLotu, function()
-		local t = os.clock()
-		wKole(punkt, G.R, function(gracz, g) zran(gracz, g, G.Boli, t) end)
-		table.insert(chmury, { punkt = punkt, r = G.R, doKiedy = t + G.Chmura, tyk = t + 0.5 })
-		efekt("Kaluza", punkt, G.R, G.Chmura, "kwas")
-	end)
+	pokaz("Szarza", w.poz - Vector3.new(0, w.r, 0), kier, dl, Z.Nadyma, w.r)
+	return true
+end
+local function szarzuj(w, dt, teraz)
+	local Z, sz = Dane.SZARZA, w.szarza
+	if teraz < sz.rusza then return end
+	if sz.s >= sz.dl then -- wypuscil caly gaz i chwile odpoczywa
+		if teraz > sz.koniec + Z.Odpoczynek then
+			w.szarza = nil
+			w.nastepny, w.sprawdz, w.bylo = teraz + w.cfg.Przerwa, teraz + 5, w.poz
+		end
+		return
+	end
+	if sz.s == 0 then pokaz("Pierd", w.poz, 0.8, 1.5) end
+	local krok = math.min(Z.Predkosc * dt, sz.dl - sz.s)
+	sz.s += krok
+	w.poz += sz.kier * krok
+	local ziemia = workspace:Raycast(w.poz + Vector3.new(0, 1, 0), Vector3.new(0, -w.r - 6, 0), sciany)
+	if ziemia then w.poz = Vector3.new(w.poz.X, ziemia.Position.Y + w.r + 0.2, w.poz.Z) end
+	w.root.Position = w.poz
+	for gracz, g in gracze do
+		local d = g.root.Position - w.poz
+		if sz.trafieni[gracz] or (d * PLASKO).Magnitude > w.r + 1.5 or math.abs(d.Y) > w.r + 2.5 then continue end
+		sz.trafieni[gracz] = true
+		if zran(gracz, g, Z.Boli, teraz) then
+			local bok = Vector3.new(-sz.kier.Z, 0, sz.kier.X)
+			if d:Dot(bok) < 0 then bok = -bok end
+			brzuchEfekty:FireClient(gracz, "Rzut", (bok + sz.kier * 0.5).Unit * Z.Odrzut + Vector3.new(0, 16, 0))
+		end
+	end
+	if ziemia and sz.s >= sz.gazO then
+		sz.gazO += Z.CoChmura
+		table.insert(chmury, { punkt = ziemia.Position, r = Z.R, doKiedy = teraz + Z.Chmura, tyk = teraz + 0.5 })
+		pokaz("Chmura", ziemia.Position, Z.R, Z.Chmura)
+	end
+	if sz.s >= sz.dl then sz.koniec = teraz end
 end
 local function pilnujChmur(teraz)
 	for i = #chmury, 1, -1 do
@@ -393,7 +426,7 @@ local function pilnujChmur(teraz)
 		elseif teraz >= c.tyk then
 			c.tyk = teraz + 0.5
 			wKole(c.punkt, c.r - 0.6, function(_, g)
-				if g.root.Position.Y - c.punkt.Y < 4 then g.hum:TakeDamage(Dane.GAZ.ChmuraBoli) end
+				if g.root.Position.Y - c.punkt.Y < 4 then g.hum:TakeDamage(Dane.SZARZA.ChmuraBoli) end
 			end)
 		end
 	end
@@ -442,6 +475,7 @@ local function ruszaj(w, dt, teraz)
 		if (celPoz - w.poz).Magnitude <= w.cfg.Zasieg then cel.hum:TakeDamage(w.cfg.Obrazenia) end
 		return
 	end
+	if w.szarza then return szarzuj(w, dt, teraz) end
 	local blisko = w.cfg.Zasieg
 	if dystans > Dane.WROGOWIE.Zgubiony then return peknij(w.model) end
 	if teraz >= w.sprawdz then
@@ -450,8 +484,8 @@ local function ruszaj(w, dt, teraz)
 	end
 	local widzi = dystans <= blisko and not workspace:Raycast(w.poz, celPoz - w.poz, sciany)
 	if widzi and w.rodzaj == "jelitowy" then
-		if teraz >= w.nastepny then puscGaz(w, cel, teraz) end
-		if dystans < 18 then return end
+		if teraz >= w.nastepny and zacznijSzarze(w, cel) then return end
+		if dystans < 12 then return end
 	elseif widzi then
 		if teraz >= w.nastepny then
 			w.zamachDo = teraz + Nos.ZAMACH
@@ -498,7 +532,7 @@ local function wypuszczaj(teraz)
 		local lewo, prawo = granice(tam)
 		local h = workspace:Raycast((Dane.rama(tam) * CFrame.new(los:NextNumber(lewo, prawo), 5, 0)).Position, Vector3.new(0, -10, 0), sciany)
 		ziemia = h and h.Position
-		if rodzaj == "jelitowy" then rodzaj = "3" end -- z jazdy gaz i tak by nie trafil
+		if rodzaj == "jelitowy" then rodzaj = "3" end -- na trasie nie ma miejsca na szarze
 	else
 		ziemia = miejsceWPokoju(r, cele[los:NextInteger(1, #cele)].root.Position, W.Od, W.Do)
 	end
