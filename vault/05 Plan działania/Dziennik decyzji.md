@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 23.12.2026
+- W jelitach trudniej powiększyć kupę, bo po teście zostawało ok. 300 punktów. Ma być trochę trudniej, ale nie za trudno: [[Level w jelitach]].
 - Admin może zbanować admina. Zbanowany nie wchodzi do gry wcale, nawet do lobby (wcześniejszy pomysł z ekranem w grze odpada): [[Panel admina]].
 - Voting to osobna zakładka obok Messages, z tymi samymi dwiema w środku (Some Players i Everyone), a nie część Messages: [[Panel admina]].
 - Z oczu znika lekarz („DON'T MOVE”), bo nie miał sensu. Ma być coś innego. Tarcie oczu wielkimi palcami to pomysł Claude'a, do potwierdzenia: [[Level w oczach]].

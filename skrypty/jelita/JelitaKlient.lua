@@ -235,7 +235,7 @@ local akcje = {
 	Plask = function(punkt)
 		dzwPlask(1, 0.8, punkt)
 		rozprysk(punkt, { rgb(255, 150, 190), GAZ }, 14, 7, 1.2)
-		pokazTekst("SPLAT! +3", rgb(255, 150, 190))
+		pokazTekst(("SPLAT! +%d"):format(Dane.JAZDA.Plask), rgb(255, 150, 190))
 	end,
 	Bonk = function()
 		trzesie = 1.3
