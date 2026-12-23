@@ -73,8 +73,7 @@ end
 Dane.JAZDA = {
 	Predkosc = 14, NaPunkt = 0.05, NaPunktMaks = 4, -- wieksza kupa jedzie szybciej
 	Skret = 13, Obrot = 0.35,
-	Zryw = 1.9, ZrywTrwa = 2.5, -- po udanym skoku przy SQUEEZE
-	SkurczCo = { 8, 11 }, SkurczUprzedza = 2, SkurczOkno = 0.5, SkurczKara = 4,
+	Zryw = 1.7, ZrywTrwa = 1.5, -- rozped po rozjechaniu i zakazeniu komorki
 	Co = 9, Resztek = 0.66, -- co tyle kratek cos lezy na trasie; jaka czesc to jedzenie, reszta to pestki
 	Resztka = 2, Pestka = -4, Plask = 3, -- punkty: jedzenie, pestka, rozjechany wrog
 	Wsiadanie = 8, PierwszeWsiadanie = 15,
@@ -90,32 +89,35 @@ Dane.POKOJE_JAZDY = {
 ----------------------------------------------------------------- przystanki
 
 -- stoj: gdzie czeka kupa, zator: srodek zatoru (model o tym samym numerze w Workspace.JelitaLevel.Zatory)
--- typy zadan: zbierz, laskotki, fala, nies, korek, pianino, babelki, zlota, final (JelitaSerwer)
+-- typy zadan: zbierz, nerwy, fala, nies, korek, kolonie, babelki, poslaniec, final (JelitaSerwer)
 -- Ile: tyle dla jednego gracza, NaGracza: tyle wiecej na kazdego nastepnego
 Dane.PRZYSTANKI = {
-	{ pokoj = 2, stoj = p(498, -376, 88), zator = p(533, -376, 88), typ = "zbierz", Ile = 18, NaGracza = 6, Naraz = 4, Odstep = 2.5,
+	{ pokoj = 2, stoj = p(498, -376, 88), zator = p(533, -376, 88), typ = "zbierz", Ile = 26, NaGracza = 9, Naraz = 4, Odstep = 2.5,
 		Wzory = { "kukurydza", "groszek", "fasola", "marchew" },
-		Napis = { "THE POOP IS TOO SMALL!", "Collect food scraps to make it bigger" }, Zadanie = "Collect food scraps" },
-	{ pokoj = 5, stoj = p(700, -402, 88), zator = p(727, -402, 137), typ = "laskotki", Ile = 9, NaGracza = 3, Naraz = 2, Odstep = 3, Trzymaj = 1.6,
-		Napis = { "THE INTESTINE IS TOO SERIOUS!", "Tickle the pink spots until it laughs" }, Zadanie = "Tickle the pink spots" },
-	{ pokoj = 8, stoj = p(820, -402, 187), zator = p(837, -402, 138), typ = "fala", Ile = 14, NaGracza = 5,
-		Napis = { "THE GOOD BACTERIA HATE THIS SMELL!", "Defend your poop. Defeat them!" }, Zadanie = "Defeat the good bacteria" },
-	{ pokoj = 9, stoj = p(837, -402, 88), zator = p(837, -402, 39), typ = "nies", Ile = 9, NaGracza = 3, Naraz = 3, Odstep = 1, Wzory = { "klopsik" },
-		Napis = { "THE POOP IS HUNGRY!", "Bring it meatballs. You can carry only one" }, Zadanie = "Feed meatballs to the poop" },
-	{ pokoj = 11, stoj = p(843, -402, -88), zator = p(782, -377, -100), typ = "korek", Ile = 100, NaGracza = 0, HP = 2200, HPNaGracza = 1500,
+		Napis = { "THE POOP IS TOO SMALL!", "Collect food scraps. A bigger poop can break the plug" }, Zadanie = "Collect food scraps" },
+	{ pokoj = 5, stoj = p(700, -402, 88), zator = p(727, -402, 137), typ = "nerwy", Ile = 11, NaGracza = 4, Naraz = 2, Odstep = 4, Trzymaj = 2.5,
+		Napis = { "TAKE CONTROL OF THE INTESTINE!", "Infect the yellow nerves, then it will push your poop forward" }, Zadanie = "Infect the yellow nerves" },
+	{ pokoj = 8, stoj = p(820, -402, 187), zator = p(837, -402, 138), typ = "fala", Ile = 24, NaGracza = 9,
+		Napis = { "THE BODY IS FIGHTING BACK!", "Good bacteria protect this room. Defeat them" }, Zadanie = "Defeat the good bacteria" },
+	{ pokoj = 9, stoj = p(837, -402, 88), zator = p(837, -402, 39), typ = "nies", Ile = 13, NaGracza = 5, Naraz = 3, Odstep = 1, Wzory = { "klopsik" },
+		Napis = { "THE POOP IS TOO LIGHT!", "Bring it meatballs to make it heavier. You can carry only one" }, Zadanie = "Bring meatballs to the poop" },
+	{ pokoj = 11, stoj = p(843, -402, -88), zator = p(782, -377, -100), typ = "korek", Ile = 100, NaGracza = 0, HP = 3600, HPNaGracza = 2600,
 		Napis = { "THIS PLUG IS HARD AS ROCK!", "Shoot it until it breaks" }, Zadanie = "Shoot the plug" },
-	{ pokoj = 15, stoj = p(637, -352, -8), zator = p(637, -352, 38), typ = "pianino", Ile = 4, NaGracza = 0,
-		Napis = { "FART PIANO!", "Watch the colors, then step on them in the same order" }, Zadanie = "Repeat the melody" },
-	{ pokoj = 17, stoj = p(637, -352, 184), zator = p(637, -352, 236), typ = "babelki", Ile = 20, NaGracza = 8, Naraz = 3, Odstep = 1.5, Znika = 9,
-		Napis = { "SO MUCH GAS!", "Pop the green bubbles before they fly away" }, Zadanie = "Pop the gas bubbles" },
-	{ pokoj = 20, stoj = p(852, -402, 276), zator = p(892, -402, 276), typ = "nies", Ile = 9, NaGracza = 3, Naraz = 2, Odstep = 1, Wzory = { "kropla" },
-		Napis = { "THE POOP IS TOO DRY!", "Bring it water drops. You can carry only one" }, Zadanie = "Water the poop" },
-	{ pokoj = 22, stoj = p(932, -402, 166), zator = p(932, -402, 126), typ = "zlota", Ile = 5, NaGracza = 2, Predkosc = 13, Ucieka = 20,
-		Napis = { "THE GOLDEN CORN RAN AWAY!", "Nobody can digest it. Catch it!" }, Zadanie = "Catch the golden corn" },
+	{ pokoj = 15, stoj = p(637, -352, -8), zator = p(637, -352, 38), typ = "kolonie", Ile = 100, NaGracza = 0, Stoj = 22, -- tyle sekund na jedna kolonie
+		Napis = { "GOOD BACTERIA LIVE HERE!", "Stand on their 4 colonies until each one is infected" }, Zadanie = "Stand on the colonies to infect them" },
+	{ pokoj = 17, stoj = p(637, -352, 184), zator = p(637, -352, 236), typ = "babelki", Ile = 32, NaGracza = 12, Naraz = 3, Odstep = 1.8, Znika = 9,
+		Napis = { "GAS CAN PUSH THE PLUG OUT!", "Pop the green bubbles before they disappear" }, Zadanie = "Pop the gas bubbles" },
+	{ pokoj = 20, stoj = p(852, -402, 276), zator = p(892, -402, 276), typ = "nies", Ile = 13, NaGracza = 5, Naraz = 2, Odstep = 1, Wzory = { "kropla" },
+		Napis = { "THE POOP DRIED OUT!", "It got stuck. Bring it water drops, one at a time" }, Zadanie = "Bring water to the poop" },
+	{ pokoj = 22, stoj = p(932, -402, 166), zator = p(932, -402, 126), typ = "poslaniec", Ile = 8, NaGracza = 3, Predkosc = 13, Ucieka = 20,
+		Napis = { "MESSENGER CELLS ARE CALLING FOR HELP!", "Catch the white cells and infect them" }, Zadanie = "Catch the white messenger cells" },
 	{ pokoj = 23, stoj = p(940, -414, 78), zator = p(984, -414, 78), typ = "final", Ile = 100, NaGracza = 0, Naraz = 2, Odstep = 3, Znika = 9,
-		NaSekunde = 0.75, NaBabelek = 3,
-		Napis = { "THE LAST DOOR IS CLOSED!", "Survive until there is enough gas. Pop bubbles to go faster" }, Zadanie = "Build up the gas" },
+		NaSekunde = 0.45, NaBabelek = 1.5,
+		Napis = { "THE LAST DOOR IS CLOSED!", "Survive until there is enough gas to blast it open. Bubbles add gas" }, Zadanie = "Collect gas for the blast" },
 }
+-- Zakazanie: na kazdym przystanku trzeba tez zakazic komorki jelita (przytrzymac "Infect").
+-- Komorka rozjechana kupa w czasie jazdy tez sie zakaza i odejmuje jedna z nastepnego przystanku (najwyzej ZTrasy).
+Dane.ZAKAZANIE = { Ile = 7, NaGracza = 2, Trzymaj = 2.5, Zasieg = 10, Naraz = 2, Co = 4, CoTrasy = 45, ZTrasy = 3, Od = 12, Do = 42 }
 Dane.BONUS = 0.25 -- najwyzej taka czesc zadania odpada za duza kupe
 for _, e in Dane.PRZYSTANKI do
 	e.s = Dane.najblizej(e.stoj)
@@ -143,22 +145,23 @@ Dane.NIETYKALNY = 1.8
 
 Dane.PRZERWA = { 20, 30 }
 Dane.WYDARZENIA = {
-	bak = { Trwa = 12, Co = 3.2, Sila = 30, Dmucha = 1.2, Napis = { "THE HUMAN FARTED!", "Hold on, the wind is strong" } },
-	skurcz = { Trwa = 10, Co = 2.4, Wyrzut = 60, Napis = { "THE INTESTINE IS SQUEEZING!", "Everybody hops" } },
-	fasola = { Trwa = 14, Co = 1.6, Czas = 1.4, Skala = 1.3, R = 4, Boli = 7, Rozrzut = 14, Celnie = 0.3, Napis = { "BEANS FOR DINNER!", "Watch out, they fall from above" } },
-	cola = { Trwa = 14, Co = 1.9, Czas = 1, R = 4, Boli = 5, Wyrzut = 75, Napis = { "THE HUMAN DRINKS COLA!", "Bubbles explode under your feet" } },
+	gaz = { Trwa = 12, Co = 3.2, Sila = 30, Dmucha = 1.2, Napis = { "GAS IS RUSHING THROUGH!", "It pushes you. Walk against it" } },
+	jedzenie = { Trwa = 14, Co = 1.6, Czas = 1.4, Skala = 1.3, R = 4, Boli = 7, Rozrzut = 14, Celnie = 0.3, Napis = { "FOOD IS FALLING FROM THE STOMACH!", "Stay away from the circles on the floor" } },
+	wybuchy = { Trwa = 14, Co = 1.9, Czas = 1, R = 4, Boli = 5, Wyrzut = 60, Napis = { "GAS BURSTS FROM THE FLOOR!", "Run out of the circle before it bursts" } },
+	alarm = { Trwa = 9, Co = 2.5, Napis = { "THE BODY FOUND YOU!", "More good bacteria are coming" } },
 }
 
 Dane.TEKST = {
-	Start = { "WELCOME TO THE INTESTINES!", "Hop on the poop and ride it all the way to the exit", 5 },
-	Start2 = { "HOW TO RIDE", "Steer left and right, eat the food, avoid the spiky stones", 5 },
+	Start = { "WELCOME TO THE INTESTINES!", "Infect them all! Hop on the poop, it carries your virus", 5 },
+	Start2 = { "HOW TO RIDE", "Steer left and right. Hit the pink cells to infect them and the food to grow. Avoid spiky stones", 7 },
 	Bonk = { "BONK!", "A plug blocks the way" },
+	Zakaz = { "NOW INFECT THE PINK CELLS!", "The poop won't leave until this part is infected" },
+	Zakazone = { "THIS PART IS INFECTED!", "Now finish the task" },
 	Gotowe = { "THE POOP IS READY!", "Hop on! It leaves in %d seconds" },
 	Rozbity = { "SMASH!", "The way is open" },
 	Dogon = { "CATCH UP!", "Your friends are here" },
-	Final = { "HOLD ON TIGHT!", "The human is running to the bathroom..." },
-	Koniec = { "YOU MADE IT OUT!", "That was the fastest poop in history", 6 },
-	Skurcz = "SQUEEZE! JUMP WHEN THE RINGS MEET",
+	Final = { "HOLD ON TIGHT!", "The gas is going to blast you out" },
+	Koniec = { "YOU MADE IT OUT!", "The intestines are 100% infected by the fastest poop in history", 6 },
 }
 
 return Dane

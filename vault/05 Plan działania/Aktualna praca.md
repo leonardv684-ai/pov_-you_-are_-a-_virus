@@ -18,7 +18,7 @@ tags: [plan, aktualne]
 - [x] Potki na ziemi mniejsze o 25%: [[Potki]] (czeka na test)
 - [x] Bakterie podobne do prawdziwych i nowy, świecący brązowy wirus, +10% HP, potki znikają z podłogi po walce: [[Walka w nosie]] (czeka na test)
 - [x] Napis o ulepszeniu wirusa po nosie, 5 sekund: [[Walka w nosie]] (czeka na test)
-- [x] Cell Infector: narzędzie do zakażania komórek w płucach: [[Level w płucach]] (czeka na test)
+- [x] Usunięte: Cell Infector w płucach, menu BODY MAP z mapą ciała AI i przycisk PLAY LEVEL 04: [[Level w płucach]], [[Plan ciała AI]] (czeka na test)
 - [x] Plucie wygląda jak strumień zielonej wody zamiast kulki: [[Walka w nosie]] (czeka na test)
 - [x] Przejście do gardła zaczęte (10 elementów)
 - [x] Naprawione błędy w skryptach: [[Błędy do naprawy]]
@@ -129,7 +129,7 @@ tags: [plan, aktualne]
 - [x] Ulepszenie wirusa na końcu korytarza za gumą (+15% HP i obrażeń, nowy wygląd z rogami) i rzadkie potki w brzuchu: [[Postać wirusa]], [[Level w brzuchu]] (czeka na test)
 - [x] Oczy: dwoje ogromnych oczu i 22 mniejsze pokoje na równej podłodze, bez zadań: [[11 Oczy]] (czeka na test)
 - [x] Level w oczach „Make them see things” na ok. 15 minut: 15 czopków, 3 misje, 4 wydarzenia, strażnik i nagroda z potek, potem droga do jelit: [[Level w oczach]] (czeka na test)
-- [x] Level w jelitach „Poop Ride” na ok. 15 minut: 10 przystanków, jazda na kupie, wirus jelitowy: [[Level w jelitach]] (czeka na test)
+- [x] Level w jelitach „Poop Ride” na ok. 25 minut: 10 przystanków, jazda na kupie, zakażanie jelit, wirus jelitowy: [[Level w jelitach]] (czeka na test)
 - [ ] Wymyślić nagrodę za jelita (robi zespół): [[Level w jelitach]]
 - [ ] Wymyślić, co dostaje się w nosie (robi zespół): [[02 Nos]]
 - [ ] Droga z nosa do wątroby, później: [[13 Wątroba]]

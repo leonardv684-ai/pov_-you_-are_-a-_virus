@@ -28,4 +28,5 @@ Builder odtwarza plan od zera. Wejście do poziomu 04 było dodane osobno i nie 
 
 ## Usunięcie
 Wszystkie trzy obiekty usunięte ze Studia 20.12.2026. Nasze ściany, kulki i poziom 04 zostały bez zmian.
+23.12.2026 mapa z menu BODY MAP znowu była w Studio (nie wiadomo, skąd wróciła), więc została usunięta drugi raz.
 Usunięcie utrwala się dopiero po zapisaniu miejsca w Studio (Ctrl+S). Starszą wersję można też odzyskać z historii wersji miejsca.
