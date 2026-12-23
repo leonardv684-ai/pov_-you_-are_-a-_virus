@@ -5,6 +5,7 @@
 
 	Tab "Main": four switches (bottom right): Fly, Noclip, Invisibility and God Mode. No hotkeys to switch them yet.
 	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
+	Tab "Players": everyone on this server and how many teeth they have.
 	A new tab: mainTabs.add(name) inside build() returns its empty page.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 ]]
@@ -556,6 +557,89 @@ local function build(level, cfg, startOpen)
 		nameForm(banTabs.add("Ban"), "ban", "BAN", C.danger, true)
 		nameForm(banTabs.add("Unban"), "unban", "UNBAN", C.good, false)
 		banTabs.show(1)
+	end
+
+	-- Players: everyone on this server and their teeth (leaderstats.Teeth, the value the game saves). Live. ----
+	do
+		local list = new("ScrollingFrame", {
+			Name = "List",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ScrollBarThickness = 6,
+			ScrollBarImageColor3 = C.accent,
+			ScrollingDirection = Enum.ScrollingDirection.Y,
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			Parent = mainTabs.add("Players"),
+		}, {
+			new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.Name }),
+			-- room for the outlines and the scroll bar
+			new("UIPadding", {
+				PaddingTop = UDim.new(0, 2),
+				PaddingBottom = UDim.new(0, 2),
+				PaddingLeft = UDim.new(0, 2),
+				PaddingRight = UDim.new(0, 12),
+			}),
+		})
+		local rows = {} -- [player] = row
+
+		local function addRow(p)
+			if rows[p] then
+				return
+			end
+			local row = new("Frame", {
+				Name = string.lower(p.Name), -- the list is sorted by this
+				Size = UDim2.new(1, 0, 0, 44),
+				BackgroundColor3 = C.panel,
+				BorderSizePixel = 0,
+				Parent = list,
+			}, { corner(10), stroke(C.accent, 1, 0.45) })
+			rows[p] = row
+			label(row, p.DisplayName == p.Name and p.Name or p.DisplayName .. " (@" .. p.Name .. ")", UDim2.new(1, -178, 1, 0), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 16,
+				Color = C.text,
+				Position = UDim2.fromOffset(14, 0),
+				Wrap = false,
+				Truncate = Enum.TextTruncate.AtEnd,
+			})
+			local count = label(row, "🦷 ...", UDim2.new(0, 140, 1, 0), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 16,
+				Color = C.text,
+				Align = Enum.TextXAlignment.Right,
+				Position = UDim2.new(1, -154, 0, 0),
+				Wrap = false,
+			})
+			task.spawn(function()
+				local stats = p:WaitForChild("leaderstats", 30)
+				local teeth = stats and stats:WaitForChild("Teeth", 30)
+				if rows[p] ~= row or not gui.Parent then
+					return -- the player left or the panel was rebuilt in the meantime
+				end
+				if not teeth then
+					count.Text = "🦷 ?"
+					return
+				end
+				local function refresh()
+					count.Text = string.format("🦷 %.0f", teeth.Value)
+				end
+				track(teeth.Changed:Connect(refresh))
+				refresh()
+			end)
+		end
+
+		track(Players.PlayerAdded:Connect(addRow))
+		track(Players.PlayerRemoving:Connect(function(p)
+			if rows[p] then
+				rows[p]:Destroy()
+				rows[p] = nil
+			end
+		end))
+		for _, p in Players:GetPlayers() do
+			addRow(p)
+		end
 	end
 	mainTabs.show(1)
 

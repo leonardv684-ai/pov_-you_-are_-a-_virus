@@ -33,7 +33,7 @@ Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło
 Śmierć wyłącza wszystkie cztery. Fly nie włączy się, gdy gracza niesie wiatr w płucach albo działa osobny przycisk FLY: [[Teleport do leveli]].
 
 ## Zakładka Bans
-W oknie są dwie zakładki: **Main** (przełączniki) i **Bans**. Czeka na test w opublikowanej grze.
+W oknie są trzy zakładki: **Main** (przełączniki), **Bans** i **Players**. Czeka na test w opublikowanej grze.
 
 - Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
@@ -42,6 +42,9 @@ W oknie są dwie zakładki: **Main** (przełączniki) i **Bans**. Czeka na test 
 - Nie da się zbanować siebie, twórcy gry ani admina z takim samym lub wyższym poziomem. Zakładkę widzi poziom 2 (Admin) i wyższy.
 - **Ban zrobiony w teście w Studio nie działa w prawdziwej grze.** Panel sam o tym przypomina.
 - UNBAN zdejmuje też stare bany z poprzedniego panelu.
+
+## Zakładka Players
+Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Tylko pokazuje, niczego nie zmienia. Zakładkę widzi każdy admin. Czeka na test.
 
 ## Kopia sprzed zmian
 Pełna wersja z 23.12.2026 jest w commicie `4f533c1` („Panel admina: kopia przed zmianami”), folder `skrypty/admin-panel/`. Wszystkie 4 skrypty zgadzały się wtedy z oryginałem ze Studia co do bajta. W samym folderze leży teraz obecna wersja.
