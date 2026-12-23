@@ -770,6 +770,9 @@ do
 	local TOPIC = "AdminPanelMessage"
 	local MAX_LENGTH = 200 -- same in AdminPanelClient
 	local MAX_PLAYERS = 10
+	local MAX_GAMES = 50
+	local GAMES_AT_ONCE = 5 -- in one message between servers: Roblox allows only 1 kB
+	local HERE = game.JobId ~= "" and game.JobId or "studio" -- this game's id in the Games tab
 	local COOLDOWN = 60 -- seconds between messages of one admin: Roblox's rule for texts written by players
 
 	-- ids = list of UserIds, or nil for everyone
@@ -790,7 +793,11 @@ do
 				MessagingService:SubscribeAsync(TOPIC, function(message)
 					local data = message.Data
 					if type(data) == "table" and type(data.text) == "string" and data.from ~= game.JobId then
-						showHere(data.text, type(data.ids) == "table" and data.ids or nil)
+						if type(data.games) ~= "table" then
+							showHere(data.text, type(data.ids) == "table" and data.ids or nil)
+						elseif table.find(data.games, HERE) then
+							showHere(data.text, nil)
+						end
 					end
 				end)
 			end)
@@ -906,6 +913,54 @@ do
 				table.insert(parts, everywhere and table.concat(away, ", ") .. ": only if they are playing now." or "Not sent to " .. table.concat(away, ", ") .. "." .. ONLY_HERE)
 			end
 			return true, table.concat(parts, " ")
+		end)
+	end)
+
+	-- To everyone in the games ticked in the Games tab (their ids come from the "games" action).
+	define("msggames", 2, function(admin, text, games)
+		return withCooldown(admin, function()
+			local here, away = false, {}
+			for _, id in type(games) == "table" and games or {} do
+				id = str(id, 60)
+				if id == HERE then
+					here = true
+				elseif id ~= "" and not table.find(away, id) then
+					table.insert(away, id)
+				end
+				if #away > MAX_GAMES then
+					return false, "Up to " .. MAX_GAMES .. " teams at once."
+				end
+			end
+			if not here and #away == 0 then
+				return false, "Choose the teams first."
+			end
+			local checked, err = checkText(admin, text)
+			if not checked then
+				return false, err
+			end
+			if here then
+				showHere(checked, nil)
+			end
+			local sent = here and 1 or 0
+			for i = 1, RunService:IsStudio() and 0 or #away, GAMES_AT_ONCE do
+				local part = table.move(away, i, math.min(i + GAMES_AT_ONCE - 1, #away), 1, {})
+				-- ids = {}: a server that still runs the version without "games" shows it to nobody, not to everyone
+				local ok, problem = pcall(MessagingService.PublishAsync, MessagingService, TOPIC, { from = game.JobId, text = checked, ids = {}, games = part })
+				if ok then
+					sent += #part
+				else
+					warn("[AdminPanel] Message not sent to other games: " .. tostring(problem))
+				end
+			end
+			local all = #away + (here and 1 or 0)
+			if sent == 0 then
+				return false, "Roblox did not send the message. Try again."
+			end
+			log(admin, "Message to " .. sent .. " teams: " .. checked)
+			if sent < all then
+				return true, "Sent to " .. sent .. " of " .. all .. " teams. Roblox did not pass it to the others."
+			end
+			return true, "Sent to " .. sent .. (sent == 1 and " team." or " teams.")
 		end)
 	end)
 end

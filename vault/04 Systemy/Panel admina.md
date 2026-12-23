@@ -62,6 +62,7 @@ W lewym górnym rogu wpisuje się nick gracza z tego samego serwera (puste pole 
 ## Zakładka Messages
 Wiadomość od admina na ekranie graczy. Pod spodem są dwie zakładki: **Some Players** (wybrani gracze, do 10 nicków po przecinku) i **Everyone** (wszyscy na wszystkich serwerach). Widzi ją Admin i Owner. Czeka na test.
 
+- **Wybór drużyn zamiast nicków:** przycisk **CHOOSE TEAMS** w Some Players otwiera zakładkę Games z tikami. Zaznacza się dowolne gry (do 50) i klika **DONE**. Wiadomość dostają wtedy wszyscy gracze z tych gier, a nicki się nie liczą. **CLEAR** wraca do nicków. Gra, która się skończyła, sama znika z zaznaczonych przy następnym wybieraniu. Akcja `msggames` w `AdminService`.
 - Napis wjeżdża z góry ekranu na 6–15 sekund, zależnie od długości. Kilka wiadomości pokazuje się po kolei. Wybrany gracz widzi „ADMIN MESSAGE FOR YOU”, wszyscy „ADMIN MESSAGE”.
 - Do 200 znaków. Tekst sprawdza filtr Robloxa: gdy coś zablokuje, wiadomość nie idzie i trzeba ją zmienić.
 - Jeden admin może wysłać jedną wiadomość na minutę. To zasada Robloxa dla tekstów pisanych przez graczy (`COOLDOWN` w `AdminService`).
