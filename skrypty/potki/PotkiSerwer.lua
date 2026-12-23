@@ -225,5 +225,17 @@ ServerStorage:WaitForChild("WymienPotki").Event:Connect(function(gracz, nowe)
 	for _, potka in nowe do zrobPrzedmiot(potka, root).Parent = plecak end
 end)
 
+-- Panel admina (zakladka Give, AdminService) dodaje jedna potke do ekwipunku, a stare zostaja.
+local dajPotke = Instance.new("BindableFunction")
+dajPotke.Name = "DajPotke"
+dajPotke.OnInvoke = function(gracz, potka)
+	local root = gracz.Character and gracz.Character:FindFirstChild("HumanoidRootPart")
+	local plecak = gracz:FindFirstChildOfClass("Backpack")
+	if not (root and plecak) then return false end
+	zrobPrzedmiot(potka, root).Parent = plecak
+	return true
+end
+dajPotke.Parent = ServerStorage
+
 CollectionService:GetInstanceAddedSignal("Potka"):Connect(podlacz)
 for _, potka in CollectionService:GetTagged("Potka") do podlacz(potka) end

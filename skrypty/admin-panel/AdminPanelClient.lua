@@ -6,6 +6,7 @@
 	Tab "Main": four switches (bottom right): Fly, Noclip, Invisibility and God Mode. No hotkeys to switch them yet.
 	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
 	Tab "Give Admin": makes someone an admin (level 2) by username. Only for level 3 (Owner).
+	Tab "Give": gives a player any tool or potion of the game. Only for level 2 (Admin) and up.
 	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
 	A new tab: mainTabs.add(name) inside build() returns its empty page.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
@@ -565,6 +566,70 @@ local function build(level, cfg, startOpen)
 			local form = nameForm(mainTabs.add("Give Admin"), "giveadmin", "GIVE ADMIN", C.good, false)
 			form.AnchorPoint = Vector2.zero
 			form.Position = UDim2.fromOffset(4, 8)
+		end
+
+		-- Give: the username at the top left, below it every item. A click gives it right away. ----
+		do
+			local page = mainTabs.add("Give")
+			local form = new("Frame", {
+				Name = "Form",
+				Position = UDim2.fromOffset(4, 8),
+				Size = UDim2.new(0.5, -12, 0, 60),
+				BackgroundTransparency = 1,
+				Parent = page,
+			}, { new("UISizeConstraint", { MaxSize = Vector2.new(420, 60) }) })
+			label(form, "Player username (empty = you)", UDim2.new(1, 0, 0, 18), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 14,
+				Color = C.text,
+			})
+			local nameBox = inputBox(form, "Username", "Username", 22)
+			local status = label(page, "", UDim2.new(0.5, -12, 0, 38), {
+				TextSize = 15,
+				Font = Enum.Font.GothamMedium,
+				Position = UDim2.new(0.5, 4, 0, 30),
+			})
+			local list = new("ScrollingFrame", {
+				Name = "Items",
+				Position = UDim2.fromOffset(0, 80),
+				Size = UDim2.new(1, 0, 1, -80),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				ScrollBarThickness = 6,
+				ScrollBarImageColor3 = C.accent,
+				ScrollingDirection = Enum.ScrollingDirection.Y,
+				CanvasSize = UDim2.new(),
+				AutomaticCanvasSize = Enum.AutomaticSize.Y,
+				Parent = page,
+			}, {
+				-- three in a row: tools, then Speed / Jump / Health of each level
+				new("UIGridLayout", {
+					CellSize = UDim2.new(1 / 3, -8, 0, 48),
+					CellPadding = UDim2.fromOffset(8, 8),
+					SortOrder = Enum.SortOrder.LayoutOrder,
+				}),
+				new("UIPadding", {
+					PaddingTop = UDim.new(0, 2),
+					PaddingBottom = UDim.new(0, 2),
+					PaddingLeft = UDim.new(0, 4),
+					PaddingRight = UDim.new(0, 12),
+				}),
+			})
+			local busy = false
+			for i, item in cfg.items or {} do
+				button(list, item.text, C.item, function()
+					if busy then
+						return
+					end
+					busy = true
+					status.TextColor3 = C.sub
+					status.Text = "Please wait..."
+					local ok, success, message = pcall(remote.InvokeServer, remote, "giveitem", nameBox.Text, item.id)
+					status.TextColor3 = ok and success and C.good or C.danger
+					status.Text = ok and tostring(message) or "Request failed. Try again."
+					busy = false
+				end, { LayoutOrder = i }).TextSize = 16
+			end
 		end
 	end
 

@@ -1481,7 +1481,7 @@ end)
 -- Game items --------------------------------------------------------
 -- Every Tool in the game shows up in "Give Tool" automatically.
 local ITEM_ICONS = {
-	["Dental Scraper"] = "🪝",
+	["Dental Scraper"] = "🦷",
 	Sword = "⚔️",
 	Toothpick = "🥢",
 	["Rainbow Star Periastron"] = "🌟",
@@ -1578,6 +1578,83 @@ define("give", 2, function(admin, query, toolName)
 			builtin.build().Parent = assert(t:FindFirstChildOfClass("Backpack"))
 		end
 	end)
+end)
+
+-- "Give" tab: the tools and potions of this game. The client gets the list with "init".
+local giveItems, giveList = {}, {} -- [id] = { name, template, potion }; list for the client, in order
+do
+	local function add(id, name, icon, template, potion)
+		giveItems[id] = { name = name, template = template, potion = potion }
+		table.insert(giveList, { id = id, text = icon .. " " .. name })
+	end
+	for _, name in { "Sword", "Toothpick", "Dental Scraper" } do
+		local tool = ReplicatedStorage:FindFirstChild(name)
+		if tool and tool:IsA("Tool") then
+			add(name, name, ITEM_ICONS[name], tool, false)
+		end
+	end
+	-- Copies from server start, because a potion is gone from the map for a while after someone takes it.
+	local POWERS = { Speed = { 1, "⚡" }, Jump = { 2, "⬆️" }, Health = { 3, "❤️" } }
+	local potions = {}
+	local folder = Workspace:FindFirstChild("Potki")
+	for _, potion in folder and folder:GetChildren() or {} do
+		local prompt = potion:FindFirstChildWhichIsA("ProximityPrompt", true)
+		local power = POWERS[potion:GetAttribute("Moc")]
+		if prompt and power then
+			table.insert(potions, {
+				order = (potion:GetAttribute("Poziom") or 1) * 10 + power[1],
+				name = prompt.ObjectText,
+				icon = power[2],
+				template = potion:Clone(),
+			})
+		end
+	end
+	table.sort(potions, function(a, b)
+		return a.order < b.order
+	end)
+	for _, p in potions do
+		add(p.template.Name, p.name, p.icon, p.template, true)
+	end
+end
+
+-- The item goes to the backpack. Tools: one of each, like when picking them up. Potions: as many as you want.
+define("giveitem", 2, function(admin, query, id)
+	local item = giveItems[str(id, 60)]
+	if not item then
+		return false, "Item not found."
+	end
+	query = str(query, 50)
+	local target = query == "" and admin or findPlayers(admin, query)[1]
+	if not target then
+		return false, "Player is not on this server: " .. query
+	end
+	local char = target.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local root = getRoot(target)
+	local backpack = target:FindFirstChildOfClass("Backpack")
+	if not (hum and hum.Health > 0 and root and backpack) then
+		return false, target.Name .. " is dead right now. Try again in a moment."
+	end
+
+	if item.potion then
+		local givePotion = game:GetService("ServerStorage"):FindFirstChild("DajPotke") -- made by PotkiSerwer
+		if not (givePotion and givePotion:Invoke(target, item.template)) then
+			return false, "Could not give the potion."
+		end
+	else
+		if char:FindFirstChild(item.name) or backpack:FindFirstChild(item.name) then
+			return false, target.Name .. " already has " .. item.name .. "."
+		end
+		local tool = item.template:Clone()
+		-- The virus has no hands: tools hold on to HumanoidRootPart (SwordService does it for the Sword).
+		local weld = tool.Handle:FindFirstChild("Weld")
+		if weld then
+			weld.Part1 = root
+		end
+		tool.Parent = backpack
+	end
+	log(admin, "Gave " .. item.name .. " to " .. target.Name)
+	return true, "Gave " .. item.name .. " to " .. target.Name .. "."
 end)
 
 -- Preferences -------------------------------------------------------
@@ -3049,6 +3126,7 @@ remote.OnServerInvoke = function(player, action, ...)
 			toggleKey = Config.ToggleKey,
 			eventDuration = Config.EventDefaultDuration,
 			topbarAlign = Config.TopbarAlign or "Left",
+			items = giveList, -- for the Give tab (sent to everyone: someone can become an admin later)
 			prefs = { theme = pr.theme, scale = pr.scale },
 		}
 	end

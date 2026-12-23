@@ -33,7 +33,7 @@ Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło
 Śmierć wyłącza wszystkie cztery. Fly nie włączy się, gdy gracza niesie wiatr w płucach albo działa osobny przycisk FLY: [[Teleport do leveli]].
 
 ## Zakładka Bans
-W oknie są cztery zakładki: **Main** (przełączniki), **Bans**, **Give Admin** i **Players**. Czeka na test w opublikowanej grze.
+W oknie jest pięć zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give** i **Players**. Czeka na test w opublikowanej grze.
 
 - Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
@@ -50,6 +50,13 @@ W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną),
 - Zapisuje się na stałe (`AdminPanelRoles_v1`), akcja `giveadmin` w `AdminService`.
 - Zakładkę widzi tylko poziom 3 (Owner). Ownerzy są wpisani w `Config.Admins`: CapibaraAnarchia (Leonard, twórca gry) i Aderto267. Dzięki temu nowi admini nie rozdają admina dalej (wybrał Claude, do potwierdzenia).
 - W panelu nie ma jeszcze zabierania admina.
+
+## Zakładka Give
+W lewym górnym rogu wpisuje się nick gracza z tego samego serwera (puste pole = Ty), a pod spodem są wszystkie przedmioty z gry: miecz, wykałaczka, hak dentystyczny i 15 potek (Speed, Jump, Health, poziomy I–V). Kliknięcie od razu daje przedmiot do ekwipunku. Widzi ją Admin i Owner. Czeka na test.
+
+- Narzędzie można mieć jedno każdego rodzaju, a potek dowolnie dużo ([[Narzędzia]], [[Potki]]).
+- Nowa potka w `Workspace.Potki` sama pojawi się na liście. Nowe narzędzie trzeba dopisać w `AdminService` (akcja `giveitem`).
+- Potki robi `PotkiSerwer` przez `ServerStorage.DajPotke` (tworzy ją sam przy starcie).
 
 ## Zakładka Players
 Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Na środku paska jest ranga: 👑 Owner (ta sama korona co w ikonce panelu), ⚔️ Admin albo 🛡️ Moderator, a u zwykłego gracza puste miejsce (atrybut `AdminLevel`, ustawia go `AdminService`). Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Tylko pokazuje, niczego nie zmienia. Zakładkę widzi każdy admin. Czeka na test.
