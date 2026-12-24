@@ -15,7 +15,7 @@ Czeka na zapisanie i publikację lobby oraz test.
 - Przy Invisibility admin widzi w lobby całego siebie lekko, bo gracz jest tam zwykłą postacią, a nie wirusem.
 - Gracze w lobby widzą też licznik FPS i ping, bo rysuje je ten sam skrypt co wiadomości.
 - Kod jest jeden dla obu miejsc (`skrypty/admin-panel`). Lobby rozpoznaje po `Config.LobbyPlaceId`. **Zmieniasz w jednym miejscu, zmień też w drugim.**
-- W Studio w „ludzkim ciele” jest jeszcze wersja sprzed tej zmiany. Działa tam tak samo, a nową można wgrać przy następnej zmianie panelu.
+- W Studio w „ludzkim ciele” jest jeszcze wersja sprzed tej zmiany. Działa tam tak samo, a nową można wgrać przy następnej zmianie panelu. Procenty w głosowaniu (24.12.2026) są w ciele, a w lobby jeszcze nie: trzeba tam wgrać `AdminService` i `AnnouncementClient`.
 
 ## Z czego się składa
 
@@ -95,7 +95,7 @@ Wiadomość od admina na ekranie graczy. Pod spodem są dwie zakładki: **Some P
 Osobna zakładka obok Messages. Pod spodem ma tak samo **Some Players** (nicki albo drużyny z CHOOSE TEAMS) i **Everyone**. Czeka na test.
 
 - Admin wpisuje pytanie (do 100 znaków), od 2 do 4 odpowiedzi (do 30 znaków) i wybiera czas: 15, 30 albo 60 sekund.
-- Graczom z prawej strony wyjeżdża karta z nickiem admina, pytaniem i odpowiedziami do kliknięcia. Głos można zmienić do końca czasu. Potem karta pokazuje wynik przez 8 sekund i znika.
+- Graczom z prawej strony wyjeżdża karta z nickiem admina, pytaniem i odpowiedziami do kliknięcia. Głos można zmienić do końca czasu. Kto zagłosował, od razu widzi na paskach, ile procent głosów ma każda odpowiedź, na żywo. Kto jeszcze nie głosował, procentów nie widzi. Potem karta pokazuje wynik w procentach przez 8 sekund i znika. Liczby głosów widzi tylko admin w panelu.
 - Admin widzi głosy na żywo pod przyciskiem. Po przejściu na inny serwer panel już ich nie pokaże.
 - Każdy serwer liczy swoich graczy i zapisuje wynik w `MemoryStoreService` (`AdminPanelVote_…`). Akcje `votestart` i `votestatus` w `AdminService`, kartę rysuje `AnnouncementClient`.
 - Minuta przerwy między wysłaniami jest wspólna dla wiadomości i głosowań. Wygląd, czasy i liczbę odpowiedzi wybrał Claude, do oceny.

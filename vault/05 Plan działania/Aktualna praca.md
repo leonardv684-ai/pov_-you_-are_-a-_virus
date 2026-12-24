@@ -120,6 +120,8 @@ tags: [plan, aktualne]
 - [x] Teleport i SKIP: gracz nie ląduje już pod podłogą, gdy wcześniej chodził: [[Teleport do leveli]] (sprawdzone w Play)
 - [ ] Sprawdzić teleport, gdy gra sama dociągnęła gracza na kupę w jelitach (ostatnia poprawka, niesprawdzona)
 - [x] Panel admina także w lobby, bez SKIP, Teleport, narzędzi i potek: [[Panel admina]] (czeka na zapisanie i publikację lobby oraz test)
+- [x] Voting: po oddaniu głosu gracz widzi procenty przy odpowiedziach, a liczby głosów tylko admin: [[Panel admina]] (czeka na test)
+- [ ] Wgrać Voting z procentami do lobby (`AdminService`, `AnnouncementClient`)
 - [ ] **Tymczasowo, na test:** w panelu (w lobby też) można zbanować samego siebie. Po teście wyłączyć: `SELF_BAN_TEST` na `false` w `AdminService`
 
 - [x] Usunięte przyciski FLY i TELEPORT TO LEVELS z ekranu twórcy gry: [[Teleport do leveli]] (czeka na publikację i test)

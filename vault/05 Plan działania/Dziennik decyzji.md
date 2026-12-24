@@ -5,6 +5,9 @@ tags: [plan]
 
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
+## 24.12.2026
+- W głosowaniu gracz po oddaniu głosu widzi na paskach procenty każdej odpowiedzi, a liczby głosów widzi tylko admin w panelu: [[Panel admina]].
+
 ## 23.12.2026
 - Panel admina jest w lobby i zostaje też w „ludzkim ciele”: [[Panel admina]].
 - W brzuchu człowiek pije Bloxy, a nie colę, żeby nie było znaku prawdziwej firmy: [[Level w brzuchu]].

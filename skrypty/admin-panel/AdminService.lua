@@ -993,7 +993,8 @@ do
 	voteEvent.Name = "AdminVote"
 	voteEvent.Parent = ReplicatedStorage
 
-	local running = {} -- [vote id] = { size, choices = { [UserId] = number of the answer, or false }, closed, changed }
+	-- [vote id] = { size, choices = { [UserId] = number of the answer, or false }, others = votes from other servers, closed, changed, fresh }
+	local running = {}
 
 	voteEvent.OnServerEvent:Connect(function(player, id, choice)
 		local vote = type(id) == "string" and running[id]
@@ -1002,7 +1003,8 @@ do
 		end
 		if type(choice) == "number" and choice % 1 == 0 and choice >= 1 and choice <= vote.size then
 			vote.choices[player.UserId] = choice -- can be changed until the end
-			vote.changed = true
+			vote.changed = true -- to save
+			vote.fresh = true -- to show
 		end
 	end)
 
@@ -1020,8 +1022,35 @@ do
 		return counts
 	end
 
+	-- Players get only percentages, the numbers are for the admins (votestatus).
+	local function percentOf(counts)
+		local total, percents = 0, {}
+		for _, votes in counts do
+			total += votes
+		end
+		for i, votes in counts do
+			percents[i] = total > 0 and math.floor(votes / total * 100 + 0.5) or 0
+		end
+		return percents
+	end
+
+	-- Only for those who already voted, so the others choose on their own.
+	local function showPercents(id, vote)
+		vote.fresh = false
+		local counts = countHere(vote)
+		for i in counts do
+			counts[i] += vote.others[i]
+		end
+		local percents = percentOf(counts)
+		for _, p in Players:GetPlayers() do
+			if vote.choices[p.UserId] then
+				voteEvent:FireClient(p, "live", id, percents)
+			end
+		end
+	end
+
 	-- Votes from all servers. The second value is false when Roblox did not give the other servers.
-	local function countAll(id, size)
+	local function countAll(id, size, onlyOthers)
 		local total = table.create(size, 0)
 		local function add(counts)
 			for i = 1, size do
@@ -1047,7 +1076,7 @@ do
 		if not ok then
 			warn("[AdminPanel] Voting: could not read the other servers: " .. tostring(problem))
 		end
-		if mine then
+		if mine and not onlyOthers then
 			add(countHere(mine)) -- newer than the shared list
 		end
 		return total, ok
@@ -1059,7 +1088,7 @@ do
 			return
 		end
 		local seconds = math.clamp(data.ends - os.time(), 1, 60)
-		local vote = { size = #data.answers, choices = {}, closed = false, changed = false }
+		local vote = { size = #data.answers, choices = {}, others = table.create(#data.answers, 0), closed = false, changed = false, fresh = false }
 		for _, p in Players:GetPlayers() do
 			if not ids or table.find(ids, p.UserId) then
 				vote.choices[p.UserId] = false
@@ -1082,10 +1111,21 @@ do
 				end
 			end
 			local ends = os.clock() + seconds
+			local nextSync = os.clock() + 3 -- with the other servers
 			while os.clock() < ends do
-				task.wait(math.min(3, ends - os.clock()))
-				if vote.changed then
-					save()
+				task.wait(math.min(0.3, ends - os.clock()))
+				if vote.fresh then
+					showPercents(data.id, vote)
+				end
+				if os.clock() >= nextSync then
+					nextSync = os.clock() + 3
+					if vote.changed then
+						save()
+					end
+					local others, ok = countAll(data.id, vote.size, true)
+					if ok then
+						vote.others, vote.fresh = others, true
+					end
 				end
 			end
 			task.wait(1) -- clicks from the last moment
@@ -1094,10 +1134,10 @@ do
 				save()
 			end
 			task.wait(4) -- the other servers save theirs
-			local counts = countAll(data.id, vote.size)
+			local percents = percentOf(countAll(data.id, vote.size))
 			for _, p in Players:GetPlayers() do
 				if vote.choices[p.UserId] ~= nil then
-					voteEvent:FireClient(p, "result", data.id, counts)
+					voteEvent:FireClient(p, "result", data.id, percents)
 				end
 			end
 			save() -- the panel reads the shared list from now on

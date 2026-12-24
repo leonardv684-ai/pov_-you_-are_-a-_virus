@@ -202,6 +202,7 @@ task.spawn(function()
 	local WIDTH = 300
 	local YELLOW, WHITE = Color3.fromRGB(255, 201, 77), Color3.new(1, 1, 1)
 	local BUTTON, FILL, CHOSEN = Color3.fromRGB(38, 44, 66), Color3.fromRGB(70, 84, 130), Color3.fromRGB(24, 170, 100)
+	local CHOSEN_FILL, BLACK = Color3.fromRGB(70, 225, 150), Color3.new(0, 0, 0) -- your answer: a green bar and black letters
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "AdminVotes"
@@ -246,7 +247,7 @@ task.spawn(function()
 		return l
 	end
 
-	local cards = {} -- [vote id] = { showResult, close }
+	local cards = {} -- [vote id] = { showLive, showResult }
 
 	local function openCard(id, info)
 		local holder = Instance.new("Frame") -- keeps the place in the column while the card slides
@@ -300,7 +301,7 @@ task.spawn(function()
 			local count = textLabel(row, "Count", "", 17, WHITE)
 			count.AutomaticSize = Enum.AutomaticSize.None
 			count.AnchorPoint = Vector2.new(1, 0)
-			count.Position, count.Size = UDim2.new(1, -12, 0, 0), UDim2.new(0, 84, 1, 0)
+			count.Position, count.Size = UDim2.new(1, -12, 0, 0), UDim2.new(0, 52, 1, 0)
 			count.TextXAlignment = Enum.TextXAlignment.Right
 			count.ZIndex = 2
 			row.Parent = card
@@ -312,7 +313,10 @@ task.spawn(function()
 				chosen = i -- can be changed until the end
 				voteEvent:FireServer(id, i)
 				for j, r in rows do
-					r.button.BackgroundColor3 = j == chosen and CHOSEN or BUTTON
+					local mine = j == chosen
+					r.button.BackgroundColor3 = mine and CHOSEN or BUTTON
+					r.fill.BackgroundColor3 = mine and CHOSEN_FILL or FILL
+					r.name.TextColor3, r.count.TextColor3 = mine and BLACK or WHITE, mine and BLACK or WHITE
 				end
 			end)
 		end
@@ -333,29 +337,38 @@ task.spawn(function()
 			holder:Destroy()
 		end
 		local gotResult = false
-		local function showResult(counts)
+		-- how many percent of the votes each answer has. The numbers are only in the admin panel.
+		local function showPercents(percents)
+			for i, r in rows do
+				local percent = math.clamp(tonumber(percents[i]) or 0, 0, 100)
+				r.name.Size = UDim2.new(1, -80, 1, 0)
+				r.count.Text = percent .. "%"
+				TweenService:Create(r.fill, TweenInfo.new(0.4), { Size = UDim2.fromScale(percent / 100, 1) }):Play()
+			end
+		end
+		local function showLive(percents) -- during the voting, after you voted
+			if open and chosen then
+				showPercents(percents)
+			end
+		end
+		local function showResult(percents)
 			open, gotResult = false, true
-			local total, best = 0, 0
+			local best = 0
 			for i in rows do
-				local votes = tonumber(counts[i]) or 0
-				total += votes
-				best = math.max(best, votes)
+				best = math.max(best, tonumber(percents[i]) or 0)
 			end
 			for i, r in rows do
-				local votes = tonumber(counts[i]) or 0
-				local part = total > 0 and votes / total or 0
 				r.button.AutoButtonColor = false
 				r.button.BackgroundColor3 = BUTTON
-				r.fill.BackgroundColor3 = votes > 0 and votes == best and CHOSEN or FILL
-				r.name.Size = UDim2.new(1, -112, 1, 0)
-				r.count.Text = string.format("%d (%d%%)", votes, math.floor(part * 100 + 0.5))
-				TweenService:Create(r.fill, TweenInfo.new(0.6), { Size = UDim2.fromScale(part, 1) }):Play()
+				r.fill.BackgroundColor3 = best > 0 and percents[i] == best and CHOSEN or FILL
+				r.name.TextColor3, r.count.TextColor3 = WHITE, WHITE
 			end
-			footer.Text = total > 0 and "Votes: " .. total or "Nobody voted."
+			showPercents(percents)
+			footer.Text = best > 0 and "The voting has ended." or "Nobody voted."
 			task.wait(8)
 			close()
 		end
-		cards[id] = { showResult = showResult }
+		cards[id] = { showLive = showLive, showResult = showResult }
 
 		task.spawn(function()
 			local ends = os.clock() + (tonumber(info.seconds) or 30)
@@ -381,6 +394,8 @@ task.spawn(function()
 		end
 		if what == "start" and not cards[id] and type(data.answers) == "table" then
 			openCard(id, data)
+		elseif what == "live" and cards[id] then
+			cards[id].showLive(data)
 		elseif what == "result" and cards[id] then
 			cards[id].showResult(data)
 		end
