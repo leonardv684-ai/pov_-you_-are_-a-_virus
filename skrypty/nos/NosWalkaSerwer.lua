@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Dane = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
+local Ruch = require(game:GetService("ServerScriptService"):WaitForChild("BakterieRuch"))
 local stan = ReplicatedStorage:WaitForChild("NosWalkaStan") -- atrybuty dla ekranu gracza
 local plucie = ReplicatedStorage:WaitForChild("NosPlucie")
 local nagroda = ServerStorage:WaitForChild("UpuscNagrode")
@@ -167,6 +168,19 @@ local function ruszajWirusa(w, dt, teraz)
 		w.nastepny = teraz + cfg.Przerwa
 		if cel and dystans <= cfg.Zasieg + 1 then celHum:TakeDamage(cfg.Obrazenia) end
 		return
+	end
+
+	if cel then
+		Ruch.dosc(w)
+	elseif not w.komora then -- jest tylko niewidzialny: krazy po nosie
+		local od = najblizszy(w.poz, true)
+		if od then
+			Ruch.krazy(w, od.Position, dt, teraz, sciany, los, function(p)
+				return Dane.wNosie(komory, p) and not Dane.ktoraKomora(komory, p)
+			end, wrogowie)
+			w.root.Position = w.poz
+			return
+		end
 	end
 
 	local punkt, dokad

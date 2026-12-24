@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 24.12.2026
+- Po włączeniu Invisibility potwory odlatują od admina, latają po okolicy i wcale na niego nie patrzą: [[Panel admina]].
 - Napis roli jest też w ciele. Przy Invisibility znika dla innych, a admin dalej go widzi: [[Panel admina]].
 - Dając admina, można wpisać własną nazwę roli (sam tekst nad głową, bez korony) i wybrać, co ta osoba może robić: [[Panel admina]].
 - W panelu nie można zbanować siebie ani innego admina. Zastępuje to decyzję z 23.12, że admin może zbanować admina: [[Panel admina]].

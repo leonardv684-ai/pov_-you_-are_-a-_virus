@@ -174,6 +174,7 @@ local function najblizszaPostac(pozycja)
 	local cel, dystans = nil, 150
 	for _, p in Players:GetPlayers() do
 		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		if root and p.Character:GetAttribute("AdminInvisible") then continue end -- Invisibility z panelu admina: nikt na niego nie patrzy
 		local d = root and (root.Position - pozycja).Magnitude
 		if d and d < dystans then cel, dystans = root, d end
 	end
@@ -185,10 +186,13 @@ local function rysujWirusy(dt)
 	local teraz = workspace:GetServerTimeNow()
 	for model, w in wirusy do
 		w.poz = w.poz:Lerp(w.root.Position, 1 - math.exp(-14 * dt))
-		local cel = najblizszaPostac(w.poz)
+		local cel = not model:GetAttribute("Krazy") and najblizszaPostac(w.poz)
 		if cel then
 			local d = (cel.Position - w.poz) * Vector3.new(1, 0, 1)
 			if d.Magnitude > 0.5 then w.patrzy = w.patrzy:Lerp(d.Unit, 1 - math.exp(-8 * dt)) end
+		else -- nikogo nie widzi: patrzy tam, gdzie leci
+			local d = (w.root.Position - w.poz) * Vector3.new(1, 0, 1)
+			if d.Magnitude > 0.05 then w.patrzy = w.patrzy:Lerp(d.Unit, 1 - math.exp(-5 * dt)) end
 		end
 		-- przed ugryzieniem cofa sie, potem skacze do przodu
 		local skok = 0

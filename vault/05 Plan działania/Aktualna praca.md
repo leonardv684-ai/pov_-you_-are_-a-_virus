@@ -123,6 +123,7 @@ tags: [plan, aktualne]
 - [x] Voting: po oddaniu głosu gracz widzi procenty przy odpowiedziach, a liczby głosów tylko admin: [[Panel admina]] (czeka na test)
 - [x] Voting z procentami wgrany też do lobby (czeka na publikację lobby i test)
 - [x] Invisibility: potwory wychodzą normalnie, ale nie atakują niewidzialnego, a on nie może ich zabić: [[Panel admina]] (czeka na test)
+- [x] Przy Invisibility potwory odlatują, krążą po okolicy i nie patrzą na admina: [[Panel admina]] (czeka na test)
 - [x] Napis roli widać nad wirusem w ciele, a przy Invisibility widzi go tylko sam admin: [[Panel admina]] (czeka na test)
 - [x] Give Admin: własna nazwa roli nad głową i wybór zakładek, wgrane w obu miejscach: [[Panel admina]] (czeka na test)
 - [x] Test banów w opublikowanej grze przeszedł. Banowanie siebie wyłączone, adminów też nie można banować: [[Panel admina]] (trzeba opublikować oba miejsca)

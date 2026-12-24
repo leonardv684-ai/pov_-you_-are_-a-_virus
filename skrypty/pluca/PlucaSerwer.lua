@@ -61,6 +61,16 @@ local function widoczni(nr, pokoj)
 	return wynik
 end
 
+-- gdzie jest niewidzialny najblizej tego miejsca, albo nil. Wolac, gdy w pokoju nie widac nikogo.
+local function najblizszyNiewidzialny(nr, pokoj, poz)
+	local wynik, dystans = nil, math.huge
+	for _, g in wPokoju(nr, pokoj) do
+		local d = (g.root.Position - poz).Magnitude
+		if d < dystans then wynik, dystans = g.root.Position, d end
+	end
+	return wynik
+end
+
 local function ileWPlucu(nr)
 	local n = 0
 	for _, g in gracze do
@@ -351,8 +361,9 @@ local function ruszajMakrofaga(s, dt, teraz)
 		if not slychac and g.root.AssemblyLinearVelocity.Magnitude > M.Halas and dystans < M.Slyszy then
 			slychac = workspace:Raycast(m.poz, d, sciany) == nil
 		end
-		if slychac and dystans < najblizej then cel, najblizej = g.root.Position, dystans end
+		if slychac and dystans < najblizej then cel, najblizej, m.kogo = g.root.Position, dystans, g.root.Parent end
 	end
+	if m.slad and m.kogo and m.kogo:GetAttribute("AdminInvisible") then m.slad = nil end -- zniknal, wraca na trase
 	if cel then
 		m.slad = Vector3.new(cel.X, m.poz.Y, cel.Z)
 		m.sladDo = teraz + 4
@@ -396,7 +407,19 @@ local function ruszajObroncow(s, dt, teraz)
 			local d = (g.root.Position - poz).Magnitude
 			if d < dystans then cel, dystans = g, d end
 		end
-		if not cel then continue end
+		if not cel then
+			local od = najblizszyNiewidzialny(s.nr, 5, poz)
+			if od then
+				o.poz, o.r, o.cfg = poz, r, o.cfg or { Predkosc = s.cfg.ObroncyPredkosc }
+				Ruch.krazy(o, od, dt, teraz, sciany, los, function(p)
+					local nr, tu = Dane.gdzie(p + Vector3.new(0, 2, 0))
+					return nr == s.nr and tu == 5
+				end)
+				o.root.Position = o.poz
+			end
+			continue
+		end
+		Ruch.dosc(o)
 		if dystans < r + 2.8 then
 			if teraz >= o.nastepny then
 				o.nastepny = teraz + Dane.OBRONCA_PRZERWA
@@ -509,7 +532,7 @@ local function ruszajBakterie(w, dt, teraz)
 			if d < dystans then cel, dystans = g, d end
 		end
 	end
-	local niewidzialny = not cel and doZakazenia(stany[w.nr], w.pokoj) and #wPokoju(w.nr, w.pokoj) > 0
+	local niewidzialny = not cel and doZakazenia(stany[w.nr], w.pokoj) and najblizszyNiewidzialny(w.nr, w.pokoj, w.poz)
 	if not cel and not niewidzialny then -- pokoj zakazony albo pusty
 		if teraz - w.widzial > 1 then peknij(w.model) end
 		return
@@ -522,10 +545,16 @@ local function ruszajBakterie(w, dt, teraz)
 		w.root.Position = w.poz
 		return
 	end
-	if niewidzialny then -- w pokoju jest tylko niewidzialny: stoi
+	if niewidzialny then -- w pokoju jest tylko niewidzialny: krazy
 		w.zamachDo = nil
+		Ruch.krazy(w, niewidzialny, dt, teraz, sciany, los, function(p)
+			local nr, tu = Dane.gdzie(p + Vector3.new(0, 2, 0))
+			return nr == w.nr and tu == w.pokoj
+		end, bakterie)
+		w.root.Position = w.poz
 		return
 	end
+	Ruch.dosc(w)
 	if w.zamachDo then
 		if teraz < w.zamachDo then return end
 		w.zamachDo = nil

@@ -77,18 +77,18 @@ Players.PlayerRemoving:Connect(function(gracz)
 end)
 
 local function najblizszy(pozycja)
-	local cel, dystans, doNiewidzialnego = nil, math.huge, math.huge
+	local cel, dystans, doNiewidzialnego, odKogo = nil, math.huge, math.huge, nil
 	for _, g in szukaja do
 		if g.root.Parent and g.hum.Health > 0 then
 			local d = (g.root.Position - pozycja).Magnitude
 			if g.niewidzialny then
-				doNiewidzialnego = math.min(doNiewidzialnego, d)
+				if d < doNiewidzialnego then doNiewidzialnego, odKogo = d, g.root.Position end
 			elseif d < dystans then
 				cel, dystans = g, d
 			end
 		end
 	end
-	return cel, dystans, doNiewidzialnego
+	return cel, dystans, doNiewidzialnego, odKogo
 end
 
 ----------------------------------------------------------------- bakterie
@@ -157,11 +157,16 @@ local function ruszaj(w, dt, teraz)
 		return
 	end
 
-	local cel, dystans, doNiewidzialnego = najblizszy(w.poz)
-	if not cel or (dystans > CFG.Zgubiona and doNiewidzialnego <= CFG.Zgubiona) then -- obok jest tylko niewidzialny: stoi
+	local cel, dystans, doNiewidzialnego, odKogo = najblizszy(w.poz)
+	if not cel or (dystans > CFG.Zgubiona and doNiewidzialnego <= CFG.Zgubiona) then -- obok jest tylko niewidzialny: krazy
 		w.zamachDo, w.sprawdz, w.bylo = nil, teraz + 5, w.poz
+		if odKogo then
+			Ruch.krazy(w, odKogo, dt, teraz, params, los, nil, bakterie)
+			w.root.Position = w.poz
+		end
 		return
 	end
+	Ruch.dosc(w)
 	local cfg = w.cfg
 	if w.zamachDo then
 		if teraz < w.zamachDo then return end

@@ -257,20 +257,26 @@ local function ruszaj(w, dt, teraz)
 		w.root.Position = w.poz
 		return
 	end
-	local cel, dystans, doNiewidzialnego = nil, math.huge, math.huge
+	local cel, dystans, doNiewidzialnego, odKogo = nil, math.huge, math.huge, nil
 	for _, g in gracze do
 		local d = (g.root.Position - w.poz).Magnitude
 		if niewidzialny(g) then
-			doNiewidzialnego = math.min(doNiewidzialnego, d)
+			if d < doNiewidzialnego then doNiewidzialnego, odKogo = d, g.root.Position end
 		elseif d < dystans then
 			cel, dystans = g, d
 		end
 	end
-	if not cel or (dystans > Dane.WROGOWIE.Zgubiony and doNiewidzialnego <= Dane.WROGOWIE.Zgubiony) then -- obok jest tylko niewidzialny: stoi
+	if not cel or (dystans > Dane.WROGOWIE.Zgubiony and doNiewidzialnego <= Dane.WROGOWIE.Zgubiony) then -- obok jest tylko niewidzialny: krazy
 		w.zamachDo, w.cfg.Predkosc = nil, w.bieg
 		w.sprawdz, w.bylo = teraz + 5, w.poz
+		if odKogo then
+			Ruch.krazy(w, odKogo, dt, teraz, sciany, los, Pluca.brzuch, wrogowie)
+			odScian(w)
+			w.root.Position = w.poz
+		end
 		return
 	end
+	Ruch.dosc(w)
 	local celPoz = cel.root.Position
 
 	if w.zamachDo then -- rzuca sie na gracza i gryzie, gdy go dosiegnie

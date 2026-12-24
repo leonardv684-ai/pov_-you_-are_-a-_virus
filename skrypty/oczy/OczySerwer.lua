@@ -184,21 +184,30 @@ local function ruszaj(w, dt, teraz)
 		w.root.Position = w.poz
 		return
 	end
-	local cel, celGracz, dystans, doNiewidzialnego = nil, nil, math.huge, math.huge
+	local cel, celGracz, dystans, doNiewidzialnego, odKogo = nil, nil, math.huge, math.huge, nil
 	for gracz, g in gracze do
 		local d = (g.root.Position - w.poz).Magnitude
 		if niewidzialny(g) then
-			doNiewidzialnego = math.min(doNiewidzialnego, d)
+			if d < doNiewidzialnego then doNiewidzialnego, odKogo = d, g.root.Position end
 		elseif d < dystans then
 			cel, celGracz, dystans = g, gracz, d
 		end
 	end
-	-- obok jest tylko niewidzialny: stoi
+	-- obok jest tylko niewidzialny: krazy, a straznik nie wychodzi ze swojego oka
 	if not cel or (w.model ~= szef and dystans > Dane.WROGOWIE.Zgubiony and doNiewidzialnego <= Dane.WROGOWIE.Zgubiony) then
 		w.zamachDo, w.cfg.Predkosc = nil, w.bieg
 		w.sprawdz, w.bylo = teraz + 5, w.poz
+		if odKogo then
+			Ruch.krazy(w, odKogo, dt, teraz, sciany, los, function(p)
+				local S = Dane.STRAZNIK
+				return Oczy.wOczach(p) and (w.model ~= szef or ((p - S.Miejsce) * PLASKO).Magnitude < S.Promien)
+			end, wrogowie)
+			odScian(w)
+			w.root.Position = w.poz
+		end
 		return
 	end
+	Ruch.dosc(w)
 	local celPoz = cel.root.Position
 	if w.model == szef then
 		local S = Dane.STRAZNIK
