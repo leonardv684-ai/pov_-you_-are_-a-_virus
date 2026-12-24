@@ -400,21 +400,21 @@ define("ban", 2, function(admin, query, unit, amount)
 		return false, lengthErr
 	end
 
-	-- An admin can ban another admin. Only owners are safe.
-	local online = Players:GetPlayerByUserId(userId)
-	local theirRole = roleOf(userId)
-	local SELF_BAN_TEST = true -- TEMPORARY, for testing bans: you can ban yourself. Set to false after the test.
+	-- Nobody can ban themselves or another admin (level 2 and higher), online or offline.
 	if userId == admin.UserId then
-		if not SELF_BAN_TEST then
-			return false, "You can't ban yourself."
-		end
-	elseif
+		return false, "You can't ban yourself."
+	end
+	refreshRoles(true) -- the role could have been given on another server
+	local online = Players:GetPlayerByUserId(userId)
+	local listed = Config.Admins[userId]
+	local theirRole = roleOf(userId)
+	if
 		(game.CreatorType == Enum.CreatorType.User and userId == game.CreatorId)
-		or Config.Admins[userId] == 3
-		or (theirRole and (tonumber(theirRole.level) or 0) >= 3)
-		or (online and getLevel(online) >= 3)
+		or (listed and (listed == true and 2 or listed) >= 2)
+		or (theirRole and (tonumber(theirRole.level) or 0) >= 2)
+		or (online and getLevel(online) >= 2)
 	then
-		return false, "You can't ban that player."
+		return false, "You can't ban an admin."
 	end
 
 	local ok, problem = pcall(Players.BanAsync, Players, {
