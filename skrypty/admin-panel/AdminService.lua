@@ -190,7 +190,7 @@ local levels = {} -- [player] = 0 to 3
 local tabsOf = {} -- [player] = { [tab] = true }, what they can use in the panel
 local accessKeys = {} -- [player] = level and tabs as a text, to notice a change
 
-local TABS = { "Main", "Skip", "Bans", "Give", "Messages", "Voting", "Players", "Games", "Teleport" } -- same in AdminPanelClient
+local TABS = { "Main", "Skip", "Bans", "Give", "Messages", "Voting", "Players", "Games", "Teleport", "Events" } -- same in AdminPanelClient
 local LEVEL_1_TABS = { "Main", "Players", "Games", "Teleport" }
 local BODY_TABS = { Skip = true, Teleport = true } -- nothing for them in the lobby
 

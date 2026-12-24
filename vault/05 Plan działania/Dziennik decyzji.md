@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 24.12.2026
+- Panel admina ma zakładkę Events, na razie pustą: [[Panel admina]].
 - Przy Invisibility admin znowu rani potwory (zmienia to wcześniejszą decyzję z tego dnia, że nie może ich zabijać). Swój atak z obrysem widzi tylko on, a inni gracze widzą tylko spadające życie potwora: [[Panel admina]].
 - Po włączeniu Invisibility potwory odlatują od admina, latają po okolicy i wcale na niego nie patrzą: [[Panel admina]].
 - Napis roli jest też w ciele. Przy Invisibility znika dla innych, a admin dalej go widzi: [[Panel admina]].

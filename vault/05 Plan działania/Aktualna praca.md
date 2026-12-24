@@ -123,6 +123,7 @@ tags: [plan, aktualne]
 - [x] Voting: po oddaniu głosu gracz widzi procenty przy odpowiedziach, a liczby głosów tylko admin: [[Panel admina]] (czeka na test)
 - [x] Voting z procentami wgrany też do lobby (czeka na publikację lobby i test)
 - [x] Invisibility: potwory wychodzą normalnie, ale nie atakują niewidzialnego: [[Panel admina]] (czeka na test)
+- [x] Pusta zakładka Events w panelu admina: [[Panel admina]] (treść jeszcze nieustalona)
 - [x] Atak przy Invisibility rani potwory, ale widzi go tylko admin: [[Panel admina]] (czeka na test w 2 osoby)
 - [x] Przy Invisibility potwory odlatują, krążą po okolicy i nie patrzą na admina: [[Panel admina]] (czeka na test)
 - [x] Napis roli widać nad wirusem w ciele, a przy Invisibility widzi go tylko sam admin: [[Panel admina]] (czeka na test)
