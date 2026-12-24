@@ -52,10 +52,10 @@ local function sprawdzGraczy(teraz)
 				spokojDo[gracz] = teraz + CFG.Spokoj
 			end
 			if kamienStoi and hum and root and hum.Health > 0 and not gracz:GetAttribute("ZnalazlSkrobak")
-				and not postac:GetAttribute("AdminInvisible") -- Invisibility z panelu admina: bakterie go nie widza
 				and teraz >= (spokojDo[gracz] or math.huge)
 				and Ruch.wUstach(root.Position) and not gracz:GetAttribute("WNosie") and not wKrwiobiegu(root.Position) then
-				szukaja[gracz] = { root = root, hum = hum }
+				-- niewidzialny (Invisibility z panelu admina): bakterie wychodza jak zawsze, ale go nie widza
+				szukaja[gracz] = { root = root, hum = hum, niewidzialny = postac:GetAttribute("AdminInvisible") == true }
 			end
 		end
 	end
@@ -77,14 +77,18 @@ Players.PlayerRemoving:Connect(function(gracz)
 end)
 
 local function najblizszy(pozycja)
-	local cel, dystans = nil, math.huge
+	local cel, dystans, doNiewidzialnego = nil, math.huge, math.huge
 	for _, g in szukaja do
 		if g.root.Parent and g.hum.Health > 0 then
 			local d = (g.root.Position - pozycja).Magnitude
-			if d < dystans then cel, dystans = g, d end
+			if g.niewidzialny then
+				doNiewidzialnego = math.min(doNiewidzialnego, d)
+			elseif d < dystans then
+				cel, dystans = g, d
+			end
 		end
 	end
-	return cel, dystans
+	return cel, dystans, doNiewidzialnego
 end
 
 ----------------------------------------------------------------- bakterie
@@ -153,8 +157,11 @@ local function ruszaj(w, dt, teraz)
 		return
 	end
 
-	local cel, dystans = najblizszy(w.poz)
-	if not cel then return end
+	local cel, dystans, doNiewidzialnego = najblizszy(w.poz)
+	if not cel or (dystans > CFG.Zgubiona and doNiewidzialnego <= CFG.Zgubiona) then -- obok jest tylko niewidzialny: stoi
+		w.zamachDo, w.sprawdz, w.bylo = nil, teraz + 5, w.poz
+		return
+	end
 	local cfg = w.cfg
 	if w.zamachDo then
 		if teraz < w.zamachDo then return end
@@ -203,7 +210,9 @@ local nastepnaOd = 0
 
 local function wypuszczaj(teraz)
 	local gracze = {}
-	for _, g in szukaja do table.insert(gracze, g) end
+	local niewidzialni = {}
+	for _, g in szukaja do table.insert(if g.niewidzialny then niewidzialni else gracze, g) end
+	if #gracze == 0 then gracze = { niewidzialni[1] } end
 	if #gracze == 0 or teraz < nastepnaOd then return end
 
 	local ile, zolte = 0, 0

@@ -55,15 +55,15 @@ local function sprawdzGraczy()
 	end
 end
 
-local function niewidzialny(gracz) -- Invisibility z panelu admina: wirusy go nie widza i nie licza
+local function niewidzialny(gracz) -- Invisibility z panelu admina: wirusy wychodza jak zawsze, ale go nie widza
 	return gracz.Character ~= nil and gracz.Character:GetAttribute("AdminInvisible") == true
 end
 
-local function najblizszy(pozycja)
+local function najblizszy(pozycja, wszyscy) -- wszyscy: takze niewidzialni
 	local cel, celHum, dystans = nil, nil, math.huge
 	for gracz in wNosie do
 		local root, hum = zywy(gracz)
-		if root and not niewidzialny(gracz) then
+		if root and (wszyscy or not niewidzialny(gracz)) then
 			local d = (root.Position - pozycja).Magnitude
 			if d < dystans then cel, celHum, dystans = root, hum, d end
 		end
@@ -79,9 +79,8 @@ local function iluWalczy()
 	return math.max(n, 1)
 end
 
-local doPominiecia = 0 -- SKIP PHASE, nizej
 local function czekajNaGraczy()
-	while doPominiecia == 0 and not najblizszy(Dane.ODRODZENIE) do task.wait(0.5) end
+	while not najblizszy(Dane.ODRODZENIE, true) do task.wait(0.5) end
 end
 
 -- kto zginal w trakcie walki, wraca na podest w nosie, a faza trwa dalej
@@ -250,6 +249,7 @@ end)
 
 plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel, chcePodwojnie)
 	local root = zywy(gracz)
+	if niewidzialny(gracz) then return end -- niewidzialny nikogo nie rani, a inni nie widza jego strzalu
 	if not root or typeof(kierunek) ~= "Vector3" or not (kierunek.Magnitude > 0.5 and kierunek.Magnitude < 2) then return end
 	local cfg = Dane.PLUCIE
 	local teraz = os.clock()
@@ -380,7 +380,7 @@ end
 
 -- SKIP ROOM / PHASE z panelu tworcy (TeleportSerwer): konczy trwajaca faze, a w przerwie pomija nastepna.
 -- Zwraca false, gdy walka jest juz skonczona.
-local poWalce = false
+local doPominiecia, poWalce = 0, false
 local pominFaze = Instance.new("BindableFunction")
 pominFaze.Name = "PominFaze"
 pominFaze.OnInvoke = function()
@@ -406,7 +406,7 @@ local function fazaWirusow(faza)
 			wypuszczone = ile
 			for _, w in table.clone(wrogowie) do w.hum.Health = 0 end
 		end
-		if wypuszczone < ile and iluZyje() < naraz and os.clock() >= nastepny and najblizszy(Dane.ODRODZENIE) then
+		if wypuszczone < ile and iluZyje() < naraz and os.clock() >= nastepny and najblizszy(Dane.ODRODZENIE, true) then
 			wypusc(faza.Wirus)
 			wypuszczone += 1
 			nastepny = os.clock() + faza.Co

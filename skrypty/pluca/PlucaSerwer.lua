@@ -52,7 +52,7 @@ local function wPokoju(nr, pokoj)
 	return wynik
 end
 
--- Invisibility z panelu admina: wrogowie nie widza tego gracza
+-- Invisibility z panelu admina: wrogowie wychodza jak zawsze, ale nie widza tego gracza
 local function widoczni(nr, pokoj)
 	local wynik = {}
 	for _, g in wPokoju(nr, pokoj) do
@@ -475,6 +475,7 @@ local function wypuszczajBakterie(s, teraz)
 		if naraz == 0 then continue end
 		local klucz = s.nr * 10 + pokoj
 		local cele = widoczni(s.nr, pokoj)
+		if #cele == 0 then cele = { wPokoju(s.nr, pokoj)[1] } end -- jest tylko niewidzialny
 		if #cele == 0 or not doZakazenia(s, pokoj) then
 			wypuszczanie[klucz] = teraz + BAK.Spokoj
 			continue
@@ -508,7 +509,8 @@ local function ruszajBakterie(w, dt, teraz)
 			if d < dystans then cel, dystans = g, d end
 		end
 	end
-	if not cel then -- pokoj zakazony albo pusty
+	local niewidzialny = not cel and doZakazenia(stany[w.nr], w.pokoj) and #wPokoju(w.nr, w.pokoj) > 0
+	if not cel and not niewidzialny then -- pokoj zakazony albo pusty
 		if teraz - w.widzial > 1 then peknij(w.model) end
 		return
 	end
@@ -518,6 +520,10 @@ local function ruszajBakterie(w, dt, teraz)
 	if wyszla < 1 then
 		w.poz = w.zPoz:Lerp(w.naPoz, wyszla)
 		w.root.Position = w.poz
+		return
+	end
+	if niewidzialny then -- w pokoju jest tylko niewidzialny: stoi
+		w.zamachDo = nil
 		return
 	end
 	if w.zamachDo then

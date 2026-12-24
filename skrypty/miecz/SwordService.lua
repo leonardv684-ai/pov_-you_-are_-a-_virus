@@ -76,6 +76,7 @@ remote.OnServerEvent:Connect(function(player)
 	local myHum = char and char:FindFirstChildOfClass("Humanoid")
 	local tool = char and char:FindFirstChild("Sword")
 	if not (hrp and myHum and myHum.Health > 0 and tool and tool:IsA("Tool")) then return end
+	if char:GetAttribute("AdminInvisible") then return end -- Invisibility z panelu admina: bez zamachu, dzwieku i obrazen, zeby sie nie zdradzic
 
 	local now = os.clock()
 	if lastSwing[player] and now - lastSwing[player] < COOLDOWN then return end

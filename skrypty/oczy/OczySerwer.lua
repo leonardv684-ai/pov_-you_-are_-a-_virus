@@ -54,7 +54,7 @@ local function zywy(gracz)
 	if hum and root and hum.Health > 0 then return root, hum, postac end
 	return nil
 end
-local function niewidzialny(g) -- Invisibility z panelu admina: wrogowie nie widza tego gracza
+local function niewidzialny(g) -- Invisibility z panelu admina: wrogowie wychodza jak zawsze, ale nie widza tego gracza
 	return g.root.Parent ~= nil and g.root.Parent:GetAttribute("AdminInvisible") == true
 end
 local function powiedz(gracz, tekst) napisy:FireClient(gracz, "Napis", tekst[1], tekst[2], tekst[3]) end
@@ -184,12 +184,21 @@ local function ruszaj(w, dt, teraz)
 		w.root.Position = w.poz
 		return
 	end
-	local cel, celGracz, dystans = nil, nil, math.huge
+	local cel, celGracz, dystans, doNiewidzialnego = nil, nil, math.huge, math.huge
 	for gracz, g in gracze do
 		local d = (g.root.Position - w.poz).Magnitude
-		if d < dystans and not niewidzialny(g) then cel, celGracz, dystans = g, gracz, d end
+		if niewidzialny(g) then
+			doNiewidzialnego = math.min(doNiewidzialnego, d)
+		elseif d < dystans then
+			cel, celGracz, dystans = g, gracz, d
+		end
 	end
-	if not cel then return end
+	-- obok jest tylko niewidzialny: stoi
+	if not cel or (w.model ~= szef and dystans > Dane.WROGOWIE.Zgubiony and doNiewidzialnego <= Dane.WROGOWIE.Zgubiony) then
+		w.zamachDo, w.cfg.Predkosc = nil, w.bieg
+		w.sprawdz, w.bylo = teraz + 5, w.poz
+		return
+	end
 	local celPoz = cel.root.Position
 	if w.model == szef then
 		local S = Dane.STRAZNIK
@@ -253,12 +262,16 @@ local kolejny, nastepnyWrog = 0, 0
 local function wypuszczaj(teraz)
 	local W = Dane.WROGOWIE
 	if not WALCZA[faza] or teraz < nastepnyWrog then return end
-	local cele, ilu = {}, 0
+	local cele, ilu, niewidzialni = {}, 0, {}
 	for _, g in gracze do
-		if niewidzialny(g) then continue end
+		if niewidzialny(g) then
+			table.insert(niewidzialni, g)
+			continue
+		end
 		ilu += 1
 		if teraz >= g.spokojDo then table.insert(cele, g) end
 	end
+	if ilu == 0 and niewidzialni[1] then cele, ilu = niewidzialni, 1 end
 	if #cele == 0 then return end
 	local ile = 0
 	for model in wrogowie do

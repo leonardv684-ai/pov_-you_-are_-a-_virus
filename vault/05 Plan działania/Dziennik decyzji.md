@@ -6,7 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 24.12.2026
-- Potwory nie widzą i nie atakują admina na Invisibility, żeby nie zdradzały, że ktoś tam jest: [[Panel admina]].
+- Przy adminie na Invisibility potwory wychodzą normalnie i nie znikają, ale go nie atakują, a on nie może ich zabijać. Dzięki temu nie zdradza się, gdy obserwuje cheaterów: [[Panel admina]].
 - W głosowaniu gracz po oddaniu głosu widzi na paskach procenty każdej odpowiedzi, a liczby głosów widzi tylko admin w panelu: [[Panel admina]].
 
 ## 23.12.2026

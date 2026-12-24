@@ -67,7 +67,7 @@ local function ileGraczy()
 	for _ in gracze do n += 1 end
 	return n
 end
-local function niewidzialny(g) -- Invisibility z panelu admina: wrogowie nie widza tego gracza
+local function niewidzialny(g) -- Invisibility z panelu admina: wrogowie wychodza jak zawsze, ale nie widza tego gracza
 	return g.root.Parent ~= nil and g.root.Parent:GetAttribute("AdminInvisible") == true
 end
 local function powiedz(gracz, tekst) napisy:FireClient(gracz, "Napis", tekst[1], tekst[2], tekst[3]) end
@@ -448,10 +448,14 @@ local function ruszaj(w, dt, teraz)
 		w.root.Position = w.poz
 		return
 	end
-	local cel, dystans = nil, math.huge
+	local cel, dystans, doNiewidzialnego = nil, math.huge, math.huge
 	for _, g in gracze do
 		local d = (g.root.Position - w.poz).Magnitude
-		if d < dystans and not niewidzialny(g) then cel, dystans = g, d end
+		if niewidzialny(g) then
+			doNiewidzialnego = math.min(doNiewidzialnego, d)
+		elseif d < dystans then
+			cel, dystans = g, d
+		end
 	end
 	if faza == "jazda" then
 		local d = w.poz - baza.Position
@@ -462,7 +466,12 @@ local function ruszaj(w, dt, teraz)
 		end
 		if d:Dot(baza.CFrame.LookVector) < -25 then return peknij(w.model) end
 	end
-	if not cel then return end
+	if not cel or (dystans > Dane.WROGOWIE.Zgubiony and doNiewidzialnego <= Dane.WROGOWIE.Zgubiony) then -- obok jest tylko niewidzialny: stoi
+		if w.szarza then return szarzuj(w, dt, teraz) end -- konczy zaczeta szarze
+		w.zamachDo, w.cfg.Predkosc = nil, w.bieg
+		w.sprawdz, w.bylo = teraz + 5, w.poz
+		return
+	end
 	local celPoz = cel.root.Position
 	if w.zamachDo then
 		if dystans > w.r + 1.5 then
@@ -515,12 +524,16 @@ local function wypuszczaj(teraz)
 	if (faza ~= "zadanie" and faza ~= "jazda") or teraz < nastepnyWrog then return end
 	local typ = przystanek().typ
 	local cfg = if faza == "jazda" then W.Jazda elseif typ == "fala" then W.Fala elseif typ == "final" then W.Final else W
-	local cele, ilu = {}, 0
+	local cele, ilu, niewidzialni = {}, 0, {}
 	for _, g in gracze do
-		if niewidzialny(g) then continue end
+		if niewidzialny(g) then
+			table.insert(niewidzialni, g)
+			continue
+		end
 		ilu += 1
 		if teraz >= g.spokojDo then table.insert(cele, g) end
 	end
+	if ilu == 0 and niewidzialni[1] then cele, ilu = niewidzialni, 1 end
 	if #cele == 0 then return end
 	local ile = 0
 	for _ in wrogowie do ile += 1 end

@@ -122,7 +122,7 @@ tags: [plan, aktualne]
 - [x] Panel admina także w lobby, bez SKIP, Teleport, narzędzi i potek: [[Panel admina]] (czeka na zapisanie i publikację lobby oraz test)
 - [x] Voting: po oddaniu głosu gracz widzi procenty przy odpowiedziach, a liczby głosów tylko admin: [[Panel admina]] (czeka na test)
 - [x] Voting z procentami wgrany też do lobby (czeka na publikację lobby i test)
-- [x] Potwory nie widzą i nie atakują gracza na Invisibility: [[Panel admina]] (czeka na test)
+- [x] Invisibility: potwory wychodzą normalnie, ale nie atakują niewidzialnego, a on nie może ich zabić: [[Panel admina]] (czeka na test)
 - [ ] **Tymczasowo, na test:** w panelu (w lobby też) można zbanować samego siebie. Po teście wyłączyć: `SELF_BAN_TEST` na `false` w `AdminService`
 
 - [x] Usunięte przyciski FLY i TELEPORT TO LEVELS z ekranu twórcy gry: [[Teleport do leveli]] (czeka na publikację i test)
