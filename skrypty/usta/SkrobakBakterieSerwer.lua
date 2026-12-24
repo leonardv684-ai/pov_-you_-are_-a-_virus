@@ -52,6 +52,7 @@ local function sprawdzGraczy(teraz)
 				spokojDo[gracz] = teraz + CFG.Spokoj
 			end
 			if kamienStoi and hum and root and hum.Health > 0 and not gracz:GetAttribute("ZnalazlSkrobak")
+				and not postac:GetAttribute("AdminInvisible") -- Invisibility z panelu admina: bakterie go nie widza
 				and teraz >= (spokojDo[gracz] or math.huge)
 				and Ruch.wUstach(root.Position) and not gracz:GetAttribute("WNosie") and not wKrwiobiegu(root.Position) then
 				szukaja[gracz] = { root = root, hum = hum }

@@ -55,11 +55,15 @@ local function sprawdzGraczy()
 	end
 end
 
+local function niewidzialny(gracz) -- Invisibility z panelu admina: wirusy go nie widza i nie licza
+	return gracz.Character ~= nil and gracz.Character:GetAttribute("AdminInvisible") == true
+end
+
 local function najblizszy(pozycja)
 	local cel, celHum, dystans = nil, nil, math.huge
 	for gracz in wNosie do
 		local root, hum = zywy(gracz)
-		if root then
+		if root and not niewidzialny(gracz) then
 			local d = (root.Position - pozycja).Magnitude
 			if d < dystans then cel, celHum, dystans = root, hum, d end
 		end
@@ -69,12 +73,15 @@ end
 
 local function iluWalczy()
 	local n = 0
-	for _ in wNosie do n += 1 end
+	for gracz in wNosie do
+		if not niewidzialny(gracz) then n += 1 end
+	end
 	return math.max(n, 1)
 end
 
+local doPominiecia = 0 -- SKIP PHASE, nizej
 local function czekajNaGraczy()
-	while not najblizszy(Dane.ODRODZENIE) do task.wait(0.5) end
+	while doPominiecia == 0 and not najblizszy(Dane.ODRODZENIE) do task.wait(0.5) end
 end
 
 -- kto zginal w trakcie walki, wraca na podest w nosie, a faza trwa dalej
@@ -373,7 +380,7 @@ end
 
 -- SKIP ROOM / PHASE z panelu tworcy (TeleportSerwer): konczy trwajaca faze, a w przerwie pomija nastepna.
 -- Zwraca false, gdy walka jest juz skonczona.
-local doPominiecia, poWalce = 0, false
+local poWalce = false
 local pominFaze = Instance.new("BindableFunction")
 pominFaze.Name = "PominFaze"
 pominFaze.OnInvoke = function()

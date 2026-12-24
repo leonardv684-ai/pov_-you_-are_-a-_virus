@@ -54,6 +54,9 @@ local function zywy(gracz)
 	if hum and root and hum.Health > 0 then return root, hum, postac end
 	return nil
 end
+local function niewidzialny(g) -- Invisibility z panelu admina: wrogowie nie widza tego gracza
+	return g.root.Parent ~= nil and g.root.Parent:GetAttribute("AdminInvisible") == true
+end
 local function powiedz(gracz, tekst) napisy:FireClient(gracz, "Napis", tekst[1], tekst[2], tekst[3]) end
 local function oglos(tekst)
 	for gracz in gracze do powiedz(gracz, tekst) end
@@ -87,6 +90,7 @@ local function kropla(g, celnie, K, spadla)
 	task.delay(K.Czas, function()
 		local teraz = os.clock()
 		for _, gg in gracze do
+			if K == Dane.STRAZNIK.Plama and niewidzialny(gg) then continue end -- plamy robi straznik
 			local od = gg.root.Position - punkt
 			if (od * PLASKO).Magnitude < K.R + 0.8 and od.Y < 9 and teraz > (gg.nietykalnyDo or 0) then
 				gg.nietykalnyDo = teraz + 1.2
@@ -183,7 +187,7 @@ local function ruszaj(w, dt, teraz)
 	local cel, celGracz, dystans = nil, nil, math.huge
 	for gracz, g in gracze do
 		local d = (g.root.Position - w.poz).Magnitude
-		if d < dystans then cel, celGracz, dystans = g, gracz, d end
+		if d < dystans and not niewidzialny(g) then cel, celGracz, dystans = g, gracz, d end
 	end
 	if not cel then return end
 	local celPoz = cel.root.Position
@@ -251,6 +255,7 @@ local function wypuszczaj(teraz)
 	if not WALCZA[faza] or teraz < nastepnyWrog then return end
 	local cele, ilu = {}, 0
 	for _, g in gracze do
+		if niewidzialny(g) then continue end
 		ilu += 1
 		if teraz >= g.spokojDo then table.insert(cele, g) end
 	end
@@ -522,7 +527,9 @@ end
 local function zacznijStraznika()
 	local S = Dane.STRAZNIK
 	local ilu = 0
-	for _ in gracze do ilu += 1 end
+	for _, g in gracze do
+		if not niewidzialny(g) then ilu += 1 end
+	end
 	local cfg = table.clone(S.Cfg)
 	cfg.HP = S.HP + S.NaGracza * math.max(ilu - 1, 0)
 	wyczyscWrogow()

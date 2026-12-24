@@ -152,7 +152,11 @@ end
 -- biale komorki nie omijaja gracza: dotkniecie zabiera HP
 local trafienie = RS:WaitForChild("KrwiobiegTrafienie")
 local ostatnieTrafienie = 0
+local function niewidzialny(root) -- Invisibility z panelu admina: krwinki go nie dotykaja
+	return root.Parent ~= nil and root.Parent:GetAttribute("AdminInvisible") == true
+end
 local function dotknij(k, p, root)
+	if niewidzialny(root) then return end
 	if (p - root.Position).Magnitude > k.polowa + 2 or os.clock() - ostatnieTrafienie < 0.9 then return end
 	ostatnieTrafienie = os.clock()
 	trafienie:FireServer(k.rodzaj)
@@ -310,7 +314,7 @@ local ostatniOdrzut = 0
 local function ruszBiala(t, root)
 	local cf, s = D.BialaKrwinka(t)
 	biala:PivotTo(cf * CFrame.Angles(-(s / D.BIALA.promien), 0, 0))
-	if root and (root.Position - cf.Position).Magnitude < D.BIALA.promien + 1.8 and os.clock() - ostatniOdrzut > 1.2 then
+	if root and not niewidzialny(root) and (root.Position - cf.Position).Magnitude < D.BIALA.promien + 1.8 and os.clock() - ostatniOdrzut > 1.2 then
 		ostatniOdrzut = os.clock()
 		local kier = (root.Position - cf.Position) * Vector3.new(1, 0, 1)
 		kier = kier.Magnitude > 0.1 and kier.Unit or -cf.LookVector

@@ -67,6 +67,9 @@ local function ileGraczy()
 	for _ in gracze do n += 1 end
 	return n
 end
+local function niewidzialny(g) -- Invisibility z panelu admina: wrogowie nie widza tego gracza
+	return g.root.Parent ~= nil and g.root.Parent:GetAttribute("AdminInvisible") == true
+end
 local function powiedz(gracz, tekst) napisy:FireClient(gracz, "Napis", tekst[1], tekst[2], tekst[3]) end
 local function oglos(tekst)
 	for gracz in gracze do powiedz(gracz, tekst) end
@@ -403,7 +406,7 @@ local function szarzuj(w, dt, teraz)
 	w.root.Position = w.poz
 	for gracz, g in gracze do
 		local d = g.root.Position - w.poz
-		if sz.trafieni[gracz] or (d * PLASKO).Magnitude > w.r + 1.5 or math.abs(d.Y) > w.r + 2.5 then continue end
+		if sz.trafieni[gracz] or niewidzialny(g) or (d * PLASKO).Magnitude > w.r + 1.5 or math.abs(d.Y) > w.r + 2.5 then continue end
 		sz.trafieni[gracz] = true
 		if zran(gracz, g, Z.Boli, teraz) then
 			local bok = Vector3.new(-sz.kier.Z, 0, sz.kier.X)
@@ -426,7 +429,7 @@ local function pilnujChmur(teraz)
 		elseif teraz >= c.tyk then
 			c.tyk = teraz + 0.5
 			wKole(c.punkt, c.r - 0.6, function(_, g)
-				if g.root.Position.Y - c.punkt.Y < 4 then g.hum:TakeDamage(Dane.SZARZA.ChmuraBoli) end
+				if g.root.Position.Y - c.punkt.Y < 4 and not niewidzialny(g) then g.hum:TakeDamage(Dane.SZARZA.ChmuraBoli) end
 			end)
 		end
 	end
@@ -448,10 +451,8 @@ local function ruszaj(w, dt, teraz)
 	local cel, dystans = nil, math.huge
 	for _, g in gracze do
 		local d = (g.root.Position - w.poz).Magnitude
-		if d < dystans then cel, dystans = g, d end
+		if d < dystans and not niewidzialny(g) then cel, dystans = g, d end
 	end
-	if not cel then return end
-	local celPoz = cel.root.Position
 	if faza == "jazda" then
 		local d = w.poz - baza.Position
 		if v > 7 and (d * PLASKO).Magnitude < 5 + w.r and math.abs(d.Y) < 8 then -- rozjechany
@@ -461,6 +462,8 @@ local function ruszaj(w, dt, teraz)
 		end
 		if d:Dot(baza.CFrame.LookVector) < -25 then return peknij(w.model) end
 	end
+	if not cel then return end
+	local celPoz = cel.root.Position
 	if w.zamachDo then
 		if dystans > w.r + 1.5 then
 			w.cfg.Predkosc = w.cfg.Skok
@@ -512,14 +515,16 @@ local function wypuszczaj(teraz)
 	if (faza ~= "zadanie" and faza ~= "jazda") or teraz < nastepnyWrog then return end
 	local typ = przystanek().typ
 	local cfg = if faza == "jazda" then W.Jazda elseif typ == "fala" then W.Fala elseif typ == "final" then W.Final else W
-	local cele = {}
+	local cele, ilu = {}, 0
 	for _, g in gracze do
+		if niewidzialny(g) then continue end
+		ilu += 1
 		if teraz >= g.spokojDo then table.insert(cele, g) end
 	end
 	if #cele == 0 then return end
 	local ile = 0
 	for _ in wrogowie do ile += 1 end
-	if ile >= cfg.Naraz + W.NaGracza * (ileGraczy() - 1) then
+	if ile >= cfg.Naraz + W.NaGracza * (ilu - 1) then
 		nastepnyWrog = teraz + cfg.Co / 2
 		return
 	end

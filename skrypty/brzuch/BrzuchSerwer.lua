@@ -52,6 +52,9 @@ local function ileGraczy()
 	for _ in gracze do n += 1 end
 	return n
 end
+local function niewidzialny(g) -- Invisibility z panelu admina: wrogowie nie widza tego gracza
+	return g.root.Parent ~= nil and g.root.Parent:GetAttribute("AdminInvisible") == true
+end
 local function powiedz(gracz, tekst) napisy:FireClient(gracz, "Napis", tekst[1], tekst[2], tekst[3]) end
 local function oglos(tekst)
 	for gracz in gracze do powiedz(gracz, tekst) end
@@ -230,8 +233,10 @@ local function pluj(w, cel, teraz)
 		local punkt = if i == 1 then przewidz(cel, P.CzasLotu) elseif i == 2 then przewidz(cel, 0) else obok(cel, 9)
 		if not punkt then continue end
 		rzuc("kwas", w.poz, punkt, P.CzasLotu, P.R, function(t)
-			wKole(punkt, P.R, function(gracz, g) zran(gracz, g, P.Boli, t) end)
-			table.insert(kaluze, { punkt = punkt, r = P.R, doKiedy = t + P.Kaluza, tyk = t + 0.5, boli = P.KaluzaBoli })
+			wKole(punkt, P.R, function(gracz, g)
+				if not niewidzialny(g) then zran(gracz, g, P.Boli, t) end
+			end)
+			table.insert(kaluze, { punkt = punkt, r = P.R, doKiedy = t + P.Kaluza, tyk = t + 0.5, boli = P.KaluzaBoli, wroga = true })
 			pokaz("Kaluza", punkt, P.R, P.Kaluza, "kwas")
 		end)
 	end
@@ -255,7 +260,7 @@ local function ruszaj(w, dt, teraz)
 	local cel, dystans = nil, math.huge
 	for _, g in gracze do
 		local d = (g.root.Position - w.poz).Magnitude
-		if d < dystans then cel, dystans = g, d end
+		if d < dystans and not niewidzialny(g) then cel, dystans = g, d end
 	end
 	if not cel then return end
 	local celPoz = cel.root.Position
@@ -384,8 +389,10 @@ end
 local function wypuszczaj(teraz)
 	local W = Dane.WROGOWIE
 	if faza == "koniec" or teraz < nastepnyWrog then return end
-	local cele = {}
+	local cele, ilu = {}, 0
 	for _, g in gracze do
+		if niewidzialny(g) then continue end
+		ilu += 1
 		if teraz >= g.spokojDo then table.insert(cele, g) end
 	end
 	if #cele == 0 then return end
@@ -396,7 +403,7 @@ local function wypuszczaj(teraz)
 	local co = if wrze then Dane.WRZENIE.Co elseif faza == "guma" then Dane.GUMA.Wychodzi else W.Co
 	local naraz = if wrze then Dane.WRZENIE.Naraz[runda] elseif faza == "guma" then Dane.GUMA.Naraz else W.Naraz
 	if stan:GetAttribute("BurgeryOd") then naraz = 2 end -- burgery i tak zajmuja graczy
-	if ile >= naraz + W.NaGracza * (ileGraczy() - 1) + (if szybko then dodatkowi else 0) then
+	if ile >= naraz + W.NaGracza * (ilu - 1) + (if szybko then dodatkowi else 0) then
 		nastepnyWrog = teraz + (if szybko then 1 else co / 2) -- po zabiciu chwila oddechu
 		return
 	end
@@ -424,7 +431,7 @@ local function pilnujKaluz(teraz)
 		elseif teraz >= k.tyk then
 			k.tyk = teraz + 0.5
 			wKole(k.punkt, k.r - 0.6, function(_, g)
-				if g.root.Position.Y - k.punkt.Y < 4 then g.hum:TakeDamage(k.boli) end
+				if g.root.Position.Y - k.punkt.Y < 4 and not (k.wroga and niewidzialny(g)) then g.hum:TakeDamage(k.boli) end
 			end)
 		end
 	end

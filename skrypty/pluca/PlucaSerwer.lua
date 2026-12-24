@@ -52,6 +52,15 @@ local function wPokoju(nr, pokoj)
 	return wynik
 end
 
+-- Invisibility z panelu admina: wrogowie nie widza tego gracza
+local function widoczni(nr, pokoj)
+	local wynik = {}
+	for _, g in wPokoju(nr, pokoj) do
+		if not (g.root.Parent and g.root.Parent:GetAttribute("AdminInvisible")) then table.insert(wynik, g) end
+	end
+	return wynik
+end
+
 local function ileWPlucu(nr)
 	local n = 0
 	for _, g in gracze do
@@ -238,7 +247,7 @@ local function zakaz(s, pokoj, k, gracz)
 	if ile < #s.komorki[pokoj] then
 		if pokoj == 5 and Dane.OBRONA[ile] then
 			oglos(s.nr, "THE LUNG FIGHTS BACK!", "White blood cells! Use ATTACK")
-			for _ = 1, s.cfg.ObroncyIle + math.max(#wPokoju(s.nr, 5) - 1, 0) do stworzObronce(s) end
+			for _ = 1, s.cfg.ObroncyIle + math.max(#widoczni(s.nr, 5) - 1, 0) do stworzObronce(s) end
 		end
 		return
 	end
@@ -325,7 +334,7 @@ local function ruszajMakrofaga(s, dt, teraz)
 	local M, m = Dane.MAKROFAG, s.makrofag
 	if teraz < m.spokojDo then return end
 	local cel, najblizej = nil, math.huge
-	for _, g in wPokoju(s.nr, 3) do
+	for _, g in widoczni(s.nr, 3) do
 		local d = g.root.Position - m.poz
 		local dystans = d.Magnitude
 		if dystans < M.R + 2.6 then
@@ -378,7 +387,7 @@ end
 
 local function ruszajObroncow(s, dt, teraz)
 	if not next(s.obroncy) then return end
-	local cele = wPokoju(s.nr, 5)
+	local cele = widoczni(s.nr, 5)
 	local r = Dane.OBRONCA_R
 	for model, o in s.obroncy do
 		local poz = o.root.Position
@@ -465,7 +474,7 @@ local function wypuszczajBakterie(s, teraz)
 	for pokoj, naraz in BAK.Naraz do
 		if naraz == 0 then continue end
 		local klucz = s.nr * 10 + pokoj
-		local cele = wPokoju(s.nr, pokoj)
+		local cele = widoczni(s.nr, pokoj)
 		if #cele == 0 or not doZakazenia(s, pokoj) then
 			wypuszczanie[klucz] = teraz + BAK.Spokoj
 			continue
@@ -494,7 +503,7 @@ end
 local function ruszajBakterie(w, dt, teraz)
 	local cel, dystans = nil, math.huge
 	if doZakazenia(stany[w.nr], w.pokoj) then
-		for _, g in wPokoju(w.nr, w.pokoj) do
+		for _, g in widoczni(w.nr, w.pokoj) do
 			local d = (g.root.Position - w.poz).Magnitude
 			if d < dystans then cel, dystans = g, d end
 		end
