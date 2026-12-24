@@ -299,7 +299,9 @@ end
 ---------------------------------------------------------------------
 local function applyTag(player)
 	local char = player.Character
-	local head = char and char:WaitForChild("Head", 5)
+	-- the virus has no head, so its tag is held by the root part, above the horns of the biggest look
+	local virus = char and char:FindFirstChild("Cialo") ~= nil
+	local head = char and char:WaitForChild(virus and "HumanoidRootPart" or "Head", 5)
 	if not head then
 		return
 	end
@@ -319,7 +321,7 @@ local function applyTag(player)
 	bb.Name = "AdminRoleTag"
 	bb.Adornee = head
 	bb.Size = UDim2.fromOffset(220, 24)
-	bb.StudsOffset = Vector3.new(0, 2.7, 0)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, virus and 3.8 or 2.7, 0)
 	bb.MaxDistance = 90
 	bb.ResetOnSpawn = false
 
@@ -519,7 +521,7 @@ do
 		end
 		state.saved[d] = { prop, d[prop] }
 		-- The admin's own screen (AdminPanelClient) reads this to show a faint ghost. Must be set before the property.
-		if d:IsA("BasePart") or d:IsA("Light") then
+		if d:IsA("BasePart") or d:IsA("Light") or d.Name == "AdminRoleTag" then
 			d:SetAttribute("AdminOld", d[prop])
 		end
 		d[prop] = off

@@ -1836,7 +1836,7 @@ local function build(level, cfg, startOpen)
 
 	-- Ghost: while invisible, you alone see your virus faintly, with an outline. All of it is local, so the server and
 	-- the other players still have you fully hidden. AdminService leaves the old look in the attribute "AdminOld".
-	-- Only the body and the held tool are shown: an outline around the whole upgraded virus (69k triangles) lagged.
+	-- Only the body, the role above it and the held tool are shown: an outline around the whole upgraded virus (69k triangles) lagged.
 	local GHOST_TRANSPARENCY = 0.7
 	local ghost -- { char, body, outline, conns, watched }
 
@@ -1845,7 +1845,7 @@ local function build(level, cfg, startOpen)
 		if old == nil then
 			return -- not hidden by the server (any more)
 		end
-		if d:IsA("Light") then
+		if not d:IsA("BasePart") then -- a light or the role tag
 			d.Enabled = old
 		elseif old < 1 then
 			local shown = d == g.body or g.body == g.char or d:FindFirstAncestorOfClass("Tool") ~= nil
@@ -1886,10 +1886,10 @@ local function build(level, cfg, startOpen)
 		g.outline:Destroy()
 		for d in g.watched do
 			if d:GetAttribute("AdminOld") ~= nil then -- still hidden by the server
-				if d:IsA("Light") then
-					d.Enabled = false
-				else
+				if d:IsA("BasePart") then
 					d.Transparency = 1
+				else
+					d.Enabled = false
 				end
 			end
 		end
@@ -1911,12 +1911,12 @@ local function build(level, cfg, startOpen)
 			Parent = gui,
 		})
 		local function watch(d)
-			if g.watched[d] or not (d:IsA("BasePart") or d:IsA("Light")) then
+			if g.watched[d] or not (d:IsA("BasePart") or d:IsA("Light") or d.Name == "AdminRoleTag") then
 				return
 			end
 			g.watched[d] = true
 			-- the server may hide it a moment later (new look, tool taken out)
-			local prop = d:IsA("Light") and "Enabled" or "Transparency"
+			local prop = d:IsA("BasePart") and "Transparency" or "Enabled"
 			table.insert(g.conns, d:GetPropertyChangedSignal(prop):Connect(function()
 				paintGhost(g, d)
 			end))
