@@ -18,7 +18,7 @@
 		Add its name to TABS here and in AdminService.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
-	Tab "Events": empty for now. Level 2 (Admin) and up.
+	Tab "Events": "Some Players" and "Everyone", both empty for now. Level 2 (Admin) and up.
 
 	The same script runs in the lobby (cfg.lobby). There is no Teleport tab and no SKIP there, and Give has only teeth.
 ]]
@@ -1527,7 +1527,12 @@ local function build(level, cfg, startOpen)
 		end)
 	end
 
-	addTab("Events") -- empty for now
+	addTab("Events", function(page)
+		local eventTabs = makeTabs(page, 34, C.accent2)
+		eventTabs.add("Some Players") -- empty for now
+		eventTabs.add("Everyone") -- empty for now
+		eventTabs.show(1)
+	end)
 	mainTabs.show(1)
 
 	-- SKIP PHASE and SKIP ORGAN: the server checks where you are. Not in the lobby. ------

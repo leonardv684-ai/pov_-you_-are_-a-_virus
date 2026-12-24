@@ -131,7 +131,7 @@ Przenosi Ciebie na początek levelu: Mouth (zwykły spawn), Bloodstream (za kami
 - Teleport niczego nie zalicza i nie daje nagród.
 
 ## Zakładka Events
-Na razie pusta (24.12.2026), w lobby i w ciele. Widzi ją Admin i Owner, a przy własnej roli można ją zaznaczyć w Give Admin. Treść dodaje się w `addTab("Events")` w `AdminPanelClient`.
+Pod spodem ma dwie zakładki, **Some Players** i **Everyone**, tak jak Messages i Voting. Obie są na razie puste (24.12.2026), w lobby i w ciele. Widzi ją Admin i Owner, a przy własnej roli można ją zaznaczyć w Give Admin. Treść dodaje się w `addTab("Events")` w `AdminPanelClient`.
 
 ## Kopia sprzed zmian
 Pełna wersja z 23.12.2026 jest w commicie `4f533c1` („Panel admina: kopia przed zmianami”), folder `skrypty/admin-panel/`. Wszystkie 4 skrypty zgadzały się wtedy z oryginałem ze Studia co do bajta. W samym folderze leży teraz obecna wersja.
