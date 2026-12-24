@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 24.12.2026
+- Dając admina, można wpisać własną nazwę roli (sam tekst nad głową, bez korony) i wybrać, co ta osoba może robić: [[Panel admina]].
 - W panelu nie można zbanować siebie ani innego admina. Zastępuje to decyzję z 23.12, że admin może zbanować admina: [[Panel admina]].
 - Przy adminie na Invisibility potwory wychodzą normalnie i nie znikają, ale go nie atakują, a on nie może ich zabijać. Dzięki temu nie zdradza się, gdy obserwuje cheaterów: [[Panel admina]].
 - W głosowaniu gracz po oddaniu głosu widzi na paskach procenty każdej odpowiedzi, a liczby głosów widzi tylko admin w panelu: [[Panel admina]].

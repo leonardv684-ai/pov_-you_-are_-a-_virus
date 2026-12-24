@@ -7,13 +7,15 @@
 		Bottom left: SKIP PHASE and SKIP ORGAN. Level 2 (Admin) and up.
 	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
 	Tab "Give Admin": makes someone an admin (level 2) by username. Only for level 3 (Owner).
+		With "Role" ticked: your own text above their head, and ticks for the tabs they can use (cfg.tabs, checked by the server too).
 	Tab "Give": gives a player any tool or potion of the game, or as many teeth as you type. Only for level 2 (Admin) and up.
 	Tab "Messages": "Some Players" and "Everyone" show a text on their screens. Level 2 (Admin) and up.
 	Tab "Voting": the same two tabs, but asks them a question. Level 2 (Admin) and up.
 		CHOOSE TEAMS in "Some Players" opens the Games tab with ticks (teamPick), to pick whole games instead of usernames.
 	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
 	Tab "Games": every game (server) that is running now, how many players and who. A click on one asks if you want to teleport there.
-	A new tab: mainTabs.add(name, fill) inside build(). fill(page) builds the page when the tab is first opened.
+	A new tab: addTab(name, fill) inside build(). fill(page) builds the page when the tab is first opened.
+		Add its name to TABS here and in AdminService.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
 
@@ -55,6 +57,9 @@ local C = {
 	text = Color3.fromRGB(255, 255, 255),
 	sub = Color3.fromRGB(150, 176, 226),
 }
+
+local TABS = { "Main", "Skip", "Bans", "Give", "Messages", "Voting", "Players", "Games", "Teleport" } -- same in AdminService
+local ROLE_LENGTH = 20 -- same in AdminService
 
 local ICONS = {
 	logo = "👑",
@@ -428,12 +433,18 @@ local function build(level, cfg, startOpen)
 	end
 
 	local mainTabs = makeTabs(content, 38, C.accent)
-	local mainPage = mainTabs.add("Main")
+	local can = cfg.tabs -- { [tab] = true }, what this admin can use
+	local function addTab(name, fill)
+		if can[name] then
+			mainTabs.add(name, fill)
+		end
+	end
+	local mainPage = (can.Main or can.Skip) and mainTabs.add("Main") or nil
 	-- Set while teams for a message are being ticked in the Games tab: { chosen = { [game id] = player names }, changed = function }
 	local teamPick
 
 	-- Bans: two tabs inside, Ban and Unban. The player does not have to be online. ----
-	if level >= 2 then
+	do
 		local function inputBox(form, name, placeholder, y)
 			return new("TextBox", {
 				Name = name,
@@ -450,6 +461,49 @@ local function build(level, cfg, startOpen)
 				Size = UDim2.new(1, 0, 0, 38),
 				Parent = form,
 			}, { corner(10), stroke(C.accent, 1, 0.45) })
+		end
+
+		-- A small box with a text next to it, a click anywhere on it runs onClick. Returns paint(on)
+		local function tickBox(form, text, position, size, onClick)
+			local cell = new("Frame", {
+				Name = text,
+				Position = position,
+				Size = size,
+				BackgroundTransparency = 1,
+				Parent = form,
+			})
+			local tick = new("TextLabel", {
+				Name = "Tick",
+				Position = UDim2.new(0, 2, 0.5, -12),
+				Size = UDim2.fromOffset(24, 24),
+				BorderSizePixel = 0,
+				Font = Enum.Font.GothamBold,
+				TextSize = 18,
+				TextColor3 = WHITE,
+				Parent = cell,
+			}, { corner(6), stroke(C.accent2, 1.5, 0.2) })
+			label(cell, text, UDim2.new(1, -34, 1, 0), {
+				Font = Enum.Font.GothamMedium,
+				TextSize = 15,
+				Color = C.text,
+				Position = UDim2.fromOffset(34, 0),
+				Wrap = false,
+			})
+			new("TextButton", {
+				Name = "Hit",
+				Text = "",
+				AutoButtonColor = false,
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				ZIndex = 10,
+				Parent = cell,
+			}).Activated:Connect(onClick)
+			local function paint(on)
+				tick.Text = on and "✓" or ""
+				tick.BackgroundColor3 = on and C.good or C.panel
+			end
+			paint(false)
+			return paint
 		end
 
 		-- "Time" with ticks: Days, Months, Till unban. Only one can be ticked. Days and Months ask how many.
@@ -478,47 +532,14 @@ local function build(level, cfg, startOpen)
 			local function choose(option)
 				chosen = option
 				for _, o in options do
-					o.tick.Text = o == option and "✓" or ""
-					o.tick.BackgroundColor3 = o == option and C.good or C.panel
+					o.paint(o == option)
 				end
 				amountBox.Visible = option.ask ~= nil
 				amountBox.PlaceholderText = option.ask or ""
 				onChange(option.ask ~= nil)
 			end
 			for i, o in options do
-				local cell = new("Frame", {
-					Name = o.text,
-					Position = UDim2.new((i - 1) / 3, 0, 0, y + 22),
-					Size = UDim2.new(1 / 3, -4, 0, 34),
-					BackgroundTransparency = 1,
-					Parent = form,
-				})
-				o.tick = new("TextLabel", {
-					Name = "Tick",
-					Position = UDim2.new(0, 2, 0.5, -12),
-					Size = UDim2.fromOffset(24, 24),
-					BorderSizePixel = 0,
-					Font = Enum.Font.GothamBold,
-					TextSize = 18,
-					TextColor3 = WHITE,
-					Parent = cell,
-				}, { corner(6), stroke(C.accent2, 1.5, 0.2) })
-				label(cell, o.text, UDim2.new(1, -34, 1, 0), {
-					Font = Enum.Font.GothamMedium,
-					TextSize = 15,
-					Color = C.text,
-					Position = UDim2.fromOffset(34, 0),
-					Wrap = false,
-				})
-				new("TextButton", {
-					Name = "Hit",
-					Text = "",
-					AutoButtonColor = false,
-					Size = UDim2.fromScale(1, 1),
-					BackgroundTransparency = 1,
-					ZIndex = 10,
-					Parent = cell,
-				}).Activated:Connect(function()
+				o.paint = tickBox(form, o.text, UDim2.new((i - 1) / 3, 0, 0, y + 22), UDim2.new(1 / 3, -4, 0, 34), function()
 					choose(o)
 				end)
 			end
@@ -528,7 +549,8 @@ local function build(level, cfg, startOpen)
 			end
 		end
 
-		local function nameForm(page, action, buttonText, buttonColor, withTime)
+		-- getExtra() -> up to two more values for the server
+		local function nameForm(page, action, buttonText, buttonColor, withTime, getExtra)
 			local form = new("Frame", {
 				Name = "Form",
 				AnchorPoint = Vector2.new(0.5, 0),
@@ -548,7 +570,7 @@ local function build(level, cfg, startOpen)
 				Font = Enum.Font.GothamMedium,
 				Align = Enum.TextXAlignment.Center,
 			})
-			local getTime
+			local getTime = getExtra
 			local busy = false
 			local sendBtn = button(form, buttonText, buttonColor, function()
 				if busy then
@@ -578,10 +600,10 @@ local function build(level, cfg, startOpen)
 			else
 				placeButton(72)
 			end
-			return form
+			return form, placeButton
 		end
 
-		mainTabs.add("Bans", function(page)
+		addTab("Bans", function(page)
 			local banTabs = makeTabs(page, 34, C.accent2)
 			banTabs.add("Ban", function(banPage)
 				nameForm(banPage, "ban", "BAN", C.danger, true)
@@ -592,18 +614,83 @@ local function build(level, cfg, startOpen)
 			banTabs.show(1)
 		end)
 
-		-- Give Admin: the username at the top left, the button under it. ----
+		-- Give Admin: the username at the top left, the button under it. "Role" opens a box for the name and the ticks on the right. ----
 		if level >= 3 then
 			mainTabs.add("Give Admin", function(page)
-				local form = nameForm(page, "giveadmin", "GIVE ADMIN", C.good, false)
+				local withRole = false
+				local ticked = {} -- { [tab] = true }
+				local roleBox
+				local form, placeButton = nameForm(page, "giveadmin", "GIVE ADMIN", C.good, false, function()
+					if not withRole then
+						return nil
+					end
+					local list = {}
+					for _, name in TABS do
+						if ticked[name] then
+							table.insert(list, name)
+						end
+					end
+					return roleBox.Text, list
+				end)
 				form.AnchorPoint = Vector2.zero
 				form.Position = UDim2.fromOffset(4, 8)
+				form.Size = UDim2.new(0.5, -12, 0, 270)
+
+				roleBox = inputBox(form, "RoleName", "Role name, for example Moderator", 110)
+				roleBox:GetPropertyChangedSignal("Text"):Connect(function()
+					local length = utf8.len(roleBox.Text) or 0
+					if length > ROLE_LENGTH then
+						roleBox.Text = string.sub(roleBox.Text, 1, utf8.offset(roleBox.Text, ROLE_LENGTH + 1) - 1)
+					end
+				end)
+				local rights = new("Frame", {
+					Name = "Rights",
+					Position = UDim2.new(0.5, 4, 0, 8),
+					Size = UDim2.new(0.5, -8, 0, 270),
+					BackgroundTransparency = 1,
+					Parent = page,
+				})
+				label(rights, "What can they use?", UDim2.new(1, 0, 0, 18), {
+					Font = Enum.Font.GothamBold,
+					TextSize = 14,
+					Color = C.text,
+				})
+				for i, name in TABS do
+					local paint
+					paint = tickBox(
+						rights,
+						name,
+						UDim2.new((i - 1) % 2 / 2, 0, 0, 22 + (i - 1) // 2 * 38),
+						UDim2.new(0.5, -4, 0, 34),
+						function()
+							ticked[name] = not ticked[name] or nil
+							paint(ticked[name])
+						end
+					)
+				end
+				label(rights, "No ticks = only the text above their head, no panel.", UDim2.new(1, 0, 0, 36), {
+					TextSize = 14,
+					Position = UDim2.fromOffset(0, 214),
+				})
+
+				local paintRole
+				local function setRole(on)
+					withRole = on
+					paintRole(on)
+					roleBox.Visible = on
+					rights.Visible = on
+					placeButton(on and 160 or 114)
+				end
+				paintRole = tickBox(form, "Role", UDim2.fromOffset(0, 70), UDim2.new(1, 0, 0, 34), function()
+					setRole(not withRole)
+				end)
+				setRole(false)
 			end)
 		end
 
 		-- Give: the username at the top left, below it a row per item. ----
 		-- One level: a click gives it. More levels: a click shows them next to it (built only then). Teeth: a box for the number.
-		mainTabs.add("Give", function(page)
+		addTab("Give", function(page)
 			local form = new("Frame", {
 				Name = "Form",
 				Position = UDim2.fromOffset(4, 8),
@@ -753,7 +840,7 @@ local function build(level, cfg, startOpen)
 			local teams = {} -- { [game id] = player names }. Used instead of the usernames.
 			local title = heading(form, NAMES_TITLE, 0)
 			local nameBox = inputBox(form, "Usernames", "Username1, Username2", 22)
-			nameBox.Size = UDim2.new(1, -158, 0, 38)
+			nameBox.Size = UDim2.new(1, can.Games and -158 or 0, 0, 38)
 			local teamNames = label(form, "", UDim2.new(1, -232, 0, 38), {
 				Font = Enum.Font.GothamMedium,
 				TextSize = 15,
@@ -775,10 +862,12 @@ local function build(level, cfg, startOpen)
 				clear.Visible = count > 0
 				nameBox.Visible = count == 0
 			end
-			button(form, "CHOOSE TEAMS", C.accent, function()
+			local chooseTeams = button(form, "CHOOSE TEAMS", C.accent, function()
 				teamPick = { chosen = teams, changed = changed, tab = tab }
 				mainTabs.show("Games")
-			end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) }).TextSize = 15
+			end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) })
+			chooseTeams.TextSize = 15
+			chooseTeams.Visible = can.Games == true -- the teams are picked in the Games tab
 			clear = button(form, "CLEAR", C.item, function()
 				table.clear(teams)
 				changed()
@@ -797,7 +886,7 @@ local function build(level, cfg, startOpen)
 		end
 
 		-- Messages: a text on the players' screens, for chosen players (or teams) or for everyone. ----
-		mainTabs.add("Messages", function(page)
+		addTab("Messages", function(page)
 			local MAX_LENGTH = 200 -- same in AdminService
 			local function messageForm(formPage, action, buttonText, withNames)
 				local y = withNames and 70 or 0 -- where the message starts
@@ -862,7 +951,7 @@ local function build(level, cfg, startOpen)
 		end)
 
 		-- Voting: a question with 2-4 answers, for chosen players (or teams) or for everyone. ----
-		mainTabs.add("Voting", function(page)
+		addTab("Voting", function(page)
 			local QUESTION_LENGTH, ANSWER_LENGTH = 100, 30 -- same in AdminService
 			local followed = 0 -- only the newest voting updates its form
 			local function voteForm(formPage, buttonText, withNames)
@@ -988,7 +1077,7 @@ local function build(level, cfg, startOpen)
 	end
 
 	-- Players: everyone on this server and their teeth (leaderstats.Teeth, the value the game saves). Live. ----
-	mainTabs.add("Players", function(page)
+	addTab("Players", function(page)
 		local list = new("ScrollingFrame", {
 			Name = "List",
 			Size = UDim2.fromScale(1, 1),
@@ -1043,12 +1132,15 @@ local function build(level, cfg, startOpen)
 				Align = Enum.TextXAlignment.Center,
 				Position = UDim2.new(0.5, -70, 0, 0),
 				Wrap = false,
+				Truncate = Enum.TextTruncate.AtEnd,
 			})
 			local function refreshRank()
-				local r = RANKS[p:GetAttribute("AdminLevel")]
-				rank.Text = r and r.text or ""
+				local own = p:GetAttribute("AdminRole") -- typed in the Give Admin tab
+				local r = not own and RANKS[p:GetAttribute("AdminLevel")]
+				rank.Text = own or r and r.text or ""
 				rank.TextColor3 = r and r.color or C.text
 			end
+			track(p:GetAttributeChangedSignal("AdminRole"):Connect(refreshRank))
 			track(p:GetAttributeChangedSignal("AdminLevel"):Connect(refreshRank))
 			refreshRank()
 			local count = label(row, "🦷 ...", UDim2.new(0, 140, 1, 0), {
@@ -1090,7 +1182,7 @@ local function build(level, cfg, startOpen)
 	end)
 
 	-- Games: every game (server) that is running now, how many players and who. Refreshes itself while it is open. ----
-	mainTabs.add("Games", function(page)
+	addTab("Games", function(page)
 		local REFRESH = 10 -- seconds
 		local summary = label(page, "Loading...", UDim2.new(1, -140, 0, 34), {
 			Font = Enum.Font.GothamBold,
@@ -1386,7 +1478,7 @@ local function build(level, cfg, startOpen)
 
 	-- Teleport: one button per level, in the order of the journey. Not in the lobby. ----
 	if not cfg.lobby then
-		mainTabs.add("Teleport", function(page)
+		addTab("Teleport", function(page)
 			local LEVELS = { -- { key in TeleportSerwer, text }
 				{ "usta", "Mouth" },
 				{ "krwiobieg", "Bloodstream" },
@@ -1436,7 +1528,7 @@ local function build(level, cfg, startOpen)
 	mainTabs.show(1)
 
 	-- SKIP PHASE and SKIP ORGAN: the server checks where you are. Not in the lobby. ------
-	if level >= 2 and not cfg.lobby then
+	if can.Skip and not cfg.lobby then
 		local skipBox = new("Frame", {
 			Name = "Skip",
 			AnchorPoint = Vector2.new(0, 1),
@@ -1474,6 +1566,7 @@ local function build(level, cfg, startOpen)
 		Position = UDim2.new(1, -4, 1, -4),
 		Size = UDim2.fromOffset(250, 200),
 		BackgroundTransparency = 1,
+		Visible = can.Main == true,
 		Parent = mainPage,
 	}, { new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
 
@@ -2146,8 +2239,11 @@ else
 	warn("[AdminPanel] Could not reach the server: " .. tostring(success))
 end
 
-levelEvent.OnClientEvent:Connect(function(level)
+levelEvent.OnClientEvent:Connect(function(level, tabs)
 	if type(level) == "number" then
+		if lastCfg then
+			lastCfg.tabs = tabs
+		end
 		rebuild(level)
 	end
 end)

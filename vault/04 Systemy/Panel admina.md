@@ -15,7 +15,7 @@ Czeka na zapisanie i publikację lobby oraz test.
 - Przy Invisibility admin widzi w lobby całego siebie lekko, bo gracz jest tam zwykłą postacią, a nie wirusem.
 - Gracze w lobby widzą też licznik FPS i ping, bo rysuje je ten sam skrypt co wiadomości.
 - Kod jest jeden dla obu miejsc (`skrypty/admin-panel`). Lobby rozpoznaje po `Config.LobbyPlaceId`. **Zmieniasz w jednym miejscu, zmień też w drugim.**
-- W Studio w „ludzkim ciele” jest jeszcze wersja sprzed tej zmiany. Działa tam tak samo, a nową można wgrać przy następnej zmianie panelu. Procenty w głosowaniu (24.12.2026) są w obu miejscach.
+- Od 24.12.2026 oba miejsca mają w Studio identyczny kod panelu.
 
 ## Z czego się składa
 
@@ -71,7 +71,12 @@ W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną),
 - Gracz dostaje rolę Admin (poziom 2): panel z zakładkami Main, Bans i Players oraz podpis „⚔️ Admin” nad głową. Jeśli jest na tym samym serwerze, panel pojawia się od razu, a na innym po ponownym wejściu.
 - Zapisuje się na stałe (`AdminPanelRoles_v1`), akcja `giveadmin` w `AdminService`.
 - Zakładkę widzi tylko poziom 3 (Owner). Ownerzy są wpisani w `Config.Admins`: CapibaraAnarchia (Leonard, twórca gry) i Aderto267. Dzięki temu nowi admini nie rozdają admina dalej (wybrał Claude, do potwierdzenia).
-- W panelu nie ma jeszcze zabierania admina.
+- **Role** (24.12.2026): po zaznaczeniu tiku **Role** wpisuje się własną nazwę (do 20 znaków, sprawdza ją filtr Robloxa). Nad głową i w zakładce Players widać wtedy sam ten tekst, biały, bez ikonki. Po prawej są tiki **What can they use?**: Main, Skip (SKIP PHASE i SKIP ORGAN), Bans, Give, Messages, Voting, Players, Games, Teleport. Osoba widzi w panelu tylko zaznaczone zakładki, a serwer pilnuje tego samego.
+- Bez żadnego tiku jest sam napis nad głową, bez panelu. Taką osobę można zbanować, a osoby z choć jednym tikiem nie.
+- Ponowne nadanie zmienia rolę: można poprawić nazwę i tiki albo bez tiku **Role** zrobić z osoby zwykłego Admina. Ownerów i siebie zmienić się nie da.
+- Bez zakładki Games nie ma przycisku CHOOSE TEAMS w Messages i Voting, a bez Main wejście przez Games nie włącza Invisibility i God Mode.
+- Własna rola to wpis `person:<UserId>` w `AdminPanelRoles_v1` z listą `tabs`. Nowa zakładka: dopisz ją do `TABS` w `AdminService` i `AdminPanelClient`.
+- Nie ma osobnego przycisku zabierania admina. Panel zabiera rola bez żadnego tiku, ale napis zostaje.
 
 ## Zakładka Give
 W lewym górnym rogu wpisuje się nick gracza z tego samego serwera (puste pole = Ty), a pod spodem jest przewijana lista: jeden pasek na rodzaj przedmiotu (miecz, wykałaczka, hak dentystyczny, potki Speed, Jump i Health). Gdy przedmiot ma poziomy, po kliknięciu obok pokazują się numery do wyboru: hak 1–2 (2 = złoty), potki 1–5. Otwarty jest tylko jeden pasek naraz, a numery powstają dopiero po kliknięciu. Kliknięcie działa dokładnie tak jak podniesienie z ziemi: gracz dostaje kopię, a przedmiot na mapie zostaje. Narzędzie trafia od razu do ręki, a potka do ekwipunku. Widzi ją Admin i Owner. Czeka na test.

@@ -76,7 +76,9 @@ end
 -- Roles (DataStore)
 ---------------------------------------------------------------------
 local roleStore = DataStoreService:GetDataStore(Config.RolesDataStoreName)
-local roleData = { roles = {}, assign = {} } -- roles[id] = {name, icon, color, level}; assign["userId"] = id
+-- roles[id] = {name, icon, color, level, tabs}; assign["userId"] = id
+-- A role typed in the "Give Admin" tab belongs to one person (id "person:<userId>") and has tabs = list of the panel tabs they can use.
+local roleData = { roles = {}, assign = {} }
 local lastRoleRefresh = -math.huge
 
 local function makeId(existing, name)
@@ -184,7 +186,32 @@ end
 ---------------------------------------------------------------------
 -- Permission levels
 ---------------------------------------------------------------------
-local levels = {}
+local levels = {} -- [player] = 0 to 3
+local tabsOf = {} -- [player] = { [tab] = true }, what they can use in the panel
+local accessKeys = {} -- [player] = level and tabs as a text, to notice a change
+
+local TABS = { "Main", "Skip", "Bans", "Give", "Messages", "Voting", "Players", "Games", "Teleport" } -- same in AdminPanelClient
+local LEVEL_1_TABS = { "Main", "Players", "Games", "Teleport" }
+local BODY_TABS = { Skip = true, Teleport = true } -- nothing for them in the lobby
+
+local function computeTabs(player, level)
+	local role = roleOf(player.UserId)
+	local list = {}
+	if level >= 2 then
+		list = TABS
+	elseif role and role.tabs then
+		list = role.tabs
+	elseif level == 1 then
+		list = LEVEL_1_TABS
+	end
+	local set = {}
+	for _, tab in list do
+		if not (BODY_TABS[tab] and game.PlaceId == Config.LobbyPlaceId) then
+			set[tab] = true
+		end
+	end
+	return set
+end
 
 local function computeLevel(player)
 	if RunService:IsStudio() and Config.StudioIsOwner then
@@ -236,8 +263,32 @@ local function getLevel(player)
 	local level = levels[player]
 	if level == nil then
 		level = computeLevel(player)
+		local tabs = computeTabs(player, level)
+		if not next(tabs) then
+			level = 0 -- nothing to show, so no panel
+		end
 		levels[player] = level
-		player:SetAttribute("AdminLevel", level > 0 and level or nil) -- shown in the Players tab
+		tabsOf[player] = tabs
+		local key = tostring(level)
+		for _, tab in TABS do
+			key ..= tabs[tab] and " " .. tab or ""
+		end
+		accessKeys[player] = key
+		-- shown in the Players tab
+		local role = roleOf(player.UserId)
+		player:SetAttribute("AdminLevel", level > 0 and level or nil)
+		player:SetAttribute("AdminRole", role and role.tabs and role.name or nil)
+	end
+	return level
+end
+
+-- After a role change: counts the level again and tells the player's panel when something changed.
+local function updateLevel(player)
+	local before = accessKeys[player]
+	levels[player] = nil
+	local level = getLevel(player)
+	if before ~= nil and before ~= accessKeys[player] then
+		levelEvent:FireClient(player, level, tabsOf[player])
 	end
 	return level
 end
@@ -277,7 +328,8 @@ local function applyTag(player)
 	text.Size = UDim2.fromScale(1, 1)
 	text.Font = Enum.Font.GothamBold
 	text.TextSize = 16
-	text.Text = (role.icon or "") .. " " .. (role.name or "")
+	local glyph = role.icon or ""
+	text.Text = (glyph ~= "" and glyph .. " " or "") .. (role.name or "")
 	text.TextColor3 = parseColor(role.color)
 	text.TextStrokeTransparency = 0.35
 	text.Parent = bb
@@ -287,12 +339,7 @@ end
 
 local function refreshPlayerRole(player)
 	task.spawn(applyTag, player)
-	local before = levels[player]
-	levels[player] = nil
-	local after = getLevel(player)
-	if before ~= after then
-		levelEvent:FireClient(player, after)
-	end
+	updateLevel(player)
 end
 
 ---------------------------------------------------------------------
@@ -339,9 +386,12 @@ end
 -- Actions
 ---------------------------------------------------------------------
 local actions = {}
-local function define(name, level, fn)
-	actions[name] = { level = level, fn = fn }
+-- need: the tab (see TABS) someone must have, or 3 = only an Owner
+local function define(name, need, fn)
+	actions[name] = { need = need, fn = fn }
 end
+
+local checkText -- the Roblox text filter, set below with the messages
 
 -- Ban / unban by exact username, online or offline. Uses Roblox's own ban system (Players:BanAsync): it removes
 -- the player from all servers at once and does not let them in again, not even to the lobby. Roblox shows them BAN_TEXT.
@@ -390,7 +440,7 @@ local function banLength(unit, amount)
 	return amount * u.seconds, "for " .. amount .. " " .. (amount == 1 and u.one or u.many)
 end
 
-define("ban", 2, function(admin, query, unit, amount)
+define("ban", "Bans", function(admin, query, unit, amount)
 	local userId, name, err = userFromName(query)
 	if not userId then
 		return false, err
@@ -411,7 +461,7 @@ define("ban", 2, function(admin, query, unit, amount)
 	if
 		(game.CreatorType == Enum.CreatorType.User and userId == game.CreatorId)
 		or (listed and (listed == true and 2 or listed) >= 2)
-		or (theirRole and (tonumber(theirRole.level) or 0) >= 2)
+		or (theirRole and ((tonumber(theirRole.level) or 0) >= 2 or (theirRole.tabs and #theirRole.tabs > 0)))
 		or (online and getLevel(online) >= 2)
 	then
 		return false, "You can't ban an admin."
@@ -433,7 +483,7 @@ define("ban", 2, function(admin, query, unit, amount)
 	return true, "Banned " .. name .. " " .. lengthText .. "." .. STUDIO_NOTE
 end)
 
-define("unban", 2, function(admin, query)
+define("unban", "Bans", function(admin, query)
 	local userId, name, err = userFromName(query)
 	if not userId then
 		return false, err
@@ -528,7 +578,7 @@ do
 
 	hideCharacter, showCharacter = hide, show
 
-	define("selfinvisible", 1, function(admin, on)
+	define("selfinvisible", "Main", function(admin, on)
 		local char = admin.Character
 		if not char then
 			return false, "Your character isn't loaded."
@@ -567,10 +617,10 @@ local function setGod(admin, on)
 	end
 	return true
 end
-define("selfgod", 1, setGod)
+define("selfgod", "Main", setGod)
 
 -- Fly in the panel uses Shift for "down", so Shift Lock is off for that time.
-define("flyshift", 1, function(admin, flying)
+define("flyshift", "Main", function(admin, flying)
 	local ok = pcall(function()
 		admin.DevEnableMouseLock = flying ~= true
 	end)
@@ -656,7 +706,7 @@ do
 end
 
 -- Exactly like picking it up. Tools: one of each, straight into the hand. Potions: as many as you want, to the backpack.
-define("giveitem", 2, function(admin, query, id)
+define("giveitem", "Give", function(admin, query, id)
 	local item = giveItems[str(id, 60)]
 	if not item then
 		return false, "Item not found."
@@ -694,7 +744,7 @@ define("giveitem", 2, function(admin, query, id)
 end)
 
 -- Teeth, as many as the admin types. The same as collecting them: TeethData saves the new number.
-define("giveteeth", 2, function(admin, query, amountText)
+define("giveteeth", "Give", function(admin, query, amountText)
 	local digits = str(amountText, 20)
 	local amount = string.match(digits, "^%d+$") and tonumber(digits)
 	if not amount or amount < 1 then
@@ -724,7 +774,7 @@ if not IN_LOBBY then
 	teleportToLevel.Name = "PanelTeleport"
 	teleportToLevel.Parent = game:GetService("ServerStorage")
 
-	define("tplevel", 1, function(admin, level)
+	define("tplevel", "Teleport", function(admin, level)
 		if not teleportToLevel:Invoke(admin, str(level, 20)) then
 			return false, "Could not teleport. Try again in a moment."
 		end
@@ -739,10 +789,10 @@ if not IN_LOBBY then
 	skip.Name = "PanelSkip"
 	skip.Parent = game:GetService("ServerStorage")
 
-	define("skipphase", 2, function(admin)
+	define("skipphase", "Skip", function(admin)
 		return skip:Invoke(admin, "phase")
 	end)
-	define("skiporgan", 2, function(admin)
+	define("skiporgan", "Skip", function(admin)
 		return skip:Invoke(admin, "organ")
 	end)
 end
@@ -803,7 +853,7 @@ do
 	end)
 
 	-- Returns the filtered text, or nil and why it can't be sent.
-	local function checkText(admin, text, max, emptyText)
+	function checkText(admin, text, max, emptyText)
 		max = max or MAX_LENGTH
 		text = string.gsub(str(text, 1000), "%s+", " ")
 		if text == "" then
@@ -877,7 +927,7 @@ do
 		return ok, message
 	end
 
-	define("msgall", 2, function(admin, text)
+	define("msgall", "Messages", function(admin, text)
 		return withCooldown(admin, function()
 			local checked, err = checkText(admin, text)
 			if not checked then
@@ -931,7 +981,7 @@ do
 		return away, here
 	end
 
-	define("msgsome", 2, function(admin, text, names)
+	define("msgsome", "Messages", function(admin, text, names)
 		return withCooldown(admin, function()
 			local ids, here, away = playersFrom(names)
 			if not ids then
@@ -958,7 +1008,7 @@ do
 	end)
 
 	-- To everyone in the games ticked in the Games tab (their ids come from the "games" action).
-	define("msggames", 2, function(admin, text, games)
+	define("msggames", "Messages", function(admin, text, games)
 		return withCooldown(admin, function()
 			local away, here = gamesFrom(games)
 			if not away then
@@ -1148,7 +1198,7 @@ do
 	local lastVote = {} -- [UserId of the admin] = { id, answers, ends, counts, complete, readAt }
 
 	-- target = nil (everyone), usernames with commas, or a list of game ids
-	define("votestart", 2, function(admin, question, answers, seconds, target)
+	define("votestart", "Voting", function(admin, question, answers, seconds, target)
 		return withCooldown(admin, function()
 			local ids, away, here, err
 			if type(target) == "table" then
@@ -1215,7 +1265,7 @@ do
 	end)
 
 	-- The votes so far, for the admin who started it. done = the end result.
-	define("votestatus", 2, function(admin)
+	define("votestatus", "Voting", function(admin)
 		local last = lastVote[admin.UserId]
 		if not last then
 			return false, "No voting yet."
@@ -1329,7 +1379,7 @@ do
 	end
 
 	-- Returns { games = { { id, names, minutes, here } }, complete = false when Roblox did not give the other games }
-	define("games", 1, function()
+	define("games", "Games", function()
 		readAll()
 		local games = {}
 		local function add(id, info, here)
@@ -1363,7 +1413,7 @@ do
 		[Enum.TeleportResult.GameEnded] = "That game has just ended.",
 		[Enum.TeleportResult.GameNotFound] = "That game has just ended.",
 	}
-	define("joingame", 1, function(admin, id)
+	define("joingame", "Games", function(admin, id)
 		id = str(id, 60)
 		if id == "" or id == serverId then
 			return false, "You are already in this game."
@@ -1417,11 +1467,27 @@ do
 end
 
 -- "Give Admin" tab: gives the Admin role (level 2) by username, online or offline. Saved for good.
--- Only level 3 (Owner) can do it, so new admins can't make more admins.
-define("giveadmin", 3, function(admin, query)
+-- With a role name (own text above the head, no icon) they can use only the ticked tabs. No tabs = only the text, no panel.
+-- Giving it again changes the role. Only level 3 (Owner) can do it, so new admins can't make more admins.
+local ROLE_LENGTH = 20 -- same in AdminPanelClient
+define("giveadmin", 3, function(admin, query, roleName, tabs)
 	local userId, name, err = userFromName(query)
 	if not userId then
 		return false, err
+	end
+	local own
+	if roleName ~= nil then
+		local text, problem = checkText(admin, roleName, ROLE_LENGTH, "Type the role name first.")
+		if not text then
+			return false, problem
+		end
+		local list = {}
+		for _, tab in TABS do
+			if type(tabs) == "table" and table.find(tabs, tab) then
+				table.insert(list, tab)
+			end
+		end
+		own = { name = text, icon = "", color = "FFFFFF", level = #list > 0 and 1 or 0, tabs = list }
 	end
 	refreshRoles(true)
 	local online = Players:GetPlayerByUserId(userId)
@@ -1431,12 +1497,21 @@ define("giveadmin", 3, function(admin, query)
 		userId == admin.UserId
 		or (game.CreatorType == Enum.CreatorType.User and userId == game.CreatorId)
 		or (listed and (listed == true and 2 or listed) >= 2)
-		or (current and (tonumber(current.level) or 0) >= 2)
+		or (current and (tonumber(current.level) or 0) >= 3)
 	then
+		return false, "You can't change the role of " .. name .. "."
+	end
+	if not own and current and (tonumber(current.level) or 0) >= 2 then
 		return false, name .. " is already an admin."
 	end
 
+	local ownId = "person:" .. userId
 	local saved = mutateRoles(function(t)
+		t.roles[ownId] = own -- nil = removes the old one
+		if own then
+			t.assign[tostring(userId)] = ownId
+			return
+		end
 		local roleId
 		for id, r in t.roles do
 			if r.name == "Admin" and tonumber(r.level) == 2 then
@@ -1453,7 +1528,12 @@ define("giveadmin", 3, function(admin, query)
 	if online and online.Parent then
 		refreshPlayerRole(online) -- the panel shows up for them right away
 	end
-	log(admin, "Gave admin to " .. name)
+	log(admin, own and "Gave the role " .. own.name .. " to " .. name or "Gave admin to " .. name)
+	if not saved and own then
+		return false, name .. " has this role only on this server. Roblox did not save it. Try again later."
+	elseif own then
+		return true, name .. " now has the role " .. own.name .. "." .. (online and "" or " They get it when they join.")
+	end
 	if not saved then
 		return false, name .. " is an admin only on this server. Roblox did not save it. Try again later."
 	end
@@ -1476,6 +1556,7 @@ remote.OnServerInvoke = function(player, action, ...)
 		local pr = level > 0 and loadPrefs(player) or {}
 		return true, {
 			level = level,
+			tabs = tabsOf[player],
 			toggleKey = Config.ToggleKey,
 			topbarAlign = Config.TopbarAlign or "Left",
 			lobby = IN_LOBBY,
@@ -1485,7 +1566,7 @@ remote.OnServerInvoke = function(player, action, ...)
 	end
 
 	local def = actions[action]
-	if not def or level < def.level then
+	if not def or not (def.need == 3 and level >= 3 or tabsOf[player][def.need]) then
 		return false, "You don't have permission to do that."
 	end
 
@@ -1533,21 +1614,16 @@ local function setup(player)
 	end
 
 	task.spawn(function()
-		local before = levels[player]
 		refreshRoles(false)
-		levels[player] = nil
-		local after = getLevel(player)
-		if before ~= nil and before ~= after then
-			levelEvent:FireClient(player, after)
-		end
+		updateLevel(player)
 		task.spawn(applyTag, player)
 
-		if arriving and after > 0 then
+		if arriving and tabsOf[player].Main then
 			local char = player.Character or player.CharacterAdded:Wait()
 			if char:WaitForChild("Humanoid", 10) then
 				setGod(player, true)
 			end
-		elseif arriving then -- not an admin (any more)
+		elseif arriving then -- not an admin (any more), or can't switch it off
 			hideFirst = false
 			if player.Character then
 				showCharacter(player.Character)
@@ -1563,6 +1639,8 @@ end
 
 Players.PlayerRemoving:Connect(function(p)
 	levels[p] = nil
+	tabsOf[p] = nil
+	accessKeys[p] = nil
 	lastCall[p] = nil
 end)
 
