@@ -15,7 +15,7 @@ Czeka na zapisanie i publikację lobby oraz test.
 - Przy Invisibility admin widzi w lobby całego siebie lekko, bo gracz jest tam zwykłą postacią, a nie wirusem.
 - Gracze w lobby widzą też licznik FPS i ping, bo rysuje je ten sam skrypt co wiadomości.
 - Kod jest jeden dla obu miejsc (`skrypty/admin-panel`). Lobby rozpoznaje po `Config.LobbyPlaceId`. **Zmieniasz w jednym miejscu, zmień też w drugim.**
-- W Studio w „ludzkim ciele” jest jeszcze wersja sprzed tej zmiany. Działa tam tak samo, a nową można wgrać przy następnej zmianie panelu. Procenty w głosowaniu (24.12.2026) są w ciele, a w lobby jeszcze nie: trzeba tam wgrać `AdminService` i `AnnouncementClient`.
+- W Studio w „ludzkim ciele” jest jeszcze wersja sprzed tej zmiany. Działa tam tak samo, a nową można wgrać przy następnej zmianie panelu. Procenty w głosowaniu (24.12.2026) są w obu miejscach.
 
 ## Z czego się składa
 
