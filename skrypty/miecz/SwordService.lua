@@ -76,7 +76,7 @@ remote.OnServerEvent:Connect(function(player)
 	local myHum = char and char:FindFirstChildOfClass("Humanoid")
 	local tool = char and char:FindFirstChild("Sword")
 	if not (hrp and myHum and myHum.Health > 0 and tool and tool:IsA("Tool")) then return end
-	if char:GetAttribute("AdminInvisible") then return end -- Invisibility z panelu admina: bez zamachu, dzwieku i obrazen, zeby sie nie zdradzic
+	local ukryty = char:GetAttribute("AdminInvisible") == true -- Invisibility z panelu admina: rani tylko wrogow, miecz i dzwiek ma tylko on
 
 	local now = os.clock()
 	if lastSwing[player] and now - lastSwing[player] < COOLDOWN then return end
@@ -97,7 +97,7 @@ remote.OnServerEvent:Connect(function(player)
 	for _, part in ipairs(workspace:GetPartBoundsInBox(hrp.CFrame * BOX_OFFSET, BOX_SIZE, params)) do
 		local model = part:FindFirstAncestorOfClass("Model")
 		local hum = model and model:FindFirstChildOfClass("Humanoid")
-		if hum and hum.Health > 0 and not hit[hum] then
+		if hum and hum.Health > 0 and not hit[hum] and not (ukryty and Players:GetPlayerFromCharacter(model)) then
 			hit[hum] = true
 			hum:TakeDamage(DAMAGE)
 		end
@@ -105,7 +105,7 @@ remote.OnServerEvent:Connect(function(player)
 
 	-- dzwiek uderzenia: zawsze przy zamachu (jak w Hammer), nie tylko przy trafieniu
 	local snd = tool:FindFirstChild("hit")
-	if snd then snd:Play() end
+	if snd and not ukryty then snd:Play() end -- niewidzialnemu gra go SwordClient, tylko u niego
 end)
 
 Players.PlayerRemoving:Connect(function(p) lastSwing[p] = nil end)

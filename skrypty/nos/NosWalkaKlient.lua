@@ -306,23 +306,36 @@ local CZERWONY = Color3.fromRGB(255, 45, 40)
 local pociski = {} -- krople strumienia
 local krople = {} -- luzne kropelki, spadaja w dol
 
-local function woda(grubosc, dlugosc, pozycja, kolor)
+-- Invisibility z panelu admina: swoj strzal widzi tylko admin, lekko i z bialym obrysem jak siebie (jeden obrys na caly strumien)
+local duch = Instance.new("Model")
+duch.Name = "PlucieNiewidzialnego"
+duch.Parent = efekty
+local obrysDucha = Instance.new("Highlight")
+obrysDucha.FillTransparency = 1
+obrysDucha.OutlineColor = Color3.new(1, 1, 1)
+obrysDucha.OutlineTransparency = 0.2
+obrysDucha.DepthMode = Enum.HighlightDepthMode.Occluded
+obrysDucha.Enabled = false
+obrysDucha.Parent = duch
+
+local function woda(grubosc, dlugosc, pozycja, kolor, jakDuch)
 	local p = kula(1, if math.random() < 0.3 then kolor:Lerp(Color3.new(1, 1, 1), 0.35) else kolor, pozycja)
 	p.Shape = Enum.PartType.Block -- kulisty ksztalt daje siatka, dzieki niej kropla moze byc dluga
 	p.Size = Vector3.new(grubosc, grubosc, dlugosc)
-	p.Transparency = 0.2
+	p.Transparency = if jakDuch then 0.7 else 0.2
 	p.Reflectance = 0.12
+	if jakDuch then p.Parent = duch end
 	local siatka = Instance.new("SpecialMesh")
 	siatka.MeshType = Enum.MeshType.Sphere
 	siatka.Parent = p
 	return p
 end
 
-local function kropelki(pozycja, ped, ile, rozrzut, kolor)
+local function kropelki(pozycja, ped, ile, rozrzut, kolor, jakDuch)
 	for _ = 1, ile do
 		local r = 0.16 + math.random() * 0.22
 		table.insert(krople, {
-			czesc = woda(r, r * 1.5, pozycja, kolor),
+			czesc = woda(r, r * 1.5, pozycja, kolor, jakDuch),
 			v = ped + Vector3.new(math.random() - 0.5, math.random() * 0.8, math.random() - 0.5) * rozrzut,
 			zycie = 0.35 + math.random() * 0.25,
 		})
@@ -330,7 +343,7 @@ local function kropelki(pozycja, ped, ile, rozrzut, kolor)
 end
 
 -- strzelec: czesc, z ktorej leci woda, zeby strumien szedl z ust takze w biegu
-local function wypluj(od, kierunek, model, strzelec, kolor)
+local function wypluj(od, kierunek, model, strzelec, kolor, jakDuch)
 	local cel = model and (wirusy[model] or inni[model])
 	if not cel then
 		local zasieg = Dane.PLUCIE.Zasieg
@@ -341,7 +354,7 @@ local function wypluj(od, kierunek, model, strzelec, kolor)
 		table.insert(pociski, {
 			nr = i, czekaj = (i - 1) * STRUMIEN.Odstep,
 			od = od, strzelec = strzelec, przesuniecie = strzelec and od - strzelec.Position,
-			cel = cel, przebyte = 0, kolor = kolor,
+			cel = cel, przebyte = 0, kolor = kolor, jakDuch = jakDuch,
 			grubosc = STRUMIEN.Gruby + (STRUMIEN.Cienki - STRUMIEN.Gruby) * (i - 1) / (STRUMIEN.Krople - 1),
 			drganie = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 0.35,
 		})
@@ -350,13 +363,13 @@ local function wypluj(od, kierunek, model, strzelec, kolor)
 end
 
 -- dwie plujki leca obok siebie i schodza sie na celu
-local function wyplujStrzal(od, kierunek, model, strzelec, podwojnie, czerwone)
+local function wyplujStrzal(od, kierunek, model, strzelec, podwojnie, czerwone, jakDuch)
 	local kolor = if czerwone then CZERWONY else ZIELONY
-	if not podwojnie then return wypluj(od, kierunek, model, strzelec, kolor) end
+	if not podwojnie then return wypluj(od, kierunek, model, strzelec, kolor, jakDuch) end
 	local bok = kierunek:Cross(Vector3.yAxis)
 	bok = if bok.Magnitude > 0.05 then bok.Unit else Vector3.xAxis
-	wypluj(od + bok, kierunek, model, strzelec, kolor)
-	wypluj(od - bok, kierunek, model, strzelec, kolor)
+	wypluj(od + bok, kierunek, model, strzelec, kolor, jakDuch)
+	wypluj(od - bok, kierunek, model, strzelec, kolor, jakDuch)
 end
 
 -- kropla wychodzi z ust; zwraca false, gdy nie ma juz dokad leciec
@@ -365,8 +378,8 @@ local function wypuscKrople(p)
 	local d = p.cel.poz - od
 	if d.Magnitude < 0.1 then return false end
 	p.poz = od + d.Unit * math.min(2, d.Magnitude)
-	p.czesc = woda(p.grubosc, STRUMIEN.Dlugosc, p.poz, p.kolor)
-	if p.nr % 4 == 1 then kropelki(p.poz, d.Unit * 14, 1, 7, p.kolor) end
+	p.czesc = woda(p.grubosc, STRUMIEN.Dlugosc, p.poz, p.kolor, p.jakDuch)
+	if p.nr % 4 == 1 then kropelki(p.poz, d.Unit * 14, 1, 7, p.kolor, p.jakDuch) end
 	return true
 end
 
@@ -386,7 +399,7 @@ local function ruszajPociski(dt)
 			if droga >= zostalo then
 				-- pierwsza kropla robi duzy plusk, reszta strumienia tylko dolewa
 				local ile = if p.nr == 1 then 7 elseif p.nr % 3 == 0 then 2 else 0
-				kropelki(p.poz + kierunek * math.max(zostalo, 0), kierunek * -4, ile, 16, p.kolor)
+				kropelki(p.poz + kierunek * math.max(zostalo, 0), kierunek * -4, ile, 16, p.kolor, p.jakDuch)
 				p.czesc:Destroy()
 				table.remove(pociski, i)
 			else
@@ -414,6 +427,7 @@ local function ruszajPociski(dt)
 			k.czesc.CFrame = if k.v.Magnitude > 0.1 then CFrame.lookAlong(poz, k.v) else CFrame.new(poz)
 		end
 	end
+	obrysDucha.Enabled = duch:FindFirstChildOfClass("Part") ~= nil
 end
 
 plucie.OnClientEvent:Connect(function(od, kierunek, model, podwojnie, czerwone)
@@ -630,7 +644,7 @@ local function sprobujAtak()
 	local czerwone = gracz:GetAttribute("PrzeszedlOczy") == true -- ulepszenie za level w oczach: zawsze podwojnie
 	local podwojnie = czerwone or (gracz:GetAttribute("PodwojnePlucie") == true and strzaly >= Dane.PLUCIE.PodwojneCo)
 	if podwojnie then strzaly = 0 end
-	wyplujStrzal(root.Position, kierunek, model, root, podwojnie, czerwone)
+	wyplujStrzal(root.Position, kierunek, model, root, podwojnie, czerwone, gracz.Character:GetAttribute("AdminInvisible") == true)
 	plucie:FireServer(kierunek, model, podwojnie)
 	skalaPrzycisku.Scale = 0.85
 	TweenService:Create(skalaPrzycisku, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()

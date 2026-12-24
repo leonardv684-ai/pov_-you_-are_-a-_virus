@@ -263,7 +263,7 @@ end)
 
 plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel, chcePodwojnie)
 	local root = zywy(gracz)
-	if niewidzialny(gracz) then return end -- niewidzialny nikogo nie rani, a inni nie widza jego strzalu
+	local ukryty = niewidzialny(gracz) -- rani wrogow, ale inni nie dostaja jego strzalu
 	if not root or typeof(kierunek) ~= "Vector3" or not (kierunek.Magnitude > 0.5 and kierunek.Magnitude < 2) then return end
 	local cfg = Dane.PLUCIE
 	local teraz = os.clock()
@@ -297,14 +297,14 @@ plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel, chcePodwojnie)
 					obrazenia = (celModel:GetAttribute("SuperObrazenia") or 0) * (if podwojnie then 2 else 1)
 				else
 					obrazenia = 0
-					ReplicatedStorage.BrzuchStan:SetAttribute("Slabe", workspace:GetServerTimeNow())
+					if not ukryty then ReplicatedStorage.BrzuchStan:SetAttribute("Slabe", workspace:GetServerTimeNow()) end -- napis widza wszyscy
 				end
 			end
 			-- sciana miedzy brzuchem a jelitami: rozwala ja tylko czerwone plucie. BrzuchSerwer liczy obrazenia z atrybutu Czerwone.
 			local sciana = celModel:GetAttribute("TylkoCzerwone")
 			if sciana and not czerwone then
 				obrazenia = 0
-				celModel:SetAttribute("Slabe", workspace:GetServerTimeNow())
+				if not ukryty then celModel:SetAttribute("Slabe", workspace:GetServerTimeNow()) end
 			end
 			task.delay(dystans / cfg.Predkosc, function()
 				if w.hum.Health <= 0 then return end
@@ -312,6 +312,7 @@ plucie.OnServerEvent:Connect(function(gracz, kierunek, celModel, chcePodwojnie)
 			end)
 		end
 	end
+	if ukryty then return end -- swoj strzal widzi tylko on, rysuje go jego NosWalkaKlient
 	for _, inny in Players:GetPlayers() do
 		if inny ~= gracz then plucie:FireClient(inny, root.Position, kierunek.Unit, w and celModel or nil, podwojnie, czerwone) end
 	end
