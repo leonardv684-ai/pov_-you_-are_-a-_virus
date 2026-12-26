@@ -535,12 +535,53 @@ zdarzenie.OnClientEvent:Connect(function(co, a, b, c, d, e, f)
 	end
 end)
 
+----------------------------------------------------------------- pasek HP sciany do jelit
+
+local pasekSciany = znacznik("", Color3.new(1, 1, 1), true, 90)
+pasekSciany.Size, pasekSciany.StudsOffsetWorldSpace = UDim2.fromOffset(260, 58), Vector3.new(-5, 5.5, 0)
+local napisSciany = pasekSciany:FindFirstChildOfClass("TextLabel")
+napisSciany.Size = UDim2.fromScale(1, 0.5)
+local tloSciany = Instance.new("Frame")
+tloSciany.Size, tloSciany.Position = UDim2.fromScale(1, 0.38), UDim2.fromScale(0, 0.58)
+tloSciany.BackgroundColor3, tloSciany.BorderSizePixel = Color3.fromRGB(45, 15, 20), 0
+Instance.new("UICorner").Parent = tloSciany
+local pelnaSciana = Instance.new("Frame")
+pelnaSciana.Size, pelnaSciana.BorderSizePixel = UDim2.fromScale(1, 1), 0
+pelnaSciana.BackgroundColor3 = Color3.fromRGB(255, 60, 55)
+Instance.new("UICorner").Parent = pelnaSciana
+pelnaSciana.Parent = tloSciany
+tloSciany.Parent = pasekSciany
+
+local bylaSciana, byloHP
+local function pokazHPSciany(root)
+	local brzuch = workspace:FindFirstChild("Brzuch")
+	local model = brzuch and brzuch:FindFirstChild("Sciana do jelit")
+	local sciana = model and model.PrimaryPart
+	pasekSciany.Adornee = sciana
+	pasekSciany.Enabled = wBrzuchu and sciana ~= nil and gracz:GetAttribute("PrzeszedlOczy") == true
+	if not sciana then return end
+	local hp = model:GetAttribute("HP") or Dane.ZAPORA_HP
+	if model == bylaSciana and hp < byloHP then -- trafiona
+		local blisko = root and (root.Position - sciana.Position).Magnitude < 45
+		if blisko then trzesie = math.max(trzesie, 0.35) end
+		dzwPeka(0.6, 1.2 + (1 - hp / Dane.ZAPORA_HP) * 0.5, sciana.Position)
+		tloSciany.BackgroundColor3 = Color3.new(1, 1, 1)
+		TweenService:Create(tloSciany, TweenInfo.new(0.25), { BackgroundColor3 = Color3.fromRGB(45, 15, 20) }):Play()
+	end
+	if model ~= bylaSciana or hp ~= byloHP then
+		napisSciany.Text = ("WALL: %d / %d HP"):format(hp, Dane.ZAPORA_HP)
+		TweenService:Create(pelnaSciana, TweenInfo.new(0.2), { Size = UDim2.fromScale(math.clamp(hp / Dane.ZAPORA_HP, 0, 1), 1) }):Play()
+	end
+	bylaSciana, byloHP = model, hp
+end
+
 ----------------------------------------------------------------- co chwile: napisy, znaczniki, przyciski
 
 local function odswiez()
 	local root = mojaPostac()
 	if root then wBrzuchu = Pluca.brzuch(root.Position) ~= nil end
 	gui.Enabled = wBrzuchu
+	pokazHPSciany(root)
 	local faza = stan:GetAttribute("Faza")
 	local niose = gracz:GetAttribute("NiesieSkladnik")
 	local ladunki = gracz:GetAttribute("SuperKwas") or 0

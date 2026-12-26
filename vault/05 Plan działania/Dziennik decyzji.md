@@ -5,6 +5,9 @@ tags: [plan]
 
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
+## 26.12.2026
+- Ściana z brzucha do jelit ma pasek HP i kruszy się po każdym trafieniu: [[Level w brzuchu]].
+
 ## 24.12.2026
 - Panel admina ma zakładkę Events, a w niej Some Players i Everyone, na razie puste: [[Panel admina]].
 - Przy Invisibility admin znowu rani potwory (zmienia to wcześniejszą decyzję z tego dnia, że nie może ich zabijać). Swój atak z obrysem widzi tylko on, a inni gracze widzą tylko spadające życie potwora: [[Panel admina]].

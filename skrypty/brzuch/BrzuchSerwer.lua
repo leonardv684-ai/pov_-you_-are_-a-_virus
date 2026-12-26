@@ -685,12 +685,58 @@ local function rozwalZapore(model)
 	model:Destroy()
 	oglos(Dane.TEKST.Rozwalone)
 end
+-- Kazde trafienie odrywa kawalek: sciana robi sie ciensza, a w niej zostaje dziura z peknieciami.
+local dziury = {} -- { czesc, obrot, y, z }
+local tylSciany, grubosc = zapora.Position.X + zapora.Size.X / 2, zapora.Size.X
+local function dodajDziure(rozmiar, y, z, obrot)
+	local p = Instance.new("Part")
+	p.Name = "dziura"
+	p.Size, p.Color, p.Material = rozmiar, Color3.fromRGB(70, 12, 18), Enum.Material.SmoothPlastic
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+	if not obrot then p.Shape = Enum.PartType.Cylinder end
+	table.insert(dziury, { czesc = p, obrot = obrot or CFrame.identity, y = y, z = z })
+	return p
+end
+local function uszkodzZapore(model, czesc)
+	local kat, od = los:NextNumber(0, 2 * math.pi), math.sqrt(los:NextNumber()) * 5.5
+	local y, z = math.sin(kat) * od, math.cos(kat) * od
+	local r = los:NextNumber(0.9, 1.7)
+	dodajDziure(Vector3.new(0.3, r * 2, r * 2), y, z)
+	local start = los:NextNumber(0, 2 * math.pi)
+	for i = 1, 4 do -- pekniecia rozchodza sie od dziury, ale nie poza sciane
+		local a = start + i * math.pi / 2 + los:NextNumber(-0.4, 0.4)
+		local dl = math.min(los:NextNumber(2.5, 5), 8.3 - od)
+		dodajDziure(Vector3.new(0.24, 0.28, dl), y + math.sin(a) * dl / 2, z + math.cos(a) * dl / 2, CFrame.Angles(-a, 0, 0))
+	end
+	local nowa = grubosc * (1 - czesc * 0.7)
+	zapora.Size = Vector3.new(nowa, zapora.Size.Y, zapora.Size.Z)
+	zapora.Position = Vector3.new(tylSciany - nowa / 2, zapora.Position.Y, zapora.Position.Z)
+	local przod = tylSciany - nowa
+	for _, d in dziury do
+		d.czesc.CFrame = CFrame.new(przod, zapora.Position.Y + d.y, zapora.Position.Z + d.z) * d.obrot
+		d.czesc.Parent = model
+	end
+	local znak = level:FindFirstChild("Znak do nosa")
+	if znak then znak.Position = Vector3.new(przod - 0.4, znak.Position.Y, znak.Position.Z) end
+	for _ = 1, 5 do -- odlamki leca w strone gracza
+		local k = Instance.new("Part")
+		k.Shape = Enum.PartType.Ball
+		k.Size = Vector3.one * los:NextNumber(0.6, 1.8)
+		k.Color, k.Material = zapora.Color, zapora.Material
+		k.Position = Vector3.new(przod - 0.5, zapora.Position.Y + y, zapora.Position.Z + z)
+		k.CanCollide, k.CanQuery, k.CanTouch, k.CastShadow = false, false, false, false
+		k.AssemblyLinearVelocity = Vector3.new(-los:NextNumber(8, 24), los:NextNumber(8, 28), los:NextNumber(-14, 14))
+		k.Parent = folder
+		task.delay(1.2, k.Destroy, k)
+	end
+end
 do
 	if zapora.Parent then
 		local model = Instance.new("Model")
 		model.Name = "Sciana do jelit"
 		model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 		model:SetAttribute("TylkoCzerwone", true)
+		model:SetAttribute("HP", Dane.ZAPORA_HP) -- pasek nad sciana rysuje BrzuchKlient
 		local hum = Instance.new("Humanoid") -- dzieki niemu trafia ja przycisk ATTACK
 		hum.EvaluateStateMachine, hum.RequiresNeck, hum.BreakJointsOnDeath = false, false, false
 		hum.HealthDisplayType, hum.DisplayDistanceType = Enum.HumanoidHealthDisplayType.AlwaysOff, Enum.HumanoidDisplayDistanceType.None
@@ -706,11 +752,13 @@ do
 		model:GetAttributeChangedSignal("Czerwone"):Connect(function() -- suma obrazen od czerwonego plucia
 			if zepsuta then return end
 			local czesc = model:GetAttribute("Czerwone") / Dane.ZAPORA_HP
+			model:SetAttribute("HP", math.max(math.ceil(Dane.ZAPORA_HP * (1 - czesc)), 0))
 			if czesc >= 1 then
 				zepsuta = true
 				return rozwalZapore(model)
 			end
 			zapora.Color = baza:Lerp(Color3.fromRGB(255, 30, 25), czesc) -- im slabsza, tym czerwiensza
+			uszkodzZapore(model, czesc)
 		end)
 		local napisOd = 0
 		model:GetAttributeChangedSignal("Slabe"):Connect(function() -- ktos pluje zielonym
