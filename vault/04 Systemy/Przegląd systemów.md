@@ -23,6 +23,7 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `BrzuchSerwer`, `BrzuchKlient`, `BrzuchDane` | serwer, klient, moduł | level w brzuchu ([[Level w brzuchu]]) |
 | `BrzuchMuzyka` | StarterPlayerScripts | muzyka w brzuchu ([[06 Żołądek]]) |
 | `JelitaDane` | moduł | pokoje jelit ([[15 Jelita]]) |
+| `OczyMuzyka` | StarterPlayerScripts | muzyka w oczach ([[11 Oczy]]) |
 | `JelitaMuzyka` | StarterPlayerScripts | muzyka w jelitach ([[15 Jelita]]) |
 | `JelitaLevelDane` | moduł | liczby, trasa i teksty levelu ([[Level w jelitach]]) |
 | `JelitaSerwer` | ServerScriptService | level w jelitach ([[Level w jelitach]]) |

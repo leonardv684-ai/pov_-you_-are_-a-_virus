@@ -311,6 +311,7 @@ end
 local czopki = {} -- [nr] = model
 local wyrwane = 0
 local straszenieOd -- os.clock, od kiedy mozna straszyc
+local czekaWydarzenie, wydarzenieOd = nil, 0 -- odpowiedz oka na skradziony czopek (pilnujWydarzen)
 
 local function podpowiedzZa() stan:SetAttribute("PodpowiedzOd", serwer() + Dane.PODPOWIEDZ) end
 local function usunCzopki()
@@ -355,6 +356,8 @@ local function wyrwij(nr, gracz)
 	if brak > 0 then
 		local T = Dane.TEKST.Jeden
 		oglos({ T[1]:format(K.nazwa), T[2]:format(brak) })
+		czekaWydarzenie = Dane.WYDARZENIA.Kolejnosc[wyrwane]
+		wydarzenieOd = math.max(wydarzenieOd, os.clock() + Dane.WYDARZENIA.Po)
 	else
 		koniecEtapu()
 	end
@@ -464,6 +467,21 @@ local function wezObraz(gracz, oko)
 	niesie[gracz] = { oko = oko, kula = kula, postac = postac }
 	gracz:SetAttribute("NiesieObraz", oko)
 end
+-- oko sie obraca i wszyscy zjezdzaja raz w jedna, raz w druga strone
+local function zatocz(razy)
+	local S = Dane.WYDARZENIA.spojrzenie
+	local kat, strona = los:NextNumber(0, 2 * math.pi), 1
+	local bok = Vector3.new(math.cos(kat), 0, math.sin(kat))
+	local start = faza
+	task.spawn(function()
+		for _ = 1, razy do
+			if faza ~= start then return end
+			strona = -strona
+			for gracz in gracze do zdarzenie:FireClient(gracz, "Spojrz", bok * strona * S.Sila, S.Trwa) end
+			task.wait(S.Co)
+		end
+	end)
+end
 local function wlozObraz(gracz, oko)
 	local n = niesie[gracz]
 	if not n or not gracze[gracz] or faza ~= "sygnal" then return end
@@ -478,6 +496,7 @@ local function wlozObraz(gracz, oko)
 	if przeniesione >= Dane.SYGNAL.Ile then return koniecSygnalu() end
 	local T = Dane.TEKST.SygnalJeden
 	oglos({ T[1], T[2]:format(Dane.SYGNAL.Ile - przeniesione) })
+	zatocz(2) -- czlowiekowi kreci sie w glowie
 end
 local function stanowisko(nazwa, punkt, kolor, akcja, obiekt, funkcja, pelne)
 	local m = Instance.new("Model")
@@ -582,9 +601,6 @@ end
 
 ----------------------------------------------------------------- wydarzenia w czasie szukania czopkow
 
-local wydarzenieOd = math.huge -- odlicza sie od wejscia pierwszego gracza
-local worek, ostatnie = {}, nil
-local function nastepneWydarzenie(teraz) wydarzenieOd = teraz + los:NextNumber(Dane.WYDARZENIA.CoOd, Dane.WYDARZENIA.CoDo) end
 
 -- powtarza cos co chwile, dopoki trwa szukanie czopkow
 local function powtarzaj(razy, co, funkcja)
@@ -615,17 +631,10 @@ function wydarz.tarcie()
 		end)
 	end)
 end
--- oko sie obraca i wszyscy zjezdzaja raz w jedna, raz w druga strone
 function wydarz.spojrzenie()
-	local S = Dane.WYDARZENIA.spojrzenie
 	oglos(Dane.TEKST.spojrzenie)
-	local kat, strona = los:NextNumber(0, 2 * math.pi), 1
-	local bok = Vector3.new(math.cos(kat), 0, math.sin(kat))
 	task.delay(2, function()
-		powtarzaj(S.Razy, S.Co, function()
-			strona = -strona
-			for gracz in gracze do zdarzenie:FireClient(gracz, "Spojrz", bok * strona * S.Sila, S.Trwa) end
-		end)
+		if faza == "kolory" then zatocz(Dane.WYDARZENIA.spojrzenie.Razy) end
 	end)
 end
 function wydarz.deszcz()
@@ -650,19 +659,15 @@ function wydarz.mrugniecie()
 end
 
 local function pilnujWydarzen(teraz)
-	if faza ~= "kolory" then -- po misji najpierw chwila na nowe czopki
-		wydarzenieOd = math.max(wydarzenieOd, teraz + 22)
+	if faza ~= "kolory" or not next(gracze) then
+		czekaWydarzenie = nil
 		return
 	end
-	if teraz < wydarzenieOd then return end
-	nastepneWydarzenie(teraz)
-	if #worek == 0 then
-		worek = table.clone(Dane.WYDARZENIA.Kolejnosc)
-		los:Shuffle(worek)
-		if worek[#worek] == ostatnie then worek[1], worek[#worek] = worek[#worek], worek[1] end -- nie to samo dwa razy z rzedu
-	end
-	ostatnie = table.remove(worek)
-	wydarz[ostatnie]()
+	if not czekaWydarzenie or teraz < wydarzenieOd then return end
+	local co = czekaWydarzenie
+	czekaWydarzenie = nil
+	wydarzenieOd = teraz + Dane.WYDARZENIA.Odstep
+	wydarz[co]()
 end
 
 ----------------------------------------------------------------- nagroda: potki
@@ -675,34 +680,81 @@ for _, skad in { "Potki", "Boksy z potkami" } do
 		if potka:IsA("Model") and potka:GetAttribute("Moc") then wzoryPotek[potka.Name] = potka:Clone() end
 	end
 end
+-- losuje jedna rzecz z tabeli { rzecz, waga }
+local function zWag(tabela)
+	local suma = 0
+	for _, c in tabela do suma += c[2] end
+	local traf = los:NextNumber() * suma
+	for _, c in tabela do
+		traf -= c[2]
+		if traf <= 0 then return c[1] end
+	end
+	return tabela[1][1]
+end
+-- zwykla potka albo czasem wersja z dluzszym czasem. Health leczy od razu, wiec nie ma dluzszej.
+local function wzorPotki(moc, poziom)
+	local nazwa = "Potka" .. moc .. poziom
+	local wzor = wzoryPotek[nazwa]
+	if moc ~= "Health" and los:NextNumber() < Dane.NAGRODA.Dluzej then wzor = wzoryPotek[nazwa .. "_" .. zWag(Dane.NAGRODA.Czasy) .. "s"] or wzor end
+	if not wzor then warn("OczySerwer: brak potki " .. nazwa) end
+	local pr = wzor and wzor:FindFirstChildWhichIsA("ProximityPrompt", true)
+	return wzor, pr and pr.ObjectText or nazwa
+end
+
+-- potki na podlodze w czasie levelu
+local potki, potkaOd = {}, nil
+local function usunPotki()
+	for potka in potki do potka:Destroy() end
+	table.clear(potki)
+	potkaOd = nil
+end
+local function pilnujPotek(teraz)
+	local P, lezy = Dane.POTKI, 0
+	for potka in table.clone(potki) do
+		if potka.Parent then lezy += 1 else potki[potka] = nil end -- ktos ja wzial
+	end
+	if not next(gracze) or faza == "lzy" or faza == "koniec" then return end
+	potkaOd = potkaOd or teraz + P.Pierwsza
+	if teraz < potkaOd then return end
+	if lezy >= P.Naraz then
+		potkaOd = teraz + 10
+		return
+	end
+	potkaOd = teraz + 2 -- gdy jest ciasno, nastepna proba za chwile
+	local cele = {}
+	for _, g in gracze do table.insert(cele, g) end
+	local punkt = Ruch.miejsce(cele[los:NextInteger(1, #cele)].root.Position, 5, P.Od, P.Do, sciany, los, function(p)
+		if not Oczy.gdzie(p) then return false end
+		for _, bok in BOKI do
+			if workspace:Raycast(p + Vector3.new(0, 2, 0), bok * 3, sciany) then return false end
+		end
+		return true
+	end)
+	if not punkt then return end
+	local wzor, nazwa = wzorPotki(P.Moce[los:NextInteger(1, #P.Moce)], zWag(P.Poziomy))
+	if not wzor then return end
+	potkaOd = teraz + los:NextNumber(P.CoOd, P.CoDo)
+	local potka = wzor:Clone()
+	potka.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	potka:SetAttribute("Odnowienie", 1e9) -- po podniesieniu nie wraca
+	potka:PivotTo(CFrame.new(punkt + Vector3.new(0, 0.34 + 1.26 * wzor:GetScale(), 0)) * wzor:GetPivot().Rotation)
+	potki[potka] = true
+	potka.Parent = folder
+	local T = Dane.TEKST.Potka
+	oglos({ T[1]:format(nazwa:upper()), T[2]:format(Oczy.gdzie(punkt)), T[3] })
+end
+
 local function dajNagrode(gracz)
 	local N = Dane.NAGRODA
-	local moce, potki, nazwy = table.clone(N.Moce), {}, {}
+	local moce, dane, nazwy = table.clone(N.Moce), {}, {}
 	los:Shuffle(moce)
 	for i, poziom in { 3, 3, if los:NextNumber() < N.Piatka then 5 else 4 } do
-		local nazwa = "Potka" .. moce[i] .. poziom
-		local wzor = wzoryPotek[nazwa]
-		if moce[i] ~= "Health" and los:NextNumber() < N.Dluzej then -- Health leczy od razu, wiec nie ma dluzszej wersji
-			local suma = 0
-			for _, c in N.Czasy do suma += c[2] end
-			local traf = los:NextNumber() * suma
-			for _, c in N.Czasy do
-				traf -= c[2]
-				if traf <= 0 then
-					wzor = wzoryPotek[nazwa .. "_" .. c[1] .. "s"] or wzor
-					break
-				end
-			end
-		end
-		if not wzor then
-			warn("OczySerwer: brak potki " .. nazwa)
-			continue
-		end
-		table.insert(potki, wzor)
-		local pr = wzor:FindFirstChildWhichIsA("ProximityPrompt", true)
-		table.insert(nazwy, pr and pr.ObjectText or nazwa)
+		local wzor, nazwa = wzorPotki(moce[i], poziom)
+		if not wzor then continue end
+		table.insert(dane, wzor)
+		table.insert(nazwy, nazwa)
 	end
-	ServerStorage:WaitForChild("DajPotki"):Fire(gracz, potki) -- robi z nich przedmioty PotkiSerwer
+	ServerStorage:WaitForChild("DajPotki"):Fire(gracz, dane) -- robi z nich przedmioty PotkiSerwer
 	local T = Dane.TEKST.Nagroda
 	powiedz(gracz, { T[1], T[2]:format(table.concat(nazwy, ", ")), T[3] })
 end
@@ -801,8 +853,8 @@ local function reset()
 	table.clear(powitani)
 	usunSygnal()
 	usunStraznika()
-	table.clear(worek)
-	kolejny, nastepnyWrog, wydarzenieOd = 0, 0, math.huge
+	usunPotki()
+	kolejny, nastepnyWrog, wydarzenieOd, czekaWydarzenie = 0, 0, 0, nil
 	stan:SetAttribute("KropleDo", nil)
 	stan:SetAttribute("LzyOd", nil)
 	stan:SetAttribute("Mrugniecie", nil)
@@ -825,7 +877,6 @@ local function sprawdzGraczy(teraz)
 		-- skonczony level zaczyna sie od nowa dla kogos, kto go jeszcze nie przeszedl i wchodzi do pustych oczu
 		if faza == "koniec" and not next(gracze) and not next(zginal) and not gracz:GetAttribute("PrzeszedlOczy") then reset() end
 		gracze[gracz] = { root = root, hum = hum, spokojDo = teraz + Dane.WROGOWIE.Spokoj }
-		if wydarzenieOd == math.huge then nastepneWydarzenie(teraz + 8) end
 		if powitani[gracz] or faza == "koniec" or faza == "lzy" then continue end
 		if not next(powitani) then podpowiedzZa() end
 		powitani[gracz] = true
@@ -839,7 +890,6 @@ local function sprawdzGraczy(teraz)
 	end
 	if next(gracze) then return end
 	if next(wrogowie) then wyczyscWrogow() end
-	wydarzenieOd = math.huge
 end
 
 -- SKIP PHASE z panelu admina (TeleportSerwer): konczy obecna faze. false, gdy nie ma juz czego pomijac.
@@ -885,6 +935,7 @@ RunService.Heartbeat:Connect(function(dt)
 		pilnujSwiatla(teraz)
 		pilnujKropli(teraz)
 		pilnujWydarzen(teraz)
+		pilnujPotek(teraz)
 	end
 	zapas += dt
 	if zapas < 1 / 30 then return end

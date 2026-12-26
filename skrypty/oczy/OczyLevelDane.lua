@@ -58,9 +58,20 @@ Dane.STRAZNIK = {
 	Plama = { Czas = 1.1, R = 5.5, Boli = 8, Rozrzut = 14, kolor = rgb(255, 90, 60) },
 }
 
--- Wydarzenia w czasie szukania czopkow, w losowej kolejnosci. Kazde inne, zanim ktores sie powtorzy.
+-- Potki na podlodze kolo gracza, przez caly level. Poziom losuje sie z wag, a wersje z dluzszym czasem jak w NAGRODA (Dluzej, Czasy).
+Dane.POTKI = {
+	Pierwsza = 30, CoOd = 60, CoDo = 100, -- sekundy
+	Naraz = 3, -- tyle moze lezec w oczach
+	Poziomy = { { 2, 62 }, { 3, 24 }, { 4, 11 }, { 5, 3 } }, -- { poziom, waga }: poziom 5 to 3%
+	Moce = { "Speed", "Jump", "Health" },
+	Od = 12, Do = 34,
+}
+
+-- Wydarzenia to odpowiedz oka na kradziez: po 1. czopku szczypie, po 2. swedzi, po 3. czlowiek gorzej widzi, po 4. oko lzawi.
 Dane.WYDARZENIA = {
-	CoOd = 34, CoDo = 46, Kolejnosc = { "mrugniecie", "tarcie", "spojrzenie", "deszcz" },
+	Po = 5, -- tyle sekund po wyrwaniu czopka
+	Odstep = 20, -- najmniej tyle miedzy wydarzeniami, zeby nie bylo dwoch naraz
+	Kolejnosc = { "mrugniecie", "tarcie", "spojrzenie", "deszcz" },
 	tarcie = { Palce = 6, Co = 1.9, Czas = 1.7, R = 8, Boli = 14, Rozrzut = 10, Celnie = 0.5, Rodzaj = "Palec", kolor = rgb(240, 178, 140) }, -- palec zgniata tez bakterie
 	spojrzenie = { Razy = 4, Co = 1.7, Trwa = 0.8, Sila = 26 },
 	deszcz = { Trwa = 14, Co = 1.2, Czas = 1.2, R = 4.5, Boli = 7, Rozrzut = 14, Celnie = 0.35, kolor = rgb(140, 190, 255) },
@@ -99,21 +110,22 @@ Dane.TEKST = {
 		{ "GREEN IS GONE!", "The eyes can't see green anymore", 4.5 },
 		{ "BLUE IS GONE!", "The eyes can't see any colors now", 4.5 },
 	},
-	Sygnal = { "SWAP THE TWO EYES!", "Take the picture from one eye and plug it into the other eye", 5 },
-	SygnalJeden = { "PICTURE SWAPPED!", "%d more to go" },
+	Sygnal = { "MAKE THE HUMAN DIZZY!", "Carry a picture from one eye and plug it into the other eye. Do it 3 times", 6 },
+	SygnalJeden = { "THE HUMAN GETS DIZZY!", "The pictures are mixed up. %d more to go" },
 	SygnalPelne = { "YOU ALREADY CARRY A PICTURE!", "Plug it into the other eye" },
 	SygnalZle = { "WRONG EYE!", "This picture must go into the other eye" },
-	SygnalKoniec = { "THE EYES ARE SWAPPED!", "The left eye sees what the right eye should see", 4.5 },
-	Krople = { "EYE DROPS!", "The human uses medicine. Survive and keep off the circles", 5 },
+	SygnalKoniec = { "THE HUMAN FELL OVER!", "The left eye sees what the right eye should see", 4.5 },
+	Krople = { "EYE DROPS!", "You made the eyes red and sore, so the human uses medicine. Keep off the circles", 6 },
 	KropleKoniec = { "THE BOTTLE IS EMPTY!", "The medicine did not help. You are still here", 4 },
 	Straznik = { "THE EYE GUARDIAN WOKE UP!", "It waits inside the right eye. Go there and destroy it", 5 },
 	StraznikKoniec = { "THE GUARDIAN IS DEAD!", "Nobody protects these eyes now", 4 },
-	tarcie = { "THE EYES ARE ITCHY!", "The human rubs them. Run away from the giant fingers" },
-	spojrzenie = { "THE HUMAN LOOKS AROUND!", "The whole eye rolls from side to side" },
-	deszcz = { "THE HUMAN CUTS ONIONS!", "Tears are falling. Keep off the circles" },
+	tarcie = { "THE EYE IS ITCHY!", "The human rubs it. Run away from the giant fingers" },
+	spojrzenie = { "THE HUMAN SEES WORSE!", "They look around to check why. The whole eye rolls from side to side" },
+	deszcz = { "THE EYE IS WATERING!", "It tries to wash you out. Keep off the circles" },
+	Potka = { "%s APPEARED!", "Look on the floor in: %s", 4 }, -- nazwa potki, pokoj
 	Ulepszenie = { "YOUR SPIT GOT AN UPGRADE!", "It is red now, always double and +25% stronger", 5 },
 	Nagroda = { "YOU GOT 3 POTIONS!", "%s", 6 },
-	Mrugniecie = { "THE HUMAN IS GOING TO BLINK!", "Dark for a second. The bacteria run away" },
+	Mrugniecie = { "THE EYE STINGS!", "The human is going to blink. Dark for a second, and the bacteria run away" },
 	Strasz = { "NOW SCARE THE HUMAN!", "Go inside an eye and step into the light. Your shadow will be a monster", 6 },
 	Potwor = { "AAAAAH! A MONSTER!", "The human sees your giant shadow and starts to cry", 4 },
 	Lzy = { "HOLD ON!", "The tears wash everybody into the nose" },

@@ -9,7 +9,7 @@ Miejsce: [[11 Oczy]]. Zespół wybrał pomysł 23.12.2026: ekran, kradzież kolo
 ## Przebieg
 Ma trwać ok. 15 minut (zespół, 23.12.2026).
 1. **Czerwone czopki:** 5 sztuk, każdy w innym, losowym pokoju. Trzeba przytrzymać „Rip out”. Po ostatnim ten kolor znika ze świata.
-2. **Misja „Swap the two eyes”:** gracz bierze świecący obraz z jednego oka i wkłada go do gniazda w drugim, 3 razy. Po śmierci obraz wraca do oka.
+2. **Misja „Make the human dizzy”:** gracz bierze świecący obraz z jednego oka i wkłada go do gniazda w drugim, 3 razy. Po każdym człowiekowi kręci się w głowie i oko się kołysze, a po trzecim się przewraca. Po śmierci obraz wraca do oka.
 3. **Zielone czopki:** 5 sztuk.
 4. **Misja „Eye drops”:** przez 80 s z góry spadają krople. Kółko na podłodze pokazuje, gdzie.
 5. **Niebieskie czopki:** 5 sztuk, potem świat jest szary.
@@ -23,14 +23,17 @@ Ma trwać ok. 15 minut (zespół, 23.12.2026).
 - Po śmierci w oczach gracz wraca do sali nerwów z tarczą na 6 s.
 
 ## Wydarzenia
-W czasie szukania czopków, co 34–46 s, w losowej kolejności i nigdy to samo dwa razy z rzędu:
+Każde wydarzenie to odpowiedź oka na kradzież. Rusza 5 s po wyrwaniu czopka, zawsze w tej kolejności, w każdym kolorze (między wydarzeniami jest co najmniej 20 s, więc przy szybkim zbieraniu jedno może wypaść). Po piątym czopku jest misja albo strażnik.
 
 | Wydarzenie | Co się dzieje |
 | --- | --- |
-| mrugnięcie | na ok. sekundę robi się ciemno, bakterie uciekają i przez 8 s jest spokój. Gracz zostaje w miejscu |
-| tarcie oczu | oczy swędzą i człowiek je trze: 6 razy wciska się z góry wielki palec (14 HP). Trzeba uciec spod cienia. Palec zgniata też bakterie |
-| spojrzenie w bok | oko się obraca i wszyscy zjeżdżają raz w jedną, raz w drugą stronę |
-| cebula | przez 14 s spadają łzy, trzeba omijać kółka |
+| po 1. czopku oko szczypie: mrugnięcie | na ok. sekundę robi się ciemno, bakterie uciekają i przez 8 s jest spokój. Gracz zostaje w miejscu |
+| po 2. oko swędzi: tarcie | człowiek trze oko: 6 razy wciska się z góry wielki palec (14 HP). Trzeba uciec spod cienia. Palec zgniata też bakterie |
+| po 3. człowiek gorzej widzi: rozgląda się | oko się obraca i wszyscy zjeżdżają raz w jedną, raz w drugą stronę |
+| po 4. oko łzawi | przez 14 s spadają łzy, trzeba omijać kółka |
+
+## Potki na podłodze
+Pierwsza po 30 s, potem co 60–100 s, w pobliżu gracza. Napis mówi, jaka i w którym pokoju. Naraz leżą najwyżej 3. Poziom 2: 62%, 3: 24%, 4: 11%, 5: 3%. Speed i Jump mają 25% szansy na dłuższy czas, najczęściej 20 s (`POTKI` w `OczyLevelDane`).
 
 ## Nagroda
 - **Czerwone plucie:** każdy strzał jest podwójny, czerwony i mocniejszy ([[Walka w nosie]]). Napis: „YOUR SPIT GOT AN UPGRADE!”.
@@ -49,6 +52,7 @@ Raz na gracza, prosto do ekwipunku. Stare potki zostają.
 Naraz najwyżej 3 (w trzecim etapie 4), za każdego następnego gracza o 1 więcej.
 
 ## Do potwierdzenia (wybrał Claude)
+- Kolejność i powody wydarzeń, kręcenie się w głowie po zamianie obrazu, procenty i częstość potek na podłodze, utwór muzyki.
 - Tarcie oczu zamiast lekarza.
 - Czerwone plucie zadaje +25% obrażeń (`PoOczach` w `NosWalkaDane`), oprócz tego, że jest podwójne.
 Liczby, teksty, po 5 czopków na kolor, trzy misje, wydarzenia, siła strażnika, szansa na dłuższą potkę, rozmazanie obrazu po ugryzieniu, wygląd bakterii oka i to, że mrugnięcie przegania bakterie.
