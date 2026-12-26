@@ -361,7 +361,9 @@ local function odswiez()
 	if faza == "zadanie" and cel > 0 and zrobione >= cel then
 		zadanie.Text = "Now infect the pink cells!"
 	elseif faza == "zadanie" and e.typ == "final" and (stan:GetAttribute("Punkty") or 0) < Dane.KUPA.Final then
-		zadanie.Text = ("Poop too small! Collect food before the gas is full: %d%%"):format(zrobione)
+		zadanie.Text = ("Your poop is not big enough! Collect food before the gas is full: %d%%"):format(zrobione)
+	elseif faza == "zadanie" and e.typ == "final" and cel > 0 then
+		zadanie.Text = ("Poop is big enough! Collect gas for the blast: %d%%"):format(zrobione)
 	elseif faza == "zadanie" and cel > 0 then
 		zadanie.Text = if niesie then "Bring it to the poop!"
 			elseif e.typ == "korek" or e.typ == "final" or e.typ == "kolonie" then ("%s: %d%%"):format(e.Zadanie, zrobione)

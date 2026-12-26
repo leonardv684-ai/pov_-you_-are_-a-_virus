@@ -1191,10 +1191,10 @@ function zacznijZadanie(znowu) -- znowu: komorki sa juz zakazone
 	zad.celZakaz = math.max(Z.Ile + Z.NaGracza * (ileGraczy() - 1) - math.min(zTrasy, Z.ZTrasy), 1)
 	zad.zakazone, zad.polozone, zad.komorkaO = 0, 0, teraz + 2
 	if znowu then zad.zakazone, zad.polozone = zad.celZakaz, zad.celZakaz end
-	if e.typ == "final" and punkty < Dane.KUPA.Final then
-		local ta = zad
+	if e.typ == "final" then -- od razu wiadomo, czy kupa jest dosc duza
+		local ta, napis = zad, if punkty < Dane.KUPA.Final then Dane.TEKST.Uwaga else Dane.TEKST.Dosc
 		task.delay(5, function()
-			if zad == ta then oglos(Dane.TEKST.Uwaga) end
+			if zad == ta then oglos(napis) end
 		end)
 	end
 	zTrasy = 0
