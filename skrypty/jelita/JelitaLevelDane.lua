@@ -81,7 +81,7 @@ Dane.JAZDA = {
 }
 -- Kupa rozbita do zera: wszyscy gina i wracaja na poprzedni przystanek z tyloma punktami, z iloma ruszyli.
 -- Na koncu musi miec co najmniej Final punktow, inaczej wystrzal ja rozrywa i ostatni przystanek zaczyna sie od nowa.
-Dane.KUPA = { Start = 20, Final = 285, Wraca = 4, Resztka = 4 } -- Resztka: tyle daje jedzenie lezace na ostatnim przystanku
+Dane.KUPA = { Start = 20, Final = 285, Wraca = 4, Resztka = 4, Pominieta = 28 } -- Resztka: tyle daje jedzenie lezace na ostatnim przystanku. Pominieta: tyle dostaje kupa za jazde pominieta w panelu admina
 Dane.ROZMIAR = { Od = 0.75, Do = 1.45, Punkty = 285 } -- tyle razy wiekszy czubek kupy
 -- co dziwnego robi sie w czasie jazdy w tych pokojach
 Dane.POKOJE_JAZDY = {
@@ -181,6 +181,7 @@ Dane.TEKST = {
 	Mala = { "THE POOP WAS TOO SMALL!", "The blast tore it apart. Make it bigger and try again", 5 },
 	Uwaga = { "YOUR POOP IS TOO SMALL FOR THE BLAST!", "Feed it: collect the food in this room before the gas is full", 6 },
 	Potka = { "%s POTION LEVEL %d%s APPEARED!", "Look on the floor in: %s", 6 }, -- moc, poziom, dluzszy czas, pokoj
+	Dosc = { "YOUR POOP IS BIG ENOUGH!", "Now wait for the gas. Bubbles make it faster", 4 },
 	Dogon = { "CATCH UP!", "Your friends are here" },
 	Final = { "HOLD ON TIGHT!", "The gas is going to blast you out" },
 	Koniec = { "YOU MADE IT OUT!", "The intestines are 100% infected by the fastest poop in history", 6 },

@@ -890,9 +890,12 @@ local tyk = { -- co 0,1 s
 	end,
 }
 tyk.final = function(teraz)
-	tyk.babelki(teraz)
-	if not zad or zad.gotowe then return end
-	-- za mala kupa: w pokoju lezy tez jedzenie
+	if punkty >= Dane.KUPA.Final then tyk.babelki(teraz) end -- babelki przyspieszaja gaz, wiec za mala kupa ich nie dostaje
+	if zad and not zad.gotowe then dodaj(przystanek().NaSekunde * 0.1) end
+end
+-- za mala kupa: w ostatnim pokoju lezy jedzenie, takze gdy gaz jest juz zebrany, a zostaly komorki
+local function karmPrzedWystrzalem(teraz)
+	local zaMala = punkty < Dane.KUPA.Final
 	local jedzenia = 0
 	for m, d in table.clone(lezace) do
 		if d.wzor == "babelek" then continue end
@@ -903,12 +906,12 @@ tyk.final = function(teraz)
 			dodajPunkty(Dane.KUPA.Resztka)
 		end
 	end
-	if punkty < Dane.KUPA.Final and jedzenia < 3 and teraz > (zad.jedzenieO or 0) then
+	if zaMala and punkty >= Dane.KUPA.Final then return oglos(Dane.TEKST.Dosc) end
+	if zaMala and jedzenia < 3 and teraz > (zad.jedzenieO or 0) then
 		zad.jedzenieO = teraz + 1.5
 		local punkt = miejsceWPokoju(1.2)
 		if punkt then poloz(RESZTKI[los:NextInteger(1, #RESZTKI)], punkt, 1.6, {}) end
 	end
-	if zad and not zad.gotowe then dodaj(przystanek().NaSekunde * 0.1) end
 end
 
 -- biala komorka z wiadomoscia ucieka od najblizszego gracza
@@ -1141,7 +1144,12 @@ local function rozpad(tekst, potem)
 		zsiadz(gracz, g, true)
 		g.hum.Health = 0
 	end
+	local ta = kupa
+	ta.Parent = nil -- rozpadla sie, wiec na chwile znika
 	task.delay(Dane.KUPA.Wraca, function()
+		if kupa ~= ta then return end -- w tym czasie level zaczal sie od nowa
+		ta.Parent = level
+		baza:SetNetworkOwner(nil)
 		if faza == "rozpad" then potem() end
 	end)
 end
@@ -1380,6 +1388,7 @@ pomin.OnInvoke = function()
 		odjazdO = os.clock()
 	elseif faza == "jazda" then -- kupa jest juz przy zatorze i odbija sie na przystanek
 		s, u, uv, zrywDo = przystanek().sZator - 9, 0, 0, nil
+		dodajPunkty(Dane.KUPA.Pominieta) -- mniej wiecej tyle zbiera sie w czasie jazdy i zadania
 		ustawKupe()
 		bonk()
 	elseif faza == "zadanie" then
@@ -1497,6 +1506,7 @@ RunService.Heartbeat:Connect(function(dt)
 			if teraz >= odjazdO and ktosSiedzi() then rozbijAlboStrzelaj() end
 		elseif faza == "zadanie" and next(gracze) then
 			local robi = zad and not zad.gotowe and tyk[zad.typ] -- fala i korek ida same
+			if zad and zad.typ == "final" then karmPrzedWystrzalem(teraz) end
 			if robi then robi(teraz) end
 			if zad then pilnujKomorek(teraz) end
 			if zad then pilnujPotek(teraz) end

@@ -360,6 +360,8 @@ local function odswiez()
 	pelny.Size = UDim2.fromScale(if cel > 0 then math.clamp(zrobione / cel, 0, 1) else 0, 1)
 	if faza == "zadanie" and cel > 0 and zrobione >= cel then
 		zadanie.Text = "Now infect the pink cells!"
+	elseif faza == "zadanie" and e.typ == "final" and (stan:GetAttribute("Punkty") or 0) < Dane.KUPA.Final then
+		zadanie.Text = ("Poop too small! Collect food before the gas is full: %d%%"):format(zrobione)
 	elseif faza == "zadanie" and cel > 0 then
 		zadanie.Text = if niesie then "Bring it to the poop!"
 			elseif e.typ == "korek" or e.typ == "final" or e.typ == "kolonie" then ("%s: %d%%"):format(e.Zadanie, zrobione)
