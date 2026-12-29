@@ -8,7 +8,7 @@ Panel jest w obu miejscach, w lobby i w „ludzkim ciele”: `ServerScriptServic
 ## Panel w lobby (23.12.2026)
 Czeka na zapisanie i publikację lobby oraz test.
 
-- **Działa:** Main (Fly, Noclip, Invisibility, God Mode), Bans, Give Admin, Give (tylko ząbki), Messages, Voting, Players i Games. Z Games można wejść z lobby do trwającej gry.
+- **Działa:** Main (Fly, Noclip, Invisibility, God Mode), Bans, Admin, Give (tylko ząbki), Messages, Voting, Players i Games. Z Games można wejść z lobby do trwającej gry.
 - **Nie ma:** SKIP PHASE, SKIP ORGAN i zakładki Teleport oraz narzędzi i potek w Give, bo levele i przedmioty są tylko w ciele.
 - **Bany są wspólne:** ban z lobby działa w ciele i na odwrót. Role też są wspólne.
 - Lobby samo nie pojawia się na liście Games. Tylko ją czyta.
@@ -54,7 +54,7 @@ Pomijają to, gdzie admin akurat stoi. Widzi je Admin i Owner. Czeka na test.
 - Robi to `TeleportSerwer` (`ORGANY`, `FAZY`), panel prosi go przez `ServerStorage.PanelSkip`. Nowy level trzeba tam dopisać ([[Teleport do leveli]]).
 
 ## Zakładka Bans
-W oknie jest dziesięć zakładek: **Main** (przełączniki), **Bans**, **Give Admin**, **Give**, **Messages**, **Voting**, **Players**, **Games**, **Teleport** i **Events** (na razie pusta). Czeka na test w opublikowanej grze.
+W oknie jest dziesięć zakładek: **Main** (przełączniki), **Bans**, **Admin**, **Give**, **Messages**, **Voting**, **Players**, **Games**, **Teleport** i **Events** (na razie pusta). Czeka na test w opublikowanej grze.
 
 - Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
@@ -65,7 +65,8 @@ W oknie jest dziesięć zakładek: **Main** (przełączniki), **Bans**, **Give A
 - **Ban zrobiony w teście w Studio nie działa w prawdziwej grze.** Panel sam o tym przypomina.
 - Własna lista banów i czarny ekran w grze były tu przez chwilę 23.12.2026 i zostały usunięte, bo zbanowany mógł wejść do lobby.
 
-## Zakładka Give Admin
+## Zakładka Admin
+Do 29.12.2026 nazywała się Give Admin. Przycisk w środku dalej ma napis GIVE ADMIN. W lobby nowa nazwa czeka na wgranie (lobby było zamknięte w Studio).
 W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną), a pod spodem jest przycisk **GIVE ADMIN**. Gracz nie musi być online. Czeka na test.
 
 - Gracz dostaje rolę Admin (poziom 2): panel z zakładkami Main, Bans i Players oraz podpis „⚔️ Admin” nad głową. Jeśli jest na tym samym serwerze, panel pojawia się od razu, a na innym po ponownym wejściu.
@@ -131,7 +132,7 @@ Przenosi Ciebie na początek levelu: Mouth (zwykły spawn), Bloodstream (za kami
 - Teleport niczego nie zalicza i nie daje nagród.
 
 ## Zakładka Events
-Pod spodem ma dwie zakładki, **Some Players** i **Everyone**, tak jak Messages i Voting. Obie są na razie puste (24.12.2026), w lobby i w ciele. Widzi ją Admin i Owner, a przy własnej roli można ją zaznaczyć w Give Admin. Treść dodaje się w `addTab("Events")` w `AdminPanelClient`.
+Pod spodem ma dwie zakładki, **Some Players** i **Everyone**, tak jak Messages i Voting. Obie są na razie puste (24.12.2026), w lobby i w ciele. Widzi ją Admin i Owner, a przy własnej roli można ją zaznaczyć w Admin. Treść dodaje się w `addTab("Events")` w `AdminPanelClient`.
 
 ## Kopia sprzed zmian
 Pełna wersja z 23.12.2026 jest w commicie `4f533c1` („Panel admina: kopia przed zmianami”), folder `skrypty/admin-panel/`. Wszystkie 4 skrypty zgadzały się wtedy z oryginałem ze Studia co do bajta. W samym folderze leży teraz obecna wersja.

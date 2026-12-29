@@ -77,7 +77,7 @@ end
 ---------------------------------------------------------------------
 local roleStore = DataStoreService:GetDataStore(Config.RolesDataStoreName)
 -- roles[id] = {name, icon, color, level, tabs}; assign["userId"] = id
--- A role typed in the "Give Admin" tab belongs to one person (id "person:<userId>") and has tabs = list of the panel tabs they can use.
+-- A role typed in the "Admin" tab belongs to one person (id "person:<userId>") and has tabs = list of the panel tabs they can use.
 local roleData = { roles = {}, assign = {} }
 local lastRoleRefresh = -math.huge
 
@@ -1468,7 +1468,7 @@ do
 	end)
 end
 
--- "Give Admin" tab: gives the Admin role (level 2) by username, online or offline. Saved for good.
+-- "Admin" tab: gives the Admin role (level 2) by username, online or offline. Saved for good.
 -- With a role name (own text above the head, no icon) they can use only the ticked tabs. No tabs = only the text, no panel.
 -- Giving it again changes the role. Only level 3 (Owner) can do it, so new admins can't make more admins.
 local ROLE_LENGTH = 20 -- same in AdminPanelClient

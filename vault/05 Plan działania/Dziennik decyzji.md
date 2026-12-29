@@ -5,6 +5,9 @@ tags: [plan]
 
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
+## 29.12.2026
+- Zakładka Give Admin w panelu nazywa się teraz Admin: [[Panel admina]].
+
 ## 26.12.2026
 - W oczach pojawiają się na podłodze potki, też z dłuższym czasem i z małą szansą na poziom 5. Wydarzenia mają mieć sens. Leci muzyka w stylu brzucha, ale inna. Strażnik zostaje: [[Level w oczach]].
 - Ściana z brzucha do jelit ma pasek HP i kruszy się po każdym trafieniu: [[Level w brzuchu]].

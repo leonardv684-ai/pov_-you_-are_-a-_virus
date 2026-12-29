@@ -7,7 +7,7 @@
 		3 = Owner      (everything + making new admins)
 
 	The game creator (or the group owner for group games) is always Owner.
-	Owners can ALSO make admins from inside the panel (Give Admin tab) - those are saved automatically.
+	Owners can ALSO make admins from inside the panel (Admin tab) - those are saved automatically.
 ]]
 
 local Config = {}
