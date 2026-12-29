@@ -4,6 +4,7 @@
 	It asks the server for your admin level and only builds the UI if you have one.
 
 	Tab "Main": four switches (bottom right): Fly, Noclip, Invisibility and God Mode. No hotkeys to switch them yet.
+		Under them the Heal button: full health with one click.
 		Bottom left: SKIP PHASE and SKIP ORGAN. Level 2 (Admin) and up.
 	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
 	Tab "Admin": two tabs under it. "Give" makes someone an admin (level 2) by username. Only for level 3 (Owner).
@@ -1707,7 +1708,7 @@ local function build(level, cfg, startOpen)
 		Name = "Switches",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -4, 1, -4),
-		Size = UDim2.fromOffset(250, 200),
+		Size = UDim2.fromOffset(250, 252),
 		BackgroundTransparency = 1,
 		Visible = can.Main == true,
 		Parent = mainPage,
@@ -2105,6 +2106,10 @@ local function build(level, cfg, startOpen)
 		end
 		godBusy = false
 	end)
+	-- Heal: not a switch, every click gives full health.
+	button(switchBox, "❤️ Heal", C.good, function()
+		pcall(remote.InvokeServer, remote, "selfheal")
+	end, { Size = UDim2.new(1, 0, 0, 44), LayoutOrder = 5 }).TextSize = 16
 	local healthHidden = false
 	local function hideHealth(hide)
 		if hide ~= healthHidden then

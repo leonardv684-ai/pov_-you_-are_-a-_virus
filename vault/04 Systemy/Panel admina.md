@@ -8,7 +8,7 @@ Panel jest w obu miejscach, w lobby i w „ludzkim ciele”: `ServerScriptServic
 ## Panel w lobby (23.12.2026)
 Czeka na zapisanie i publikację lobby oraz test.
 
-- **Działa:** Main (Fly, Noclip, Invisibility, God Mode), Bans, Admin, Give (tylko ząbki), Messages, Voting, Players i Games. Z Games można wejść z lobby do trwającej gry.
+- **Działa:** Main (Fly, Noclip, Invisibility, God Mode, Heal), Bans, Admin, Give (tylko ząbki), Messages, Voting, Players i Games. Z Games można wejść z lobby do trwającej gry.
 - **Nie ma:** SKIP PHASE, SKIP ORGAN i zakładki Teleport oraz narzędzi i potek w Give, bo levele i przedmioty są tylko w ciele.
 - **Bany są wspólne:** ban z lobby działa w ciele i na odwrót. Role też są wspólne.
 - Lobby samo nie pojawia się na liście Games. Tylko ją czyta.
@@ -42,7 +42,8 @@ Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło
 - **Invisibility:** inni gracze nie widzą nic: ani wirusa, ani jego światła, narzędzia w ręce, nazwy, ani podpisu roli. Robi to serwer (`selfinvisible` w `AdminService`). Tylko admin, na swoim ekranie, widzi siebie lekko (`GHOST_TRANSPARENCY` = 0,7) z białym obrysem, żeby wiedzieć, co robi. Obrys ma tylko korpus, a oprócz niego lekko widać narzędzie w ręce, bo obrys całego ulepszonego wirusa lagował ([[Postać wirusa]]). Czeka na test w 2 osoby.
 - **Atak przy Invisibility** (24.12.2026): plucie i miecz ranią potwory jak zawsze, ale inni widzą tylko, że potworowi spada życie. `NosWalkaSerwer` nie wysyła im strzału, a dźwięk miecza gra tylko u admina (`SwordClient`). Admin widzi swój strumień lekko, z białym obrysem, jak siebie. Niewidzialny nie rani mieczem innych graczy. Wylanie kwasu z buzi do jeziora i na gumę w brzuchu inni nadal widzą.
 - **Potwory nie widzą niewidzialnego** (24.12.2026): wychodzą i zostają na mapie jak zawsze, także po włączeniu Invisibility, ale go nie gonią, a ich ataki i kałuże go nie ranią. Nie patrzą też na niego. Gdy obok jest tylko niewidzialny, najpierw od niego odlatują, a potem krążą po okolicy i patrzą tam, gdzie lecą (`Ruch.krazy` w `BakterieRuch`, atrybut modelu `Krazy` czyta `NosWalkaKlient`). Gdy znowu kogoś widzą, wracają do ataku. Makrofag w płucach wraca na swoją trasę. Skrypty leveli sprawdzają atrybut postaci `AdminInvisible`, nowy potwór też musi. To, co robi człowiek (jedzenie, krople, kaszel, kwas), rani dalej, przed tym chroni God Mode.
-- **God Mode:** na samym dole listy. Nic nie zabiera HP, włączenie leczy do pełna, a pasek HP znika z ekranu. Robi to serwer (`selfgod` w `AdminService`) niewidzialną tarczą `ForceField`, która blokuje `TakeDamage`, czyli wszystkie obrażenia w grze. Wrogowie dalej atakują i odpychają. Reset postaci i spadnięcie pod mapę nadal zabijają. Czeka na test.
+- **God Mode:** Nic nie zabiera HP, włączenie leczy do pełna, a pasek HP znika z ekranu. Robi to serwer (`selfgod` w `AdminService`) niewidzialną tarczą `ForceField`, która blokuje `TakeDamage`, czyli wszystkie obrażenia w grze. Wrogowie dalej atakują i odpychają. Reset postaci i spadnięcie pod mapę nadal zabijają. Czeka na test.
+- **Heal** (29.12.2026): przycisk pod God Mode, bez ON i OFF. Jedno kliknięcie od razu daje pełne HP temu, kto kliknął. Martwego nie ożywia. Akcja `selfheal` w `AdminService`, w lobby też działa. Czeka na test.
 
 Śmierć wyłącza wszystkie cztery. Fly nie włączy się, gdy gracza niesie wiatr w płucach.
 

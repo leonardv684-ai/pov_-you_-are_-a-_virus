@@ -621,6 +621,16 @@ local function setGod(admin, on)
 end
 define("selfgod", "Main", setGod)
 
+-- Heal button under God Mode: full health right away, only for the admin who clicked it.
+define("selfheal", "Main", function(admin)
+	local hum = getHum(admin)
+	if not hum or hum.Health <= 0 then
+		return false, "Your character isn't loaded."
+	end
+	hum.Health = hum.MaxHealth
+	return true
+end)
+
 -- Fly in the panel uses Shift for "down", so Shift Lock is off for that time.
 define("flyshift", "Main", function(admin, flying)
 	local ok = pcall(function()

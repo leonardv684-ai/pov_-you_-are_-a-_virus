@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 29.12.2026
+- W panelu pod God Mode jest przycisk Heal: jedno kliknięcie i pełne zdrowie: [[Panel admina]].
 - Players i Games są w panelu w jednej zakładce, razem z tworzeniem gry z wpisanych nicków: gracze są zabierani, gdziekolwiek grają: [[Panel admina]].
 - Czerwone plucie po oczach ma być tylko trochę mocniejsze niż wcześniejsze: [[Walka w nosie]].
 - W oczach są dwa zamknięte przejścia na potem. Zespół wymyśli, jak się je niszczy: [[11 Oczy]].
