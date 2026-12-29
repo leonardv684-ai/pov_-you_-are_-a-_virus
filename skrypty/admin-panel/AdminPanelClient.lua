@@ -348,7 +348,7 @@ local function build(level, cfg, startOpen)
 	title.RichText = true
 	title.Text = string.format('<i>ADMIN</i> <font color="#%s"><i>PANEL</i></font>', C.accent:ToHex())
 
-	local closeBtn = button(header, "✕", C.item, function()
+	local closeBtn = button(header, "X", C.item, function()
 		main.Visible = false
 	end, { Size = UDim2.fromOffset(38, 38) })
 	closeBtn.AnchorPoint = Vector2.new(1, 0.5)

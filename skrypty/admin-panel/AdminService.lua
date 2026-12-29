@@ -650,7 +650,7 @@ local ITEM_ICONS = {
 -- This script is sandboxed, and so is everything it clones: a tool made here could not fire the game's remotes.
 -- So the game's own scripts make the items, with the same code as when a player picks one up. They answer these
 -- functions: KamienSerwer (Dental Scraper), WykalaczkaSerwer (Toothpick), SwordService (Sword), PotkiSerwer (Potka).
-local giveItems, giveList = {}, {} -- [id] = { name, label, level, maker }; rows for the client, in order
+local giveItems, giveList = {}, {} -- [id] = { id, name, label, level, maker }; rows for the client, in order
 do
 	local folder = Instance.new("Folder")
 	folder.Name = "PanelDaj"
@@ -670,6 +670,7 @@ do
 		local levels = {}
 		for _, item in items do
 			giveItems[item.id] = {
+				id = item.id, -- PotkiSerwer needs it to know which potion
 				name = item.name,
 				label = (maker ~= "Potka" and #items > 1) and item.name .. " level " .. item.level or item.name,
 				level = item.level,
