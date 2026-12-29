@@ -167,6 +167,6 @@ Dane.TEKST = {
 -- Rozwala ja czerwone plucie, ulepszenie za oczy: ok. 5 sekund strzelania.
 -- true = droga do jelit otwiera sie razem z guma, jak wczesniej.
 Dane.JELITA_OTWARTE = false
-Dane.ZAPORA_HP = 600
+Dane.ZAPORA_HP = 400
 
 return Dane

@@ -11,6 +11,8 @@ Model gracza: `StarterPlayer.StarterCharacter`. Wygląda jak wcześniej, ale od 
 | `UpperTorso` | niewidzialna bryła kolizji, **stały rozmiar** 3,4 × 3 × 3,4 |
 | `HumanoidRootPart` | środek postaci, `HipHeight` = 1, więc bryła nie szoruje po podłodze |
 
+**Animacje:** wirus nie ma stawów, więc domyślne animacje Robloxa są wyłączone pustym skryptem `StarterCharacterScripts.Animate` (`skrypty/wirus/Animate.lua`).
+
 ## Dlaczego gracz się ślizgał
 1. Skrypt oddychania co klatkę zmieniał rozmiar tułowia, który dotykał podłogi. To spychało postać po zboczu, nawet gdy gracz stał.
 2. Strefa `low 67 puca` sięgała do początku naczynia. Teraz kończy się na wysokości -25 (płuca kończą się na -60).
