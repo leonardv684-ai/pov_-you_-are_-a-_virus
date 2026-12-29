@@ -2301,6 +2301,44 @@ local function build(level, cfg, startOpen)
 		end
 	end
 
+	-- Owners still see the name and the role above invisible players. Everyone else sees nothing.
+	-- Only on this screen: the server keeps the tag off and leaves "AdminOld" on it (the same as for the ghost).
+	if level >= 3 then
+		local function watchTag(d)
+			if d.Name ~= "AdminRoleTag" or not d:IsA("BillboardGui") then
+				return
+			end
+			local function paint()
+				local old = d:GetAttribute("AdminOld")
+				if old ~= nil and d.Enabled ~= old then
+					d.Enabled = old
+				end
+			end
+			track(d:GetPropertyChangedSignal("Enabled"):Connect(paint))
+			track(d:GetAttributeChangedSignal("AdminOld"):Connect(paint))
+			paint()
+		end
+		local function watchTags(char)
+			track(char.DescendantAdded:Connect(watchTag))
+			for _, d in char:GetDescendants() do
+				watchTag(d)
+			end
+		end
+		local function watchPlayer(p)
+			if p == player then
+				return -- the ghost shows your own
+			end
+			track(p.CharacterAdded:Connect(watchTags))
+			if p.Character then
+				watchTags(p.Character)
+			end
+		end
+		track(Players.PlayerAdded:Connect(watchPlayer))
+		for _, p in Players:GetPlayers() do
+			watchPlayer(p)
+		end
+	end
+
 	-- God Mode: done by the server too (attribute "AdminGod" on the character). Here only the health bar is hidden.
 	local godBusy = false
 	local function isGod()
