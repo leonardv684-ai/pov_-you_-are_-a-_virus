@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 29.12.2026
+- Leonard, Aderto267 i Kevinek (KeewinekTheDev) nie mogą się nawzajem zbanować ani zabrać sobie admina: [[Panel admina]].
 - W Create Game nicki wpisuje się w tabelkę zamiast po przecinkach. Pojawia się po wpisaniu liczby graczy i ma tyle samo wierszy: [[Panel admina]].
 - W panelu nie trzeba już czekać między wysyłaniem wiadomości i głosowań: [[Panel admina]].
 - W panelu pod God Mode jest przycisk Heal: jedno kliknięcie i pełne zdrowie: [[Panel admina]].

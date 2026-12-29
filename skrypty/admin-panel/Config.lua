@@ -17,6 +17,7 @@ local Config = {}
 Config.Admins = {
 	[8499878493] = 3, -- CapibaraAnarchia (Leonard, creator of the game)
 	[10296597218] = 3, -- Aderto267
+	[2028736692] = 3, -- KeewinekTheDev
 	-- [12345678] = 3,
 	-- [87654321] = 1,
 }

@@ -72,7 +72,7 @@ W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną),
 
 - Gracz dostaje rolę Admin (poziom 2): panel z zakładkami Main, Bans i Players oraz podpis „⚔️ Admin” nad głową. Jeśli jest na tym samym serwerze, panel pojawia się od razu, a na innym po ponownym wejściu.
 - Zapisuje się na stałe (`AdminPanelRoles_v1`), akcja `giveadmin` w `AdminService`.
-- Zakładkę widzi tylko poziom 3 (Owner). Ownerzy są wpisani w `Config.Admins`: CapibaraAnarchia (Leonard, twórca gry) i Aderto267. Dzięki temu nowi admini nie rozdają admina dalej (wybrał Claude, do potwierdzenia).
+- Zakładkę widzi tylko poziom 3 (Owner). Ownerzy są wpisani w `Config.Admins`: CapibaraAnarchia (Leonard, twórca gry), Aderto267 i KeewinekTheDev (Kevinek, od 29.12.2026). Żadna z tych trzech osób nie może zbanować pozostałych, zabrać im admina ani zmienić im roli, także gdy Roblox nie wczyta zapisanych ról. Dzięki temu nowi admini nie rozdają admina dalej (wybrał Claude, do potwierdzenia).
 - **Role** (24.12.2026): po zaznaczeniu tiku **Role** wpisuje się własną nazwę (do 20 znaków, sprawdza ją filtr Robloxa). Nad głową i w zakładce Players widać wtedy sam ten tekst, biały, bez ikonki. Po prawej są tiki **What can they use?**: Main, Skip (SKIP PHASE i SKIP ORGAN), Bans, Give, Messages, Voting, Players, Games, Teleport. Osoba widzi w panelu tylko zaznaczone zakładki, a serwer pilnuje tego samego.
 - Napis widać też w ciele, nad wirusem. Wirus nie ma części `Head`, więc napis trzyma się `HumanoidRootPart` (`applyTag` w `AdminService`). Przy Invisibility serwer go wyłącza i inni go nie widzą, a admin widzi go tylko na swoim ekranie.
 - Bez żadnego tiku jest sam napis nad głową, bez panelu. Taką osobę można zbanować, a osoby z choć jednym tikiem nie.
