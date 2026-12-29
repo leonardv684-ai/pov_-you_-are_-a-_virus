@@ -219,10 +219,11 @@ function Dane.wSzybie(q)
 	return false
 end
 -- Pokoje zoladka: nazwa na ekranie, zakres x i z, miejsce odrodzenia. Te same zakresy ma skrypty/brzuch/BudowaBrzucha.lua.
+-- Sale 2 i 3 sa dluzsze niz ich sciany (z 218 i -42), bo nalezy do nich tez tunel do reki.
 Dane.BRZUCH = {
 	{ nazwa = "Stomach entrance", x0 = -30, x1 = 50, z0 = 58, z1 = 118, odrodzenie = p(-8, -316, 88) },
-	{ nazwa = "The gas dome", x0 = -50, x1 = 50, z0 = 118, z1 = 218, odrodzenie = p(10, -329, 156) },
-	{ nazwa = "The gland cave", x0 = -50, x1 = 50, z0 = -42, z1 = 58, odrodzenie = p(10, -329, 20) },
+	{ nazwa = "The gas dome", x0 = -50, x1 = 50, z0 = 118, z1 = 268, odrodzenie = p(10, -329, 156) },
+	{ nazwa = "The gland cave", x0 = -50, x1 = 50, z0 = -92, z1 = 58, odrodzenie = p(10, -329, 20) },
 	{ nazwa = "The great hall", x0 = 50, x1 = 190, z0 = 28, z1 = 148, odrodzenie = p(120, -342, 98) },
 	{ nazwa = "The acid lake", x0 = 50, x1 = 190, z0 = 148, z1 = 238, odrodzenie = p(88, -342, 190) },
 	{ nazwa = "The fold maze", x0 = 50, x1 = 190, z0 = -62, z1 = 28, odrodzenie = p(120, -342, 8) },

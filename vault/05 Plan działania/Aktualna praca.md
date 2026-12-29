@@ -136,6 +136,8 @@ tags: [plan, aktualne]
 
 - [x] Język nie zamyka się, gdy pod nim jest gracz: [[Język]] (przetestowane na 2 graczy w Studio, czeka na publikację; zostało: stanie na języku, czubek, płuca)
 
+- [x] Brzuch: dwa przejścia do rąk, na razie same tunele bez zadań: [[06 Żołądek]] (czeka na publikację i test)
+
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
 - [x] Jelita: 23 kolorowe pokoje, bez zadań: [[15 Jelita]] (czeka na test)

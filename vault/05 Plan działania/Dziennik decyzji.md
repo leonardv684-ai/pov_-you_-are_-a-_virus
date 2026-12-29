@@ -7,6 +7,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 29.12.2026
 - Ulepszenie wirusa w brzuchu przychodzi od razu, gdy guma się rozpuści, a nie dopiero na końcu tunelu: [[Level w brzuchu]].
+- Z brzucha prowadzą dwa przejścia do rąk. Na razie nie trzeba nic zrobić, żeby do nich dojść (miejsce i wygląd wybrał Claude): [[06 Żołądek]].
 - Pod Admin są zakładki Give (to, co było) i Take. Take po wpisaniu nicku zabiera graczowi wszystko naraz, bez wybierania, także napis roli: [[Panel admina]].
 - Zakładka Give Admin w panelu nazywa się teraz Admin: [[Panel admina]].
 

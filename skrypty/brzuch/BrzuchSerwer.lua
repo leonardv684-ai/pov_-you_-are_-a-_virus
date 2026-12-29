@@ -123,7 +123,7 @@ local function wolneMiejsce(punkt, r)
 		punkt += pchnij
 	end
 	local ziemia = workspace:Raycast(punkt + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), sciany)
-	if punkt.X > KORYTARZ then return nil end
+	if punkt.X > KORYTARZ or punkt.X < 50 and (punkt.Z > 214 or punkt.Z < -38) then return nil end -- tunele do rak tez sa puste
 	if luz < 2.5 or not ziemia or ziemia.Normal.Y < 0.8 then return nil end
 	return ziemia.Position, luz
 end
