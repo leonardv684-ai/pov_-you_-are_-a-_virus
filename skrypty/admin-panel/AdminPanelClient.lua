@@ -906,69 +906,256 @@ local function build(level, cfg, startOpen)
 		-- Create Game: how many players and their usernames. The server finds them and takes them to a new game. ----
 		function fillCreateGame(page)
 			local MAX_PLAYERS = 5000 -- same in AdminService
-			local form = newForm(page, 294)
-			heading(form, "How many players?", 0)
-			local amountBox = inputBox(form, "Amount", "For example 10", 22)
-			amountBox.Size = UDim2.fromOffset(180, 38)
-			local info = label(form, "", UDim2.new(1, -196, 0, 38), { TextSize = 15, Position = UDim2.fromOffset(196, 22) })
-			heading(form, "Their usernames, with a comma or a space between them", 70)
-			local counter = label(form, "", UDim2.new(1, 0, 0, 18), {
-				TextSize = 13,
-				Align = Enum.TextXAlignment.Right,
-				Position = UDim2.fromOffset(0, 70),
+			local NAME_LENGTH = 20
+			local ROW, HEAD = 36, 30
+			local LINE = C.accent:Lerp(C.panel, 0.55)
+			local form = newForm(page, 0)
+			form.Size = UDim2.new(1, -8, 1, -12)
+			form:FindFirstChildOfClass("UISizeConstraint").MaxSize = Vector2.new(520, math.huge)
+			new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = form })
+
+			local top = new("Frame", {
+				Name = "Top",
+				Size = UDim2.new(1, 0, 0, 60),
+				BackgroundTransparency = 1,
+				LayoutOrder = 1,
+				Parent = form,
 			})
-			local scroll = new("ScrollingFrame", {
-				Name = "List",
-				Position = UDim2.fromOffset(0, 92),
-				Size = UDim2.new(1, 0, 0, 104),
-				BackgroundColor3 = C.panel,
+			heading(top, "How many players?", 0)
+			local amountBox = inputBox(top, "Amount", "For example 10", 22)
+			amountBox.Size = UDim2.fromOffset(180, 38)
+			local info = label(top, "", UDim2.new(1, -196, 0, 38), { TextSize = 15, Position = UDim2.fromOffset(196, 22) })
+
+			-- The table: as many rows as players. It shows up when the number is typed.
+			-- Only the rows on the screen exist, so 5000 of them don't lag. The usernames are kept in `names`.
+			local amount = 0
+			local names = {} -- [row number] = username
+			local grid = new("Frame", {
+				Name = "Table",
+				BackgroundColor3 = LINE, -- seen between the cells as the lines of the table
+				BorderSizePixel = 0,
+				LayoutOrder = 2,
+				Parent = form,
+			}, { stroke(LINE, 1, 0), new("UIFlexItem", { FlexMode = Enum.UIFlexMode.Shrink }) })
+			local function headCell(text, x, width)
+				return label(new("Frame", {
+					Position = UDim2.fromOffset(x, 0),
+					Size = UDim2.new(width, width > 0 and -x or 47, 0, HEAD - 1),
+					BackgroundColor3 = C.item,
+					BorderSizePixel = 0,
+					Parent = grid,
+				}), text, UDim2.new(1, -20, 1, 0), {
+					Font = Enum.Font.GothamBold,
+					TextSize = 14,
+					Color = C.text,
+					Position = UDim2.fromOffset(10, 0),
+				})
+			end
+			headCell("#", 0, 0).TextXAlignment = Enum.TextXAlignment.Center
+			headCell("Username", 48, 1)
+			local counter = headCell("", 48, 1)
+			counter.TextXAlignment = Enum.TextXAlignment.Right
+			counter.Parent.BackgroundTransparency = 1
+			local list = new("ScrollingFrame", {
+				Name = "Rows",
+				Position = UDim2.fromOffset(0, HEAD),
+				Size = UDim2.new(1, 0, 1, -HEAD),
+				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
 				ScrollBarImageColor3 = C.accent,
 				ScrollingDirection = Enum.ScrollingDirection.Y,
 				CanvasSize = UDim2.new(),
-				AutomaticCanvasSize = Enum.AutomaticSize.Y,
-				Parent = form,
-			}, { corner(10), stroke(C.accent, 1, 0.45) })
-			local namesBox = new("TextBox", {
-				Name = "Usernames",
-				PlaceholderText = "Username1, Username2, Username3",
-				PlaceholderColor3 = C.sub,
-				Text = "",
-				TextColor3 = C.text,
-				Font = Enum.Font.Gotham,
-				TextSize = 16,
-				ClearTextOnFocus = false,
-				MultiLine = true,
-				TextWrapped = true,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextYAlignment = Enum.TextYAlignment.Top,
-				BackgroundTransparency = 1,
-				Size = UDim2.new(1, -8, 0, 104),
-				AutomaticSize = Enum.AutomaticSize.Y, -- a long list grows and scrolls
-				Parent = scroll,
-			}, {
-				new("UIPadding", {
-					PaddingTop = UDim.new(0, 8),
-					PaddingBottom = UDim.new(0, 8),
-					PaddingLeft = UDim.new(0, 10),
-					PaddingRight = UDim.new(0, 10),
-				}),
+				Parent = grid,
 			})
+
+			local rows, spare = {}, {} -- rows[number] = { frame, box, digit, index }
+			local focus
+
+			local function refresh()
+				local count = 0
+				for i in names do
+					if i <= amount then
+						count += 1
+					end
+				end
+				counter.Text = count .. "/" .. amount
+			end
+			-- A comma, a space, Tab or a pasted list goes on to the next rows.
+			local function onText(row)
+				local i, text = row.index, row.box.Text
+				if not i or text == (names[i] or "") then
+					return
+				end
+				if string.find(text, "[,;%s]") then
+					local words = {}
+					for word in string.gmatch(text, "[^,;%s]+") do
+						word = string.sub(string.gsub(word, "[^%w_]", ""), 1, NAME_LENGTH)
+						if word ~= "" then
+							table.insert(words, word)
+						end
+					end
+					names[i] = words[1]
+					for k = 2, math.min(#words, amount - i + 1) do
+						names[i + k - 1] = words[k]
+					end
+					for index, r in rows do
+						r.box.Text = names[index] or ""
+					end
+					focus(#words > 1 and i + #words - 1 or i + 1)
+				else
+					local name = string.sub(string.gsub(text, "[^%w_]", ""), 1, NAME_LENGTH)
+					names[i] = name ~= "" and name or nil
+					if name ~= text then
+						row.box.Text = name
+					end
+				end
+				refresh()
+			end
+			local function makeRow()
+				local row = {}
+				row.frame = new("Frame", {
+					Name = "Row",
+					Size = UDim2.new(1, 0, 0, ROW),
+					BackgroundTransparency = 1,
+					Parent = list,
+				})
+				row.digit = new("TextLabel", {
+					Name = "Number",
+					Size = UDim2.new(0, 47, 1, -1),
+					BackgroundColor3 = C.item,
+					BorderSizePixel = 0,
+					Font = Enum.Font.GothamMedium,
+					TextSize = 14,
+					TextColor3 = C.sub,
+					Parent = row.frame,
+				})
+				row.box = new("TextBox", {
+					Name = "Username",
+					Position = UDim2.fromOffset(48, 0),
+					Size = UDim2.new(1, -48, 1, -1),
+					BackgroundColor3 = C.panel,
+					BorderSizePixel = 0,
+					Font = Enum.Font.Gotham,
+					TextSize = 16,
+					TextColor3 = C.text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					PlaceholderText = "",
+					Text = "",
+					ClearTextOnFocus = false,
+					Parent = row.frame,
+				}, { new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }) })
+				row.box:GetPropertyChangedSignal("Text"):Connect(function()
+					onText(row)
+				end)
+				row.box.Focused:Connect(function()
+					row.box.BackgroundColor3 = C.item
+				end)
+				row.box.FocusLost:Connect(function(enter)
+					row.box.BackgroundColor3 = C.panel
+					local i = row.index
+					if enter and i then
+						task.defer(focus, i + 1)
+					end
+				end)
+				return row
+			end
+
+			-- Pixels on the screen for one pixel here (the panel is smaller on phones)
+			local function zoom()
+				return amount > 0 and list.AbsoluteCanvasSize.Y > 0 and list.AbsoluteCanvasSize.Y / (amount * ROW) or 1
+			end
+			local function render()
+				local size = ROW * zoom()
+				local first = math.max(1, math.floor(list.CanvasPosition.Y / size) - 1)
+				local last = math.min(amount, math.ceil((list.CanvasPosition.Y + list.AbsoluteWindowSize.Y) / size) + 2)
+				for i, row in table.clone(rows) do
+					if (i < first or i > last) and (i > amount or not row.box:IsFocused()) then
+						rows[i] = nil
+						row.index = nil
+						row.frame.Visible = false
+						table.insert(spare, row)
+					end
+				end
+				for i = first, last do
+					if not rows[i] then
+						local row = table.remove(spare) or makeRow()
+						rows[i] = row
+						row.index = i
+						row.digit.Text = tostring(i)
+						row.box.Text = names[i] or ""
+						row.frame.Position = UDim2.fromOffset(0, (i - 1) * ROW)
+						row.frame.Visible = true
+					end
+				end
+			end
+			function focus(i)
+				if i < 1 or i > amount then
+					return
+				end
+				local size = ROW * zoom()
+				local y, window = list.CanvasPosition.Y, list.AbsoluteWindowSize.Y
+				if (i - 1) * size < y then
+					y = (i - 1) * size
+				elseif i * size > y + window then
+					y = i * size - window
+				end
+				list.CanvasPosition = Vector2.new(0, y)
+				render()
+				if rows[i] then
+					rows[i].box:CaptureFocus()
+				end
+			end
+			list:GetPropertyChangedSignal("CanvasPosition"):Connect(render)
+			list:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(render)
+			list:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(render)
+
 			local status = label(form, "", UDim2.new(1, 0, 0, 42), {
 				TextSize = 15,
 				Font = Enum.Font.GothamMedium,
 				Align = Enum.TextXAlignment.Center,
-				Position = UDim2.fromOffset(0, 250),
+				LayoutOrder = 4,
 			})
+			local busy = false
+			local createBtn = button(form, "CREATE GAME", C.good, function()
+				if busy then
+					return
+				end
+				busy = true
+				local typed = {}
+				for i = 1, amount do
+					if names[i] then
+						table.insert(typed, names[i])
+					end
+				end
+				status.TextColor3 = C.sub
+				status.Text = "Looking for the players..."
+				local ok, success, message = pcall(remote.InvokeServer, remote, "creategame", tostring(amount), table.concat(typed, ","))
+				status.TextColor3 = ok and success and C.good or C.danger
+				status.Text = ok and tostring(message) or "Request failed. Try again."
+				if ok and success then -- so the same players are not taken twice by accident
+					table.clear(names)
+					for _, row in rows do
+						row.box.Text = ""
+					end
+					refresh()
+				end
+				busy = false
+			end, { Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 3 })
+			createBtn.TextSize = 16
 
-			local function refresh()
-				local amount = tonumber(amountBox.Text) or 0
-				local _, count = string.gsub(namesBox.Text, "[^,;%s]+", "")
-				counter.Text = count .. "/" .. amount
-				counter.TextColor3 = count > amount and C.danger or C.sub
+			local function setAmount(number)
+				amount = number
+				grid.Visible = amount > 0
+				createBtn.Visible = amount > 0
+				grid.Size = UDim2.new(1, 0, 0, HEAD + amount * ROW)
+				list.CanvasSize = UDim2.fromOffset(0, amount * ROW)
 				local games = math.ceil(amount / cfg.gameSize)
-				info.Text = games > 1 and games .. " games, up to " .. cfg.gameSize .. " players in each" or "1 game, up to " .. cfg.gameSize .. " players"
+				info.Text = amount == 0 and "Type the number and a table for the usernames appears."
+					or games > 1 and games .. " games, up to " .. cfg.gameSize .. " players in each"
+					or "1 game, up to " .. cfg.gameSize .. " players"
+				refresh()
+				render()
 			end
 			amountBox:GetPropertyChangedSignal("Text"):Connect(function()
 				local digits = string.sub(string.gsub(amountBox.Text, "%D", ""), 1, 4)
@@ -978,27 +1165,14 @@ local function build(level, cfg, startOpen)
 				if digits ~= amountBox.Text then
 					amountBox.Text = digits
 				end
-				refresh()
+				setAmount(tonumber(digits) or 0)
 			end)
-			namesBox:GetPropertyChangedSignal("Text"):Connect(refresh)
-			refresh()
-
-			local busy = false
-			button(form, "CREATE GAME", C.good, function()
-				if busy then
-					return
+			amountBox.FocusLost:Connect(function(enter)
+				if enter then
+					task.defer(focus, 1)
 				end
-				busy = true
-				status.TextColor3 = C.sub
-				status.Text = "Looking for the players..."
-				local ok, success, message = pcall(remote.InvokeServer, remote, "creategame", amountBox.Text, namesBox.Text)
-				status.TextColor3 = ok and success and C.good or C.danger
-				status.Text = ok and tostring(message) or "Request failed. Try again."
-				if ok and success then
-					namesBox.Text = "" -- so the same players are not taken twice by accident
-				end
-				busy = false
-			end, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 206) }).TextSize = 16
+			end)
+			setAmount(0)
 		end
 
 		-- Messages: a text on the players' screens, for chosen players (or teams) or for everyone. ----

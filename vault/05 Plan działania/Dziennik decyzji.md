@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 29.12.2026
+- W Create Game nicki wpisuje się w tabelkę zamiast po przecinkach. Pojawia się po wpisaniu liczby graczy i ma tyle samo wierszy: [[Panel admina]].
 - W panelu nie trzeba już czekać między wysyłaniem wiadomości i głosowań: [[Panel admina]].
 - W panelu pod God Mode jest przycisk Heal: jedno kliknięcie i pełne zdrowie: [[Panel admina]].
 - Players i Games są w panelu w jednej zakładce, razem z tworzeniem gry z wpisanych nicków: gracze są zabierani, gdziekolwiek grają: [[Panel admina]].
