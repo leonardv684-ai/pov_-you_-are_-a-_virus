@@ -106,3 +106,7 @@ Zespół wybrał „Poop Ride”. Reszta to dalej propozycje, tak jak „Underco
 ## 20 pomysłów na eventy (propozycja Claude'a, 24.12.2026)
 Na prośbę użytkownika. Nic nie jest zbudowane, czeka na decyzję zespołu: [[pomysly-na-eventy.pdf]].
 Usta, krwiobieg, nos, całe ciało, eventy na czas i eventy z adminem.
+
+## 10 nowych eventów (propozycja Claude'a, 29.12.2026)
+Na prośbę użytkownika, bez powtórek z listy wyżej. Nic nie jest zbudowane, czeka na decyzję zespołu: [[10-nowych-eventow.pdf]].
+The Nanobot, Mosquito, Baby White Cell, Make Copies, Roller Coaster, Inside a Dog, Vaccine, The Tooth Fairy, Turn It Green, Today's Human.
