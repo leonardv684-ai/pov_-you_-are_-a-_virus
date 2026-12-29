@@ -1366,7 +1366,89 @@ local function build(level, cfg, startOpen)
 		end)
 	end
 
-	-- Players: everyone on this server and their teeth (leaderstats.Teeth, the value the game saves). Live. ----
+	-- The question in the middle of the panel after a click on a player or on a game. It covers the whole window.
+	-- YES sends action, arg to the server. The question closes when the server says it is done without a message.
+	local asking -- the open question
+	local function closeQuestion()
+		if asking then
+			asking:Destroy()
+			asking = nil
+		end
+	end
+	track(main:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not main.Visible then
+			closeQuestion()
+		end
+	end))
+	local function askTeleport(title, who, note, action, arg)
+		closeQuestion()
+		local cover = new("TextButton", { -- a button, so clicks don't go through to the panel
+			Name = "JoinQuestion",
+			Text = "",
+			AutoButtonColor = false,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.new(0, 0, 0),
+			BackgroundTransparency = 0.4,
+			BorderSizePixel = 0,
+			ZIndex = 50,
+			Parent = main,
+		}, { corner(18) })
+		asking = cover
+		local box = new("Frame", {
+			Name = "Box",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.new(1, -40, 0, 250),
+			BackgroundColor3 = C.bg,
+			BorderSizePixel = 0,
+			Parent = cover,
+		}, {
+			corner(16),
+			stroke(C.accent2, 2, 0.05),
+			new("UISizeConstraint", { MaxSize = Vector2.new(460, 250) }),
+		})
+		local function line(text, y, height, size, font, color)
+			return label(box, text, UDim2.new(1, -40, 0, height), {
+				Font = font,
+				TextSize = size,
+				Color = color,
+				Align = Enum.TextXAlignment.Center,
+				Position = UDim2.fromOffset(20, y),
+			})
+		end
+		line(title, 18, 28, 22, Enum.Font.GothamBold, C.text)
+		line(who, 54, 40, 15, Enum.Font.GothamMedium, C.accent2).TextTruncate = Enum.TextTruncate.AtEnd
+		line(note, 98, 20, 15, Enum.Font.Gotham, C.sub)
+		local status = line("", 192, 44, 15, Enum.Font.GothamMedium, C.sub)
+
+		local sending = false
+		button(box, "YES", C.good, function()
+			if sending then
+				return
+			end
+			sending = true
+			status.TextColor3 = C.sub
+			status.Text = "Teleporting..."
+			local ok, success, message = pcall(remote.InvokeServer, remote, action, arg)
+			sending = false
+			if ok and success and message == nil then
+				if asking == cover then
+					closeQuestion()
+				end
+				return
+			end
+			status.TextColor3 = ok and success and C.sub or C.danger
+			status.Text = ok and tostring(message) or "Request failed. Try again."
+		end, { Size = UDim2.new(0.5, -26, 0, 44), Position = UDim2.fromOffset(20, 136) }).TextSize = 17
+		button(box, "NO", C.item, function()
+			if not sending then
+				closeQuestion()
+			end
+		end, { Size = UDim2.new(0.5, -26, 0, 44), Position = UDim2.new(0.5, 6, 0, 136) }).TextSize = 17
+	end
+
+	-- Players: everyone on this server and their teeth (leaderstats.Teeth, the value the game saves). Live.
+	-- A click on a player asks and teleports to them. ----
 	local function fillPlayers(page)
 		local list = new("ScrollingFrame", {
 			Name = "List",
@@ -1457,6 +1539,32 @@ local function build(level, cfg, startOpen)
 				track(teeth.Changed:Connect(refresh))
 				refresh()
 			end)
+			if p ~= player then
+				local hit = new("TextButton", {
+					Name = "Hit",
+					Text = "",
+					AutoButtonColor = false,
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					ZIndex = 10,
+					Parent = row,
+				})
+				hit.MouseEnter:Connect(function()
+					row.BackgroundColor3 = C.item
+				end)
+				hit.MouseLeave:Connect(function()
+					row.BackgroundColor3 = C.panel
+				end)
+				hit.Activated:Connect(function()
+					askTeleport(
+						"Teleport to " .. p.DisplayName .. "?",
+						"@" .. p.Name,
+						can.Main and "Invisibility and God Mode turn on." or "",
+						"tpplayer",
+						p.UserId
+					)
+				end)
+			end
 		end
 
 		track(Players.PlayerAdded:Connect(addRow))
@@ -1504,76 +1612,6 @@ local function build(level, cfg, startOpen)
 				PaddingRight = UDim.new(0, 12),
 			}),
 		})
-
-		-- The question in the middle of the panel after a click on a game. It covers the whole window.
-		local asking -- the open question
-		local function closeQuestion()
-			if asking then
-				asking:Destroy()
-				asking = nil
-			end
-		end
-		local function ask(index, info)
-			closeQuestion()
-			local cover = new("TextButton", { -- a button, so clicks don't go through to the panel
-				Name = "JoinQuestion",
-				Text = "",
-				AutoButtonColor = false,
-				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = Color3.new(0, 0, 0),
-				BackgroundTransparency = 0.4,
-				BorderSizePixel = 0,
-				ZIndex = 50,
-				Parent = main,
-			}, { corner(18) })
-			asking = cover
-			local box = new("Frame", {
-				Name = "Box",
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.new(1, -40, 0, 250),
-				BackgroundColor3 = C.bg,
-				BorderSizePixel = 0,
-				Parent = cover,
-			}, {
-				corner(16),
-				stroke(C.accent2, 2, 0.05),
-				new("UISizeConstraint", { MaxSize = Vector2.new(460, 250) }),
-			})
-			local function line(text, y, height, size, font, color)
-				return label(box, text, UDim2.new(1, -40, 0, height), {
-					Font = font,
-					TextSize = size,
-					Color = color,
-					Align = Enum.TextXAlignment.Center,
-					Position = UDim2.fromOffset(20, y),
-				})
-			end
-			line("Teleport to Game " .. index .. "?", 18, 28, 22, Enum.Font.GothamBold, C.text)
-			local names = line("👥 " .. #info.names .. "   " .. table.concat(info.names, ", "), 54, 40, 15, Enum.Font.GothamMedium, C.accent2)
-			names.TextTruncate = Enum.TextTruncate.AtEnd
-			line(cfg.lobby and "You will leave the lobby." or "You will leave the game you are in now.", 98, 20, 15, Enum.Font.Gotham, C.sub)
-			local status = line("", 192, 44, 15, Enum.Font.GothamMedium, C.sub)
-
-			local sending = false
-			button(box, "YES", C.good, function()
-				if sending then
-					return
-				end
-				sending = true
-				status.TextColor3 = C.sub
-				status.Text = "Teleporting..."
-				local ok, success, message = pcall(remote.InvokeServer, remote, "joingame", info.id)
-				sending = false
-				status.TextColor3 = ok and success and C.sub or C.danger
-				status.Text = ok and tostring(message) or "Request failed. Try again."
-			end, { Size = UDim2.new(0.5, -26, 0, 44), Position = UDim2.fromOffset(20, 136) }).TextSize = 17
-			button(box, "NO", C.item, function()
-				if not sending then
-					closeQuestion()
-				end
-			end, { Size = UDim2.new(0.5, -26, 0, 44), Position = UDim2.new(0.5, 6, 0, 136) }).TextSize = 17
-		end
 
 		local last -- the newest list from the server
 		local function paintSummary()
@@ -1674,7 +1712,13 @@ local function build(level, cfg, startOpen)
 						paintSummary()
 						pick.changed()
 					else
-						ask(index, info)
+						askTeleport(
+							"Teleport to Game " .. index .. "?",
+							"👥 " .. #info.names .. "   " .. table.concat(info.names, ", "),
+							cfg.lobby and "You will leave the lobby." or "You will leave the game you are in now.",
+							"joingame",
+							info.id
+						)
 					end
 				end)
 			end
@@ -1762,9 +1806,6 @@ local function build(level, cfg, startOpen)
 		track(page:GetPropertyChangedSignal("Visible"):Connect(onTab))
 		track(serversPage:GetPropertyChangedSignal("Visible"):Connect(onTab))
 		track(main:GetPropertyChangedSignal("Visible"):Connect(function()
-			if not main.Visible then
-				closeQuestion()
-			end
 			loadIfShown()
 		end))
 		task.spawn(function()

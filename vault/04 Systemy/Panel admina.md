@@ -123,7 +123,11 @@ Wpisuje się liczbę graczy (1-5000). Wtedy pojawia się tabelka z tyloma wiersz
 - Akcja `creategame` w `AdminService`: serwery dostają nicki przez `MessagingService` (temat `AdminPanelGather`) i same wysyłają swoich graczy na wspólny `ReservedServerId`. Nieudany teleport ponawiają do 3 razy. W Studio teleport nie działa.
 
 ## Zakładka Players
-Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Na środku paska jest ranga: 👑 Owner (ta sama korona co w ikonce panelu), ⚔️ Admin albo 🛡️ Moderator, a u zwykłego gracza puste miejsce (atrybut `AdminLevel`, ustawia go `AdminService`). Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Tylko pokazuje, niczego nie zmienia. Zakładkę widzi każdy admin. Czeka na test.
+Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Na środku paska jest ranga: 👑 Owner (ta sama korona co w ikonce panelu), ⚔️ Admin albo 🛡️ Moderator, a u zwykłego gracza puste miejsce (atrybut `AdminLevel`, ustawia go `AdminService`). Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Zakładkę widzi każdy admin.
+
+- **Teleport do gracza** (29.12.2026): kliknięcie w gracza pokazuje na środku panelu pytanie „Teleport to …?” z YES i NO, takie samo jak przy grach. YES przenosi admina obok tego gracza. Działa w ciele i w lobby, tylko na tym samym serwerze. Czeka na test z drugim graczem.
+- **Invisibility i God Mode włączają się same**, tuż przed przeniesieniem, tak jak przy wejściu do gry. Można je wyłączyć w Main. Kto ma rolę bez zakładki Main, przenosi się bez nich.
+- Admin staje 6 studów od gracza, tam gdzie nie ma ściany i jest podłoga, bo gracze się nawzajem popychają. Gdy nie ma takiego miejsca, 5 studów nad nim. Akcja `tpplayer` w `AdminService`.
 
 ## Zakładka Games
 Przewijana lista wszystkich gier, które teraz trwają. Każda grupa z windy trafia na osobny prywatny serwer ([[Lobby i windy]]), więc jedna grupa to jeden wiersz. Przy grze widać liczbę graczy, ich nicki i ile minut już trwa, a u góry sumę gier i graczy. Własna gra ma jasną ramkę i „you are here”. Widzi ją każdy admin. Czeka na test.
@@ -133,7 +137,7 @@ Przewijana lista wszystkich gier, które teraz trwają. Każda grupa z windy tra
 - **W Studio widać tylko grę testową**, bo Roblox oddziela dane Studia od prawdziwej gry.
 - Nie ma tu graczy, którzy stoją w lobby, bo lobby nie jest grą.
 - **Wejście do gry:** kliknięcie w grę pokazuje na środku panelu pytanie „Teleport to Game …?” z YES i NO. YES przenosi admina do tej gry i zabiera go z obecnej. Gdy gra jest pełna albo już się skończyła, panel to napisze.
-- **Po wejściu Invisibility i God Mode włączają się same.** Niewidzialność działa od pierwszej chwili, więc gracze nie widzą admina na mapie. Można je wyłączyć w Main, a po śmierci wyłączają się jak zawsze. Dotyczy tylko przejścia z Games, nie wejścia z lobby ani zakładki Teleport.
+- **Po wejściu Invisibility i God Mode włączają się same.** Niewidzialność działa od pierwszej chwili, więc gracze nie widzą admina na mapie. Można je wyłączyć w Main, a po śmierci wyłączają się jak zawsze. Dotyczy przejścia z Games i teleportu do gracza z Players, nie wejścia z lobby ani zakładki Teleport.
 - Do prywatnego serwera wchodzi się przez jego `PrivateServerId` (`ReservedServerId` w `TeleportOptions`). Zna go tylko serwer, gracze go nie dostają. W Studio nie da się tego sprawdzić, bo nie widać tam innych gier.
 - Akcje `games` i `joingame` w `AdminService`. Nicki, czas i wygląd dodał Claude, do oceny.
 

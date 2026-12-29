@@ -621,6 +621,88 @@ local function setGod(admin, on)
 end
 define("selfgod", "Main", setGod)
 
+-- "Players" tab: takes the admin to a player on this server. Like joining a game from the "Games" tab:
+-- Invisibility and God Mode turn on first, so nobody sees the admin arrive (only for those who have the Main tab).
+do
+	local SPOTS = { -- where to stand, seen from the player. Not in the same place: players push each other.
+		Vector3.new(0, 0, 6),
+		Vector3.new(6, 0, 0),
+		Vector3.new(-6, 0, 0),
+		Vector3.new(0, 0, -6),
+	}
+	-- The first spot without a wall on the way and with a floor under it. None: above the player's head.
+	local function spotNear(root)
+		local skip = {}
+		for _, p in Players:GetPlayers() do
+			table.insert(skip, p.Character)
+		end
+		local params = RaycastParams.new()
+		params.FilterDescendantsInstances = skip
+		params.RespectCanCollide = true
+		local _, turn = root.CFrame:ToOrientation()
+		local flat = CFrame.new(root.Position) * CFrame.Angles(0, turn, 0) -- the virus rolls, so only its direction counts
+		for _, spot in SPOTS do
+			local way = flat:VectorToWorldSpace(spot)
+			local place = root.Position + way
+			if
+				not Workspace:Spherecast(root.Position, 1.5, way * 1.2, params)
+				and Workspace:Raycast(place, Vector3.new(0, -12, 0), params)
+			then
+				return CFrame.lookAt(place, root.Position)
+			end
+		end
+		return flat + Vector3.new(0, 5, 0)
+	end
+
+	local moving = {} -- [admin] = true
+	define("tpplayer", "Players", function(admin, userId)
+		local target = type(userId) == "number" and Players:GetPlayerByUserId(userId)
+		if not target then
+			return false, "This player has just left."
+		elseif target == admin then
+			return false, "That's you."
+		elseif moving[admin] then
+			return false, "Please wait..."
+		end
+		local function ready()
+			local hum, targetHum = getHum(admin), getHum(target)
+			if not (hum and getRoot(admin)) or hum.Health <= 0 then
+				return false, "Your character isn't loaded."
+			elseif not (targetHum and getRoot(target)) or targetHum.Health <= 0 then
+				return false, target.Name .. " is dead right now. Try again in a moment."
+			end
+			return true
+		end
+		local ok, problem = ready()
+		if not ok then
+			return false, problem
+		end
+		moving[admin] = true
+		-- First the admin's game loads the place, otherwise they could fall through the floor.
+		pcall(admin.RequestStreamAroundAsync, admin, getRoot(target).Position, 5)
+		local getOff = admin:GetAttribute("NaKupie") and game:GetService("ServerStorage"):FindFirstChild("ZejdzZKupy")
+		if getOff then -- riding in the intestines, the same as in TeleportSerwer
+			pcall(getOff.Invoke, getOff, admin)
+			task.wait(0.25)
+		end
+		moving[admin] = nil
+		ok, problem = ready() -- a lot can happen in that time
+		if not ok then
+			return false, problem
+		end
+		local char, root = admin.Character, getRoot(admin)
+		if tabsOf[admin].Main then
+			hideCharacter(char)
+			setGod(admin, true)
+		end
+		-- Moves the whole character so that its root part lands there. Works without a PrimaryPart too.
+		char:PivotTo(spotNear(getRoot(target)) * root.CFrame:ToObjectSpace(char:GetPivot()))
+		root.AssemblyLinearVelocity = Vector3.zero
+		log(admin, "Teleported to " .. target.Name)
+		return true
+	end)
+end
+
 -- Heal button under God Mode: full health right away, only for the admin who clicked it.
 define("selfheal", "Main", function(admin)
 	local hum = getHum(admin)
