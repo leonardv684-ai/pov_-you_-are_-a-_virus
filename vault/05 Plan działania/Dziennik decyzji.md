@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 29.12.2026
+- Każdy gracz ma nad głową mały nick, wielkości napisu Owner. U osób z rolą (Owner, Admin itd.) nick jest pod napisem roli: [[Panel admina]].
 - Kliknięcie w gracza w Players pyta, czy się do niego przenieść. Po przeniesieniu Invisibility i God Mode włączają się same, jak przy wejściu do gry: [[Panel admina]].
 - Leonard, Aderto267 i Kevinek (KeewinekTheDev) nie mogą się nawzajem zbanować ani zabrać sobie admina: [[Panel admina]].
 - W Create Game nicki wpisuje się w tabelkę zamiast po przecinkach. Pojawia się po wpisaniu liczby graczy i ma tyle samo wierszy: [[Panel admina]].

@@ -309,32 +309,41 @@ local function applyTag(player)
 	if old then
 		old:Destroy()
 	end
-	if not Config.ShowRoleTags then
-		return
-	end
-	local role = roleOf(player.UserId)
-	if not role then
-		return
+	local role = Config.ShowRoleTags and roleOf(player.UserId) or nil
+	-- Roblox's own name above the head (only in the lobby, the virus has none) would be a second one
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.NameDisplayDistance = 0
 	end
 
+	local LINE = 20 -- pixels
+	local height = role and LINE * 2 or LINE
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "AdminRoleTag"
 	bb.Adornee = head
-	bb.Size = UDim2.fromOffset(220, 24)
+	bb.Size = UDim2.fromOffset(220, height)
+	bb.SizeOffset = Vector2.new(0, (height - LINE) / 2 / height) -- grows up, so the name never covers the character
 	bb.StudsOffsetWorldSpace = Vector3.new(0, virus and 3.8 or 2.7, 0)
 	bb.MaxDistance = 90
 	bb.ResetOnSpawn = false
 
-	local text = Instance.new("TextLabel")
-	text.BackgroundTransparency = 1
-	text.Size = UDim2.fromScale(1, 1)
-	text.Font = Enum.Font.GothamBold
-	text.TextSize = 16
-	local glyph = role.icon or ""
-	text.Text = (glyph ~= "" and glyph .. " " or "") .. (role.name or "")
-	text.TextColor3 = parseColor(role.color)
-	text.TextStrokeTransparency = 0.35
-	text.Parent = bb
+	local function line(y, text, color)
+		local label = Instance.new("TextLabel")
+		label.BackgroundTransparency = 1
+		label.Position = UDim2.fromOffset(0, y)
+		label.Size = UDim2.new(1, 0, 0, LINE)
+		label.Font = Enum.Font.GothamBold
+		label.TextSize = 16
+		label.Text = text
+		label.TextColor3 = color
+		label.TextStrokeTransparency = 0.35
+		label.Parent = bb
+	end
+	if role then
+		local glyph = role.icon or ""
+		line(0, (glyph ~= "" and glyph .. " " or "") .. (role.name or ""), parseColor(role.color))
+	end
+	line(height - LINE, player.DisplayName, Color3.new(1, 1, 1)) -- everyone's name, under the role
 
 	bb.Parent = head
 end

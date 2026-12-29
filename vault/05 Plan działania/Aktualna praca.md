@@ -136,6 +136,7 @@ tags: [plan, aktualne]
 - [x] Atak przy Invisibility rani potwory, ale widzi go tylko admin: [[Panel admina]] (czeka na test w 2 osoby)
 - [x] Przy Invisibility potwory odlatują, krążą po okolicy i nie patrzą na admina: [[Panel admina]] (czeka na test)
 - [x] Napis roli widać nad wirusem w ciele, a przy Invisibility widzi go tylko sam admin: [[Panel admina]] (czeka na test)
+- [x] Nick nad głową każdego gracza, u osób z rolą pod napisem roli, wgrane w obu miejscach: [[Panel admina]] (czeka na publikację i test)
 - [x] Give Admin: własna nazwa roli nad głową i wybór zakładek, wgrane w obu miejscach: [[Panel admina]] (czeka na test)
 - [x] Test banów w opublikowanej grze przeszedł. Banowanie siebie wyłączone, adminów też nie można banować: [[Panel admina]] (trzeba opublikować oba miejsca)
 

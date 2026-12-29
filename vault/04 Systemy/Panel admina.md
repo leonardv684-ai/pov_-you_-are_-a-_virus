@@ -34,6 +34,8 @@ Gdy okno jest otwarte, nie da się wybierać przedmiotów: pasek z przedmiotami 
 
 Nadal działają rzeczy spoza okna: licznik FPS i ping, podpisy ról nad głowami i sprawdzanie banów przy wejściu.
 
+**Nick nad głową (29.12.2026):** każdy gracz ma nad głową biały nick (nazwa wyświetlana z Robloxa), a osoby z rolą mają nad nim napis roli. Oba są tej samej wielkości i robi je `applyTag` w `AdminService`. Domyślny nick Robloxa w lobby jest wyłączony, żeby nie było dwóch. Czeka na test.
+
 ## Przełączniki (zakładka Main, prawy dolny róg)
 Każdy ma z boku ON albo OFF. Klika się w dowolne miejsce wiersza: nazwę, tło albo samo ON/OFF. Nie mają klawiszy do włączania (decyzja na razie). Czeka na test.
 
