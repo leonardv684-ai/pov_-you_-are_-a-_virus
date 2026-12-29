@@ -39,7 +39,8 @@ status: zaczęty
 - **Kwasy żołądkowe** (ozdoba, nie parzą; kwasy do zbierania są w małych kałużach): `Brzuch.kwasy`, każdy w innym kolorze, 10 jeziorek w pokojach 2, 3, 4, 6, 7, 8 i 10, do tego bąble i strużki przy głównym jeziorze i kwas w kraterze. Płyn nie ma kolizji, wchodzi się do niecki.
 - **Muzyka:** własna, inna niż w płucach, `BrzuchMuzyka` („Out After Dark”, wersje Strings Only i Underscore na zmianę: ciche, skradające się smyczki. „Drifting Sky (a)” i „Reasoning Mystery” odrzucone po teście, brzmiały jak wesołe miasteczko).
 - Kto zginie, wraca do tego samego pokoju. Nazwy pokoi, zakresy i miejsca odrodzenia: `PlucaDane.BRZUCH`.
-- Budowa, w tej kolejności: `BudowaBrzucha`, `WygladBrzucha`, `KwasyBrzucha`, `FaldyBrzucha`, `WykonczenieBrzucha`, `PrzejsciaDoRak`, `LevelBudowa`, `LevelBudowa2` (w `skrypty/brzuch`). **Ponowne uruchomienie kasuje cały `Workspace.Brzuch`**, razem z dołożonymi zadaniami.
+- Budowa, w tej kolejności: `BudowaBrzucha`, `WygladBrzucha`, `KwasyBrzucha`, `FaldyBrzucha`, `WykonczenieBrzucha`, `PrzejsciaDoRak`, `LevelBudowa`, `LevelBudowa2`, `WypelnienieScian` (w `skrypty/brzuch`). **Ponowne uruchomienie kasuje cały `Workspace.Brzuch`**, razem z dołożonymi zadaniami.
+- **Wypełnienie ścian** (29.12.2026, czeka na test): `Brzuch.wypelnienie`, ok. 3500 niewidzialnych litych klocków za ścianami i pod podłogami, żeby wirus nie utykał w środku. Po każdej zmianie ścian, podłóg albo przejść trzeba dopisać nowe otwory w `WypelnienieScian` i uruchomić go jeszcze raz, inaczej w nowym przejściu stanie niewidzialna ściana.
 - Stara pusta sala: `ServerStorage."Stary zoladek (kopia)"`.
 
 ### Do sprawdzenia w grze

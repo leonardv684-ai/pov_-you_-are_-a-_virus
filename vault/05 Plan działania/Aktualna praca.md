@@ -151,6 +151,7 @@ tags: [plan, aktualne]
 - [x] Lagi: boksy z potkami znikają z mapy po starcie serwera, mniej cieni (kulki w nosie, kamienie, krwinki), lżejsze kosmki w jelitach, `StreamingTargetRadius` 512 zamiast 1024, wyłączone skrypty nieużywanego `IAV_Level04` (zmierzone w Play: 60 FPS we wszystkich organach na komputerze Leonarda; telefon niesprawdzony)
 - [x] Podpowiedzi: krwiobieg mówi, żeby iść pod prąd do nosa, a po podniesieniu wykałaczki jest zadanie z językiem: [[Napisy obszarów]] (czeka na test)
 - [x] Spokojniejsza muzyka w oczach: [[11 Oczy]] (czeka na odsłuch)
+- [x] Brzuch: wirus nie utyka już w ścianach i podłogach, za cienką kolizją stoją lite niewidzialne klocki: [[06 Żołądek]], [[Błędy do naprawy]] (czeka na publikację i test)
 - [ ] Śmierć w krwiobiegu odradza w ustach na starcie. Zapytać zespół, czy tak ma być
 
 ## Propozycja najbliższych kroków
