@@ -13,6 +13,7 @@ tags: [plan, błędy]
 - [ ] Czy da się jeszcze ominąć naczynie górą ([[04 Krwiobieg]])
 
 ## Otwarte
+- [ ] **Cienka albo pusta kolizja w innych organach**, ten sam błąd co w brzuchu (sprawdzone 29.12.2026 w Studio, bez Play). Część sprawdzonych miejsc, w których za cienką kolizją zmieści się wirus: krwiobieg 23% (`Sciany naczynia`: strop i dno), nos 17% (`Podloga w nosie`, `nozdrze`, komory wejść), usta 14% (`glowna podloga`, `Floor`, `InnerBody`), jelita 10% (ściany wszystkich pokoi), płuca 5–6% (ściany płuc i tuneli). Przełyk prawie 0%. Oczy niezmierzone do końca. Lobby bez tego błędu.
 - [ ] Darmowy model `Rainbow Star Periastron` w Workspace sypie błędami przy starcie gry. Do usunięcia, jeśli go nie używacie.
 - [ ] `Config.StudioIsOwner = true` w panelu admina: każdy testujący w Studio ma pełne prawa. Zostawione celowo, dotyczy tylko Studio.
 
