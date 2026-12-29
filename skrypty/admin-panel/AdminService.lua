@@ -818,7 +818,6 @@ do
 	local MAX_GAMES = 50
 	local GAMES_AT_ONCE = 5 -- in one message between servers: Roblox allows only 1 kB
 	local HERE = game.JobId ~= "" and game.JobId or "studio" -- this game's id in the Games tab
-	local COOLDOWN = 60 -- seconds between messages of one admin: Roblox's rule for texts written by players
 
 	-- ids = list of UserIds, or nil for everyone. by = username of the admin who wrote it
 	local function showHere(text, ids, by)
@@ -920,19 +919,16 @@ do
 	end
 	local ONLY_HERE = RunService:IsStudio() and " Studio test: only this server." or " Only on this server: Roblox did not pass it to the others."
 
-	local lastSent = {} -- [UserId] = os.clock(), or math.huge while one is being sent
-	-- Runs send(). It returns true when the message went out, then the admin has to wait before the next one.
-	local function withCooldown(admin, send)
-		local before = lastSent[admin.UserId]
-		local wait = before and before + COOLDOWN - os.clock() or 0
-		if wait == math.huge then
+	local sending = {} -- [UserId] = true, while a message or a voting of this admin is being sent
+	-- Runs send(). No waiting between messages, only a double click can't send the same one twice.
+	-- Roblox recommends 60 s between texts written by a player. Without it, it can limit all texts in the game for a day or more.
+	local function sendOnce(admin, send)
+		if sending[admin.UserId] then
 			return false, "Please wait..."
-		elseif wait > 0 then
-			return false, "Wait " .. math.ceil(wait) .. " s before the next message."
 		end
-		lastSent[admin.UserId] = math.huge
+		sending[admin.UserId] = true
 		local ran, ok, message = pcall(send)
-		lastSent[admin.UserId] = ran and ok and os.clock() or nil
+		sending[admin.UserId] = nil
 		if not ran then
 			error(ok, 0)
 		end
@@ -940,7 +936,7 @@ do
 	end
 
 	define("msgall", "Messages", function(admin, text)
-		return withCooldown(admin, function()
+		return sendOnce(admin, function()
 			local checked, err = checkText(admin, text)
 			if not checked then
 				return false, err
@@ -994,7 +990,7 @@ do
 	end
 
 	define("msgsome", "Messages", function(admin, text, names)
-		return withCooldown(admin, function()
+		return sendOnce(admin, function()
 			local ids, here, away = playersFrom(names)
 			if not ids then
 				return false, here
@@ -1021,7 +1017,7 @@ do
 
 	-- To everyone in the games ticked in the Games tab (their ids come from the "games" action).
 	define("msggames", "Messages", function(admin, text, games)
-		return withCooldown(admin, function()
+		return sendOnce(admin, function()
 			local away, here = gamesFrom(games)
 			if not away then
 				return false, here
@@ -1211,7 +1207,7 @@ do
 
 	-- target = nil (everyone), usernames with commas, or a list of game ids
 	define("votestart", "Voting", function(admin, question, answers, seconds, target)
-		return withCooldown(admin, function()
+		return sendOnce(admin, function()
 			local ids, away, here, err
 			if type(target) == "table" then
 				away, here = gamesFrom(target)

@@ -96,7 +96,7 @@ Wiadomość od admina na ekranie graczy. Pod spodem są dwie zakładki: **Some P
 - **Wybór drużyn zamiast nicków:** przycisk **CHOOSE TEAMS** w Some Players otwiera zakładkę Games z tikami. Zaznacza się dowolne gry (do 50) i klika **DONE**. Wiadomość dostają wtedy wszyscy gracze z tych gier, a nicki się nie liczą. **CLEAR** wraca do nicków. Gra, która się skończyła, sama znika z zaznaczonych przy następnym wybieraniu. Akcja `msggames` w `AdminService`.
 - Napis to duże, zwykłe litery na samej górze ekranu, bez ramki i tła. U góry nick tego, kto wysłał, z dwukropkiem (żółty), pod nim tekst (biały), oba z czarnym brzegiem. Litery mają zawsze jedną wielkość, a najdłuższa wiadomość mieści się w górnej połowie ekranu. Widać go 6–15 sekund, zależnie od długości, a kilka wiadomości pokazuje się po kolei.
 - Do 200 znaków. Tekst sprawdza filtr Robloxa: gdy coś zablokuje, wiadomość nie idzie i trzeba ją zmienić.
-- Jeden admin może wysłać jedną wiadomość na minutę. To zasada Robloxa dla tekstów pisanych przez graczy (`COOLDOWN` w `AdminService`).
+- Między wiadomościami i głosowaniami nie trzeba czekać (od 29.12.2026, wcześniej minuta). Napisy pokazują się u graczy po kolei, jeden po drugim. **Ryzyko:** Roblox zaleca 60 sekund przerwy między tekstami pisanymi przez gracza. Gdy uzna, że w grze trwają tak rozmowy, może na co najmniej dobę ograniczyć teksty w całej grze ([Temporary limits](https://create.roblox.com/docs/ui/temporary-limits)). Wtedy trzeba przywrócić przerwę i opublikować grę.
 - Na inne serwery wiadomość idzie przez `MessagingService`. **W Studio to nie działa**, tam widać ją tylko na serwerze testowym.
 - Dociera też do graczy w lobby, gdy lobby z panelem jest opublikowane.
 - Akcje `msgsome` i `msgall` w `AdminService`, napis rysuje `AnnouncementClient`. Nazwy zakładek i wygląd wybrał Claude, do oceny.
@@ -108,7 +108,7 @@ Osobna zakładka obok Messages. Pod spodem ma tak samo **Some Players** (nicki a
 - Graczom z prawej strony wyjeżdża karta z nickiem admina, pytaniem i odpowiedziami do kliknięcia. Głos można zmienić do końca czasu. Kto zagłosował, od razu widzi na paskach, ile procent głosów ma każda odpowiedź, na żywo. Kto jeszcze nie głosował, procentów nie widzi. Potem karta pokazuje wynik w procentach przez 8 sekund i znika. Liczby głosów widzi tylko admin w panelu.
 - Admin widzi głosy na żywo pod przyciskiem. Po przejściu na inny serwer panel już ich nie pokaże.
 - Każdy serwer liczy swoich graczy i zapisuje wynik w `MemoryStoreService` (`AdminPanelVote_…`). Akcje `votestart` i `votestatus` w `AdminService`, kartę rysuje `AnnouncementClient`.
-- Minuta przerwy między wysłaniami jest wspólna dla wiadomości i głosowań. Wygląd, czasy i liczbę odpowiedzi wybrał Claude, do oceny.
+- Wygląd, czasy i liczbę odpowiedzi wybrał Claude, do oceny.
 
 ## Zakładka Servers
 Od 29.12.2026 zbiera w jednym miejscu trzy zakładki: **Players**, **Games** (obie bez zmian) i **Create Game**. Nazwy Servers i Create Game wybrał Claude, do oceny. Każdą z trzech można osobno zaznaczyć w roli.
