@@ -71,10 +71,10 @@ Dane.POTKI = {
 Dane.WYDARZENIA = {
 	Po = 5, -- tyle sekund po wyrwaniu czopka
 	Odstep = 20, -- najmniej tyle miedzy wydarzeniami, zeby nie bylo dwoch naraz
-	Kolejnosc = { "mrugniecie", "tarcie", "spojrzenie", "deszcz" },
+	Kolejnosc = { "mrugniecie", "tarcie", "spojrzenie", "fala" },
 	tarcie = { Palce = 6, Co = 1.9, Czas = 1.7, R = 8, Boli = 14, Rozrzut = 10, Celnie = 0.5, Rodzaj = "Palec", kolor = rgb(240, 178, 140) }, -- palec zgniata tez bakterie
 	spojrzenie = { Razy = 4, Co = 1.7, Trwa = 0.8, Sila = 26 },
-	deszcz = { Trwa = 14, Co = 1.2, Czas = 1.2, R = 4.5, Boli = 7, Rozrzut = 14, Celnie = 0.35, kolor = rgb(140, 190, 255) },
+	fala = { Trwa = 12, Wysoko = 1.6, Szybciej = 13 }, -- plytka woda: bakterie znikaja, a gracz slizga sie szybciej
 }
 
 -- Nagroda za caly level, raz na gracza, prosto do ekwipunku: dwie potki poziomu 3 i jedna 4, kazda innej mocy.
@@ -93,6 +93,8 @@ Dane.EKRAN = { u = 131, y = 45, szer = 58, wys = 38 }
 Dane.EKRANY = { Oczy.punkt(Dane.EKRAN.u, Oczy.BOK, Dane.EKRAN.y), Oczy.punkt(Dane.EKRAN.u, -Oczy.BOK, Dane.EKRAN.y) }
 Dane.SWIATLA = { Oczy.punkt(186, Oczy.BOK, 0), Oczy.punkt(186, -Oczy.BOK, 0) }
 Dane.SWIATLO_R = 9
+-- Straszenie: kto stoi w swietle, rzuca cien na ekran. Cien rosnie przez Trwa sekund, a gdy nikt nie stoi, powoli maleje.
+Dane.STRASZENIE = { Trwa = 12, Maleje = 0.3 }
 
 -- Lzy: woda sie podnosi, potem fala niesie wszystkich prosto przez kanal lzowy do nosa.
 -- Kamien stoi na x = -196: gdy jeszcze stoi (teleport z panelu), fala zatrzymuje sie przed nim.
@@ -121,12 +123,13 @@ Dane.TEKST = {
 	StraznikKoniec = { "THE GUARDIAN IS DEAD!", "Nobody protects these eyes now", 4 },
 	tarcie = { "THE EYE IS ITCHY!", "The human rubs it. Run away from the giant fingers" },
 	spojrzenie = { "THE HUMAN SEES WORSE!", "They look around to check why. The whole eye rolls from side to side" },
-	deszcz = { "THE EYE IS WATERING!", "It tries to wash you out. Keep off the circles" },
+	fala = { "THE EYE IS WATERING!", "The tears wash the bacteria away. Surf on them to the last cone" },
 	Potka = { "%s APPEARED!", "Look on the floor in: %s", 4 }, -- nazwa potki, pokoj
-	Ulepszenie = { "YOUR SPIT GOT AN UPGRADE!", "It is red now, always double and +25% stronger", 5 },
+	Ulepszenie = { "YOUR SPIT GOT AN UPGRADE!", "It is red now, always double and a bit stronger", 5 },
 	Nagroda = { "YOU GOT 3 POTIONS!", "%s", 6 },
 	Mrugniecie = { "THE EYE STINGS!", "The human is going to blink. Dark for a second, and the bacteria run away" },
-	Strasz = { "NOW SCARE THE HUMAN!", "Go inside an eye and step into the light. Your shadow will be a monster", 6 },
+	Strasz = { "NOW SCARE THE HUMAN!", "Stand in the light inside an eye. The human will see your shadow as a monster", 6 },
+	Cien = { { "WHAT WAS THAT?", "The human saw something small. Stay in the light" }, { "THE HUMAN IS SCARED!", "Your shadow is huge now. Just a little more" } }, -- po 1/3 i 2/3
 	Potwor = { "AAAAAH! A MONSTER!", "The human sees your giant shadow and starts to cry", 4 },
 	Lzy = { "HOLD ON!", "The tears wash everybody into the nose" },
 	Koniec = { "YOU BROKE THE EYES!", "Go back to the stomach. Your red spit breaks the wall to the intestines", 7 },

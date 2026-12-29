@@ -42,6 +42,11 @@ Do gałki wchodzi się otworem pod nerwem, a do przedniej komory przejściem pod
 - Niewidzialna blokada zaraz za kamieniem (zepsuta kolizja komory) jest usunięta.
 - Sprawdzone w Studio: do każdego pokoju da się dojść z nosa, brak dziur na zewnątrz.
 
+## Dwa zamknięte przejścia na potem
+Zachodnia ściana pokoi 16 (The pearl room) i 21 (The quiet room). To krótkie ślepe tunele zatkane czerwonym strupem z kulek. Nic ich jeszcze nie niszczy: zespół wymyśli, czym się je rozwala i dokąd prowadzą.
+- Model: `Workspace.Oczy."przejscia na potem"`. Usunięcie części `zatyczka` otwiera przejście.
+- Skrypt: `skrypty/oczy/PrzejsciaNaPotem.lua`, uruchomić po każdym `BudowaOczu`.
+
 ## Do sprawdzenia w grze
 - [ ] Przejście przez kamień, komorę i kanał łzowy
 - [ ] Wygląd obu oczu z wysokości gracza i jasność

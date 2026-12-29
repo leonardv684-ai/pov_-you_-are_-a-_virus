@@ -125,6 +125,32 @@ local function powieki(ile)
 	gorna.Position = UDim2.fromScale(0, (ile - 1) * 0.51)
 	dolna.Position = UDim2.fromScale(0, 1 + (1 - ile) * 0.51)
 end
+-- po naglym przeniesieniu do oczu (odrodzenie, teleport) sciany pojawiaja sie po chwili, wiec powieki otwieraja sie dopiero wtedy
+local budziOd, budziPoz
+local BUDZI = { Najmniej = 2.5, Najwiecej = 7, Otwiera = 0.6 }
+local function rysujBudzenie(root, wSrodku, plynie)
+	local poz = root and root.Position
+	if poz and wSrodku and not plynie and (not budziPoz or (poz - budziPoz).Magnitude > 90) then budziOd = os.clock() end
+	budziPoz = poz
+	if not budziOd then return false end
+	if not wSrodku then
+		budziOd = nil
+		return false
+	end
+	local t = os.clock() - budziOd
+	if t < BUDZI.Najwiecej and (t < BUDZI.Najmniej or game:GetService("ContentProvider").RequestQueueSize > 0) then
+		powieki(1)
+		return true
+	end
+	if t < BUDZI.Najwiecej then budziOd = os.clock() - BUDZI.Najwiecej end -- wczytane: otwiera sie od teraz
+	t = os.clock() - budziOd - BUDZI.Najwiecej
+	if t >= BUDZI.Otwiera then
+		budziOd = nil
+		return false
+	end
+	powieki(1 - t / BUDZI.Otwiera)
+	return true
+end
 local function rysujMrugniecie(wSrodku)
 	local od = stan:GetAttribute("Mrugniecie")
 	local t = od and workspace:GetServerTimeNow() - od
@@ -172,6 +198,7 @@ local function odswiezNapisy(root)
 	gui.Enabled = root ~= nil
 	local szefHP = faza == "straznik" and stan:GetAttribute("SzefHP")
 	pasek.Visible = szefHP ~= nil and szefHP ~= false
+	pelny.BackgroundColor3 = if faza == "strasz" then Color3.fromRGB(170, 60, 220) else Color3.fromRGB(60, 190, 255)
 	if szefHP then pelny.Size = UDim2.fromScale(math.clamp(szefHP / (stan:GetAttribute("SzefMax") or szefHP), 0, 1), 1) end
 	if root and (faza == "sygnal" or faza == "krople" or faza == "straznik") then
 		for i = 1, ILE do znacznik(i) end
@@ -210,9 +237,16 @@ local function odswiezNapisy(root)
 	end
 	local K = Dane.KOLORY[etap]
 	if faza == "strasz" or not K then
-		licznik.Text, zadanie.Text = "Scare the human!", "Step into the light inside an eye"
+		local strach, wSwietle = stan:GetAttribute("Strach") or 0, false
+		for _, s in Dane.SWIATLA do
+			if ((root.Position - s) * Vector3.new(1, 0, 1)).Magnitude < Dane.SWIATLO_R then wSwietle = true end
+		end
+		pasek.Visible = true
+		pelny.Size = UDim2.fromScale(strach, 1)
+		licznik.Text = ("Scare the human: %d%%"):format(math.floor(strach * 100))
+		zadanie.Text = if wSwietle then "Stay in the light! Your shadow on the screen is growing" else "Stand in the light inside an eye"
 		for i = 1, ILE do
-			local s = Dane.SWIATLA[i]
+			local s = if wSwietle then nil else Dane.SWIATLA[i]
 			znacznik(i, s, s and ("LIGHT\n%d m"):format((root.Position - s).Magnitude), ZOLTY)
 		end
 		return
@@ -243,7 +277,41 @@ task.spawn(function()
 	local level = workspace:WaitForChild("OczyLevel") -- Persistent, wiec jest u kazdego
 	for i = 1, 2 do ekrany[i] = level:WaitForChild("ekran " .. i):WaitForChild("Widok") end
 end)
+-- cien wirusa: czarna kula z wypustkami, rogami i czerwonymi oczami, zlozona z ramek
+local function zrobCien(g)
+	local c = Instance.new("Frame")
+	c.Name, c.AnchorPoint, c.BackgroundTransparency, c.ZIndex = "cien", Vector2.new(0.5, 0.5), 1, 8
+	local kwadrat = Instance.new("UIAspectRatioConstraint")
+	kwadrat.Parent = c
+	local function f(x, y, w, h, obrot, kolor, z, okragle)
+		local r = Instance.new("Frame")
+		r.AnchorPoint, r.Position, r.Size, r.Rotation = Vector2.new(0.5, 0.5), UDim2.fromScale(x, y), UDim2.fromScale(w, h), obrot
+		r.BackgroundColor3, r.BorderSizePixel, r.ZIndex = kolor, 0, z
+		if okragle then
+			local rog = Instance.new("UICorner")
+			rog.CornerRadius = UDim.new(0.5, 0)
+			rog.Parent = r
+		end
+		r.Parent = c
+	end
+	local CZARNY, CZERWONY = Color3.fromRGB(12, 6, 16), Color3.fromRGB(255, 40, 30)
+	f(0.5, 0.5, 0.62, 0.62, 0, CZARNY, 8, true)
+	for i = 0, 9 do
+		local a = math.rad(i * 36 + 18)
+		local x, y = math.cos(a), math.sin(a)
+		f(0.5 + x * 0.36, 0.5 + y * 0.36, 0.2, 0.06, math.deg(a), CZARNY, 8)
+		f(0.5 + x * 0.45, 0.5 + y * 0.45, 0.1, 0.1, 0, CZARNY, 8, true)
+	end
+	f(0.36, 0.17, 0.08, 0.26, -24, CZARNY, 8)
+	f(0.64, 0.17, 0.08, 0.26, 24, CZARNY, 8)
+	f(0.39, 0.45, 0.15, 0.07, 18, CZERWONY, 9, true)
+	f(0.61, 0.45, 0.15, 0.07, -18, CZERWONY, 9, true)
+	f(0.5, 0.63, 0.26, 0.06, 0, CZERWONY, 9, true)
+	c.Parent = g
+	return c
+end
 local function rysujEkrany(czas)
+	local strach = if stan:GetAttribute("Faza") == "strasz" then stan:GetAttribute("Strach") or 0 else 0
 	local lzyOd = stan:GetAttribute("Faza") == "lzy" and stan:GetAttribute("LzyOd")
 	local widok = Dane.WIDOKI[math.floor(workspace:GetServerTimeNow() / Dane.WIDOK_CO) % #Dane.WIDOKI + 1]
 	for _, g in ekrany do
@@ -260,13 +328,14 @@ local function rysujEkrany(czas)
 			l.Position = UDim2.fromScale(r[2] + math.sin(czas * 0.7) * 0.015, r[3] + math.sin(czas * 1.6 + n) * 0.012)
 			l.Size = UDim2.fromScale(r[4], r[4])
 		end
-		potwor.Visible = lzyOd ~= false and lzyOd ~= nil
-		if lzyOd then
-			local t = workspace:GetServerTimeNow() - lzyOd
-			local duzy = math.clamp(0.3 + t * 0.4, 0.3, 0.95)
-			potwor.Text = "\u{1F47E}"
-			potwor.Size = UDim2.fromScale(duzy, duzy)
-			potwor.Position = UDim2.fromScale(0.5 + math.sin(czas * 25) * 0.012, 0.5 + math.cos(czas * 21) * 0.012)
+		potwor.Visible = false
+		local cien = g:FindFirstChild("cien") or zrobCien(g)
+		cien.Visible = lzyOd or strach > 0
+		if cien.Visible then
+			local duzy = if lzyOd then 1.5 else 0.2 + strach * 1.0
+			local drzy = if lzyOd then 0.012 else 0.004
+			cien.Size = UDim2.fromScale(duzy, duzy)
+			cien.Position = UDim2.fromScale(0.5 + math.sin(czas * 25) * drzy, 0.5 + math.cos(czas * 21) * drzy)
 		end
 	end
 end
@@ -425,6 +494,38 @@ local function rysujSpojrzenie(root, wSrodku, dt)
 	workspace.CurrentCamera.CFrame *= CFrame.Angles(0, 0, math.rad(9) * math.sin((pchajDo - os.clock()) * 4) * math.sign(pchniecie.X + pchniecie.Z))
 end
 
+-- oko lzawi: plytka woda na podlodze, a gracz slizga sie po niej szybciej
+local kaluza
+local function rysujFale(root, wSrodku, dt)
+	local K = Dane.WYDARZENIA.fala
+	local zostalo = (stan:GetAttribute("FalaDo") or 0) - workspace:GetServerTimeNow()
+	if not wSrodku or zostalo <= 0 or stan:GetAttribute("Faza") ~= "kolory" then
+		if kaluza then
+			kaluza:Destroy()
+			kaluza = nil
+		end
+		return
+	end
+	if not kaluza then
+		kaluza = Instance.new("Part")
+		kaluza.Name = "fala"
+		kaluza.Anchored, kaluza.CanCollide, kaluza.CanTouch, kaluza.CanQuery, kaluza.CastShadow = true, false, false, false, false
+		kaluza.Material, kaluza.Color, kaluza.Transparency = Enum.Material.SmoothPlastic, WODA, 0.35
+		kaluza.Parent = kotwice
+		dzwPlusk(0.8, 0.7)
+	end
+	local wys = math.max(K.Wysoko * math.clamp(math.min(K.Trwa - zostalo, zostalo), 0, 1), 0.1)
+	kaluza.Size = Vector3.new(480, wys, 820)
+	kaluza.Position = Vector3.new(-535, Oczy.PODLOGA + wys / 2 + math.sin(os.clock() * 4) * 0.12, 303)
+	local hum = root.Parent:FindFirstChildOfClass("Humanoid")
+	local oczy = workspace:FindFirstChild("Oczy")
+	local kier = hum and hum.MoveDirection * Vector3.new(1, 0, 1)
+	if not kier or not oczy or kier.Magnitude < 0.1 then return end
+	SCIANY.FilterDescendantsInstances = { oczy }
+	local ruch = kier.Unit * K.Szybciej * dt
+	if not workspace:Raycast(root.Position, ruch.Unit * (ruch.Magnitude + 2.2), SCIANY) then root.CFrame += ruch end
+end
+
 local numerRozmazania = 0
 zdarzenie.OnClientEvent:Connect(function(co, a, b, c, d)
 	if co == "Wyrwany" then
@@ -454,8 +555,9 @@ local odswiezOd, bylo = 0, false
 RunService.RenderStepped:Connect(function(dt)
 	local root = mojRoot()
 	local wSrodku = root ~= nil and Oczy.wOczach(root.Position)
-	rysujMrugniecie(wSrodku)
+	if not rysujBudzenie(root, wSrodku, splyw ~= nil or stan:GetAttribute("Faza") == "lzy") then rysujMrugniecie(wSrodku) end
 	rysujTrzesienie()
+	rysujFale(root, wSrodku, dt)
 	rysujSpojrzenie(root, wSrodku, dt)
 	rysujLzy(root, wSrodku, dt)
 	local teraz = os.clock()

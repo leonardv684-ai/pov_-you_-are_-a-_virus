@@ -137,14 +137,17 @@ tags: [plan, aktualne]
 
 - [x] Język nie zamyka się, gdy pod nim jest gracz: [[Język]] (przetestowane na 2 graczy w Studio, czeka na publikację; zostało: stanie na języku, czubek, płuca)
 
+- [x] Brzuch: dwa przejścia do rąk, na razie same tunele bez zadań: [[06 Żołądek]] (czeka na publikację i test)
+
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
 - [x] Jelita: 23 kolorowe pokoje, bez zadań: [[15 Jelita]] (czeka na test)
 - [x] Droga do jelit zamknięta ścianą, dopóki gracz nie przejdzie oczu: [[15 Jelita]] (czeka na test)
-- [x] Ulepszenie wirusa na końcu korytarza za gumą (+15% HP i obrażeń, nowy wygląd z rogami) i rzadkie potki w brzuchu: [[Postać wirusa]], [[Level w brzuchu]] (czeka na test)
+- [x] Ulepszenie wirusa od razu po rozpuszczeniu gumy (+15% HP i obrażeń, nowy wygląd z rogami) i rzadkie potki w brzuchu: [[Postać wirusa]], [[Level w brzuchu]] (czeka na test)
 - [x] Oczy: dwoje ogromnych oczu i 22 mniejsze pokoje na równej podłodze, bez zadań: [[11 Oczy]] (czeka na test)
 - [x] Po oczach plucie jest czerwone, zawsze podwójne i mocniejsze, i rozwala ścianę z brzucha do jelit: [[Level w oczach]], [[Level w brzuchu]] (Claude sprawdził w Play sam, czeka na test we dwóch i na telefonie)
 - [x] Oczy: zamiast lekarza człowiek trze oczy wielkimi palcami: [[Level w oczach]] (czeka na test)
+- [x] Oczy: rosnący cień przy straszeniu, ślizganie po łzach, 2 zamknięte przejścia na potem, słabsze czerwone plucie, naprawione błędy: [[Level w oczach]] (czeka na test)
 - [x] Oczy: potki na podłodze, wydarzenia jako odpowiedź na kradzież czopków, muzyka: [[Level w oczach]] (czeka na test)
 - [x] Level w oczach „Make them see things” na ok. 15 minut: 15 czopków, 3 misje, 4 wydarzenia, strażnik i nagroda z potek, potem droga do jelit: [[Level w oczach]] (czeka na test)
 - [x] Level w jelitach „Poop Ride” na ok. 25 minut: 10 przystanków, jazda na kupie, zakażanie jelit, wirus jelitowy: [[Level w jelitach]] (czeka na test)

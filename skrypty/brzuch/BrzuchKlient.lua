@@ -590,7 +590,7 @@ local function odswiez()
 	if jezioro then
 		local wlej, nabierz = jezioro:FindFirstChild("Wlej"), jezioro:FindFirstChild("Nabierz")
 		if wlej then wlej.Enabled = niose ~= nil and faza == "gra" end
-		if nabierz then nabierz.Enabled = faza == "guma" and ladunki < Dane.LADUNKI end
+		if nabierz then nabierz.Enabled = faza == "guma" and ladunki < Dane.LADUNKI and not (level:FindFirstChild("Guma") and level.Guma:GetAttribute("Topi")) end
 	end
 	local teraz = workspace:GetServerTimeNow()
 	local co = stan:GetAttribute("Zdarzenie")
@@ -657,7 +657,7 @@ local function odswiez()
 			elseif ladunki > 0 then "Pour the super stomach acid on the gum at the exit!"
 			else "Take one mouthful of super stomach acid at the lake"
 	else
-		zadanie.Text = if not gracz:GetAttribute("PrzeszedlBrzuch") then "Go to the end of the tunnel"
+		zadanie.Text = if not gracz:GetAttribute("PrzeszedlBrzuch") then "The gum is gone. Go through the tunnel"
 			elseif not znak then "The way to the intestines is open. Go to the end of the tunnel"
 			elseif poOczach then "Go to the end of the tunnel and break the wall with your red spit"
 			else "The intestines are closed. Go to the top of the nose and break the way to the eyes"

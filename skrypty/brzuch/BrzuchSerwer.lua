@@ -123,7 +123,7 @@ local function wolneMiejsce(punkt, r)
 		punkt += pchnij
 	end
 	local ziemia = workspace:Raycast(punkt + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), sciany)
-	if punkt.X > KORYTARZ then return nil end
+	if punkt.X > KORYTARZ or punkt.X < 50 and (punkt.Z > 214 or punkt.Z < -38) then return nil end -- tunele do rak tez sa puste
 	if luz < 2.5 or not ziemia or ziemia.Normal.Y < 0.8 then return nil end
 	return ziemia.Position, luz
 end
@@ -781,9 +781,32 @@ local function ustawZwieracz(otwarty)
 	end
 end
 
+-- Nagroda za brzuch: przemiana w wirusa z rogami i lepszy skrobak. Napisy ida po kolei.
+local function nagrodz(gracz)
+	local za = 0
+	local function potem(tekst, ile)
+		task.delay(za, function()
+			if gracz.Parent then powiedz(gracz, tekst) end
+		end)
+		za += ile
+	end
+	if gracz:GetAttribute("PrzeszedlBrzuch") then
+		potem(Dane.TEKST.Koniec, 3.5)
+	else
+		gracz:SetAttribute("PrzeszedlBrzuch", true) -- +15% HP (WirusPoNosie) i +15% obrazen (NosWalkaSerwer)
+		potem(Dane.TEKST.Ulepszenie, Dane.TEKST.Ulepszenie[3])
+	end
+	if (gracz:GetAttribute("PoziomSkrobaka") or 1) < 2 then
+		gracz:SetAttribute("PoziomSkrobaka", 2) -- skrobak daje i ulepsza KamienSerwer
+		potem(Dane.TEKST.Skrobak, Dane.TEKST.Skrobak[3])
+	end
+	if zapora.Parent then potem(if gracz:GetAttribute("PrzeszedlOczy") then Dane.TEKST.Rozwal else Dane.TEKST.Zamkniete, 0) end
+end
+
 local function koniec()
 	if faza == "koniec" then return end
 	ustawFaze("koniec")
+	table.clear(kaluze)
 	koniecBurgerow()
 	zakonczWydarzenie(os.clock())
 	guma:SetAttribute("Pekla", true) -- klient pokazuje wybuch
@@ -791,28 +814,15 @@ local function koniec()
 	task.delay(0.4, stara.Destroy, stara)
 	ustawZwieracz(true)
 	wyczyscWrogow()
-	oglos(Dane.TEKST.Koniec)
 	local nagrodzeni = table.clone(gracze)
 	for gracz in zginal do nagrodzeni[gracz] = true end -- kto akurat zginal, tez dostaje
-	for gracz in nagrodzeni do
-		if (gracz:GetAttribute("PoziomSkrobaka") or 1) < 2 then
-			gracz:SetAttribute("PoziomSkrobaka", 2) -- skrobak daje i ulepsza KamienSerwer
-			task.delay(5, function()
-				if gracz.Parent then powiedz(gracz, Dane.TEKST.Skrobak) end
-			end)
-		end
-	end
+	for gracz in nagrodzeni do nagrodz(gracz) end
 end
 
--- nagla przemiana na koncu korytarza za guma
+-- kto przyszedl, gdy gumy juz nie bylo, dostaje nagrode zaraz za miejscem po gumie
 local function sprawdzUlepszenie(gracz, root)
-	if gracz:GetAttribute("PrzeszedlBrzuch") or (root.Position - Dane.ULEPSZENIE).Magnitude > Dane.ULEPSZENIE_R then return end
-	gracz:SetAttribute("PrzeszedlBrzuch", true) -- +15% HP (WirusPoNosie) i +15% obrazen (NosWalkaSerwer)
-	powiedz(gracz, Dane.TEKST.Ulepszenie)
-	if Dane.JELITA_OTWARTE or not zapora.Parent then return end
-	task.delay(5, function()
-		if gracz.Parent then powiedz(gracz, if gracz:GetAttribute("PrzeszedlOczy") then Dane.TEKST.Rozwal else Dane.TEKST.Zamkniete) end
-	end)
+	if faza ~= "koniec" or root.Position.X < KORYTARZ or gracz:GetAttribute("PrzeszedlBrzuch") then return end
+	nagrodz(gracz)
 end
 
 -- super kwas trafil w gume: maleje, zielenieje i splywa na podloge, potem droga jest wolna
@@ -844,7 +854,11 @@ local function postawGume()
 	hum.MaxHealth = Dane.GUMA.HP
 	hum.Health = Dane.GUMA.HP
 	hum.HealthChanged:Connect(function(hp)
-		if hp <= 0 then rozpusc() end
+		if hp <= 0 and faza == "guma" then
+			rozpusc()
+		elseif hp < hum.MaxHealth and not guma:GetAttribute("Topi") then
+			hum.Health = hum.MaxHealth -- miecz nic jej nie robi, liczy sie tylko super kwas (caly naraz)
+		end
 	end)
 	-- przycisk widac tylko z super kwasem w buzi. Zwykle plucie w gume dziala tak samo (NosWalkaSerwer).
 	local pr = Instance.new("ProximityPrompt")
@@ -930,6 +944,7 @@ local function napelnijBuzie(gracz, postac, root, nr)
 	buzia[gracz] = { nr = nr, model = model, root = root }
 end
 
+local wLocie = {} -- [nr kwasu] = true: ktos go wlasnie wyplul i leci do jeziora
 local kolorKaluzy = {} -- [nr kaluzy] = nr kwasu
 local przyciski = {}
 local function wezDoBuzi(gracz, k)
@@ -937,6 +952,7 @@ local function wezDoBuzi(gracz, k)
 	local nr = kolorKaluzy[k]
 	if not root or not gracze[gracz] or not nr or not potrzebny(nr) then return end
 	if buzia[gracz] then return powiedz(gracz, Dane.TEKST.Buzia) end
+	if wLocie[nr] then return end
 	for _, b in buzia do
 		if b.nr == nr then return powiedz(gracz, Dane.TEKST.Kolega) end
 	end
@@ -1031,6 +1047,7 @@ local function koniecWrzenia()
 end
 
 local function wlej(nr)
+	wLocie[nr] = nil
 	if not potrzebny(nr) then return end
 	stan:SetAttribute("S" .. nr, true)
 	TweenService:Create(kwas, TweenInfo.new(1.5), { Color = Dane.KWASY[nr].kolor }):Play()
@@ -1058,6 +1075,7 @@ local function wypluj(gracz)
 	local doSrodka = (Dane.JEZIORO - root.Position) * PLASKO
 	local cel = if doSrodka.Magnitude > 14 then root.Position * PLASKO + doSrodka.Unit * math.max(14, doSrodka.Magnitude - 22) else Dane.JEZIORO * PLASKO
 	pokaz("Wypluj", root.Position, cel + Vector3.new(0, kwas.Position.Y, 0), nr)
+	wLocie[nr] = true
 	task.delay(0.9, wlej, nr)
 end
 

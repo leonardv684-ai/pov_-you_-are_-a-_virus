@@ -8,7 +8,7 @@ status: zaczęty
 # 06 Żołądek
 
 **Skąd:** [[05 Serce]]
-**Dokąd:** [[07 Nerki]], odnogi: [[13 Wątroba]], [[14 Trzustka]], [[15 Jelita]], [[16 Śledziona]]
+**Dokąd:** [[07 Nerki]], odnogi: [[08 Ręce i dłonie]], [[13 Wątroba]], [[14 Trzustka]], [[15 Jelita]], [[16 Śledziona]]
 **Wysokość podłogi w planie AI:** Y = 540 (stopy = 0, czubek głowy ≈ 1000)
 
 ## Co było w planie AI
@@ -31,6 +31,7 @@ status: zaczęty
 | `09 wrzod` | krater w podłodze | 6, 7 |
 | `10 odzwiernik` | guma i zwieracz, za nimi droga do [[15 Jelita\|jelit]] | 7 |
 
+- **Dwa przejścia do [[08 Ręce i dłonie|rąk]]** (29.12.2026, czeka na test): jedno w sali `02 dno zoladka` (`reka 1`), drugie w `03 gruczoly` (`reka 2`), na wprost ramp z sali 1. To tunele zakończone zamkniętą komorą, otwarte od razu. Model: `Workspace.Brzuch."przejscia do rak"`, skrypt `PrzejsciaDoRak`. Jedzenie i wydarzenia omijają tunele, ale wirusy mogą tam wejść. Kopia ścian sprzed zmiany: `ServerStorage."Sciany brzucha przed rekami (kopia)"`. Które przejście to lewa, a które prawa ręka, jeszcze nieustalone.
 - Podłogi na wysokościach -320, -333, -346 i -358. Wszędzie prowadzą rampy, więc da się też wrócić.
 - Każdy pokój to osobny model: `sciana`, `podloga`, `faldy` (bez kolizji), `kulki`, `swiatlo`. Rampy i wieńce są w `przejscia`.
 - Fałdy to teraz gładkie, wijące się wałki (`falda`, bez kolizji), a nie kanciaste płaty. Z płatów [[Ściana w nosie]] zostały ściany labiryntu, reszta to [[Kulki]].
@@ -38,7 +39,7 @@ status: zaczęty
 - **Kwasy żołądkowe** (ozdoba, nie parzą; kwasy do zbierania są w małych kałużach): `Brzuch.kwasy`, każdy w innym kolorze, 10 jeziorek w pokojach 2, 3, 4, 6, 7, 8 i 10, do tego bąble i strużki przy głównym jeziorze i kwas w kraterze. Płyn nie ma kolizji, wchodzi się do niecki.
 - **Muzyka:** własna, inna niż w płucach, `BrzuchMuzyka` („Out After Dark”, wersje Strings Only i Underscore na zmianę: ciche, skradające się smyczki. „Drifting Sky (a)” i „Reasoning Mystery” odrzucone po teście, brzmiały jak wesołe miasteczko).
 - Kto zginie, wraca do tego samego pokoju. Nazwy pokoi, zakresy i miejsca odrodzenia: `PlucaDane.BRZUCH`.
-- Budowa, w tej kolejności: `BudowaBrzucha`, `WygladBrzucha`, `KwasyBrzucha`, `FaldyBrzucha`, `WykonczenieBrzucha`, `LevelBudowa`, `LevelBudowa2` (w `skrypty/brzuch`). **Ponowne uruchomienie kasuje cały `Workspace.Brzuch`**, razem z dołożonymi zadaniami.
+- Budowa, w tej kolejności: `BudowaBrzucha`, `WygladBrzucha`, `KwasyBrzucha`, `FaldyBrzucha`, `WykonczenieBrzucha`, `PrzejsciaDoRak`, `LevelBudowa`, `LevelBudowa2` (w `skrypty/brzuch`). **Ponowne uruchomienie kasuje cały `Workspace.Brzuch`**, razem z dołożonymi zadaniami.
 - Stara pusta sala: `ServerStorage."Stary zoladek (kopia)"`.
 
 ### Do sprawdzenia w grze

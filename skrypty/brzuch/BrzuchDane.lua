@@ -154,7 +154,7 @@ Dane.TEKST = {
 	Slabe = { "THE GUM IS TOO TOUGH!", "Only super stomach acid from the lake can melt it" },
 	Tabletka = { "THE PILL IS BROKEN!", "The human stays sick. You feel better" },
 	Topi = { "THE GUM IS MELTING!", "Nothing can stop super stomach acid" },
-	Koniec = { "THE GUM IS GONE!", "Go to the end of the tunnel" },
+	Koniec = { "THE GUM IS GONE!", "The tunnel is open" },
 	Potka = { "%s POTION LEVEL %d APPEARED!", "Look on the floor in: %s", 6 }, -- moc, poziom, pokoj
 	Rozwal = { "SPIT AT THE WALL!", "Your red spit can break the way to the intestines", 5 },
 	Rozwalone = { "THE WALL IS BROKEN!", "The way to the intestines is open", 5 },
@@ -167,9 +167,6 @@ Dane.TEKST = {
 -- Rozwala ja czerwone plucie, ulepszenie za oczy: ok. 5 sekund strzelania.
 -- true = droga do jelit otwiera sie razem z guma, jak wczesniej.
 Dane.JELITA_OTWARTE = false
-Dane.ZAPORA_HP = 600
--- Kto dojdzie na koniec korytarza, nagle zmienia sie w wirusa z rogami i dostaje +15% HP i obrazen. Nic tam nie stoi.
-Dane.ULEPSZENIE = Vector3.new(374, -353, 88)
-Dane.ULEPSZENIE_R = 10
+Dane.ZAPORA_HP = 400
 
 return Dane

@@ -15,7 +15,7 @@ local Oczy = require(ReplicatedStorage:WaitForChild("OczyDane"))
 local Nos = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
 local Ruch = require(ServerScriptService:WaitForChild("BakterieRuch"))
 -- atrybuty dla klienta: Faza, Etap (skradzione kolory + 1), Wyrwane, C1-C5 (gdzie stoja czopki), PodpowiedzOd, Mrugniecie, LzyOd,
--- KropleDo (czas serwera), Sygnaly (ile przeniesiono), SzefHP, SzefMax. Atrybut gracza NiesieObraz: z ktorego oka niesie obraz (1 albo 2).
+-- KropleDo i FalaDo (czas serwera), Strach (0-1, jak duzy jest cien), Sygnaly (ile przeniesiono), SzefHP, SzefMax. Atrybut gracza NiesieObraz: z ktorego oka niesie obraz (1 albo 2).
 local stan = ReplicatedStorage:WaitForChild("OczyStan")
 local zdarzenie = ReplicatedStorage:WaitForChild("OczyZdarzenie")
 local napisy = ReplicatedStorage:WaitForChild("PlucaZdarzenie") -- duzy napis na ekranie rysuje PlucaKlient
@@ -414,7 +414,8 @@ local function zacznijStraszenie()
 	ustawFaze("strasz")
 	podpowiedzZa()
 	ustawSwiatlo(true)
-	straszenieOd = os.clock() + 5
+	straszenieOd = os.clock() + 3
+	stan:SetAttribute("Strach", 0)
 	oglos(Dane.TEKST.Strasz)
 end
 
@@ -468,7 +469,7 @@ local function wezObraz(gracz, oko)
 	gracz:SetAttribute("NiesieObraz", oko)
 end
 -- oko sie obraca i wszyscy zjezdzaja raz w jedna, raz w druga strone
-local function zatocz(razy)
+local function zatocz(razy, sila)
 	local S = Dane.WYDARZENIA.spojrzenie
 	local kat, strona = los:NextNumber(0, 2 * math.pi), 1
 	local bok = Vector3.new(math.cos(kat), 0, math.sin(kat))
@@ -477,7 +478,7 @@ local function zatocz(razy)
 		for _ = 1, razy do
 			if faza ~= start then return end
 			strona = -strona
-			for gracz in gracze do zdarzenie:FireClient(gracz, "Spojrz", bok * strona * S.Sila, S.Trwa) end
+			for gracz in gracze do zdarzenie:FireClient(gracz, "Spojrz", bok * strona * (sila or S.Sila), S.Trwa) end
 			task.wait(S.Co)
 		end
 	end)
@@ -637,13 +638,15 @@ function wydarz.spojrzenie()
 		if faza == "kolory" then zatocz(Dane.WYDARZENIA.spojrzenie.Razy) end
 	end)
 end
-function wydarz.deszcz()
-	local K = Dane.WYDARZENIA.deszcz
-	oglos(Dane.TEKST.deszcz)
-	task.delay(2, function()
-		powtarzaj(math.floor(K.Trwa / K.Co), K.Co, function()
-			for _, g in gracze do kropla(g, los:NextNumber() < K.Celnie, K) end
-		end)
+-- plytka fala lez: bakterie znikaja, a gracze slizgaja sie po wodzie (OczyKlient)
+function wydarz.fala()
+	local K = Dane.WYDARZENIA.fala
+	oglos(Dane.TEKST.fala)
+	task.delay(1.5, function()
+		if faza ~= "kolory" then return end
+		stan:SetAttribute("FalaDo", serwer() + K.Trwa)
+		wyczyscWrogow()
+		nastepnyWrog = os.clock() + K.Trwa
 	end)
 end
 
@@ -797,20 +800,37 @@ local function zacznijLzy()
 			gracz:SetAttribute("PrzeszedlOczy", true) -- daje tez nagrode
 		end
 	end
-	for gracz in zginal do gracz:SetAttribute("PrzeszedlOczy", true) end -- kto akurat zginal, tez przeszedl
+	-- kto akurat zginal albo wlasnie sie odrodzil, tez przeszedl
+	for gracz in powitani do
+		if zginal[gracz] or gracze[gracz] then gracz:SetAttribute("PrzeszedlOczy", true) end
+	end
 	ustawFaze("koniec")
 end
 
+-- wolane co 0.1 s: cien rosnie, dopoki ktos stoi w swietle
+local progCienia = 0
 local function pilnujSwiatla(teraz)
-	if faza ~= "strasz" or teraz < straszenieOd then return end
+	if faza ~= "strasz" then
+		progCienia = 0
+		return
+	end
+	if teraz < straszenieOd then return end
+	local stoi = false
 	for _, g in gracze do
 		for _, s in Dane.SWIATLA do
 			local d = g.root.Position - s
-			if (d * PLASKO).Magnitude < Dane.SWIATLO_R and d.Y > -3 and d.Y < 25 then
-				task.spawn(zacznijLzy)
-				return
-			end
+			if (d * PLASKO).Magnitude < Dane.SWIATLO_R and d.Y > -3 and d.Y < 25 then stoi = true end
 		end
+	end
+	local C, byl = Dane.STRASZENIE, stan:GetAttribute("Strach") or 0
+	local strach = math.clamp(byl + 0.1 / C.Trwa * (if stoi then 1 else -C.Maleje), 0, 1)
+	if strach ~= byl then stan:SetAttribute("Strach", strach) end
+	if strach >= 1 then
+		task.spawn(zacznijLzy)
+	elseif progCienia < 2 and strach >= (progCienia + 1) / 3 then
+		progCienia += 1
+		oglos(Dane.TEKST.Cien[progCienia])
+		zatocz(1, 7) -- czlowiek sie wzdryga, ale nie wypycha gracza ze swiatla
 	end
 end
 
@@ -858,6 +878,8 @@ local function reset()
 	stan:SetAttribute("KropleDo", nil)
 	stan:SetAttribute("LzyOd", nil)
 	stan:SetAttribute("Mrugniecie", nil)
+	stan:SetAttribute("FalaDo", nil)
+	stan:SetAttribute("Strach", nil)
 	zacznijEtap(1)
 end
 reset()
@@ -874,8 +896,6 @@ local function sprawdzGraczy(teraz)
 			continue
 		end
 		if g and g.root == root then continue end
-		-- skonczony level zaczyna sie od nowa dla kogos, kto go jeszcze nie przeszedl i wchodzi do pustych oczu
-		if faza == "koniec" and not next(gracze) and not next(zginal) and not gracz:GetAttribute("PrzeszedlOczy") then reset() end
 		gracze[gracz] = { root = root, hum = hum, spokojDo = teraz + Dane.WROGOWIE.Spokoj }
 		if powitani[gracz] or faza == "koniec" or faza == "lzy" then continue end
 		if not next(powitani) then podpowiedzZa() end
@@ -887,6 +907,15 @@ local function sprawdzGraczy(teraz)
 			local zadanie = if faza == "kolory" then napisEtapu() else ({ sygnal = T.Sygnal, krople = T.Krople, straznik = T.Straznik, strasz = T.Strasz })[faza]
 			if zadanie then powiedz(gracz, zadanie) end
 		end)
+	end
+	-- skonczony level zaczyna sie od nowa dla kogos, kto go jeszcze nie przeszedl, takze gdy inni jeszcze tu sa
+	if faza == "koniec" then
+		for gracz in gracze do
+			if gracz:GetAttribute("PrzeszedlOczy") then continue end
+			reset()
+			table.clear(gracze) -- za chwile wejda na nowo i zobacza zadanie
+			break
+		end
 	end
 	if next(gracze) then return end
 	if next(wrogowie) then wyczyscWrogow() end

@@ -1,0 +1,3 @@
+-- StarterPlayer.StarterCharacterScripts.Animate (LocalScript)
+-- Pusty celowo: zastepuje domyslny skrypt animacji Robloxa. Wirus nie ma stawow, wiec animacje chodzenia i tak nic nie ruszaly,
+-- ale nigdy sie nie konczyly, zbieraly sie do limitu 64 i zasypywaly konsole bledami.
