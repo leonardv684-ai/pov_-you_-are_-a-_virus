@@ -66,7 +66,7 @@ W oknie jest dziesięć zakładek: **Main** (przełączniki), **Bans**, **Admin*
 - Własna lista banów i czarny ekran w grze były tu przez chwilę 23.12.2026 i zostały usunięte, bo zbanowany mógł wejść do lobby.
 
 ## Zakładka Admin
-Do 29.12.2026 nazywała się Give Admin. Przycisk w środku dalej ma napis GIVE ADMIN.
+Od 29.12.2026 ma pod spodem dwie zakładki: **Give** (nadawanie admina, opis niżej) i **Take** (na razie pusta). Wcześniej nazywała się Give Admin. Przycisk w środku dalej ma napis GIVE ADMIN.
 W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną), a pod spodem jest przycisk **GIVE ADMIN**. Gracz nie musi być online. Czeka na test.
 
 - Gracz dostaje rolę Admin (poziom 2): panel z zakładkami Main, Bans i Players oraz podpis „⚔️ Admin” nad głową. Jeśli jest na tym samym serwerze, panel pojawia się od razu, a na innym po ponownym wejściu.
