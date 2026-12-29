@@ -140,7 +140,7 @@ tags: [plan, aktualne]
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
 - [x] Jelita: 23 kolorowe pokoje, bez zadań: [[15 Jelita]] (czeka na test)
 - [x] Droga do jelit zamknięta ścianą, dopóki gracz nie przejdzie oczu: [[15 Jelita]] (czeka na test)
-- [x] Ulepszenie wirusa na końcu korytarza za gumą (+15% HP i obrażeń, nowy wygląd z rogami) i rzadkie potki w brzuchu: [[Postać wirusa]], [[Level w brzuchu]] (czeka na test)
+- [x] Ulepszenie wirusa od razu po rozpuszczeniu gumy (+15% HP i obrażeń, nowy wygląd z rogami) i rzadkie potki w brzuchu: [[Postać wirusa]], [[Level w brzuchu]] (czeka na test)
 - [x] Oczy: dwoje ogromnych oczu i 22 mniejsze pokoje na równej podłodze, bez zadań: [[11 Oczy]] (czeka na test)
 - [x] Po oczach plucie jest czerwone, zawsze podwójne i mocniejsze, i rozwala ścianę z brzucha do jelit: [[Level w oczach]], [[Level w brzuchu]] (Claude sprawdził w Play sam, czeka na test we dwóch i na telefonie)
 - [x] Oczy: zamiast lekarza człowiek trze oczy wielkimi palcami: [[Level w oczach]] (czeka na test)
