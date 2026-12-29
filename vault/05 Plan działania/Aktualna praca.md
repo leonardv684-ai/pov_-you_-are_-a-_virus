@@ -146,6 +146,11 @@ tags: [plan, aktualne]
 - [x] Usunięty podwójny skok po płucach: [[Level w płucach]] (czeka na test)
 - [x] Brzuch: dwa przejścia do rąk przy Great Hall, na razie same tunele bez zadań: [[06 Żołądek]] (czeka na publikację i test)
 
+- [x] Lagi: boksy z potkami znikają z mapy po starcie serwera, mniej cieni (kulki w nosie, kamienie, krwinki), lżejsze kosmki w jelitach, `StreamingTargetRadius` 512 zamiast 1024, wyłączone skrypty nieużywanego `IAV_Level04` (zmierzone w Play: 60 FPS we wszystkich organach na komputerze Leonarda; telefon niesprawdzony)
+- [x] Podpowiedzi: krwiobieg mówi, żeby iść pod prąd do nosa, a po podniesieniu wykałaczki jest zadanie z językiem: [[Napisy obszarów]] (czeka na test)
+- [x] Spokojniejsza muzyka w oczach: [[11 Oczy]] (czeka na odsłuch)
+- [ ] Śmierć w krwiobiegu odradza w ustach na starcie. Zapytać zespół, czy tak ma być
+
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)
 - [x] Jelita: 23 kolorowe pokoje, bez zadań: [[15 Jelita]] (czeka na test)

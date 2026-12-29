@@ -1,5 +1,5 @@
 -- StarterPlayer.StarterPlayerScripts.OczyMuzyka (LocalScript)
--- Muzyka oczu: w stylu tej z brzucha, ale inny utwor. Gra wszedzie w oczach (OczyDane.wOczach). Kazdy slyszy ja tylko u siebie.
+-- Muzyka oczu: spokojna i cicha, bez napiecia jak przed walka. Gra wszedzie w oczach (OczyDane.wOczach). Kazdy slyszy ja tylko u siebie.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -8,12 +8,11 @@ local TweenService = game:GetService("TweenService")
 local Dane = require(ReplicatedStorage:WaitForChild("OczyDane"))
 local gracz = Players.LocalPlayer
 
-local GLOSNOSC = 0.5
+local GLOSNOSC = 0.16
 local WEJSCIE, WYJSCIE = 1.5, 2 -- sekundy pojawiania sie i cichniecia
--- graja na zmiane (APM Music, darmowe w Roblox)
+-- graja na zmiane, jeden utwor gra w kolko (darmowe w Roblox)
 local UTWORY = {
-	"rbxassetid://9044409230", -- The Plot Thickens (Orchestra Only): drzace smyczki, cymbaly i klarnet
-	"rbxassetid://9044409538", -- The Plot Thickens (Underscore): same smyczki z tajemniczym tlem
+	"rbxassetid://9046434583", -- Gentle Wonder: miekki, rowny, prawie bez naglych skokow glosnosci (3:49)
 }
 
 local folder = Instance.new("Folder")

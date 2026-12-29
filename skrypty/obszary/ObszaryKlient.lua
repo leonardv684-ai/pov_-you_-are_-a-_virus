@@ -18,7 +18,8 @@ local NOWY = "NEW AREA UNLOCKED!"
 
 local OBSZARY = {
 	usta = { nazwa = "THE MOUTH", kolor = Color3.fromRGB(255, 150, 165) },
-	krwiobieg = { nazwa = "THE BLOODSTREAM", kolor = Color3.fromRGB(255, 80, 80) },
+	krwiobieg = { nazwa = "THE BLOODSTREAM", kolor = Color3.fromRGB(255, 80, 80),
+		dopisek = "GO AGAINST THE FLOW TO REACH THE NOSE" },
 	nos = { nazwa = "THE NOSE", kolor = Color3.fromRGB(255, 225, 90) },
 	pluca = { nazwa = "THE LUNGS", kolor = Color3.fromRGB(130, 215, 255) },
 	brzuch = { nazwa = "THE STOMACH", kolor = Color3.fromRGB(215, 240, 80) },
@@ -47,6 +48,8 @@ local SZUKAJ = { naglowek = "THE MOUTH", nazwa = "FIND THE DENTAL SCRAPER", kolo
 	dopisek = "WHILE THE TINY GOOD BACTERIA TRY TO HUNT YOU" }
 local ZDRAP = { naglowek = "YOU FOUND THE DENTAL SCRAPER!", nazwa = "SCRAPE OFF THE TARTAR", kolor = ZADANIE_KOLOR,
 	dopisek = "IT BLOCKS THE WAY TO THE BLOODSTREAM" }
+local JEZYK = { naglowek = "YOU GOT THE TOOTHPICK!", nazwa = "RAISE THE TONGUE", kolor = ZADANIE_KOLOR,
+	dopisek = "GO BACK TO THE MOUTH AND HOLD THE TOOTHPICK NEXT TO THE TONGUE" }
 
 ----------------------------------------------------------------- napis
 
@@ -134,7 +137,13 @@ local kamien = workspace:WaitForChild("KamienNazebny")
 local maZadanie = not kamien:GetAttribute("Zdjety")
 if maZadanie then task.spawn(pokaz, nil, SZUKAJ) else task.spawn(pokaz, "YOU START HERE", OBSZARY.usta) end
 
+local function maWykalaczke()
+	local postac, plecak = gracz.Character, gracz:FindFirstChildOfClass("Backpack")
+	return (postac and postac:FindFirstChild("Toothpick")) or (plecak and plecak:FindFirstChild("Toothpick"))
+end
+
 local odkryte = {}
+local zJezykiem = false
 while true do
 	local root = mojRoot()
 	local gdzie = root and obszar(root.Position, gracz:GetAttribute("WNosie") == true)
@@ -146,6 +155,11 @@ while true do
 	if maZadanie and gracz:GetAttribute("ZnalazlSkrobak") then
 		maZadanie = false
 		if root and not gdzie and not kamien:GetAttribute("Zdjety") then task.spawn(pokaz, nil, ZDRAP) end
+	end
+	-- po nosie: co zrobic z wykalaczka. Kto byl juz w plucach, ten to wie
+	if not zJezykiem and maWykalaczke() then
+		zJezykiem = true
+		if not odkryte.pluca then task.spawn(pokaz, nil, JEZYK) end
 	end
 	task.wait(CO_ILE)
 end
