@@ -6,7 +6,8 @@
 	Tab "Main": four switches (bottom right): Fly, Noclip, Invisibility and God Mode. No hotkeys to switch them yet.
 		Bottom left: SKIP PHASE and SKIP ORGAN. Level 2 (Admin) and up.
 	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
-	Tab "Admin": two tabs under it. "Take" is empty for now. "Give" makes someone an admin (level 2) by username. Only for level 3 (Owner).
+	Tab "Admin": two tabs under it. "Give" makes someone an admin (level 2) by username. Only for level 3 (Owner).
+		"Take" takes all of it back: the panel, the role and the text above their head.
 		With "Role" ticked: your own text above their head, and ticks for the tabs they can use (cfg.tabs, checked by the server too).
 	Tab "Give": gives a player any tool or potion of the game, or as many teeth as you type. Only for level 2 (Admin) and up.
 	Tab "Messages": "Some Players" and "Everyone" show a text on their screens. Level 2 (Admin) and up.
@@ -690,7 +691,12 @@ local function build(level, cfg, startOpen)
 			mainTabs.add("Admin", function(page)
 				local adminTabs = makeTabs(page, 34, C.accent2)
 				adminTabs.add("Give", giveForm)
-				adminTabs.add("Take") -- empty for now
+				adminTabs.add("Take", function(takePage)
+					local form = nameForm(takePage, "takeadmin", "TAKE EVERYTHING", C.danger, false)
+					form.AnchorPoint = Vector2.zero
+					form.Position = UDim2.fromOffset(4, 8)
+					form.Size = UDim2.new(0.5, -12, 0, 270)
+				end)
 				adminTabs.show(1)
 			end)
 		end

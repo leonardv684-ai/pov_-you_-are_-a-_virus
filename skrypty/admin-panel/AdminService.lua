@@ -1542,6 +1542,91 @@ define("giveadmin", 3, function(admin, query, roleName, tabs)
 	return true, name .. " is now an admin." .. (online and "" or " They get the panel when they join.")
 end)
 
+-- "Take" under "Admin": takes back everything given there: the panel, the role and the text above the head.
+-- The other servers get it at once too. Owners can't lose it here.
+do
+	local TOPIC = "AdminPanelTake"
+
+	local function forget(data, userId)
+		data.assign[tostring(userId)] = nil
+		data.roles["person:" .. userId] = nil -- a role typed only for them
+	end
+
+	local function dropOnline(userId)
+		local player = Players:GetPlayerByUserId(userId)
+		if not player then
+			return
+		end
+		refreshPlayerRole(player) -- the panel closes, which also stops Fly and Noclip
+		if not tabsOf[player].Main then -- the switches they left on
+			if player.Character then
+				showCharacter(player.Character)
+			end
+			setGod(player, false)
+			player.DevEnableMouseLock = true -- Fly switches it off
+		end
+	end
+
+	if not RunService:IsStudio() then
+		task.spawn(function()
+			for try = 1, 5 do
+				local ok, problem = pcall(MessagingService.SubscribeAsync, MessagingService, TOPIC, function(message)
+					local userId = message.Data
+					if type(userId) == "number" then
+						forget(roleData, userId) -- the saved data can still be old here for a few seconds
+						dropOnline(userId)
+					end
+				end)
+				if ok then
+					return
+				end
+				warn("[AdminPanel] Taking roles from other servers does not work yet: " .. tostring(problem))
+				task.wait(try * 10)
+			end
+		end)
+	end
+
+	define("takeadmin", 3, function(admin, query)
+		local userId, name, err = userFromName(query)
+		if not userId then
+			return false, err
+		end
+		if userId == admin.UserId then
+			return false, "You can't take it from yourself."
+		end
+		refreshRoles(true)
+		local listed = Config.Admins[userId]
+		local current = roleOf(userId)
+		if
+			(game.CreatorType == Enum.CreatorType.User and userId == game.CreatorId)
+			or (listed and (listed == true and 2 or listed) >= 2)
+			or (current and (tonumber(current.level) or 0) >= 3)
+		then
+			return false, "You can't take it from " .. name .. ", they are an Owner."
+		end
+		if not roleData.assign[tostring(userId)] then
+			return false, name .. " has nothing to take."
+		end
+
+		local saved = mutateRoles(function(t)
+			forget(t, userId)
+		end)
+		dropOnline(userId)
+		log(admin, "Took everything from " .. name)
+		if not saved then
+			return false, name .. " lost it only on this server. Roblox did not save it. Try again later."
+		end
+		if not RunService:IsStudio() then
+			local ok, problem = pcall(MessagingService.PublishAsync, MessagingService, TOPIC, userId)
+			if not ok then
+				warn("[AdminPanel] Other servers don't know yet: " .. tostring(problem))
+				return true, "Took everything from " .. name .. ". On another server it is gone when they join again."
+			end
+		end
+		return true, "Took everything from " .. name .. "."
+	end)
+end
+
 ---------------------------------------------------------------------
 -- Remote handler
 ---------------------------------------------------------------------

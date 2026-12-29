@@ -66,7 +66,7 @@ W oknie jest dziesięć zakładek: **Main** (przełączniki), **Bans**, **Admin*
 - Własna lista banów i czarny ekran w grze były tu przez chwilę 23.12.2026 i zostały usunięte, bo zbanowany mógł wejść do lobby.
 
 ## Zakładka Admin
-Od 29.12.2026 ma pod spodem dwie zakładki: **Give** (nadawanie admina, opis niżej) i **Take** (na razie pusta). Wcześniej nazywała się Give Admin. Przycisk w środku dalej ma napis GIVE ADMIN.
+Od 29.12.2026 ma pod spodem dwie zakładki: **Give** (nadawanie admina, opis niżej) i **Take** (zabieranie wszystkiego). Wcześniej nazywała się Give Admin. Przycisk w środku dalej ma napis GIVE ADMIN.
 W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną), a pod spodem jest przycisk **GIVE ADMIN**. Gracz nie musi być online. Czeka na test.
 
 - Gracz dostaje rolę Admin (poziom 2): panel z zakładkami Main, Bans i Players oraz podpis „⚔️ Admin” nad głową. Jeśli jest na tym samym serwerze, panel pojawia się od razu, a na innym po ponownym wejściu.
@@ -78,7 +78,7 @@ W lewym górnym rogu wpisuje się nick gracza (nazwę konta, nie wyświetlaną),
 - Ponowne nadanie zmienia rolę: można poprawić nazwę i tiki albo bez tiku **Role** zrobić z osoby zwykłego Admina. Ownerów i siebie zmienić się nie da.
 - Bez zakładki Games nie ma przycisku CHOOSE TEAMS w Messages i Voting, a bez Main wejście przez Games nie włącza Invisibility i God Mode.
 - Własna rola to wpis `person:<UserId>` w `AdminPanelRoles_v1` z listą `tabs`. Nowa zakładka: dopisz ją do `TABS` w `AdminService` i `AdminPanelClient`.
-- Nie ma osobnego przycisku zabierania admina. Panel zabiera rola bez żadnego tiku, ale napis zostaje.
+- **Take** (29.12.2026): wpisuje się nick i klika **TAKE EVERYTHING**. Gracz traci wszystko, co dostał w Give: panel, rolę, zaznaczone zakładki i napis nad głową, także offline. Gasną mu też włączone Fly, Noclip, Invisibility i God Mode. Inne serwery dowiadują się od razu (temat `AdminPanelTake`). Ownerom i sobie zabrać się nie da. Ząbków, narzędzi i potek z zakładki Give nie zabiera. Akcja `takeadmin` w `AdminService`. Czeka na test.
 
 ## Zakładka Give
 W lewym górnym rogu wpisuje się nick gracza z tego samego serwera (puste pole = Ty), a pod spodem jest przewijana lista: jeden pasek na rodzaj przedmiotu (miecz, wykałaczka, hak dentystyczny, potki Speed, Jump i Health). Gdy przedmiot ma poziomy, po kliknięciu obok pokazują się numery do wyboru: hak 1–2 (2 = złoty), potki 1–5. Otwarty jest tylko jeden pasek naraz, a numery powstają dopiero po kliknięciu. Kliknięcie działa dokładnie tak jak podniesienie z ziemi: gracz dostaje kopię, a przedmiot na mapie zostaje. Narzędzie trafia od razu do ręki, a potka do ekwipunku. Widzi ją Admin i Owner. Czeka na test.

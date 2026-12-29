@@ -6,7 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 29.12.2026
-- Pod Admin są zakładki Give (to, co było) i Take, na razie pusta: [[Panel admina]].
+- Pod Admin są zakładki Give (to, co było) i Take. Take po wpisaniu nicku zabiera graczowi wszystko naraz, bez wybierania, także napis roli: [[Panel admina]].
 - Zakładka Give Admin w panelu nazywa się teraz Admin: [[Panel admina]].
 
 ## 26.12.2026
