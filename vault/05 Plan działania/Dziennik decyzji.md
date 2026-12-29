@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 29.12.2026
+- Players i Games są w panelu w jednej zakładce, razem z tworzeniem gry z wpisanych nicków: gracze są zabierani, gdziekolwiek grają: [[Panel admina]].
 - Pod Admin są zakładki Give (to, co było) i Take. Take po wpisaniu nicku zabiera graczowi wszystko naraz, bez wybierania, także napis roli: [[Panel admina]].
 - Zakładka Give Admin w panelu nazywa się teraz Admin: [[Panel admina]].
 

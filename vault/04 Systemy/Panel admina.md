@@ -54,7 +54,7 @@ Pomijają to, gdzie admin akurat stoi. Widzi je Admin i Owner. Czeka na test.
 - Robi to `TeleportSerwer` (`ORGANY`, `FAZY`), panel prosi go przez `ServerStorage.PanelSkip`. Nowy level trzeba tam dopisać ([[Teleport do leveli]]).
 
 ## Zakładka Bans
-W oknie jest dziesięć zakładek: **Main** (przełączniki), **Bans**, **Admin**, **Give**, **Messages**, **Voting**, **Players**, **Games**, **Teleport** i **Events** (na razie pusta). Czeka na test w opublikowanej grze.
+W oknie jest dziewięć zakładek: **Main** (przełączniki), **Bans**, **Admin**, **Give**, **Messages**, **Voting**, **Servers** (w środku Players, Games i Create Game), **Teleport** i **Events** (na razie pusta). Czeka na test w opublikowanej grze.
 
 - Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
@@ -108,6 +108,18 @@ Osobna zakładka obok Messages. Pod spodem ma tak samo **Some Players** (nicki a
 - Admin widzi głosy na żywo pod przyciskiem. Po przejściu na inny serwer panel już ich nie pokaże.
 - Każdy serwer liczy swoich graczy i zapisuje wynik w `MemoryStoreService` (`AdminPanelVote_…`). Akcje `votestart` i `votestatus` w `AdminService`, kartę rysuje `AnnouncementClient`.
 - Minuta przerwy między wysłaniami jest wspólna dla wiadomości i głosowań. Wygląd, czasy i liczbę odpowiedzi wybrał Claude, do oceny.
+
+## Zakładka Servers
+Od 29.12.2026 zbiera w jednym miejscu trzy zakładki: **Players**, **Games** (obie bez zmian) i **Create Game**. Nazwy Servers i Create Game wybrał Claude, do oceny. Każdą z trzech można osobno zaznaczyć w roli.
+
+### Create Game
+Wpisuje się liczbę graczy (1-5000) i listę nicków po przecinku, spacji albo w nowych liniach. **CREATE GAME** zabiera te osoby z lobby i z trwających gier i tworzy im nową, prywatną grę. Widzi ją Admin i Owner. Czeka na test po publikacji.
+
+- **W jednej grze mieści się 60 osób**, bo tyle ma `Max Players` ciała (`GameSize` w `Config`, trzeba zmieniać razem). Większa lista dzieli się po kolei na kilka gier po 60, panel pokazuje ile.
+- Zabiera tylko tych, którzy teraz grają. Panel pisze, ilu znalazł i kogo nie ma.
+- Wpisany gracz nie jest pytany o zgodę i wychodzi z gry, w której był.
+- Nicków nie może być więcej niż wpisana liczba, może być mniej.
+- Akcja `creategame` w `AdminService`: serwery dostają nicki przez `MessagingService` (temat `AdminPanelGather`) i same wysyłają swoich graczy na wspólny `ReservedServerId`. Nieudany teleport ponawiają do 3 razy. W Studio teleport nie działa.
 
 ## Zakładka Players
 Lista wszystkich graczy na tym samym serwerze, a obok każdego liczba jego ząbków. Na środku paska jest ranga: 👑 Owner (ta sama korona co w ikonce panelu), ⚔️ Admin albo 🛡️ Moderator, a u zwykłego gracza puste miejsce (atrybut `AdminLevel`, ustawia go `AdminService`). Zmienia się na żywo, także gdy ktoś wejdzie albo wyjdzie. Liczba pochodzi z `leaderstats.Teeth`, czyli z tej samej wartości, którą gra zapisuje ([[Zęby i sklep]]). Tylko pokazuje, niczego nie zmienia. Zakładkę widzi każdy admin. Czeka na test.

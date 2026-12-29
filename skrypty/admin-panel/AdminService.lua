@@ -190,7 +190,7 @@ local levels = {} -- [player] = 0 to 3
 local tabsOf = {} -- [player] = { [tab] = true }, what they can use in the panel
 local accessKeys = {} -- [player] = level and tabs as a text, to notice a change
 
-local TABS = { "Main", "Skip", "Bans", "Give", "Messages", "Voting", "Players", "Games", "Teleport", "Events" } -- same in AdminPanelClient
+local TABS = { "Main", "Skip", "Bans", "Give", "Messages", "Voting", "Players", "Games", "Create Game", "Teleport", "Events" } -- same in AdminPanelClient
 local LEVEL_1_TABS = { "Main", "Players", "Games", "Teleport" }
 local BODY_TABS = { Skip = true, Teleport = true } -- nothing for them in the lobby
 
@@ -1468,6 +1468,206 @@ do
 	end)
 end
 
+-- "Create Game": takes the typed players from wherever they play now (lobby or any game) and puts them in a new game.
+-- Every server gets the usernames, answers who of them is there and sends them itself. All go to one ReservedServerId:
+-- the first teleport starts that server. More players than fit in one game = more games.
+do
+	local TOPIC = "AdminPanelGather"
+	local MAX_PLAYERS = 5000 -- same in AdminPanelClient
+	local NAMES_AT_ONCE = 30 -- in one message between servers: Roblox allows only 1 kB
+	local ANSWER_TIME = 6 -- seconds to wait for the other servers
+	local TRIES = 3
+
+	-- Sends players of this server to the game `id`, again when Roblox says it failed.
+	local function send(id, players)
+		for from = 1, #players, 50 do
+			local left = table.move(players, from, math.min(from + 49, #players), 1, {})
+			task.spawn(function()
+				for try = 1, TRIES do
+					local failed = {}
+					local conn = TeleportService.TeleportInitFailed:Connect(function(p, result, message)
+						if result ~= Enum.TeleportResult.IsTeleporting and table.find(left, p) and not table.find(failed, p) then
+							table.insert(failed, p)
+							warn("[AdminPanel] Create Game: " .. p.Name .. ": " .. tostring(message))
+						end
+					end)
+					local options = Instance.new("TeleportOptions")
+					options.ReservedServerId = id
+					local ok, problem = pcall(TeleportService.TeleportAsync, TeleportService, Config.BodyPlaceId, left, options)
+					if ok then
+						local deadline = os.clock() + 30
+						local waiting
+						repeat
+							task.wait(0.5)
+							waiting = 0
+							for _, p in left do
+								if p.Parent and not table.find(failed, p) then
+									waiting += 1
+								end
+							end
+						until waiting == 0 or os.clock() > deadline
+					else
+						warn("[AdminPanel] Create Game: teleport failed: " .. tostring(problem))
+						failed = left
+					end
+					conn:Disconnect()
+					left = {}
+					for _, p in failed do
+						if p.Parent then
+							table.insert(left, p)
+						end
+					end
+					if #left == 0 then
+						return
+					end
+					task.wait(try * 2)
+				end
+			end)
+		end
+	end
+
+	-- names in small letters. Returns the players of this server and their names
+	local function findHere(names)
+		local players, found = {}, {}
+		for _, p in Players:GetPlayers() do
+			local name = string.lower(p.Name)
+			if table.find(names, name) then
+				table.insert(players, p)
+				table.insert(found, name)
+			end
+		end
+		return players, found
+	end
+
+	local function publish(data)
+		data.from = game.JobId
+		local ok, problem = pcall(MessagingService.PublishAsync, MessagingService, TOPIC, data)
+		if not ok then
+			warn("[AdminPanel] Create Game: other servers did not get it: " .. tostring(problem))
+		end
+		return ok
+	end
+
+	local answers = {} -- [game id] = { [name] = true }, only while this server waits for them
+	local function onMessage(message)
+		local data = message.Data
+		if type(data) ~= "table" or data.from == game.JobId or type(data.id) ~= "string" or type(data.names) ~= "table" then
+			return
+		end
+		if data.answer then
+			for _, name in answers[data.id] and data.names or {} do
+				answers[data.id][name] = true
+			end
+			return
+		end
+		local players, found = findHere(data.names)
+		if #players > 0 then
+			publish({ id = data.id, names = found, answer = true }) -- before the teleport: this server can close after it
+			send(data.id, players)
+		end
+	end
+	if not RunService:IsStudio() then -- Roblox has no messages between servers in Studio
+		task.spawn(function()
+			for try = 1, 5 do
+				local ok, problem = pcall(MessagingService.SubscribeAsync, MessagingService, TOPIC, onMessage)
+				if ok then
+					return
+				end
+				warn("[AdminPanel] Create Game can't take players from this server yet: " .. tostring(problem))
+				task.wait(try * 10)
+			end
+		end)
+	end
+
+	local creating = false
+	define("creategame", "Create Game", function(admin, amountText, namesText)
+		local amount = tonumber(string.match(str(amountText, 10), "^%d+$"))
+		if not amount or amount < 1 or amount > MAX_PLAYERS then
+			return false, "Type how many players first (1-" .. MAX_PLAYERS .. ")."
+		end
+		local names, seen = {}, {}
+		for word in string.gmatch(str(namesText, MAX_PLAYERS * 24), "[^,;%s]+") do
+			local name = string.lower(string.match(word, "^@?([%w_]+)$") or "")
+			if name == "" or #name > 20 then
+				return false, "This is not a username: " .. string.sub(word, 1, 30)
+			end
+			if not seen[name] then
+				seen[name] = true
+				table.insert(names, name)
+			end
+		end
+		if #names == 0 then
+			return false, "Type the usernames first."
+		elseif #names > amount then
+			return false, "You chose " .. amount .. " players, but there are " .. #names .. " on the list."
+		end
+		if RunService:IsStudio() then
+			return false, "The list is OK, but teleports work only in the published game."
+		end
+		if creating then
+			return false, "Another game is being created. Try again in a moment."
+		end
+		creating = true
+
+		local ids, here = {}, {}
+		local found = {} -- [name] = true, shared by all these games
+		local passed = true
+		for from = 1, #names, Config.GameSize do
+			local id = HttpService:GenerateGUID(false)
+			table.insert(ids, id)
+			answers[id] = found
+			local last = math.min(from + Config.GameSize - 1, #names)
+			for i = from, last, NAMES_AT_ONCE do
+				local part = table.move(names, i, math.min(i + NAMES_AT_ONCE - 1, last), 1, {})
+				local players, foundHere = findHere(part)
+				for _, name in foundHere do
+					found[name] = true
+				end
+				if #players > 0 then
+					table.insert(here, { id = id, players = players })
+				end
+				if #foundHere < #part then
+					passed = publish({ id = id, names = part }) and passed
+				end
+			end
+		end
+		for _, group in here do -- after the messages: the admin can be on the list too
+			send(group.id, group.players)
+		end
+
+		local deadline = os.clock() + ANSWER_TIME
+		local missing
+		repeat
+			task.wait(0.25)
+			missing = {}
+			for _, name in names do
+				if not found[name] then
+					table.insert(missing, name)
+				end
+			end
+		until #missing == 0 or os.clock() > deadline
+		for _, id in ids do
+			answers[id] = nil
+		end
+		creating = false
+
+		local count = #names - #missing
+		log(admin, "Create Game: " .. count .. " of " .. #names .. " players, games: " .. #ids)
+		local notHere = ""
+		if #missing > 0 then
+			notHere = " Not playing now: " .. table.concat(missing, ", ", 1, math.min(#missing, 5))
+				.. (#missing > 5 and " and " .. #missing - 5 .. " more." or ".")
+		end
+		if not passed then
+			notHere ..= " Roblox did not pass it to all servers."
+		end
+		if count == 0 then
+			return false, "No game was created." .. notHere
+		end
+		return true, "Taking " .. count .. " of " .. #names .. " players to " .. (#ids == 1 and "a new game." or #ids .. " new games.") .. notHere
+	end)
+end
+
 -- "Admin" tab: gives the Admin role (level 2) by username, online or offline. Saved for good.
 -- With a role name (own text above the head, no icon) they can use only the ticked tabs. No tabs = only the text, no panel.
 -- Giving it again changes the role. Only level 3 (Owner) can do it, so new admins can't make more admins.
@@ -1647,6 +1847,7 @@ remote.OnServerInvoke = function(player, action, ...)
 			toggleKey = Config.ToggleKey,
 			topbarAlign = Config.TopbarAlign or "Left",
 			lobby = IN_LOBBY,
+			gameSize = Config.GameSize,
 			items = giveList, -- for the Give tab (sent to everyone: someone can become an admin later)
 			prefs = { theme = pr.theme, scale = pr.scale },
 		}

@@ -13,8 +13,10 @@
 	Tab "Messages": "Some Players" and "Everyone" show a text on their screens. Level 2 (Admin) and up.
 	Tab "Voting": the same two tabs, but asks them a question. Level 2 (Admin) and up.
 		CHOOSE TEAMS in "Some Players" opens the Games tab with ticks (teamPick), to pick whole games instead of usernames.
-	Tab "Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
-	Tab "Games": every game (server) that is running now, how many players and who. A click on one asks if you want to teleport there.
+	Tab "Servers": three tabs under it, each one can be ticked in a role.
+		"Players": everyone on this server, their rank (Owner, Admin...) and how many teeth they have.
+		"Games": every game (server) that is running now, how many players and who. A click on one asks if you want to teleport there.
+		"Create Game": takes the typed players from wherever they are and puts them in a new game. Level 2 (Admin) and up.
 	A new tab: addTab(name, fill) inside build(). fill(page) builds the page when the tab is first opened.
 		Add its name to TABS here and in AdminService.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
@@ -60,7 +62,7 @@ local C = {
 	sub = Color3.fromRGB(150, 176, 226),
 }
 
-local TABS = { "Main", "Skip", "Bans", "Give", "Messages", "Voting", "Players", "Games", "Teleport", "Events" } -- same in AdminService
+local TABS = { "Main", "Skip", "Bans", "Give", "Messages", "Voting", "Players", "Games", "Create Game", "Teleport", "Events" } -- same in AdminService
 local ROLE_LENGTH = 20 -- same in AdminService
 
 local ICONS = {
@@ -444,7 +446,8 @@ local function build(level, cfg, startOpen)
 	local mainPage = (can.Main or can.Skip) and mainTabs.add("Main") or nil
 	-- Set while teams for a message are being ticked in the Games tab: { chosen = { [game id] = player names }, changed = function }
 	local teamPick
-
+	local serverTabs -- Players, Games and Create Game, inside the "Servers" tab
+	local fillCreateGame
 	-- Bans: two tabs inside, Ban and Unban. The player does not have to be online. ----
 	do
 		local function inputBox(form, name, placeholder, y)
@@ -672,7 +675,7 @@ local function build(level, cfg, startOpen)
 				end
 				label(rights, "No ticks = only the text above their head, no panel.", UDim2.new(1, 0, 0, 36), {
 					TextSize = 14,
-					Position = UDim2.fromOffset(0, 214),
+					Position = UDim2.fromOffset(0, 24 + math.ceil(#TABS / 2) * 38),
 				})
 
 				local paintRole
@@ -877,7 +880,8 @@ local function build(level, cfg, startOpen)
 			end
 			local chooseTeams = button(form, "CHOOSE TEAMS", C.accent, function()
 				teamPick = { chosen = teams, changed = changed, tab = tab }
-				mainTabs.show("Games")
+				mainTabs.show("Servers")
+				serverTabs.show("Games")
 			end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) })
 			chooseTeams.TextSize = 15
 			chooseTeams.Visible = can.Games == true -- the teams are picked in the Games tab
@@ -896,6 +900,104 @@ local function build(level, cfg, startOpen)
 				end
 				return ids
 			end
+		end
+
+		-- Create Game: how many players and their usernames. The server finds them and takes them to a new game. ----
+		function fillCreateGame(page)
+			local MAX_PLAYERS = 5000 -- same in AdminService
+			local form = newForm(page, 294)
+			heading(form, "How many players?", 0)
+			local amountBox = inputBox(form, "Amount", "For example 10", 22)
+			amountBox.Size = UDim2.fromOffset(180, 38)
+			local info = label(form, "", UDim2.new(1, -196, 0, 38), { TextSize = 15, Position = UDim2.fromOffset(196, 22) })
+			heading(form, "Their usernames, with a comma or a space between them", 70)
+			local counter = label(form, "", UDim2.new(1, 0, 0, 18), {
+				TextSize = 13,
+				Align = Enum.TextXAlignment.Right,
+				Position = UDim2.fromOffset(0, 70),
+			})
+			local scroll = new("ScrollingFrame", {
+				Name = "List",
+				Position = UDim2.fromOffset(0, 92),
+				Size = UDim2.new(1, 0, 0, 104),
+				BackgroundColor3 = C.panel,
+				BorderSizePixel = 0,
+				ScrollBarThickness = 6,
+				ScrollBarImageColor3 = C.accent,
+				ScrollingDirection = Enum.ScrollingDirection.Y,
+				CanvasSize = UDim2.new(),
+				AutomaticCanvasSize = Enum.AutomaticSize.Y,
+				Parent = form,
+			}, { corner(10), stroke(C.accent, 1, 0.45) })
+			local namesBox = new("TextBox", {
+				Name = "Usernames",
+				PlaceholderText = "Username1, Username2, Username3",
+				PlaceholderColor3 = C.sub,
+				Text = "",
+				TextColor3 = C.text,
+				Font = Enum.Font.Gotham,
+				TextSize = 16,
+				ClearTextOnFocus = false,
+				MultiLine = true,
+				TextWrapped = true,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextYAlignment = Enum.TextYAlignment.Top,
+				BackgroundTransparency = 1,
+				Size = UDim2.new(1, -8, 0, 104),
+				AutomaticSize = Enum.AutomaticSize.Y, -- a long list grows and scrolls
+				Parent = scroll,
+			}, {
+				new("UIPadding", {
+					PaddingTop = UDim.new(0, 8),
+					PaddingBottom = UDim.new(0, 8),
+					PaddingLeft = UDim.new(0, 10),
+					PaddingRight = UDim.new(0, 10),
+				}),
+			})
+			local status = label(form, "", UDim2.new(1, 0, 0, 42), {
+				TextSize = 15,
+				Font = Enum.Font.GothamMedium,
+				Align = Enum.TextXAlignment.Center,
+				Position = UDim2.fromOffset(0, 250),
+			})
+
+			local function refresh()
+				local amount = tonumber(amountBox.Text) or 0
+				local _, count = string.gsub(namesBox.Text, "[^,;%s]+", "")
+				counter.Text = count .. "/" .. amount
+				counter.TextColor3 = count > amount and C.danger or C.sub
+				local games = math.ceil(amount / cfg.gameSize)
+				info.Text = games > 1 and games .. " games, up to " .. cfg.gameSize .. " players in each" or "1 game, up to " .. cfg.gameSize .. " players"
+			end
+			amountBox:GetPropertyChangedSignal("Text"):Connect(function()
+				local digits = string.sub(string.gsub(amountBox.Text, "%D", ""), 1, 4)
+				if digits ~= "" and tonumber(digits) > MAX_PLAYERS then
+					digits = tostring(MAX_PLAYERS)
+				end
+				if digits ~= amountBox.Text then
+					amountBox.Text = digits
+				end
+				refresh()
+			end)
+			namesBox:GetPropertyChangedSignal("Text"):Connect(refresh)
+			refresh()
+
+			local busy = false
+			button(form, "CREATE GAME", C.good, function()
+				if busy then
+					return
+				end
+				busy = true
+				status.TextColor3 = C.sub
+				status.Text = "Looking for the players..."
+				local ok, success, message = pcall(remote.InvokeServer, remote, "creategame", amountBox.Text, namesBox.Text)
+				status.TextColor3 = ok and success and C.good or C.danger
+				status.Text = ok and tostring(message) or "Request failed. Try again."
+				if ok and success then
+					namesBox.Text = "" -- so the same players are not taken twice by accident
+				end
+				busy = false
+			end, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 206) }).TextSize = 16
 		end
 
 		-- Messages: a text on the players' screens, for chosen players (or teams) or for everyone. ----
@@ -1090,7 +1192,7 @@ local function build(level, cfg, startOpen)
 	end
 
 	-- Players: everyone on this server and their teeth (leaderstats.Teeth, the value the game saves). Live. ----
-	addTab("Players", function(page)
+	local function fillPlayers(page)
 		local list = new("ScrollingFrame", {
 			Name = "List",
 			Size = UDim2.fromScale(1, 1),
@@ -1192,10 +1294,11 @@ local function build(level, cfg, startOpen)
 		for _, p in Players:GetPlayers() do
 			addRow(p)
 		end
-	end)
+	end
 
 	-- Games: every game (server) that is running now, how many players and who. Refreshes itself while it is open. ----
-	addTab("Games", function(page)
+	local function fillGames(page)
+		local serversPage = page.Parent
 		local REFRESH = 10 -- seconds
 		local summary = label(page, "Loading...", UDim2.new(1, -140, 0, 34), {
 			Font = Enum.Font.GothamBold,
@@ -1455,7 +1558,7 @@ local function build(level, cfg, startOpen)
 			paint()
 		end
 		local function isShown()
-			return main.Visible and page.Visible
+			return main.Visible and serversPage.Visible and page.Visible
 		end
 		local function loadIfShown()
 			if isShown() then
@@ -1467,14 +1570,22 @@ local function build(level, cfg, startOpen)
 			Size = UDim2.fromOffset(120, 34),
 			Position = UDim2.new(1, -132, 0, 0),
 		})
-		track(page:GetPropertyChangedSignal("Visible"):Connect(function()
-			if page.Visible then
+		local wasOpen
+		local function onTab() -- this tab or the "Servers" tab was opened or left
+			local open = serversPage.Visible and page.Visible
+			if open == wasOpen then
+				return
+			end
+			wasOpen = open
+			if open then
 				paint() -- with or without the ticks
 			else
 				teamPick = nil -- the ticks stay in the message form
 			end
 			loadIfShown()
-		end))
+		end
+		track(page:GetPropertyChangedSignal("Visible"):Connect(onTab))
+		track(serversPage:GetPropertyChangedSignal("Visible"):Connect(onTab))
 		track(main:GetPropertyChangedSignal("Visible"):Connect(function()
 			if not main.Visible then
 				closeQuestion()
@@ -1487,7 +1598,19 @@ local function build(level, cfg, startOpen)
 				loadIfShown()
 			end
 		end)
-	end)
+	end
+
+	if can.Players or can.Games or can["Create Game"] then
+		mainTabs.add("Servers", function(page)
+			serverTabs = makeTabs(page, 34, C.accent2)
+			for _, t in { { "Players", fillPlayers }, { "Games", fillGames }, { "Create Game", fillCreateGame } } do
+				if can[t[1]] then
+					serverTabs.add(t[1], t[2])
+				end
+			end
+			serverTabs.show(1)
+		end)
+	end
 
 	-- Teleport: one button per level, in the order of the journey. Not in the lobby. ----
 	if not cfg.lobby then

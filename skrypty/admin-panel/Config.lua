@@ -36,6 +36,9 @@ Config.StudioIsOwner = true
 Config.LobbyPlaceId = 98201125735510
 Config.BodyPlaceId = 131229731857651
 
+-- Create Game: how many players fit in one game. Must be the same as Max Players of the body (Game Settings > Places).
+Config.GameSize = 60
+
 -- Key that opens/closes the panel (an on-screen button is also shown for mobile).
 Config.ToggleKey = "F2"
 
