@@ -2,6 +2,7 @@
 -- Usta: Dental Scraper jest wbity w jedna z 8 schowanych grud kamienia (Workspace.GrudySkrobaka), a gracz zdrapuje nim kamien nazebny,
 -- ktory zarosl ranke w dziasle. Gdy kamien zniknie, droga do krwiobiegu jest otwarta dla wszystkich.
 -- Drugi kamien (Workspace.KamienOczy, na samej gorze nosa) zamyka wejscie do oczu i wymaga skrobaka poziomu 2.
+-- Trzeci (Workspace.KamienUszy, w oczach na szczycie tunelu) zamyka droge do uszu i wymaga poziomu 3, czyli nagrody za jelita (JelitaSerwer).
 -- Poziom skrobaka to atrybut Poziom na narzedziu (brak = 1), a kamienia atrybut Poziom na modelu.
 -- Poziom 2 daje atrybut gracza PoziomSkrobaka (BrzuchSerwer, gdy guma sie rozpusci, i TeleportSerwer): kazdy jego skrobak
 -- robi sie zloty, a gdy nie ma zadnego, dostaje nowy, takze po smierci.
@@ -21,7 +22,7 @@ local function przygotuj(model)
 	return { model = model, blokada = model:WaitForChild("Blokada"), kawalki = model:WaitForChild("Kawalki"):GetChildren() }
 end
 local usta = przygotuj(workspace:WaitForChild("KamienNazebny"))
-local kamienie = { usta, przygotuj(workspace:WaitForChild("KamienOczy")) }
+local kamienie = { usta, przygotuj(workspace:WaitForChild("KamienOczy")), przygotuj(workspace:WaitForChild("KamienUszy")) }
 
 local function otworz(kamien)
 	kamien.model:SetAttribute("Zdjety", true)
@@ -54,23 +55,28 @@ local function daj(gracz)
 	hum:EquipTool(tool)
 end
 
-local ZLOTO, FIOLET, CIEMNY = Color3.fromRGB(255, 200, 60), Color3.fromRGB(125, 60, 215), Color3.fromRGB(75, 30, 140)
+local WYGLAD = { -- [poziom] = ostrze, uchwyt, pierscien
+	[2] = { Color3.fromRGB(255, 200, 60), Color3.fromRGB(125, 60, 215), Color3.fromRGB(75, 30, 140) }, -- zloty
+	[3] = { Color3.fromRGB(90, 240, 255), Color3.fromRGB(200, 30, 50), Color3.fromRGB(110, 10, 30) }, -- diamentowy
+}
 local function ustawPoziom(tool, poziom)
 	if poziom < 2 or tool.Name ~= NAZWA or not tool:IsA("Tool") or tool:GetAttribute("Poziom") == poziom then return end
+	local W = WYGLAD[math.min(poziom, #WYGLAD)]
 	tool:SetAttribute("Poziom", poziom)
 	tool.ToolTip = NAZWA .. " - LEVEL " .. poziom
 	for _, c in tool:GetChildren() do
 		if c.Name == "Uchwyt" then
-			c.Color = FIOLET
+			c.Color = W[2]
 		elseif c.Name == "Pierscien" then
-			c.Color = CIEMNY
+			c.Color = W[3]
 		elseif c:IsA("BasePart") and c.Material == Enum.Material.Metal then
-			c.Color = ZLOTO
+			c.Color = W[1]
 		end
 	end
-	local blask = Instance.new("PointLight")
-	blask.Color, blask.Range, blask.Brightness = ZLOTO, 7, 0.8
-	blask.Parent = tool:FindFirstChild("Czubek")
+	local czubek = tool:FindFirstChild("Czubek")
+	local blask = czubek and czubek:FindFirstChild("Blask") or Instance.new("PointLight")
+	blask.Name, blask.Color, blask.Range, blask.Brightness = "Blask", W[1], 7, 0.8
+	blask.Parent = czubek
 end
 
 local function ulepsz(gracz, tool) ustawPoziom(tool, gracz:GetAttribute("PoziomSkrobaka") or 1) end

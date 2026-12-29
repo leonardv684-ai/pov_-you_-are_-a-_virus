@@ -17,7 +17,7 @@ status: do zrobienia
 - Klawisz **RUN** na lewej dłoni: naciśnięcie uruchamia trasę do kolan.
 
 ## Stan w naszej grze
-Same ręce jeszcze nie są zbudowane. Gotowe są **dwa przejścia z brzucha** (29.12.2026): [[06 Żołądek]]. Na razie nie trzeba nic robić, żeby do nich wejść, i kończą się zamkniętą komorą. Tam dołączymy ręce.
+Same ręce jeszcze nie są zbudowane. Gotowe są **dwa przejścia z brzucha** (29.12.2026): z Great Hall w prawo, na końcu The acid lake, jest prawa ręka, a po drugiej stronie, na końcu The fold maze, lewa: [[06 Żołądek]]. Na razie nie trzeba nic robić, żeby do nich wejść, i kończą się zamkniętą komorą. Tam dołączymy ręce.
 
 ## Nasze pomysły
 - _(dopisujemy tutaj)_

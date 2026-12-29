@@ -19,6 +19,9 @@ Na samej górze [[02 Nos|nosa]] stoi taki sam kamień (`Workspace.KamienOczy`), 
 - Przy kamieniu widać „You need Dental Scraper LEVEL 2”. Uderzenie skrobakiem poziomu 1 nic nie odrywa: słychać wyższy brzęk, a napis robi się czerwony i drży.
 - **Skrobak poziomu 2** dostaje każdy, kto jest w brzuchu, gdy guma się rozpuści (atrybut gracza `PoziomSkrobaka` = 2). Jest złoty z fioletowym uchwytem. Kto nie ma skrobaka, dostaje nowy, także po śmierci. Trwa do wyjścia z gry. 9 skrobnięć otwiera wejście dla wszystkich.
 
+## Trzeci kamień: droga do uszu
+W [[11 Oczy|oczach]], na szczycie tunelu z The dark room, stoi fioletowy kamień (`Workspace.KamienUszy`). Wymaga skrobaka **poziomu 3**, nagrody za [[Level w jelitach|jelita]]. Skrobak poziomu 3 jest błękitny z czerwonym uchwytem (kolory wybrał Claude). Reszta działa jak przy drugim kamieniu.
+
 ## Gdzie to jest
 - `Workspace.KamienNazebny`: `Kawalki` (odpadają), `Blokada` (niewidzialna, zatrzymuje gracza), `Dziaslo` (sam wygląd, zostaje po otwarciu).
 - `Workspace.GrudySkrobaka`: 8 grud. `Workspace.PozycjeSkrobaka`: punkty nad nimi, niewidzialne, ich obrót to obrót haka. Nowe miejsce: dodać grudę i punkt. Stare 11 miejsc (część w kulkach, ścianach i pod sufitem) jest w kopii.

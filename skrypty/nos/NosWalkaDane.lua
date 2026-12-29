@@ -8,6 +8,7 @@ Dane.PLUCIE = {
 	PoNosie = 10, -- o tyle wiecej zadaje brazowy wirus, czyli po przejsciu nosa
 	PoBrzuchu = 1.15, -- tyle razy mocniej po przejsciu brzucha
 	PoOczach = 0.78, -- po oczach (atrybut gracza PrzeszedlOczy) plucie jest czerwone i zawsze podwojne, wiec kazda z dwoch plujek jest slabsza. Razem 36 na strzal, srednio o 17% wiecej niz wczesniej
+	PoJelitach = 1.05, -- tyle razy mocniej po przejsciu jelit (atrybut gracza PrzeszedlJelita)
 	Przerwa = 0.4, -- sekundy miedzy strzalami
 	PodwojneCo = 3, -- po obu plucach (atrybut gracza PodwojnePlucie) co trzeci strzal to dwie plujki, kazda z pelnymi obrazeniami
 	Zasieg = 95,

@@ -684,7 +684,7 @@ do
 	-- Teeth have no levels: the client shows a box for the number and calls "giveteeth".
 	table.insert(giveList, { text = "🦷 Teeth", teeth = true, levels = {} })
 	-- Tools and how many levels each one has.
-	for _, t in { { "Sword", 1 }, { "Toothpick", 1 }, { "Dental Scraper", 2 } } do
+	for _, t in { { "Sword", 1 }, { "Toothpick", 1 }, { "Dental Scraper", 3 } } do
 		local name, items = t[1], {}
 		for level = 1, t[2] do
 			items[level] = { id = name .. " " .. level, name = name, level = level }

@@ -185,6 +185,8 @@ Dane.TEKST = {
 	Dogon = { "CATCH UP!", "Your friends are here" },
 	Final = { "HOLD ON TIGHT!", "The gas is going to blast you out" },
 	Koniec = { "YOU MADE IT OUT!", "The intestines are 100% infected by the fastest poop in history", 6 },
+	Skrobak = { "YOUR DENTAL SCRAPER IS LEVEL 3!", "Now it can break the purple rock in the eyes, on the way up to the ears", 6 },
+	Wirus = { "YOUR VIRUS GOT STRONGER!", "+5% damage", 4 },
 }
 
 return Dane

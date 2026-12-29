@@ -101,3 +101,4 @@ end
 
 task.spawn(function() podpowiedz(workspace:WaitForChild("KamienNazebny"), 45) end)
 task.spawn(function() podpowiedz(workspace:WaitForChild("KamienOczy", math.huge), 32) end)
+task.spawn(function() podpowiedz(workspace:WaitForChild("KamienUszy", math.huge), 32) end) -- w oczach, droga do uszu

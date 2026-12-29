@@ -33,13 +33,12 @@ Duża kupa zmniejsza zadanie do 25%.
 
 - **Wrogowie:** bakterie poziomu 3, czasem 4, i **wirus jelitowy**: nadyma się przez sekundę (zielony pas pokazuje drogę), pędzi prosto na własnym gazie, odrzuca trafionych w bok (7 HP) i zostawia za sobą chmury gazu. Zespół nie chciał rzucania kulką jak w brzuchu. Liczby: `SZARZA`. W czasie jazdy można je rozjechać.
 - **Wydarzenia** na przystankach: pęd gazu (wiatr), jedzenie spadające z żołądka, gaz wybuchający z podłogi, „THE BODY FOUND YOU!” (dodatkowe bakterie).
-- **Na kupie podwójny skok nie działa** (`PlucaKlient`), wcześniej szarpał całą kupą.
 - **Sala żółci** jest śliska, w **suchej okrężnicy** kupa się kruszy.
 - **Kupa może się skończyć:** każda kolczasta pestka odłupuje kawałek (6 punktów). Gdy nic nie zostanie, wszyscy giną i zaczynają jazdę od ostatniego przystanku z tyloma punktami, z iloma ruszyli.
 - **Na końcu kupa musi mieć 285 punktów** (decyzja zespołu). Jedzenie na trasie daje 2 punkty, ale jest go mniej niż na początku, a kamieni więcej. Według obliczeń średni gracz dojeżdża z ok. 310, słaby z ok. 240. Za małą wystrzał rozrywa, wszyscy giną i ostatni przystanek zaczyna się od nowa, a kupa zostaje tej samej wielkości. Kto ma za mało, znajdzie w ostatnim pokoju jedzenie (+4), także wtedy, gdy gaz jest już zebrany, a zostały komórki. Po wejściu do ostatniego pokoju napis mówi, czy kupa jest dość duża („YOUR POOP IS BIG ENOUGH!” albo „YOUR POOP IS NOT BIG ENOUGH!”). Bańki, które przyspieszają gaz, pojawiają się dopiero przy 285. SKIP PHASE w czasie jazdy dodaje 28 punktów, żeby dało się testować koniec. Liczby: `KUPA` w `JelitaLevelDane`.
 - **8 potek na level**, poziom 3 (25%), 4 (35%) i 5 (40%): im wyższy, tym większa szansa. Speed i Jump mają 35% szansy na dłuższy czas (20–60 s). Najwyżej jedna nowa na przystanek, a niepodniesiona pojawia się jeszcze raz na następnym. Napis mówi, jaka to potka i w którym pokoju. Liczbę i poziomy wybrał zespół, dokładne szanse Claude (`POTKI`).
 - **Zwykła śmierć:** gracz wraca do kupy. Kto zostanie daleko z tyłu, też.
-- Po przejściu gracz dostaje atrybut `PrzeszedlJelita`. Zatory nie odrastają, dopóki nie wejdzie do pustych jelit ktoś, kto levelu nie przeszedł. **Nagrody nie ma**, decyduje zespół.
+- Po przejściu gracz dostaje atrybut `PrzeszedlJelita`. Zatory nie odrastają, dopóki nie wejdzie do pustych jelit ktoś, kto levelu nie przeszedł. **Nagroda (zespół, 29.12.2026):** Dental Scraper poziomu 3, którym rozwala się kamień na drodze do uszu ([[Kamień nazębny]]), i trochę mocniejszy wirus: +5% obrażeń plucia (`PLUCIE.PoJelitach`, liczbę wybrał Claude). Nie znika po śmierci, trwa do wyjścia z gry. Dostaje ją też ten, kto akurat zginął.
 
 Zadania, liczby i kolejność zaproponował Claude, do oceny po teście.
 

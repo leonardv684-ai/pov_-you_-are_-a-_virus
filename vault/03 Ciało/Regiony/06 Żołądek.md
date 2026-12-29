@@ -31,7 +31,7 @@ status: zaczęty
 | `09 wrzod` | krater w podłodze | 6, 7 |
 | `10 odzwiernik` | guma i zwieracz, za nimi droga do [[15 Jelita\|jelit]] | 7 |
 
-- **Dwa przejścia do [[08 Ręce i dłonie|rąk]]** (29.12.2026, czeka na test): jedno w sali `02 dno zoladka` (`reka 1`), drugie w `03 gruczoly` (`reka 2`), na wprost ramp z sali 1. To tunele zakończone zamkniętą komorą, otwarte od razu. Model: `Workspace.Brzuch."przejscia do rak"`, skrypt `PrzejsciaDoRak`. Jedzenie i wydarzenia omijają tunele, ale wirusy mogą tam wejść. Kopia ścian sprzed zmiany: `ServerStorage."Sciany brzucha przed rekami (kopia)"`. Które przejście to lewa, a które prawa ręka, jeszcze nieustalone.
+- **Dwa przejścia do [[08 Ręce i dłonie|rąk]]** (29.12.2026, czeka na test): patrząc od wejścia, z Great Hall w prawo i na koniec `05 jezioro kwasu` jest **prawa ręka**, a w lewo i na koniec `06 labirynt fald` **lewa ręka** (miejsca podał zespół). To tunele zakończone zamkniętą komorą, otwarte od razu. Poprzednie, w salach 02 i 03, są usunięte. Model: `Workspace.Brzuch."przejscia do rak"`, skrypt `PrzejsciaDoRak`. Jedzenie i wydarzenia omijają tunele, ale wirusy mogą tam wejść. Kopia ścian sprzed zmiany: `ServerStorage."Sciany brzucha przed rekami (kopia)"`.
 - Podłogi na wysokościach -320, -333, -346 i -358. Wszędzie prowadzą rampy, więc da się też wrócić.
 - Każdy pokój to osobny model: `sciana`, `podloga`, `faldy` (bez kolizji), `kulki`, `swiatlo`. Rampy i wieńce są w `przejscia`.
 - Fałdy to teraz gładkie, wijące się wałki (`falda`, bez kolizji), a nie kanciaste płaty. Z płatów [[Ściana w nosie]] zostały ściany labiryntu, reszta to [[Kulki]].

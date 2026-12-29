@@ -50,6 +50,7 @@ Dane.ODRODZENIE = Dane.SALA + Vector3.new(24, 4, 0)
 
 -- czy punkt jest w oczach (razem z tunelem za kamieniem, od x = -300)
 function Dane.wOczach(q)
+	if q.X < -790 and q.X > -840 and math.abs(q.Z - 303) < 18 then return q.Y > 110 and q.Y < 172 end -- tunel w gore do uszu
 	if q.X > -300 or q.X < -790 or q.Y < 95 or q.Y > 262 then return false end
 	if q.X > -405 then return math.abs(q.Z - 303) < 32 end
 	return math.abs(q.Z - 303) < 400

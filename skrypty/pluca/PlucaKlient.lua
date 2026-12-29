@@ -1,11 +1,10 @@
 -- StarterPlayer.StarterPlayerScripts.PlucaKlient (LocalScript)
--- Level w plucach, strona gracza: wiatr w gore (droga powrotna), oddech, sluz, skurcz tunelu, kaszel, wyglad wrogow, napisy, podwojny skok.
+-- Level w plucach, strona gracza: wiatr w gore (droga powrotna), oddech, sluz, skurcz tunelu, kaszel, wyglad wrogow, napisy.
 -- Obrazenia i postep liczy PlucaSerwer. Liczby: ReplicatedStorage.PlucaDane.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
 
 local Dane = require(ReplicatedStorage:WaitForChild("PlucaDane"))
 local stanAll = ReplicatedStorage:WaitForChild("PlucaStan")
@@ -822,22 +821,6 @@ local function odswiezSmugi(nr, pokoj)
 	end
 end
 
------------------------------------------------------------------ podwojny skok (nagroda za oba pluca)
-
-local ostatniaProsba, wPowietrzuOd, uzyty = 0, nil, false
-UserInputService.JumpRequest:Connect(function()
-	local teraz = os.clock()
-	local noweNacisniecie = teraz - ostatniaProsba > 0.12 -- trzymany przycisk wysyla prosbe caly czas
-	ostatniaProsba = teraz
-	if not noweNacisniecie or uzyty or not gracz:GetAttribute("PodwojnySkok") or gracz:GetAttribute("NaKupie") then return end -- NaKupie: jazda w jelitach
-	local root, hum = mojaPostac()
-	if not root or not wPowietrzuOd or teraz - wPowietrzuOd < 0.15 then return end
-	uzyty = true
-	local v = root.AssemblyLinearVelocity
-	root.AssemblyLinearVelocity = Vector3.new(v.X, math.sqrt(2 * workspace.Gravity * hum.JumpHeight), v.Z)
-	dzwPowietrze(0.25, 1.8)
-end)
-
 ----------------------------------------------------------------- petla
 
 RunService.PreSimulation:Connect(function(dt)
@@ -848,13 +831,8 @@ RunService.PreSimulation:Connect(function(dt)
 			return
 		end
 	end
-	local root, hum = mojaPostac()
+	local root = mojaPostac()
 	if not root then return end
-	if hum.FloorMaterial == Enum.Material.Air then
-		wPowietrzuOd = wPowietrzuOd or os.clock()
-	else
-		wPowietrzuOd, uzyty = nil, false
-	end
 	local nr, pokoj = Dane.gdzie(root.Position)
 	local czas = workspace:GetServerTimeNow()
 	ustawSile(root, if nr then Dane.silaOddechu(nr, stany[nr]:GetAttribute("Z5") or 0, czas) else 0)

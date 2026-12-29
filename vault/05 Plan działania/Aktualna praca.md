@@ -142,7 +142,9 @@ tags: [plan, aktualne]
 
 - [x] Język nie zamyka się, gdy pod nim jest gracz: [[Język]] (przetestowane na 2 graczy w Studio, czeka na publikację; zostało: stanie na języku, czubek, płuca)
 
-- [x] Brzuch: dwa przejścia do rąk, na razie same tunele bez zadań: [[06 Żołądek]] (czeka na publikację i test)
+- [x] Jelita: nagroda skrobak poziomu 3 i +5% obrażeń, w oczach przejście w górę do uszu: [[Kamień nazębny]] (czeka na test)
+- [x] Usunięty podwójny skok po płucach: [[Level w płucach]] (czeka na test)
+- [x] Brzuch: dwa przejścia do rąk przy Great Hall, na razie same tunele bez zadań: [[06 Żołądek]] (czeka na publikację i test)
 
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)

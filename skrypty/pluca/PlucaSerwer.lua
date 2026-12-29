@@ -195,11 +195,8 @@ end
 local function ulepszPoPlucach(gracz, zaIle)
 	if gracz:GetAttribute("PodwojnePlucie") then return end
 	gracz:SetAttribute("BylWPlucach", true)
-	gracz:SetAttribute("PodwojnySkok", true)
 	gracz:SetAttribute("PodwojnePlucie", true) -- co trzeci strzal podwojny: NosWalkaKlient i NosWalkaSerwer
 	task.delay(zaIle, function()
-		if gracz.Parent then zdarzenie:FireClient(gracz, "Napis", "DOUBLE JUMP!", "Upgrade from the lungs. Jump again in the air") end
-		task.wait(4.5)
 		if gracz.Parent then zdarzenie:FireClient(gracz, "Napis", "DOUBLE SHOT!", "Upgrade: every 3rd attack fires two shots") end
 	end)
 end

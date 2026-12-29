@@ -1240,15 +1240,24 @@ local function bonk()
 	bonkOd, bonkDo = s, os.clock() + 1.6
 end
 
+-- Nagroda raz na gracza: skrobak poziomu 3 (daje i ulepsza KamienSerwer) i troche mocniejsze plucie (NosWalkaSerwer).
+-- Atrybuty sa na graczu, wiec nagroda nie znika po smierci.
+local function nagrodz(gracz)
+	if gracz:GetAttribute("PrzeszedlJelita") then return end
+	gracz:SetAttribute("PrzeszedlJelita", true)
+	gracz:SetAttribute("PoziomSkrobaka", math.max(gracz:GetAttribute("PoziomSkrobaka") or 1, 3))
+	powiedz(gracz, Dane.TEKST.Skrobak)
+	powiedz(gracz, Dane.TEKST.Wirus)
+end
+
 local function koniec()
 	ustawFaze("koniec")
 	v, uv = 0, 0
-	for gracz, g in gracze do
-		zsiadz(gracz, g, true)
-		gracz:SetAttribute("PrzeszedlJelita", true)
-	end
+	for gracz, g in gracze do zsiadz(gracz, g, true) end
 	pokaz("Final")
 	oglos(Dane.TEKST.Koniec)
+	for gracz in gracze do nagrodz(gracz) end
+	for gracz in zginal do nagrodz(gracz) end -- kto akurat zginal, tez przeszedl
 end
 
 local pokojJazdy

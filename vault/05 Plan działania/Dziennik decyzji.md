@@ -14,7 +14,9 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - Czerwone plucie po oczach ma być tylko trochę mocniejsze niż wcześniejsze: [[Walka w nosie]].
 - W oczach są dwa zamknięte przejścia na potem. Zespół wymyśli, jak się je niszczy: [[11 Oczy]].
 - Ulepszenie wirusa w brzuchu przychodzi od razu, gdy guma się rozpuści, a nie dopiero na końcu tunelu: [[Level w brzuchu]].
-- Z brzucha prowadzą dwa przejścia do rąk. Na razie nie trzeba nic zrobić, żeby do nich dojść (miejsce i wygląd wybrał Claude): [[06 Żołądek]].
+- Z brzucha prowadzą dwa przejścia do rąk. Z Great Hall w prawo i na koniec jest jedna ręka, a po drugiej stronie lewa. Poprzednie przejścia usunięte: [[06 Żołądek]].
+- Nie ma już podwójnego skoku jako ulepszenia: [[Level w płucach]].
+- Za przejście jelit jest Dental Scraper poziomu 3 i minimalnie mocniejszy wirus. Tym skrobakiem rozwala się w oczach wejście w górę, do uszu: [[Kamień nazębny]].
 - Pod Admin są zakładki Give (to, co było) i Take. Take po wpisaniu nicku zabiera graczowi wszystko naraz, bez wybierania, także napis roli: [[Panel admina]].
 - Zakładka Give Admin w panelu nazywa się teraz Admin: [[Panel admina]].
 

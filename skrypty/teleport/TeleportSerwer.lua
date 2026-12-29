@@ -152,13 +152,12 @@ end
 
 local function poPlucach(gracz)
 	gracz:SetAttribute("BylWPlucach", true)
-	gracz:SetAttribute("PodwojnySkok", true)
 	gracz:SetAttribute("PodwojnePlucie", true)
 end
 
 local function poBrzuchu(gracz)
 	gracz:SetAttribute("PrzeszedlBrzuch", true)
-	gracz:SetAttribute("PoziomSkrobaka", 2) -- skrobak daje i ulepsza KamienSerwer
+	gracz:SetAttribute("PoziomSkrobaka", math.max(gracz:GetAttribute("PoziomSkrobaka") or 1, 2)) -- skrobak daje i ulepsza KamienSerwer
 end
 
 local function poOczach(gracz)

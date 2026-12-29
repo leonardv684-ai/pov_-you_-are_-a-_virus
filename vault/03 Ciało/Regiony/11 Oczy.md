@@ -42,6 +42,10 @@ Do gałki wchodzi się otworem pod nerwem, a do przedniej komory przejściem pod
 - Niewidzialna blokada zaraz za kamieniem (zepsuta kolizja komory) jest usunięta.
 - Sprawdzone w Studio: do każdego pokoju da się dojść z nosa, brak dziur na zewnątrz.
 
+## Przejście w górę do uszu
+Z zachodniej ściany pokoju 05 (The dark room) tunel wznosi się o 24 study. Na szczycie jest fioletowy kamień na skrobak poziomu 3 ([[Kamień nazębny]]), a za nim zamknięta komora, do której dołączymy [[12 Ucho wewnętrzne|uszy]].
+- Model: `Workspace.Oczy."przejscie do uszu"`, skrypt `skrypty/oczy/PrzejscieDoUszu.lua`, uruchomić po każdym `BudowaOczu`.
+
 ## Dwa zamknięte przejścia na potem
 Zachodnia ściana pokoi 16 (The pearl room) i 21 (The quiet room). To krótkie ślepe tunele zatkane czerwonym strupem z kulek. Nic ich jeszcze nie niszczy: zespół wymyśli, czym się je rozwala i dokąd prowadzą.
 - Model: `Workspace.Oczy."przejscia na potem"`. Usunięcie części `zatyczka` otwiera przejście.

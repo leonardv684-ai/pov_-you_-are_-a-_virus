@@ -38,7 +38,7 @@ W pokoju 3 ich nie ma, bo przy makrofagu trzeba stać cicho, a w 4 jest tunel ze
 
 - **Kolejność:** najpierw płuco 1, płuco 2 (palacza) jest do tego czasu zamknięte. Z pierwszego dziura prowadzi do drugiego, a z drugiego w dół: [[Przejście do brzucha]].
 - **Płuco 2 to płuco palacza:** ciemniej, dym, smoła, mocniejszy oddech i trudniejsi wrogowie.
-- **Nagroda za oba płuca:** podwójny skok i ulepszone plucie: co trzeci strzał to dwie plujki naraz, każda z pełnymi obrażeniami (`PodwojneCo` w `NosWalkaDane`). Działa w całej grze do wyjścia z serwera. Najpóźniej dostaje się ją w przejściu z płuc do brzucha, idąc albo lecąc (FLY), nawet gdy ktoś ominął płuca (decyzja zespołu).
+- **Nagroda za oba płuca:** ulepszone plucie (podwójny skok usunięty 29.12.2026, decyzja zespołu): co trzeci strzał to dwie plujki naraz, każda z pełnymi obrażeniami (`PodwojneCo` w `NosWalkaDane`). Działa w całej grze do wyjścia z serwera. Najpóźniej dostaje się ją w przejściu z płuc do brzucha, idąc albo lecąc (FLY), nawet gdy ktoś ominął płuca (decyzja zespołu).
 - **Drużyna** robi płuca razem, po kolei.
 - Kto zginie, wraca do pokoju, w którym zginął. Postęp zostaje, a przez 6 s chroni go tarcza. Serwer pilnuje, żeby nowa postać na pewno wróciła do płuc (do 3 prób).
 - Płuco zdrowieje 20 s po tym, jak wyjdzie z niego ostatni gracz (tylko ukończone).
@@ -70,10 +70,9 @@ W pokoju 3 ich nie ma, bo przy makrofagu trzeba stać cicho, a w 4 jest tunel ze
 - [ ] Obrońcy: czy ATTACK ich trafia i czy nie jest za trudno
 - [ ] Kaszel, dziura w ścianie i [[Przejście do brzucha]]
 - [ ] Poświata komórek i paski HP nad białymi krwinkami
-- [ ] Podwójny skok, też czy nie psuje innych części gry
 - [ ] Podwójna plujka co trzeci strzał
 - [ ] Śmierć w każdym pokoju i powrót
 - [ ] Dźwięki i płynność na telefonie
 
 ## Do potwierdzenia (wybrał Claude)
-Wielkość ułatwienia (liczby). Obrażenia fali i włosków, układ kępek, liczba bakterii i ich brak w pokoju 5. Liczby, wygląd wrogów, napisy, podwójny skok jako nagroda.
+Wielkość ułatwienia (liczby). Obrażenia fali i włosków, układ kępek, liczba bakterii i ich brak w pokoju 5. Liczby, wygląd wrogów, napisy.
