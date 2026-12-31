@@ -555,8 +555,10 @@ local function build(level, cfg, startOpen)
 			end
 		end
 
+		local choosePlayers -- the window behind CHOOSE PLAYERS, see "Forms shared by Give" below
 		-- getExtra() -> up to two more values for the server
-		local function nameForm(page, action, buttonText, buttonColor, withTime, getExtra)
+		-- many: usernames with commas and CHOOSE PLAYERS. The server gets them one by one and checks each of them.
+		local function nameForm(page, action, buttonText, buttonColor, withTime, getExtra, many)
 			local form = new("Frame", {
 				Name = "Form",
 				AnchorPoint = Vector2.new(0.5, 0),
@@ -565,13 +567,54 @@ local function build(level, cfg, startOpen)
 				BackgroundTransparency = 1,
 				Parent = page,
 			}, { new("UISizeConstraint", { MaxSize = Vector2.new(420, 270) }) })
-			label(form, "Player username (online or offline)", UDim2.new(1, 0, 0, 18), {
+			label(form, many and "Usernames, with a comma between them (max 10)" or "Player username (online or offline)", UDim2.new(1, 0, 0, 18), {
 				Font = Enum.Font.GothamBold,
 				TextSize = 14,
 				Color = C.text,
 			})
-			local nameBox = inputBox(form, "Username", "Username", 22)
-			local status = label(form, "", UDim2.new(1, 0, 0, 40), {
+			local nameBox = inputBox(form, "Username", many and "Username1, Username2" or "Username", 22)
+			if many then
+				nameBox.Size = UDim2.new(1, -158, 0, 38)
+				nameBox.TextTruncate = Enum.TextTruncate.AtEnd
+				button(form, "CHOOSE PLAYERS", C.accent, function()
+					choosePlayers(nameBox.Text, function(names)
+						nameBox.Text = names
+					end)
+				end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) }).TextSize = 15
+			end
+			local status
+			-- Sends the action for every username. Returns the same as the remote: ok, success, message
+			local function sendToAll(unit, amount)
+				local names, seen = {}, {}
+				for name in string.gmatch(nameBox.Text, "[^,%s]+") do
+					if not seen[string.lower(name)] then
+						seen[string.lower(name)] = true
+						table.insert(names, name)
+					end
+				end
+				if #names > 10 then
+					return true, false, "Up to 10 players at once."
+				elseif #names < 2 then
+					return pcall(remote.InvokeServer, remote, action, names[1] or "", unit, amount)
+				end
+				local done, problems = 0, {}
+				for i, name in names do
+					status.Text = "Please wait... " .. i .. "/" .. #names
+					local ok, success, message = pcall(remote.InvokeServer, remote, action, name, unit, amount)
+					if ok and success then
+						done += 1
+					else
+						table.insert(problems, ok and tostring(message) or name .. ": request failed.")
+					end
+					task.wait(0.1) -- the server refuses requests that come too fast
+				end
+				local text = "Done for " .. done .. " of " .. #names .. " players."
+				if #problems > 0 then
+					text ..= " " .. problems[1] .. (#problems > 1 and " (+" .. #problems - 1 .. " more)" or "")
+				end
+				return true, #problems == 0, text
+			end
+			status = label(form, "", UDim2.new(1, 0, 0, many and 60 or 40), {
 				TextSize = 15,
 				Font = Enum.Font.GothamMedium,
 				Align = Enum.TextXAlignment.Center,
@@ -589,7 +632,12 @@ local function build(level, cfg, startOpen)
 				if getTime then
 					unit, amount = getTime()
 				end
-				local ok, success, message = pcall(remote.InvokeServer, remote, action, nameBox.Text, unit, amount)
+				local ok, success, message
+				if many then
+					ok, success, message = sendToAll(unit, amount)
+				else
+					ok, success, message = pcall(remote.InvokeServer, remote, action, nameBox.Text, unit, amount)
+				end
 				status.TextColor3 = ok and success and C.good or C.danger
 				status.Text = ok and tostring(message) or "Request failed. Try again."
 				busy = false
@@ -637,7 +685,7 @@ local function build(level, cfg, startOpen)
 						end
 					end
 					return roleBox.Text, list
-				end)
+				end, true)
 				form.AnchorPoint = Vector2.zero
 				form.Position = UDim2.fromOffset(4, 8)
 				form.Size = UDim2.new(0.5, -12, 0, 270)
@@ -738,7 +786,7 @@ local function build(level, cfg, startOpen)
 		end
 		-- CHOOSE PLAYERS: a window with ticks over the whole panel. First the players of this server, then of the other games.
 		-- text = the usernames typed so far, they start ticked. DONE calls onDone(usernames with commas).
-		local function choosePlayers(text, onDone)
+		function choosePlayers(text, onDone)
 			local MAX_PLAYERS = 10 -- same in AdminService
 			local chosen = {} -- usernames, in the order they were ticked
 			for name in string.gmatch(text, "[^,%s]+") do

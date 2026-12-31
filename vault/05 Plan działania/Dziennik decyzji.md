@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 31.12.2026
+- W Admin → Give też jest CHOOSE PLAYERS, tak jak w Give i Messages: [[Panel admina]].
 - CHOOSE PLAYERS jest też w Messages, a graczy wyszukuje się po pierwszych literach nicku: [[Panel admina]].
 - W Give obok CHOOSE TEAMS jest CHOOSE PLAYERS, czyli lista graczy do zaznaczania: [[Panel admina]].
 - Give ma zakładki Some Players (nicki po przecinku albo CHOOSE TEAMS) i Everyone, jak Messages i Voting: [[Panel admina]].
