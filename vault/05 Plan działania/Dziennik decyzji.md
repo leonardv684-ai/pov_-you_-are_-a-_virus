@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 31.12.2026
+- W Give obok CHOOSE TEAMS jest CHOOSE PLAYERS, czyli lista graczy do zaznaczania: [[Panel admina]].
 - Give ma zakładki Some Players (nicki po przecinku albo CHOOSE TEAMS) i Everyone, jak Messages i Voting: [[Panel admina]].
 
 ## 29.12.2026

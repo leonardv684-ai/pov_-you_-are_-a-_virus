@@ -736,15 +736,185 @@ local function build(level, cfg, startOpen)
 				end
 			end)
 		end
+		-- CHOOSE PLAYERS: a window with ticks over the whole panel. First the players of this server, then of the other games.
+		-- text = the usernames typed so far, they start ticked. DONE calls onDone(usernames with commas).
+		local function choosePlayers(text, onDone)
+			local MAX_PLAYERS = 10 -- same in AdminService
+			local chosen = {} -- usernames, in the order they were ticked
+			for name in string.gmatch(text, "[^,%s]+") do
+				table.insert(chosen, name)
+			end
+			local function find(name)
+				for i, other in chosen do
+					if string.lower(other) == string.lower(name) then
+						return i
+					end
+				end
+				return nil
+			end
+
+			local cover = new("TextButton", { -- a button, so clicks don't go through to the panel
+				Name = "ChoosePlayers",
+				Text = "",
+				AutoButtonColor = false,
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = Color3.new(0, 0, 0),
+				BackgroundTransparency = 0.4,
+				BorderSizePixel = 0,
+				ZIndex = 50,
+				Parent = main,
+			}, { corner(18) })
+			local box = new("Frame", {
+				Name = "Box",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.new(1, -40, 1, -40),
+				BackgroundColor3 = C.bg,
+				BorderSizePixel = 0,
+				Parent = cover,
+			}, { corner(16), stroke(C.accent2, 2, 0.05), new("UISizeConstraint", { MaxSize = Vector2.new(620, 620) }) })
+			local title = label(box, "", UDim2.new(1, -290, 0, 38), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 17,
+				Color = C.text,
+				Position = UDim2.fromOffset(18, 14),
+			})
+			local function paintTitle(full)
+				title.Text = full and "Up to " .. MAX_PLAYERS .. " players at once." or "Choose the players: " .. #chosen
+				title.TextColor3 = full and C.warn or C.text
+			end
+			paintTitle()
+			button(box, "DONE", C.good, function()
+				cover:Destroy()
+				onDone(table.concat(chosen, ", "))
+			end, { Size = UDim2.fromOffset(120, 38), Position = UDim2.new(1, -264, 0, 14) }).TextSize = 15
+			button(box, "CANCEL", C.item, function()
+				cover:Destroy()
+			end, { Size = UDim2.fromOffset(120, 38), Position = UDim2.new(1, -136, 0, 14) }).TextSize = 15
+			local list = new("ScrollingFrame", {
+				Name = "List",
+				Position = UDim2.fromOffset(16, 64),
+				Size = UDim2.new(1, -32, 1, -80),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				ScrollBarThickness = 6,
+				ScrollBarImageColor3 = C.accent,
+				ScrollingDirection = Enum.ScrollingDirection.Y,
+				CanvasSize = UDim2.new(),
+				AutomaticCanvasSize = Enum.AutomaticSize.Y,
+				Parent = box,
+			}, {
+				new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+				new("UIPadding", {
+					PaddingTop = UDim.new(0, 2),
+					PaddingBottom = UDim.new(0, 2),
+					PaddingLeft = UDim.new(0, 2),
+					PaddingRight = UDim.new(0, 12),
+				}),
+			})
+
+			local order, shown = 0, {} -- shown: [username] = true
+			local function addRow(name, displayName, place)
+				if shown[name] then
+					return
+				end
+				shown[name] = true
+				order += 1
+				local row = new("TextButton", {
+					Name = name,
+					Text = "",
+					AutoButtonColor = false,
+					Size = UDim2.new(1, 0, 0, 40),
+					BackgroundColor3 = C.panel,
+					BorderSizePixel = 0,
+					LayoutOrder = order,
+					Parent = list,
+				}, { corner(10), stroke(C.accent, 1, 0.45) })
+				local tick = new("TextLabel", {
+					Name = "Tick",
+					Position = UDim2.fromOffset(10, 8),
+					Size = UDim2.fromOffset(24, 24),
+					BorderSizePixel = 0,
+					Font = Enum.Font.GothamBold,
+					TextSize = 18,
+					TextColor3 = WHITE,
+					Parent = row,
+				}, { corner(6), stroke(C.accent2, 1.5, 0.2) })
+				label(row, displayName == name and name or displayName .. " (@" .. name .. ")", UDim2.new(1, -176, 1, 0), {
+					Font = Enum.Font.GothamBold,
+					TextSize = 16,
+					Color = C.text,
+					Position = UDim2.fromOffset(46, 0),
+					Wrap = false,
+					Truncate = Enum.TextTruncate.AtEnd,
+				})
+				label(row, place, UDim2.new(0, 110, 1, 0), {
+					TextSize = 14,
+					Align = Enum.TextXAlignment.Right,
+					Position = UDim2.new(1, -124, 0, 0),
+					Wrap = false,
+				})
+				local function paintTick()
+					local on = find(name) ~= nil
+					tick.Text = on and "✓" or ""
+					tick.BackgroundColor3 = on and C.good or C.bg
+				end
+				paintTick()
+				row.MouseEnter:Connect(function()
+					row.BackgroundColor3 = C.item
+				end)
+				row.MouseLeave:Connect(function()
+					row.BackgroundColor3 = C.panel
+				end)
+				row.Activated:Connect(function()
+					local at = find(name)
+					if at then
+						table.remove(chosen, at)
+					elseif #chosen >= MAX_PLAYERS then
+						paintTitle(true)
+						return
+					else
+						table.insert(chosen, name)
+					end
+					paintTick()
+					paintTitle()
+				end)
+			end
+
+			local here = Players:GetPlayers()
+			table.sort(here, function(a, b)
+				return string.lower(a.Name) < string.lower(b.Name)
+			end)
+			for _, p in here do
+				addRow(p.Name, p.DisplayName, p == player and "You" or "This server")
+			end
+			if can.Games then -- the other games are known only to admins with the Games tab
+				task.spawn(function()
+					local ok, success, data = pcall(remote.InvokeServer, remote, "games")
+					if not (ok and success and type(data) == "table" and cover.Parent) then
+						return
+					end
+					for i, info in data.games do -- the same numbers as in the Games tab
+						for _, name in info.here and {} or info.names do
+							addRow(name, name, "Game " .. i)
+						end
+					end
+				end)
+			end
+		end
+
 		-- Usernames, or whole teams ticked in the Games tab. The first 60 pixels of the form.
-		-- tab: where DONE in the Games tab goes back to. Returns get() -> usernames with commas, or a list of game ids
-		local function targetPicker(form, tab, text)
+		-- tab: where DONE in the Games tab goes back to. withPlayers: also CHOOSE PLAYERS, which fills in the usernames.
+		-- Returns get() -> usernames with commas, or a list of game ids
+		local function targetPicker(form, tab, text, withPlayers)
+			local right = withPlayers and 158 or 0 -- room for CHOOSE PLAYERS
 			local NAMES_TITLE = text or "Player usernames, with a comma between them (max 10)"
 			local teams = {} -- { [game id] = player names }. Used instead of the usernames.
 			local title = heading(form, NAMES_TITLE, 0)
 			local nameBox = inputBox(form, "Usernames", "Username1, Username2", 22)
-			nameBox.Size = UDim2.new(1, can.Games and -158 or 0, 0, 38)
-			local teamNames = label(form, "", UDim2.new(1, -232, 0, 38), {
+			nameBox.Size = UDim2.new(1, (can.Games and -158 or 0) - right, 0, 38)
+			nameBox.TextTruncate = Enum.TextTruncate.AtEnd
+			local teamNames = label(form, "", UDim2.new(1, -232 - right, 0, 38), {
 				Font = Enum.Font.GothamMedium,
 				TextSize = 15,
 				Color = C.accent2,
@@ -769,13 +939,22 @@ local function build(level, cfg, startOpen)
 				teamPick = { chosen = teams, changed = changed, tab = tab }
 				mainTabs.show("Servers")
 				serverTabs.show("Games")
-			end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) })
+			end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150 - right, 0, 22) })
 			chooseTeams.TextSize = 15
 			chooseTeams.Visible = can.Games == true -- the teams are picked in the Games tab
 			clear = button(form, "CLEAR", C.item, function()
 				table.clear(teams)
 				changed()
-			end, { Size = UDim2.fromOffset(66, 38), Position = UDim2.new(1, -224, 0, 22) })
+			end, { Size = UDim2.fromOffset(66, 38), Position = UDim2.new(1, -224 - right, 0, 22) })
+			if withPlayers then
+				button(form, "CHOOSE PLAYERS", C.accent, function()
+					choosePlayers(nameBox.Text, function(names)
+						nameBox.Text = names
+						table.clear(teams) -- the players count now, not the teams
+						changed()
+					end)
+				end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) }).TextSize = 15
+			end
 			changed()
 			return function()
 				if not next(teams) then
@@ -795,19 +974,19 @@ local function build(level, cfg, startOpen)
 			local form = new("Frame", {
 				Name = "Form",
 				Position = UDim2.fromOffset(4, 4),
-				Size = UDim2.new(0.6, -12, 0, withNames and 60 or 38),
+				Size = UDim2.new(0.7, -12, 0, withNames and 60 or 38),
 				BackgroundTransparency = 1,
 				Parent = page,
 			})
-			local getTarget = withNames and targetPicker(form, "Give", "Usernames, with a comma between them (empty = you)")
+			local getTarget = withNames and targetPicker(form, "Give", "Usernames, with a comma between them (empty = you)", true)
 			if not withNames then
 				heading(form, "Everyone in the game, on all servers", 10)
 			end
 			local top = withNames and 74 or 50 -- where the items start
-			local status = label(page, "", UDim2.new(0.4, -12, 0, top - 8), {
+			local status = label(page, "", UDim2.new(0.3, -12, 0, top - 8), {
 				TextSize = 14,
 				Font = Enum.Font.GothamMedium,
-				Position = UDim2.new(0.6, 4, 0, 4),
+				Position = UDim2.new(0.7, 4, 0, 4),
 			})
 			local list = new("ScrollingFrame", {
 				Name = "Items",
