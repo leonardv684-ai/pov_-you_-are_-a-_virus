@@ -793,8 +793,8 @@ local function build(level, cfg, startOpen)
 			end, { Size = UDim2.fromOffset(120, 38), Position = UDim2.new(1, -136, 0, 14) }).TextSize = 15
 			local list = new("ScrollingFrame", {
 				Name = "List",
-				Position = UDim2.fromOffset(16, 64),
-				Size = UDim2.new(1, -32, 1, -80),
+				Position = UDim2.fromOffset(16, 112),
+				Size = UDim2.new(1, -32, 1, -128),
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
@@ -813,12 +813,31 @@ local function build(level, cfg, startOpen)
 				}),
 			})
 
-			local order, shown = 0, {} -- shown: [username] = true
+			-- Search: shows only the players whose username or display name starts with the typed letters.
+			local searchBox = inputBox(box, "Search", "Search: type the first letters", 64)
+			searchBox.Position = UDim2.fromOffset(16, 64)
+			searchBox.Size = UDim2.new(1, -32, 0, 38)
+			local nobody = label(box, "No players found.", UDim2.new(1, -32, 0, 40), {
+				TextSize = 15,
+				Align = Enum.TextXAlignment.Center,
+				Position = UDim2.fromOffset(16, 120),
+			})
+			local order, shown = 0, {} -- shown: [username] = { row, username and display name in small letters }
+			local function filter()
+				local typed = string.lower(string.gsub(searchBox.Text, "[%s@]", ""))
+				local any = false
+				for _, item in shown do
+					local fits = string.sub(item.name, 1, #typed) == typed or string.sub(item.displayName, 1, #typed) == typed
+					item.row.Visible = fits
+					any = any or fits
+				end
+				nobody.Visible = not any
+			end
+			searchBox:GetPropertyChangedSignal("Text"):Connect(filter)
 			local function addRow(name, displayName, place)
 				if shown[name] then
 					return
 				end
-				shown[name] = true
 				order += 1
 				local row = new("TextButton", {
 					Name = name,
@@ -830,6 +849,11 @@ local function build(level, cfg, startOpen)
 					LayoutOrder = order,
 					Parent = list,
 				}, { corner(10), stroke(C.accent, 1, 0.45) })
+				shown[name] = {
+					row = row,
+					name = string.lower(name),
+					displayName = string.lower(string.gsub(displayName, "%s", "")),
+				}
 				local tick = new("TextLabel", {
 					Name = "Tick",
 					Position = UDim2.fromOffset(10, 8),
@@ -888,6 +912,7 @@ local function build(level, cfg, startOpen)
 			for _, p in here do
 				addRow(p.Name, p.DisplayName, p == player and "You" or "This server")
 			end
+			filter()
 			if can.Games then -- the other games are known only to admins with the Games tab
 				task.spawn(function()
 					local ok, success, data = pcall(remote.InvokeServer, remote, "games")
@@ -899,6 +924,7 @@ local function build(level, cfg, startOpen)
 							addRow(name, name, "Game " .. i)
 						end
 					end
+					filter() -- something may be typed already
 				end)
 			end
 		end
@@ -1373,7 +1399,7 @@ local function build(level, cfg, startOpen)
 			local function messageForm(formPage, action, buttonText, withNames)
 				local y = withNames and 70 or 0 -- where the message starts
 				local form = newForm(formPage, y + 220)
-				local getTarget = withNames and targetPicker(form, "Messages")
+				local getTarget = withNames and targetPicker(form, "Messages", nil, true)
 				heading(form, "Message", y)
 				local counter = label(form, "0/" .. MAX_LENGTH, UDim2.new(1, 0, 0, 18), {
 					TextSize = 13,
