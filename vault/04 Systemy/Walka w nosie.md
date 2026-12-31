@@ -36,7 +36,7 @@ Wyglądają jak prawdziwe bakterie pod mikroskopem: przezroczysta błona, w śro
 - **Nowy wygląd:** wirus gracza robi się brązowy, ma buzię i +10% HP: [[Postać wirusa]]. Przez 5 sekund widać napis „YOUR VIRUS GOT AN UPGRADE! +10% HEALTH” (`skrypty/wirus/UlepszenieKlient.lua`), a „NOSE CLEARED!” pojawia się zaraz po nim.
 - **Potki:** po wygranej wszystkie potki znikają (z ekwipunku i z podłogi nosa), a obok wykałaczki leżą 2 losowe, różne potki poziomu 1 na każdego walczącego. Trzeba je podnieść. Są jednorazowe i wspólne: kto pierwszy, ten bierze.
 - **Toothpick:** podnosi i zamyka język, droga do płuc: [[Narzędzia]], [[Język]].
-- Zostaje na miejscu, każdy gracz bierze swoją. Po wygranej walka nie zaczyna się drugi raz na tym samym serwerze.
+- Zostaje na miejscu, każdy gracz bierze swoją. Po wygranej walka zaczyna się od nowa, gdy do nosa wejdzie ktoś, kto jej jeszcze nie przeszedł. Kto ma już nagrodę, nie dostaje jej drugi raz i nie traci potek (31.12.2026).
 
 ## Gdzie to jest
 - Wszystkie liczby: `ReplicatedStorage.NosWalkaDane`. Trudność zmienia się tylko tam.
@@ -58,4 +58,4 @@ Wyglądają jak prawdziwe bakterie pod mikroskopem: przezroczysta błona, w śro
 - [ ] Brązowy wirus z oczami po wygranej i po śmierci
 
 ## Do potwierdzenia (wybrał Claude)
-Wygląd i liczby wrogów, napisy faz, brak powtórki walki.
+Wygląd i liczby wrogów, napisy faz.

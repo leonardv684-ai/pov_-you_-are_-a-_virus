@@ -8,6 +8,7 @@ local Krew = require(ReplicatedStorage:WaitForChild("KrwiobiegDane"))
 local Nos = require(ReplicatedStorage:WaitForChild("NosWalkaDane"))
 local Pluca = require(ReplicatedStorage:WaitForChild("PlucaDane"))
 local Oczy = require(ReplicatedStorage:WaitForChild("OczyDane"))
+local Rece = require(ReplicatedStorage:WaitForChild("ReceDane"))
 
 local function zywy(gracz)
 	local postac = gracz.Character
@@ -66,6 +67,12 @@ local LEVELE = {
 	},
 	jelita = {
 		cel = function() return CFrame.lookAlong(Pluca.JELITA.POKOJE[1].odrodzenie, Vector3.xAxis) end,
+	},
+	lewaReka = {
+		cel = function() return CFrame.lookAlong(Rece.odrodzenie(Rece.LEWA), Rece.RECE[Rece.LEWA].os) end,
+	},
+	prawaReka = {
+		cel = function() return CFrame.lookAlong(Rece.odrodzenie(Rece.PRAWA), Rece.RECE[Rece.PRAWA].os) end,
 	},
 }
 
@@ -164,7 +171,9 @@ local function poOczach(gracz)
 	gracz:SetAttribute("PrzeszedlOczy", true) -- OczySerwer otwiera wtedy droge do jelit
 end
 
--- nazwa w panelu, dokad idzie gracz po pominieciu, co wtedy dostaje. Jelita sa na razie ostatnie.
+local function poLewejRece(gracz) gracz:SetAttribute("PrzeszedlLewaReka", true) end -- reszte robi ReceSerwer
+
+-- nazwa w panelu, dokad idzie gracz po pominieciu, co wtedy dostaje. Po jelitach i prawej rece nie ma na razie dalszego organu.
 local ORGANY = {
 	usta = { "Mouth", "krwiobieg", poUstach },
 	krwiobieg = { "Bloodstream", "nos" },
@@ -175,6 +184,8 @@ local ORGANY = {
 	brzuch = { "Stomach", "oczy", poBrzuchu }, -- skrobak poziomu 2 otwiera droge do oczu
 	oczy = { "Eyes", "jelita", poOczach },
 	jelita = { "Intestines" },
+	lewaReka = { "Left arm", "prawaReka", poLewejRece },
+	prawaReka = { "Right arm" },
 }
 
 local function gdzie(gracz, p)
@@ -185,6 +196,8 @@ local function gdzie(gracz, p)
 	if Pluca.brzuch(p) then return "brzuch" end
 	if Pluca.JELITA.pokoj(p) then return "jelita" end
 	if Pluca.wPrzelyku(p) then return "przelyk" end
+	local reka = Rece.gdzie(p)
+	if reka then return if reka == Rece.LEWA then "lewaReka" else "prawaReka" end
 	local s, odl = Krew.Najblizszy(p)
 	if s >= Krew.Znacznik.start and odl < Krew.Promien(s) + 1 then return "krwiobieg" end
 	return "usta"
@@ -202,7 +215,7 @@ end
 ----------------------------------------------------------------- SKIP PHASE: faza konczy sie dla wszystkich na serwerze
 
 -- Funkcje tworza skrypty leveli. Zwracaja false, gdy nie ma juz czego pomijac.
-local FAZY = { nos = "PominFaze", pluco1 = "PominPokoj", pluco2 = "PominPokoj", brzuch = "PominBrzuch", oczy = "PominOczy", jelita = "PominJelita", usta = "PominKamien" }
+local FAZY = { nos = "PominFaze", pluco1 = "PominPokoj", pluco2 = "PominPokoj", brzuch = "PominBrzuch", oczy = "PominOczy", jelita = "PominJelita", lewaReka = "PominRece", prawaReka = "PominRece", usta = "PominKamien" }
 
 local function pominFaze(gracz, nazwa)
 	local organ = ORGANY[nazwa][1]

@@ -438,48 +438,70 @@ local function oglos(tytul, napis)
 	stan:SetAttribute("Ogloszenie", (stan:GetAttribute("Ogloszenie") or 0) + 1)
 end
 
-stan:SetAttribute("Faza", 0)
-czekajNaGraczy()
-walka = true
-stan:SetAttribute("Walka", true)
-potkaOd = os.clock() + Dane.POTKA_CO
-
-for numer, faza in ipairs(Dane.FAZY) do
-	stan:SetAttribute("Zostalo", nil)
-	czekaj(if numer == 1 then Dane.WSTEP else Dane.PRZERWA_FAZ)
-	czekajNaGraczy()
-	stan:SetAttribute("Faza", numer)
-	oglos("PHASE " .. numer, faza.Napis)
-	czekaj(3)
-	fazaWirusow(faza)
-	doPominiecia = 0
+-- Po wygranej walka czeka i zaczyna sie od nowa, gdy do nosa wejdzie ktos, kto jej jeszcze nie przeszedl (np. dolaczyl pozniej).
+local function ktosBezNosa()
+	for gracz in wNosie do
+		if zywy(gracz) and not gracz:GetAttribute("PrzeszedlNos") then return true end
+	end
+	return false
 end
 
-walka = false
-poWalce = true
-stan:SetAttribute("Walka", false)
--- najpierw widac napis o ulepszeniu wirusa (UlepszenieKlient, ok. 5,7 s)
-task.delay(6, oglos, "NOSE CLEARED!", "Pick up the toothpick and potions")
-nagroda:Fire("Toothpick", Dane.NAGRODA_WYKALACZKA)
+local wykalaczkaLezy = false -- zostaje na miejscu, wiec wypada tylko raz
+local function calaWalka()
+	stan:SetAttribute("Zostalo", nil)
+	stan:SetAttribute("Faza", 0)
+	czekajNaGraczy()
+	doPominiecia, poWalce = 0, false
+	walka = true
+	stan:SetAttribute("Walka", true)
+	potkaOd = os.clock() + Dane.POTKA_CO
 
--- potki, ktorych nikt nie podniosl, znikaja z podlogi
-for _, potka in potki do potka:Destroy() end
-table.clear(potki)
-
--- kazdy, kto walczyl, traci stare potki, a obok wykalaczki leza za niego losowe nowe:
--- pierwszy rzad po obu jej stronach, a dla nastepnych graczy rzedy obok
-local RZEDY = { 0, 4, -4, 8 }
-local ktory = 0
-for gracz in wNosie do
-	local nazwy = table.clone(Dane.POTKI_NAGRODA)
-	los:Shuffle(nazwy)
-	local rzad = RZEDY[ktory % #RZEDY + 1]
-	local dalej = ktory // #RZEDY * 4
-	for i = 1, Dane.POTKI_PO_WALCE do
-		local x = (if i % 2 == 1 then -1 else 1) * (Dane.NAGRODA_ODSTEP + dalej)
-		polozPotke(wzoryPotek[nazwy[i]], Dane.NAGRODA_WYKALACZKA + Vector3.new(x, 0, rzad))
+	for numer, faza in ipairs(Dane.FAZY) do
+		stan:SetAttribute("Zostalo", nil)
+		czekaj(if numer == 1 then Dane.WSTEP else Dane.PRZERWA_FAZ)
+		czekajNaGraczy()
+		stan:SetAttribute("Faza", numer)
+		oglos("PHASE " .. numer, faza.Napis)
+		czekaj(3)
+		fazaWirusow(faza)
+		doPominiecia = 0
 	end
-	ktory += 1
-	wymienPotki:Fire(gracz, {}) -- tylko zabiera
-	gracz:SetAttribute("PrzeszedlNos", true) -- brazowy wirus i +10% HP (WirusPoNosie)
+
+	walka = false
+	poWalce = true
+	stan:SetAttribute("Walka", false)
+	-- najpierw widac napis o ulepszeniu wirusa (UlepszenieKlient, ok. 5,7 s)
+	task.delay(6, oglos, "NOSE CLEARED!", "Pick up the toothpick and potions")
+	if not wykalaczkaLezy then
+		wykalaczkaLezy = true
+		nagroda:Fire("Toothpick", Dane.NAGRODA_WYKALACZKA)
+	end
+
+	-- potki, ktorych nikt nie podniosl, znikaja z podlogi
+	for _, potka in potki do potka:Destroy() end
+	table.clear(potki)
+
+	-- kazdy, kto walczyl, traci stare potki, a obok wykalaczki leza za niego losowe nowe:
+	-- pierwszy rzad po obu jej stronach, a dla nastepnych graczy rzedy obok
+	local RZEDY = { 0, 4, -4, 8 }
+	local ktory = 0
+	for gracz in wNosie do
+		if gracz:GetAttribute("PrzeszedlNos") then continue end -- ma juz nagrode: tylko pomagal albo przechodzil przez nos
+		local nazwy = table.clone(Dane.POTKI_NAGRODA)
+		los:Shuffle(nazwy)
+		local rzad = RZEDY[ktory % #RZEDY + 1]
+		local dalej = ktory // #RZEDY * 4
+		for i = 1, Dane.POTKI_PO_WALCE do
+			local x = (if i % 2 == 1 then -1 else 1) * (Dane.NAGRODA_ODSTEP + dalej)
+			polozPotke(wzoryPotek[nazwy[i]], Dane.NAGRODA_WYKALACZKA + Vector3.new(x, 0, rzad))
+		end
+		ktory += 1
+		wymienPotki:Fire(gracz, {}) -- tylko zabiera
+		gracz:SetAttribute("PrzeszedlNos", true) -- brazowy wirus i +10% HP (WirusPoNosie)
+	end
+end
+
+while true do
+	calaWalka()
+	repeat task.wait(0.5) until ktosBezNosa()
 end

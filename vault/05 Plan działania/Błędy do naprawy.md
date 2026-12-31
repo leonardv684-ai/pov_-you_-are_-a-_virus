@@ -13,9 +13,19 @@ tags: [plan, błędy]
 - [ ] Czy da się jeszcze ominąć naczynie górą ([[04 Krwiobieg]])
 
 ## Otwarte
+- [ ] Gdy jelita zaczynają się od nowa dla spóźnionego, gracze, którzy już je przeszli i nadal tam są, też siadają na kupę.
 - [ ] **Cienka albo pusta kolizja w innych organach**, ten sam błąd co w brzuchu (sprawdzone 29.12.2026 w Studio, bez Play). Część sprawdzonych miejsc, w których za cienką kolizją zmieści się wirus: krwiobieg 23% (`Sciany naczynia`: strop i dno), nos 17% (`Podloga w nosie`, `nozdrze`, komory wejść), usta 14% (`glowna podloga`, `Floor`, `InnerBody`), jelita 10% (ściany wszystkich pokoi), płuca 5–6% (ściany płuc i tuneli). Przełyk prawie 0%. Oczy niezmierzone do końca. Lobby bez tego błędu.
 - [ ] Darmowy model `Rainbow Star Periastron` w Workspace sypie błędami przy starcie gry. Do usunięcia, jeśli go nie używacie.
 - [ ] `Config.StudioIsOwner = true` w panelu admina: każdy testujący w Studio ma pełne prawa. Zostawione celowo, dotyczy tylko Studio.
+
+## Naprawione 31.12.2026
+Sprawdzone w Studio w teście na 2 graczy. Czeka na zapis, publikację i zwykłą grę.
+- [x] **Oczy zniknęły z mapy** (`Workspace.Oczy`). Zbudowane od nowa skryptami z `skrypty/oczy`, więc ręczne poprawki z ostatnich dni mogły przepaść: [[11 Oczy]].
+- [x] **Wypadnięcie poza mapę** blokowało gracza na zawsze. Teraz ginie i odradza się na starcie: skrypt `WypadanieSerwer`.
+- [x] **Przejście pod kamieniami do rąk**: niewidzialna blokada sięga teraz pod podłogę ([[Kamień nazębny]]).
+- [x] **Spóźniony gracz w jelitach i w nosie**: skończony level zaczyna się od nowa dla kogoś, kto go nie przeszedł ([[Level w jelitach]], [[Walka w nosie]]).
+- [x] **Skrobak nie zmieniał koloru** po ulepszeniu.
+- [x] **SKIP w panelu** brał ręce za usta: [[Teleport do leveli]].
 
 ## Naprawione 29.12.2026
 - [x] **Utykanie w ścianach brzucha** (zgłoszone w Great Hall, bez noclipa). Wycięte bryły miały w fizyce tylko cienką skorupę i puste wnętrze, więc przy małej liczbie klatek wirus mógł ją przeskoczyć. Nad przejściami z Great Hall do jeziora i do labiryntu były też dziury w kolizji. Teraz za skorupą stoją lite, niewidzialne klocki: `Brzuch.wypelnienie`, skrypt `WypelnienieScian`. Czeka na test w grze.

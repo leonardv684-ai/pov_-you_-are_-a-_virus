@@ -1450,8 +1450,6 @@ local function sprawdzGraczy(teraz)
 				oddajNiesione(gracz)
 				zsiadz(gracz, g, false)
 			end
-			local pusto = next(gracze) == nil and next(zginal) == nil
-			if faza == "koniec" and pusto and not gracz:GetAttribute("PrzeszedlJelita") then reset() end
 			g = { root = root, hum = hum, postac = postac, spokojDo = teraz + Dane.WROGOWIE.Spokoj, ster = 0, bezKupyDo = teraz + 1 }
 			gracze[gracz] = g
 			if zginal[gracz] then g.wrocO = teraz + 1.5 end
@@ -1489,6 +1487,15 @@ local function sprawdzGraczy(teraz)
 	end
 	for gracz, kiedy in zginal do
 		if teraz - kiedy > 20 then zginal[gracz] = nil end
+	end
+	-- skonczony level zaczyna sie od nowa dla kogos, kto go jeszcze nie przeszedl, takze gdy inni jeszcze tu sa
+	if faza == "koniec" then
+		for gracz in gracze do
+			if gracz:GetAttribute("PrzeszedlJelita") then continue end
+			reset()
+			table.clear(gracze) -- za chwile wejda na nowo i zobacza zadanie
+			return
+		end
 	end
 	if next(gracze) then
 		pustoOd = nil

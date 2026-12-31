@@ -155,6 +155,7 @@ tags: [plan, aktualne]
 - [x] Podpowiedzi: krwiobieg mówi, żeby iść pod prąd do nosa, a po podniesieniu wykałaczki jest zadanie z językiem: [[Napisy obszarów]] (czeka na test)
 - [x] Spokojniejsza muzyka w oczach: [[11 Oczy]] (czeka na odsłuch)
 - [x] Brzuch: wirus nie utyka już w ścianach i podłogach, za cienką kolizją stoją lite niewidzialne klocki: [[06 Żołądek]], [[Błędy do naprawy]] (czeka na publikację i test)
+- [x] Naprawione błędy po teście na 1–5 graczy: oczy wróciły na mapę, wypadanie poza mapę, kamienie do rąk, spóźnieni gracze w nosie i jelitach, kolor skrobaka, SKIP w rękach: [[Błędy do naprawy]] (czeka na publikację i test)
 - [ ] Śmierć w krwiobiegu odradza w ustach na starcie. Zapytać zespół, czy tak ma być
 
 ## Propozycja najbliższych kroków

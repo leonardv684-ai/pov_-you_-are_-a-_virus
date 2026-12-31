@@ -3,6 +3,7 @@
 -- ktory zarosl ranke w dziasle. Gdy kamien zniknie, droga do krwiobiegu jest otwarta dla wszystkich.
 -- Drugi kamien (Workspace.KamienOczy, na samej gorze nosa) zamyka wejscie do oczu i wymaga skrobaka poziomu 2.
 -- Trzeci (Workspace.KamienUszy, w oczach na szczycie tunelu) zamyka droge do uszu i wymaga poziomu 3, czyli nagrody za jelita (JelitaSerwer).
+-- KamienLewaReka i KamienPrawaReka (brzuch, przejscia do rak) tez wymagaja poziomu 3, a prawy jeszcze przejscia lewej reki (atrybut Wymaga).
 -- Poziom skrobaka to atrybut Poziom na narzedziu (brak = 1), a kamienia atrybut Poziom na modelu.
 -- Poziom 2 daje atrybut gracza PoziomSkrobaka (BrzuchSerwer, gdy guma sie rozpusci, i TeleportSerwer): kazdy jego skrobak
 -- robi sie zloty, a gdy nie ma zadnego, dostaje nowy, takze po smierci.
@@ -22,7 +23,8 @@ local function przygotuj(model)
 	return { model = model, blokada = model:WaitForChild("Blokada"), kawalki = model:WaitForChild("Kawalki"):GetChildren() }
 end
 local usta = przygotuj(workspace:WaitForChild("KamienNazebny"))
-local kamienie = { usta, przygotuj(workspace:WaitForChild("KamienOczy")), przygotuj(workspace:WaitForChild("KamienUszy")) }
+local kamienie = { usta, przygotuj(workspace:WaitForChild("KamienOczy")), przygotuj(workspace:WaitForChild("KamienUszy")),
+	przygotuj(workspace:WaitForChild("KamienLewaReka")), przygotuj(workspace:WaitForChild("KamienPrawaReka")) }
 
 local function otworz(kamien)
 	kamien.model:SetAttribute("Zdjety", true)
@@ -61,7 +63,7 @@ local WYGLAD = { -- [poziom] = ostrze, uchwyt, pierscien
 }
 local function ustawPoziom(tool, poziom)
 	if poziom < 2 or tool.Name ~= NAZWA or not tool:IsA("Tool") or tool:GetAttribute("Poziom") == poziom then return end
-	local W = WYGLAD[math.min(poziom, #WYGLAD)]
+	local W = WYGLAD[math.min(poziom, 3)] -- nie #WYGLAD: tabela zaczyna sie od 2, wiec jej dlugosc to 0
 	tool:SetAttribute("Poziom", poziom)
 	tool.ToolTip = NAZWA .. " - LEVEL " .. poziom
 	for _, c in tool:GetChildren() do
@@ -185,7 +187,8 @@ zdarzenie.OnServerEvent:Connect(function(gracz)
 	if not kamien then return end
 	ostatnio[gracz] = teraz
 
-	if (tool:GetAttribute("Poziom") or 1) < (kamien.model:GetAttribute("Poziom") or 1) then
+	local wymaga = kamien.model:GetAttribute("Wymaga")
+	if (tool:GetAttribute("Poziom") or 1) < (kamien.model:GetAttribute("Poziom") or 1) or (wymaga and not gracz:GetAttribute(wymaga)) then
 		zdarzenie:FireClient(gracz, {}, punkt, false, kamien.model) -- za slaby skrobak: nic nie odpada
 		return
 	end

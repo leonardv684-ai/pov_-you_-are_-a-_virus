@@ -15,4 +15,4 @@ Dopisać go w `LEVELE`, `ORGANY`, `gdzie` i (gdy ma fazy) `FAZY` w `TeleportSerw
 ## Usunięte 23.12.2026
 Z ekranu twórcy gry zniknęły osobne przyciski **FLY** (na środku u góry) i **TELEPORT TO LEVELS** (po prawej), a z nimi **SKIP ROOM / PHASE** i **SKIP THIS LEVEL**. Latanie, teleport i pomijanie (SKIP PHASE, SKIP ORGAN w zakładce Main) są w panelu admina.
 
-Funkcje pomijania w skryptach leveli (`PominPokoj`, `PominFaze`, `PominBrzuch`, `PominOczy`, `PominJelita`, `PominKamien`) zostały i używa ich SKIP PHASE. Stare skrypty są w historii repo: `FlyKlient`, `TeleportKlient` i `TeleportSerwer` w commicie `72e7dae`, folder `skrypty/teleport/`.
+Funkcje pomijania w skryptach leveli (`PominPokoj`, `PominFaze`, `PominBrzuch`, `PominOczy`, `PominJelita`, `PominRece`, `PominKamien`) zostały i używa ich SKIP PHASE. Stare skrypty są w historii repo: `FlyKlient`, `TeleportKlient` i `TeleportSerwer` w commicie `72e7dae`, folder `skrypty/teleport/`.
