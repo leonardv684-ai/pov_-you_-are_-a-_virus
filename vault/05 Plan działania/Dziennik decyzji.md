@@ -5,6 +5,9 @@ tags: [plan]
 
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
+## 31.12.2026
+- Give ma zakładki Some Players (nicki po przecinku albo CHOOSE TEAMS) i Everyone, jak Messages i Voting: [[Panel admina]].
+
 ## 29.12.2026
 - Przy Invisibility nick i napis roli znikają wszystkim poza Ownerami: [[Panel admina]].
 - Każdy gracz ma nad głową mały nick, wielkości napisu Owner. U osób z rolą (Owner, Admin itd.) nick jest pod napisem roli: [[Panel admina]].

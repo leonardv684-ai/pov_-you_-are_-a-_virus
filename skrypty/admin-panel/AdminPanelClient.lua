@@ -705,31 +705,114 @@ local function build(level, cfg, startOpen)
 			end)
 		end
 
-		-- Give: the username at the top left, below it a row per item. ----
-		-- One level: a click gives it. More levels: a click shows them next to it (built only then). Teeth: a box for the number.
-		addTab("Give", function(page)
-			local form = new("Frame", {
+		-- Forms shared by Give, Messages and Voting. ----
+		local function newForm(formPage, height)
+			return new("Frame", {
 				Name = "Form",
-				Position = UDim2.fromOffset(4, 8),
-				Size = UDim2.new(0.5, -12, 0, 60),
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 0, 8),
+				Size = UDim2.new(1, -8, 0, height),
 				BackgroundTransparency = 1,
-				Parent = page,
-			}, { new("UISizeConstraint", { MaxSize = Vector2.new(420, 60) }) })
-			label(form, "Player username (empty = you)", UDim2.new(1, 0, 0, 18), {
+				Parent = formPage,
+			}, { new("UISizeConstraint", { MaxSize = Vector2.new(520, height) }) })
+		end
+		local function heading(form, text, top)
+			return label(form, text, UDim2.new(1, 0, 0, 18), {
 				Font = Enum.Font.GothamBold,
 				TextSize = 14,
 				Color = C.text,
+				Position = UDim2.fromOffset(0, top),
 			})
-			local nameBox = inputBox(form, "Username", "Username", 22)
-			local status = label(page, "", UDim2.new(0.5, -12, 0, 38), {
-				TextSize = 15,
+		end
+		local function limitText(box, max, onChange)
+			box:GetPropertyChangedSignal("Text"):Connect(function()
+				local length = utf8.len(box.Text) or 0
+				if length > max then
+					box.Text = string.sub(box.Text, 1, utf8.offset(box.Text, max + 1) - 1)
+					return -- runs again with the shorter text
+				end
+				if onChange then
+					onChange(length)
+				end
+			end)
+		end
+		-- Usernames, or whole teams ticked in the Games tab. The first 60 pixels of the form.
+		-- tab: where DONE in the Games tab goes back to. Returns get() -> usernames with commas, or a list of game ids
+		local function targetPicker(form, tab, text)
+			local NAMES_TITLE = text or "Player usernames, with a comma between them (max 10)"
+			local teams = {} -- { [game id] = player names }. Used instead of the usernames.
+			local title = heading(form, NAMES_TITLE, 0)
+			local nameBox = inputBox(form, "Usernames", "Username1, Username2", 22)
+			nameBox.Size = UDim2.new(1, can.Games and -158 or 0, 0, 38)
+			local teamNames = label(form, "", UDim2.new(1, -232, 0, 38), {
 				Font = Enum.Font.GothamMedium,
-				Position = UDim2.new(0.5, 4, 0, 30),
+				TextSize = 15,
+				Color = C.accent2,
+				Position = UDim2.fromOffset(0, 22),
+				Wrap = false,
+				Truncate = Enum.TextTruncate.AtEnd,
+			})
+			local clear
+			local function changed()
+				local count, names = 0, {}
+				for _, list in teams do
+					count += 1
+					table.move(list, 1, #list, #names + 1, names)
+				end
+				title.Text = count > 0 and "Teams: " .. count .. "    Players: " .. #names or NAMES_TITLE
+				teamNames.Text = table.concat(names, ", ")
+				teamNames.Visible = count > 0
+				clear.Visible = count > 0
+				nameBox.Visible = count == 0
+			end
+			local chooseTeams = button(form, "CHOOSE TEAMS", C.accent, function()
+				teamPick = { chosen = teams, changed = changed, tab = tab }
+				mainTabs.show("Servers")
+				serverTabs.show("Games")
+			end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) })
+			chooseTeams.TextSize = 15
+			chooseTeams.Visible = can.Games == true -- the teams are picked in the Games tab
+			clear = button(form, "CLEAR", C.item, function()
+				table.clear(teams)
+				changed()
+			end, { Size = UDim2.fromOffset(66, 38), Position = UDim2.new(1, -224, 0, 22) })
+			changed()
+			return function()
+				if not next(teams) then
+					return nameBox.Text
+				end
+				local ids = {}
+				for id in teams do
+					table.insert(ids, id)
+				end
+				return ids
+			end
+		end
+
+		-- Give: for chosen players (or teams) or for everyone. Who gets it is at the top, below it a row per item. ----
+		-- One level: a click gives it. More levels: a click shows them next to it (built only then). Teeth: a box for the number.
+		local function giveForm(page, withNames)
+			local form = new("Frame", {
+				Name = "Form",
+				Position = UDim2.fromOffset(4, 4),
+				Size = UDim2.new(0.6, -12, 0, withNames and 60 or 38),
+				BackgroundTransparency = 1,
+				Parent = page,
+			})
+			local getTarget = withNames and targetPicker(form, "Give", "Usernames, with a comma between them (empty = you)")
+			if not withNames then
+				heading(form, "Everyone in the game, on all servers", 10)
+			end
+			local top = withNames and 74 or 50 -- where the items start
+			local status = label(page, "", UDim2.new(0.4, -12, 0, top - 8), {
+				TextSize = 14,
+				Font = Enum.Font.GothamMedium,
+				Position = UDim2.new(0.6, 4, 0, 4),
 			})
 			local list = new("ScrollingFrame", {
 				Name = "Items",
-				Position = UDim2.fromOffset(0, 80),
-				Size = UDim2.new(1, 0, 1, -80),
+				Position = UDim2.fromOffset(0, top),
+				Size = UDim2.new(1, 0, 1, -top),
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
@@ -755,7 +838,11 @@ local function build(level, cfg, startOpen)
 				busy = true
 				status.TextColor3 = C.sub
 				status.Text = "Please wait..."
-				local ok, success, message = pcall(remote.InvokeServer, remote, action, nameBox.Text, value)
+				local target = true -- everyone
+				if getTarget then
+					target = getTarget()
+				end
+				local ok, success, message = pcall(remote.InvokeServer, remote, action, target, value)
 				status.TextColor3 = ok and success and C.good or C.danger
 				status.Text = ok and tostring(message) or "Request failed. Try again."
 				busy = false
@@ -817,91 +904,17 @@ local function build(level, cfg, startOpen)
 					end
 				end, { Size = UDim2.new(0, 260, 1, 0) }).TextSize = 16
 			end
-		end)
-
-		-- Forms shared by Messages and Voting. ----
-		local function newForm(formPage, height)
-			return new("Frame", {
-				Name = "Form",
-				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, 8),
-				Size = UDim2.new(1, -8, 0, height),
-				BackgroundTransparency = 1,
-				Parent = formPage,
-			}, { new("UISizeConstraint", { MaxSize = Vector2.new(520, height) }) })
 		end
-		local function heading(form, text, top)
-			return label(form, text, UDim2.new(1, 0, 0, 18), {
-				Font = Enum.Font.GothamBold,
-				TextSize = 14,
-				Color = C.text,
-				Position = UDim2.fromOffset(0, top),
-			})
-		end
-		local function limitText(box, max, onChange)
-			box:GetPropertyChangedSignal("Text"):Connect(function()
-				local length = utf8.len(box.Text) or 0
-				if length > max then
-					box.Text = string.sub(box.Text, 1, utf8.offset(box.Text, max + 1) - 1)
-					return -- runs again with the shorter text
-				end
-				if onChange then
-					onChange(length)
-				end
+		addTab("Give", function(page)
+			local giveTabs = makeTabs(page, 34, C.accent2)
+			giveTabs.add("Some Players", function(somePage)
+				giveForm(somePage, true)
 			end)
-		end
-		-- Usernames, or whole teams ticked in the Games tab. The first 60 pixels of the form.
-		-- tab: where DONE in the Games tab goes back to. Returns get() -> usernames with commas, or a list of game ids
-		local function targetPicker(form, tab)
-			local NAMES_TITLE = "Player usernames, with a comma between them (max 10)"
-			local teams = {} -- { [game id] = player names }. Used instead of the usernames.
-			local title = heading(form, NAMES_TITLE, 0)
-			local nameBox = inputBox(form, "Usernames", "Username1, Username2", 22)
-			nameBox.Size = UDim2.new(1, can.Games and -158 or 0, 0, 38)
-			local teamNames = label(form, "", UDim2.new(1, -232, 0, 38), {
-				Font = Enum.Font.GothamMedium,
-				TextSize = 15,
-				Color = C.accent2,
-				Position = UDim2.fromOffset(0, 22),
-				Wrap = false,
-				Truncate = Enum.TextTruncate.AtEnd,
-			})
-			local clear
-			local function changed()
-				local count, names = 0, {}
-				for _, list in teams do
-					count += 1
-					table.move(list, 1, #list, #names + 1, names)
-				end
-				title.Text = count > 0 and "Teams: " .. count .. "    Players: " .. #names or NAMES_TITLE
-				teamNames.Text = table.concat(names, ", ")
-				teamNames.Visible = count > 0
-				clear.Visible = count > 0
-				nameBox.Visible = count == 0
-			end
-			local chooseTeams = button(form, "CHOOSE TEAMS", C.accent, function()
-				teamPick = { chosen = teams, changed = changed, tab = tab }
-				mainTabs.show("Servers")
-				serverTabs.show("Games")
-			end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) })
-			chooseTeams.TextSize = 15
-			chooseTeams.Visible = can.Games == true -- the teams are picked in the Games tab
-			clear = button(form, "CLEAR", C.item, function()
-				table.clear(teams)
-				changed()
-			end, { Size = UDim2.fromOffset(66, 38), Position = UDim2.new(1, -224, 0, 22) })
-			changed()
-			return function()
-				if not next(teams) then
-					return nameBox.Text
-				end
-				local ids = {}
-				for id in teams do
-					table.insert(ids, id)
-				end
-				return ids
-			end
-		end
+			giveTabs.add("Everyone", function(allPage)
+				giveForm(allPage, false)
+			end)
+			giveTabs.show(1)
+		end)
 
 		-- Create Game: how many players and their usernames. The server finds them and takes them to a new game. ----
 		function fillCreateGame(page)
@@ -1624,7 +1637,7 @@ local function build(level, cfg, startOpen)
 					count += 1
 				end
 				summary.TextColor3 = C.accent2
-				summary.Text = "Choose the teams for your message: " .. count
+				summary.Text = (teamPick.tab == "Give" and "Choose the teams: " or "Choose the teams for your message: ") .. count
 			else
 				local players = 0
 				for _, info in last.games do

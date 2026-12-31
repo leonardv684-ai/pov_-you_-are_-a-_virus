@@ -810,16 +810,7 @@ do
 end
 
 -- Exactly like picking it up. Tools: one of each, straight into the hand. Potions: as many as you want, to the backpack.
-define("giveitem", "Give", function(admin, query, id)
-	local item = giveItems[str(id, 60)]
-	if not item then
-		return false, "Item not found."
-	end
-	query = str(query, 50)
-	local target = query == "" and admin or findPlayers(admin, query)[1]
-	if not target then
-		return false, "Player is not on this server: " .. query
-	end
+local function giveItemTo(target, item)
 	local char = target.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local backpack = target:FindFirstChildOfClass("Backpack")
@@ -843,33 +834,51 @@ define("giveitem", "Give", function(admin, query, id)
 	if not item.potion and hasLevel() ~= item.level then
 		return false, target.Name .. " has unlocked level " .. hasLevel() .. ", so they always get that one."
 	end
-	log(admin, "Gave " .. item.label .. " to " .. target.Name)
-	return true, "Gave " .. item.label .. " to " .. target.Name .. "."
-end)
+	return true
+end
 
 -- Teeth, as many as the admin types. The same as collecting them: TeethData saves the new number.
-define("giveteeth", "Give", function(admin, query, amountText)
-	local digits = str(amountText, 20)
-	local amount = string.match(digits, "^%d+$") and tonumber(digits)
-	if not amount or amount < 1 then
-		return false, "Type how many teeth first."
-	elseif amount > 999999999999 then -- same in AdminPanelClient
-		return false, "Too many at once. Max 12 digits."
-	end
-	query = str(query, 50)
-	local target = query == "" and admin or findPlayers(admin, query)[1]
-	if not target then
-		return false, "Player is not on this server: " .. query
-	end
+local MAX_TEETH = 999999999999 -- 12 digits, same in AdminPanelClient
+local function giveTeethTo(target, amount)
 	local stats = target:FindFirstChild("leaderstats")
 	local teeth = stats and stats:FindFirstChild("Teeth")
 	if not teeth then
 		return false, target.Name .. " is still loading. Try again in a moment."
 	end
 	teeth.Value += amount
-	log(admin, string.format("Gave %.0f teeth to %s", amount, target.Name))
-	return true, string.format("Gave %.0f teeth to %s. Now: %.0f.", amount, target.Name, teeth.Value)
-end)
+	return true, string.format(" Now: %.0f.", teeth.Value)
+end
+
+-- Gives one thing to players on this server. what = { item = id } or { teeth = number }, ids = list of UserIds, or nil for everyone.
+-- Returns the names of those who got it, why the others did not, and a note about the last one.
+local function giveHere(what, ids)
+	local given, problems, note = {}, {}, nil
+	local item = giveItems[str(what.item, 60)]
+	local teeth = type(what.teeth) == "number" and math.clamp(what.teeth, 1, MAX_TEETH)
+	if not item and not teeth then
+		return given, problems -- another place of the game, that does not have this item
+	end
+	for _, p in Players:GetPlayers() do
+		if not ids or table.find(ids, p.UserId) then
+			local ran, ok, text
+			if item then
+				ran, ok, text = pcall(giveItemTo, p, item)
+			else
+				ran, ok, text = pcall(giveTeethTo, p, teeth)
+			end
+			if ran and ok then
+				table.insert(given, p.Name)
+				note = text
+			else
+				table.insert(problems, ran and text or "Could not give it to " .. p.Name .. ".")
+				if not ran then
+					warn("[AdminPanel] Give failed: " .. tostring(ok))
+				end
+			end
+		end
+	end
+	return given, problems, note
+end
 
 -- "Teleport" tab: takes the admin to the start of a level. TeleportSerwer knows the places and does the move.
 -- Not in the lobby: nothing would answer there.
@@ -942,6 +951,8 @@ do
 					end
 					if type(data.vote) == "table" then
 						startVote(data.vote, ids)
+					elseif type(data.give) == "table" then
+						giveHere(data.give, ids)
 					elseif type(data.text) == "string" then
 						showHere(data.text, ids, data.by)
 					end
@@ -1132,6 +1143,87 @@ do
 			end
 			return true, "Sent to " .. sent .. (sent == 1 and " team." or " teams.")
 		end)
+	end)
+
+	-- "Give" tab. target = usernames with commas ("" = the admin), a list of game ids, or true for everyone.
+	-- Players on other servers get it too, but only if they are playing now. The answer can only name the ones here.
+	local function give(admin, target, what, label)
+		return sendOnce(admin, function()
+			local given, problems, note = {}, {}, nil
+			local parts = {}
+			if target == true then
+				given, problems, note = giveHere(what)
+				table.insert(parts, publish({ give = what }) and "Sent to all the other servers." or string.sub(ONLY_HERE, 2))
+			elseif type(target) == "table" then
+				local away, here = gamesFrom(target)
+				if not away then
+					return false, here
+				end
+				if here then
+					given, problems, note = giveHere(what)
+				end
+				if #away > 0 then
+					local sent = publishToGames(away, { give = what })
+					table.insert(parts, "Sent to " .. sent .. " of " .. #away .. (#away == 1 and " other team." or " other teams."))
+					if sent == 0 and not here then
+						return false, "Roblox did not send it. Try again."
+					end
+				end
+			else
+				local ids, away = { admin.UserId }, {}
+				if string.match(str(target, 400), "[^,%s]") then
+					local names
+					ids, names, away = playersFrom(target)
+					if not ids then
+						return false, names
+					end
+				end
+				given, problems, note = giveHere(what, ids)
+				if #away > 0 then
+					local others = {}
+					for _, id in ids do
+						if not Players:GetPlayerByUserId(id) then
+							table.insert(others, id)
+						end
+					end
+					local names = table.concat(away, ", ")
+					if publish({ give = what, ids = others }) then
+						table.insert(parts, names .. ": only if they are playing now.")
+					elseif #given == 0 and #problems == 0 then
+						return false, "Not on this server: " .. names .. "." .. ONLY_HERE
+					else
+						table.insert(parts, "Not given to " .. names .. "." .. ONLY_HERE)
+					end
+				end
+			end
+			if #problems > 0 then
+				table.insert(parts, 1, #problems > 2 and #problems .. " players here did not get it." or table.concat(problems, " "))
+			end
+			if #given > 0 then
+				local who = #given > 3 and #given .. " players here" or table.concat(given, ", ")
+				table.insert(parts, 1, "Gave " .. label .. " to " .. who .. "." .. (#given == 1 and note or ""))
+			end
+			local who = target == true and "everyone" or type(target) == "table" and #target .. " teams" or "players: " .. str(target, 400)
+			log(admin, "Gave " .. label .. " to " .. who .. ". Here: " .. table.concat(given, ", "))
+			return #given > 0 or #problems == 0, table.concat(parts, " ")
+		end)
+	end
+	define("giveitem", "Give", function(admin, target, id)
+		id = str(id, 60)
+		if not giveItems[id] then
+			return false, "Item not found."
+		end
+		return give(admin, target, { item = id }, giveItems[id].label)
+	end)
+	define("giveteeth", "Give", function(admin, target, amountText)
+		local digits = str(amountText, 20)
+		local amount = string.match(digits, "^%d+$") and tonumber(digits)
+		if not amount or amount < 1 then
+			return false, "Type how many teeth first."
+		elseif amount > MAX_TEETH then
+			return false, "Too many at once. Max 12 digits."
+		end
+		return give(admin, target, { teeth = amount }, string.format("%.0f teeth", amount))
 	end)
 
 	-- Voting: a question with 2-4 answers at the side of the screen (AnnouncementClient).

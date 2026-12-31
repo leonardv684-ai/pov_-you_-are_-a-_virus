@@ -123,6 +123,7 @@ tags: [plan, aktualne]
 - [x] Voting: po oddaniu głosu gracz widzi procenty przy odpowiedziach, a liczby głosów tylko admin: [[Panel admina]] (czeka na test)
 - [x] Voting z procentami wgrany też do lobby (czeka na publikację lobby i test)
 - [x] Invisibility: potwory wychodzą normalnie, ale nie atakują niewidzialnego: [[Panel admina]] (czeka na test)
+- [x] Give dla wielu graczy: Some Players (nicki albo CHOOSE TEAMS) i Everyone, wgrane w obu miejscach: [[Panel admina]] (czeka na publikację i test na kilku serwerach)
 - [x] Przy Invisibility nick i napis roli widzą tylko Ownerzy, wgrane w obu miejscach: [[Panel admina]] (czeka na publikację i test w 2 osoby)
 - [x] Teleport do gracza po kliknięciu w Servers → Players, wgrany w obu miejscach: [[Panel admina]] (czeka na publikację i test z drugim graczem)
 - [x] Cały panel admina sprawdzony w Play w obu miejscach, naprawione potki w Give i krzyżyk zamykania: [[Panel admina]] (Create Game, wchodzenie do gier i inne serwery czekają na test po publikacji)
