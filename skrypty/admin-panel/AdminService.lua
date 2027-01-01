@@ -910,6 +910,22 @@ if not IN_LOBBY then
 	end)
 end
 
+-- An event for everyone stays on for the games that start later, until STOP EVENT. Saved for the whole game: { [event id] = true }.
+-- Studio has its own key, so a test there does not change the real game.
+local eventStore = DataStoreService:GetDataStore("AdminPanelEvents_v1")
+local EVENTS_KEY = RunService:IsStudio() and "studio" or "everyone"
+local function saveEvent(event, on) -- returns true when it is saved
+	local ok, problem = pcall(eventStore.UpdateAsync, eventStore, EVENTS_KEY, function(old)
+		old = type(old) == "table" and old or {}
+		old[event] = on or nil
+		return old
+	end)
+	if not ok then
+		warn("[AdminPanel] Event not saved: " .. tostring(problem))
+	end
+	return ok
+end
+
 -- "Events" tab, Teeth: all teeth are rolled again, as if the game just started, with the same bigger chance everywhere (ZebySerwer).
 -- Returns true when it started, or nil in the lobby (no teeth there).
 local teethEventHere
@@ -924,6 +940,19 @@ else
 	teethEventHere = function()
 		return teethEvent:Invoke()
 	end
+	task.spawn(function() -- ZebySerwer waits for this before it puts the first teeth
+		local on = false
+		for try = 1, 3 do
+			local ok, saved = pcall(eventStore.GetAsync, eventStore, EVENTS_KEY)
+			if ok then
+				on = type(saved) == "table" and saved.teeth == true
+				break
+			end
+			warn("[AdminPanel] Could not read the events: " .. tostring(saved))
+			task.wait(try)
+		end
+		teethEvent:SetAttribute("OnAtStart", on)
+	end)
 end
 
 local eventsHere = { teeth = teethEventHere } -- [event id] = starts it on this server. The same ids are in AdminPanelClient.
@@ -1256,12 +1285,16 @@ do
 			local text = "Event started."
 			if target == true then
 				local started = startHere()
+				local saved = saveEvent(event, true) -- before the message, so a game that starts right now does not miss it
 				local sent = publish({ event = event })
 				if not sent and not started then
 					return false, "Roblox did not start the event. Try again."
 				end
 				if not sent and not RunService:IsStudio() then
 					text ..= ONLY_HERE
+				end
+				if not saved then
+					text ..= " Roblox did not save it, so new games start without it."
 				end
 			else
 				local away, here = gamesFrom(target)
@@ -1283,6 +1316,20 @@ do
 			end
 			log(admin, "Event " .. event .. " in " .. (target == true and "all games" or #target .. " games"))
 			return true, text
+		end)
+	end)
+
+	-- Only for the games that start later. What already happened in the running games stays.
+	define("stopevent", "Events", function(admin, event)
+		if not eventsHere[event] then
+			return false, "Choose the event first."
+		end
+		return sendOnce(admin, function()
+			if not saveEvent(event, false) then
+				return false, "Roblox did not stop the event. Try again."
+			end
+			log(admin, "Event " .. event .. " stopped")
+			return true, "Event stopped. New games start without it."
 		end)
 	end)
 

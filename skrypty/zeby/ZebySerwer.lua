@@ -3,7 +3,8 @@
 -- Zabek jest wspolny: dostaje go ten, kto pierwszy go dotknie.
 -- Wzor: ServerStorage.TeethCollect (kreci sie sam, skrypt ANNIMACJA).
 -- Event z panelu admina (zakladka Events): kazda szansa zmienia sie na SZANSA_EVENTU i zostaje taka do konca serwera,
--- a wszystkie zabki losuja sie od nowa, tak samo jak na starcie gry.
+-- a wszystkie zabki losuja sie od nowa, tak samo jak na starcie gry. Zebrane zabki zostaja u graczy.
+-- Gdy event jest wlaczony dla wszystkich (Everyone), gra, ktora rusza pozniej, od razu losuje z SZANSA_EVENTU.
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -94,14 +95,25 @@ local function losuj()
 		end
 	end
 end
+
+----- start gry
+local function szanseEventu()
+	for _, miejsce in MIEJSCA do miejsce.szansa = SZANSA_EVENTU end
+end
+
+-- AdminService robi te BindableFunction i wpisuje w atrybut OnAtStart, czy event dla wszystkich jest wlaczony.
+-- Czekamy na to z pierwszym losowaniem, zeby nie losowac najpierw ze zwykla szansa.
+local panel = ServerStorage:WaitForChild("PanelZabki")
+local koniec = os.clock() + 15
+while panel:GetAttribute("OnAtStart") == nil and os.clock() < koniec do task.wait(0.1) end
+if panel:GetAttribute("OnAtStart") then szanseEventu() end
 losuj()
 
 ----- event z panelu admina
--- BindableFunction robi AdminService.
-ServerStorage:WaitForChild("PanelZabki").OnInvoke = function()
+panel.OnInvoke = function()
 	for zabek in lezace do zabek:Destroy() end
 	table.clear(lezace)
-	for _, miejsce in MIEJSCA do miejsce.szansa = SZANSA_EVENTU end
+	szanseEventu()
 	losuj()
 	return true
 end

@@ -160,7 +160,8 @@ Pod spodem ma dwie zakładki, **Some Players** i **Everyone**, tak jak Messages 
 
 **Jak się włącza (1.01.2027):** tik **Event** działa jak Role w Admin. Po zaznaczeniu z boku pojawia się lista eventów, wybiera się jeden i klika START EVENT.
 - **Some Players:** najpierw jest tylko CHOOSE TEAMS (lista Games z tikami). Tik Event pojawia się dopiero po wybraniu drużyn. Działa na całą grę, nie na pojedynczych graczy.
-- **Everyone:** event we wszystkich trwających grach, tik Event jest od razu.
+- **Everyone:** event we wszystkich trwających grach i w każdej, która ruszy później, aż do kliknięcia **STOP EVENT**. Tik Event jest od razu. STOP działa tylko na nowe gry, w trwających zostaje to, co już wylosowane. Przycisk STOP EVENT dodał Claude, bo bez niego event zostałby na zawsze.
+- Włączony event jest zapisany w DataStore `AdminPanelEvents_v1`, klucz `everyone`. Studio ma osobny klucz `studio`, więc testy nie ruszają prawdziwej gry.
 - **Event 1, Teeth:** wszystkie ząbki losują się od nowa jak na starcie gry, a każda szansa zmienia się na 20%: [[Zęby i sklep]].
 - Nowy event dopisuje się do `EVENTS` w `fillEvents` (`AdminPanelClient`) i do `eventsHere` (`AdminService`).
 - Działa też z lobby. Po kliknięciu panel pisze „Event started.”, a gdy Roblox nie przekaże eventu do innych gier, dopisuje to.

@@ -1674,16 +1674,22 @@ local function build(level, cfg, startOpen)
 					TextSize = 15,
 					Font = Enum.Font.GothamMedium,
 					Align = Enum.TextXAlignment.Center,
-					Position = UDim2.fromOffset(0, y + 88),
+					Position = UDim2.fromOffset(0, y + (someGames and 88 or 136)),
 				})
 				local busy = false
-				local startBtn = button(form, "START EVENT", C.good, function()
+				local function send(...)
 					if busy then
 						return
 					end
 					busy = true
 					status.TextColor3 = C.sub
 					status.Text = "Please wait..."
+					local ok, success, message = pcall(remote.InvokeServer, remote, ...)
+					status.TextColor3 = ok and success and C.good or C.danger
+					status.Text = ok and tostring(message) or "Request failed. Try again."
+					busy = false
+				end
+				local startBtn = button(form, "START EVENT", C.good, function()
 					local target = true -- all games
 					if someGames then
 						target = {}
@@ -1691,12 +1697,14 @@ local function build(level, cfg, startOpen)
 							table.insert(target, id)
 						end
 					end
-					local ok, success, message = pcall(remote.InvokeServer, remote, "startevent", target, chosen)
-					status.TextColor3 = ok and success and C.good or C.danger
-					status.Text = ok and tostring(message) or "Request failed. Try again."
-					busy = false
+					send("startevent", target, chosen)
 				end, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, y + 44) })
 				startBtn.TextSize = 16
+				-- An event for everyone is also on in the games that start later, until this button is clicked.
+				local stopBtn = button(form, "STOP EVENT", C.danger, function()
+					send("stopevent", chosen)
+				end, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, y + 92) })
+				stopBtn.TextSize = 16
 
 				local withEvent = false
 				local paintEvent
@@ -1705,6 +1713,7 @@ local function build(level, cfg, startOpen)
 					paintEvent(on)
 					options.Visible = on
 					startBtn.Visible = on
+					stopBtn.Visible = on and not someGames
 				end
 				paintEvent = tickBox(form, "Event", UDim2.fromOffset(0, y), UDim2.new(1, 0, 0, 34), function()
 					setEvent(not withEvent)

@@ -140,7 +140,8 @@ tags: [plan, aktualne]
 - [x] Pod Admin zakładki Give (nadawanie admina) i Take (zabiera panel, rolę i napis), wgrane w obu miejscach: [[Panel admina]] (opublikowane 1.01.2027)
 - [x] Zakładka Give Admin nazywa się teraz Admin, wgrane w obu miejscach: [[Panel admina]] (opublikowane 1.01.2027)
 - [x] Zakładka Events w panelu admina z Some Players i Everyone: [[Panel admina]]
-- [x] Event 1, ząbki: losują się od nowa jak na starcie gry, z szansami zmienionymi na 20%, tik Event z listą eventów z boku, w wybranych albo we wszystkich grach, wgrany w obu miejscach: [[Panel admina]], [[Zęby i sklep]] (czeka na zapisanie, publikację i test)
+- [x] Event 1, ząbki: losują się od nowa jak na starcie gry, z szansami zmienionymi na 20%, tik Event z listą eventów z boku, w wybranych albo we wszystkich grach, wgrany w obu miejscach: [[Panel admina]], [[Zęby i sklep]] (sprawdzone w Play w Studio, czeka na zapisanie, publikację i test na kilku serwerach)
+- [x] Event dla Everyone działa od razu także w grach, które ruszą później, aż do STOP EVENT: [[Panel admina]] (sprawdzone w Play w Studio, czeka na publikację)
 - [ ] Wygląd eventu z ząbkami (ustala zespół)
 - [x] Atak przy Invisibility rani potwory, ale widzi go tylko admin: [[Panel admina]] (czeka na test w 2 osoby)
 - [x] Przy Invisibility potwory odlatują, krążą po okolicy i nie patrzą na admina: [[Panel admina]] (czeka na test)
