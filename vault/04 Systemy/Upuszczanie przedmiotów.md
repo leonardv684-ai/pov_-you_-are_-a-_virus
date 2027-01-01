@@ -18,11 +18,17 @@ Każdy przedmiot trzymany w ręce (hak dentystyczny, miecz, wykałaczka, wszystk
 
 Skrypty: `UpuszczanieSerwer`, `UpuszczanieKlient`, kopie w `skrypty/upuszczanie/`. Zobacz też [[Narzędzia]] i [[Potki]].
 
+## Ekwipunek po śmierci
+Od 1.01.2027 wszystkie przedmioty, z plecaka i z ręki, wracają po śmierci do plecaka nowej postaci. Wcześniej Roblox kasował je przy odrodzeniu. Wyjątek: po wygranej w nosie stare potki dalej znikają. Wyjście z gry kasuje ekwipunek. Skrypt: `EkwipunekSerwer`, kopia w `skrypty/ekwipunek/`.
+
 ## Do potwierdzenia (wybrał Claude)
+- Przedmioty zostają po każdej śmierci, także potki. Niedopita potka wraca pełna.
 - Klawisz `G`, miejsce przycisku, limity 15 i 60, podnoszenie cudzych przedmiotów.
 - Zielona obwódka w czasie trzymania i napis „Hold to drop” po zbyt krótkim kliknięciu.
 
 ## Do sprawdzenia w grze
+- [ ] Zginąć z potkami i hakiem (raz z potką w ręce, raz z hakiem w ręce): czy wszystko wraca i czy da się tego użyć
+- [ ] Stać kilka minut w ustach bez haka, aż bakterie zabiją: czy potki zostają
 - [ ] Przytrzymanie 2 s: klawisz, kliknięcie myszką, pad i telefon; krótkie kliknięcie ma niczego nie upuścić
 - [ ] Upuścić i podnieść: hak dentystyczny, miecz, wykałaczkę i potkę, a potem użyć każdej z nich
 - [ ] Podnieść cudzą potkę i ją wypić (dwóch graczy)

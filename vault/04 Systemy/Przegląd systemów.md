@@ -18,6 +18,7 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `leaderstats`, `zapisywanie`, `TeethData` | serwer | licznik i zapis zębów ([[Zęby i sklep]]) |
 | `PotkiSerwer`, `PotkiKlient`, `PotkiAnimacja` | serwer, klient, moduł klienta | podnoszenie i moce potek, animacja picia, licznik ([[Potki]]) |
 | `UpuszczanieSerwer`, `UpuszczanieKlient` | serwer, klient | upuszczanie i ponowne podnoszenie przedmiotów ([[Upuszczanie przedmiotów]]) |
+| `EkwipunekSerwer` | ServerScriptService | przedmioty zostają po śmierci ([[Upuszczanie przedmiotów]]) |
 | `PlucaSerwer`, `PlucaKlient`, `PlucaDane` | serwer, klient, moduł | level w płucach ([[Level w płucach]]) |
 | `ObszaryKlient` | StarterPlayerScripts | napisy przy wejściu do nowego obszaru ([[Napisy obszarów]]) |
 | `BrzuchSerwer`, `BrzuchKlient`, `BrzuchDane` | serwer, klient, moduł | level w brzuchu ([[Level w brzuchu]]) |

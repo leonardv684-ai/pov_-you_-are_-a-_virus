@@ -18,6 +18,9 @@ tags: [plan, błędy]
 - [ ] Darmowy model `Rainbow Star Periastron` w Workspace sypie błędami przy starcie gry. Do usunięcia, jeśli go nie używacie.
 - [ ] `Config.StudioIsOwner = true` w panelu admina: każdy testujący w Studio ma pełne prawa. Zostawione celowo, dotyczy tylko Studio.
 
+## Naprawione 1.01.2027
+- [x] **Ekwipunek znikał, gdy gracz stał w miejscu** (zgłoszone na iPadzie, dotyczy każdego urządzenia). Najpewniej gracz ginął, np. od bakterii w ustach, a Roblox przy odrodzeniu kasuje cały plecak. Start jest też w ustach, więc śmierci można było nie zauważyć. Teraz przedmioty wracają do nowej postaci: skrypt `EkwipunekSerwer`. Nie odtworzone w Play, czeka na test. Rozłączenie i ponowne wejście do gry dalej kasuje ekwipunek.
+
 ## Naprawione 31.12.2026
 Sprawdzone w Studio w teście na 2 graczy. Opublikowane 1.01.2027, czeka na zwykłą grę.
 - [x] **Oczy zniknęły z mapy** (`Workspace.Oczy`). Zbudowane od nowa skryptami z `skrypty/oczy`, więc ręczne poprawki z ostatnich dni mogły przepaść: [[11 Oczy]].
