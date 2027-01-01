@@ -23,6 +23,7 @@
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
 	Tab "Events": starts an event in the games ticked in the Games tab ("Some Players") or in all games ("Everyone"). Level 2 (Admin) and up.
+		"Stop Event": the same two tabs, but ends every event that is running there.
 		A new event: add it to EVENTS in fillEvents and to eventsHere in AdminService.
 
 	The same script runs in the lobby (cfg.lobby). There is no Teleport tab and no SKIP there, and Give has only teeth.
@@ -1639,7 +1640,8 @@ local function build(level, cfg, startOpen)
 			local EVENTS = { -- { id in AdminService, name, what it does }
 				{ "teeth", "Teeth", "All teeth in the body appear again, with a 20% chance everywhere." },
 			}
-			local function eventForm(formPage, someGames)
+			-- stop: the form that ends the events. It has no "Event" tick and no list, only the button.
+			local function eventForm(formPage, someGames, stop)
 				local form = new("Frame", {
 					Name = "Form",
 					Position = UDim2.fromOffset(4, 8),
@@ -1674,7 +1676,7 @@ local function build(level, cfg, startOpen)
 					TextSize = 15,
 					Font = Enum.Font.GothamMedium,
 					Align = Enum.TextXAlignment.Center,
-					Position = UDim2.fromOffset(0, y + (someGames and 88 or 136)),
+					Position = UDim2.fromOffset(0, y + (stop and 44 or 88)),
 				})
 				local busy = false
 				local function send(...)
@@ -1689,7 +1691,8 @@ local function build(level, cfg, startOpen)
 					status.Text = ok and tostring(message) or "Request failed. Try again."
 					busy = false
 				end
-				local startBtn = button(form, "START EVENT", C.good, function()
+				local text = not stop and "START EVENT" or someGames and "STOP EVENT" or "STOP ALL EVENTS"
+				local startBtn = button(form, text, stop and C.danger or C.good, function()
 					local target = true -- all games
 					if someGames then
 						target = {}
@@ -1697,34 +1700,29 @@ local function build(level, cfg, startOpen)
 							table.insert(target, id)
 						end
 					end
-					send("startevent", target, chosen)
-				end, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, y + 44) })
+					send(stop and "stopevent" or "startevent", target, chosen)
+				end, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, y + (stop and 0 or 44)) })
 				startBtn.TextSize = 16
-				-- An event for everyone is also on in the games that start later, until this button is clicked.
-				local stopBtn = button(form, "STOP EVENT", C.danger, function()
-					send("stopevent", chosen)
-				end, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, y + 92) })
-				stopBtn.TextSize = 16
 
 				local withEvent = false
 				local paintEvent
 				local function setEvent(on)
 					withEvent = on
 					paintEvent(on)
-					options.Visible = on
+					options.Visible = on and not stop
 					startBtn.Visible = on
-					stopBtn.Visible = on and not someGames
 				end
 				paintEvent = tickBox(form, "Event", UDim2.fromOffset(0, y), UDim2.new(1, 0, 0, 34), function()
 					setEvent(not withEvent)
 				end)
-				setEvent(false)
+				setEvent(stop == true)
+				local eventTick = form:FindFirstChild("Event")
+				eventTick.Visible = not stop
 				if not someGames then
 					heading(form, "All games, on all servers", 0)
 					return
 				end
 
-				local eventTick = form:FindFirstChild("Event")
 				local title = heading(form, "", 0)
 				local teamNames = label(form, "", UDim2.new(1, -158, 0, 38), {
 					Font = Enum.Font.GothamMedium,
@@ -1742,9 +1740,9 @@ local function build(level, cfg, startOpen)
 					end
 					title.Text = count > 0 and "Teams: " .. count .. "    Players: " .. #names or "In which games?"
 					teamNames.Text = count > 0 and table.concat(names, ", ") or can.Games and "No teams chosen" or "You need the Games tab."
-					eventTick.Visible = count > 0
-					if count == 0 then
-						setEvent(false)
+					eventTick.Visible = count > 0 and not stop
+					if stop or count == 0 then
+						setEvent(count > 0)
 					end
 				end
 				local chooseBtn = button(form, "CHOOSE TEAMS", C.accent, function()
@@ -1764,6 +1762,16 @@ local function build(level, cfg, startOpen)
 			end)
 			eventTabs.add("Everyone", function(allPage)
 				eventForm(allPage, false)
+			end)
+			eventTabs.add("Stop Event", function(stopPage)
+				local stopTabs = makeTabs(stopPage, 34, C.accent2)
+				stopTabs.add("Some Players", function(somePage)
+					eventForm(somePage, true, true)
+				end)
+				stopTabs.add("Everyone", function(allPage)
+					eventForm(allPage, false, true)
+				end)
+				stopTabs.show(1)
 			end)
 			eventTabs.show(1)
 		end

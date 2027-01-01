@@ -24,10 +24,10 @@ Ząbek nie leży już zawsze w tym samym miejscu. Na starcie serwera każde miej
 
 ### Event z ząbkami (1.01.2027)
 Admin włącza go w panelu, zakładka Events: [[Panel admina]]. Po kliknięciu ząbki w trwającej grze losują się od nowa, **jakby gra dopiero się zaczęła**, tylko że każda szansa z tabeli wyżej (10%, 15%) zmienia się na **20%**. Zasady są te same co na starcie: usta, krwiobieg, nos i każde płuco dają najwyżej jeden ząbek, a stare miejsca haka losują każde osobno. Wychodzi średnio około 3 ząbków na grę.
-- 20% zostaje w tej grze do końca serwera.
+- 20% zostaje w tej grze do zatrzymania eventu. Po zatrzymaniu (Events → Stop Event) ząbki z mapy znikają i wszystkie miejsca losują od nowa ze zwykłą szansą z tabeli, a zebrane zostają u graczy.
 - Ząbki leżące na mapie znikają i wszystkie miejsca losują od nowa. To, co gracz już zebrał, zostaje mu.
 - To jedno losowanie na jedno kliknięcie.
-- **Everyone działa też na gry, które ruszą później:** od razu losują z 20%, bez losowania ze zwykłą szansą. `ZebySerwer` czeka na starcie na odczyt (najwyżej 15 s). Kończy to STOP EVENT. Przy Some Players nowe gry mają zwykłe szanse.
+- **Everyone działa też na gry, które ruszą później:** od razu losują z 20%, bez losowania ze zwykłą szansą. `ZebySerwer` czeka na starcie na odczyt (najwyżej 15 s). Kończy to Stop Event → Everyone. Przy Some Players nowe gry mają zwykłe szanse.
 - Sprawdzone w Play w Studio 1.01.2027: start, znikanie starych, zebrany ząbek zostaje, nowa gra od razu z 20%, STOP. Inne serwery czekają na test po publikacji.
 - Szansa: `SZANSA_EVENTU` w `ZebySerwer`.
 - Gracze nie dostają na razie żadnego napisu ani efektu. Wygląd zespół zrobi później.
