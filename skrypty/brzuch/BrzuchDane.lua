@@ -120,6 +120,7 @@ Dane.WYDARZENIA = {
 	czkawka = { Trwa = 20, Co = 2.5, Wyrzut = 65,
 		Napis = { "THE HUMAN HAS HICCUPS!", "HIC! Everybody jumps" } },
 	tabletka = { Trwa = 45, Co = 3, Boli = 3, HP = 200, NaGracza = 120, Miejsce = p(120, -341.5, 98), Leczy = 40,
+		Bandaz = 0.5, -- szansa, ze z rozwalonej tabletki wypadnie bandaz
 		Napis = { "THE HUMAN TOOK A PILL!", "The medicine hurts every virus. Shoot the pill in the great hall!" } },
 	rojowisko = { Trwa = 20, Co = 3, Wrogowie = 2,
 		Napis = { "THE BODY FIGHTS BACK!", "A swarm is coming for you" } },

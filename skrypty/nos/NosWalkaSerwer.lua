@@ -86,7 +86,7 @@ end
 
 -- kto zginal w trakcie walki, wraca na podest w nosie, a faza trwa dalej
 local function poOdrodzeniu(gracz, postac)
-	if not (walka and wNosie[gracz]) then return end
+	if not (walka and wNosie[gracz]) or gracz:GetAttribute("WstajeTutaj") then return end -- uratowany bandazem wstaje przy swoim ciele
 	gracz:SetAttribute("WracaDoNosa", true)
 	local root = postac:WaitForChild("HumanoidRootPart", 10)
 	if root then

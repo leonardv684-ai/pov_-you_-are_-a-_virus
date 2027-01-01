@@ -119,11 +119,12 @@ local function miejsce(root)
 end
 
 -- Miejsce dla i-tej rzeczy po smierci: coraz dalej wokol srodka, ale nie za sciana i nie w dziurze.
+-- W samym srodku lezy cialo (SmiercSerwer) i tam tez jest E, wiec rzeczy zaczynaja sie kawalek od niego.
 local function miejsceObok(srodek, pod, i, params)
-	if i == 1 or not pod then return pod end
+	if not pod then return pod end
 	local kat = i * 2.4
 	local kierunek = Vector3.new(math.cos(kat), 0, math.sin(kat))
-	local daleko = 2 * math.sqrt(i - 1)
+	local daleko = 2 * math.sqrt(i + 3)
 	local sciana = workspace:Raycast(srodek, kierunek * (daleko + 1.5), params)
 	if sciana then daleko = math.max(sciana.Distance - 1.5, 0) end
 	local trafienie = wDol(srodek + kierunek * daleko, params)
@@ -211,7 +212,7 @@ end
 
 local function usunNajstarszy(kto)
 	for _, rzecz in lezace do
-		if not kto or rzecz.kto == kto then
+		if rzecz.kto == kto or (not kto and rzecz.kto ~= 0) then -- bandaz z mapy (kto = 0) zostaje
 			zapomnij(rzecz)
 			rzecz.tool:Destroy()
 			return
@@ -316,6 +317,16 @@ end
 
 zdarzenie.OnServerEvent:Connect(upusc)
 
+-- Inne skrypty klada tak przedmiot, ktorego nikt nie upuscil (bandaz: BandazSerwer i BrzuchSerwer). punkt: troche nad podloga.
+local NIKT = { UserId = 0 }
+local polozPrzedmiot = Instance.new("BindableEvent")
+polozPrzedmiot.Name = "PolozPrzedmiot"
+polozPrzedmiot.Event:Connect(function(tool, punkt)
+	local model, prompt = zrobWyglad(tool)
+	if model then zostaw(NIKT, tool, model, prompt, wDol(punkt, parametry()), punkt) end
+end)
+polozPrzedmiot.Parent = game:GetService("ServerStorage")
+
 -- Po wygranej w nosie gracz traci stare potki (PotkiSerwer), wiec znikaja tez te, ktore upuscil.
 game:GetService("ServerStorage"):WaitForChild("WymienPotki").Event:Connect(function(gracz)
 	for _, rzecz in table.clone(lezace) do
@@ -353,7 +364,10 @@ task.spawn(function()
 		for _, gracz in Players:GetPlayers() do
 			local _, _, root = zywy(gracz)
 			local pod = root and wDol(root.Position, params)
-			if pod and pod.Distance <= GLEBOKO then bezpiecznie[gracz] = root.Position end
+			if pod and pod.Distance <= GLEBOKO then
+				bezpiecznie[gracz] = root.Position
+				gracz:SetAttribute("OstatniaPodloga", root.Position) -- SmiercSerwer: gdzie polozyc cialo
+			end
 		end
 	end
 end)

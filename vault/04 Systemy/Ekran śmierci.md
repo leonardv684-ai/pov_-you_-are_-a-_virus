@@ -3,7 +3,7 @@ tags: [system, aktualne]
 ---
 # Ekran śmierci
 
-Od 1.01.2027 w „ludzkim ciele” nie ma darmowego odradzania. Kto zginie, widzi ekran śmierci. Raz na grę może się odrodzić za 29 Robuxów, potem zostaje na ekranie do wyjścia z gry.
+Od 1.01.2027 w „ludzkim ciele” nikt nie odradza się sam za darmo. Kto zginie, widzi ekran śmierci. Raz na grę może się odrodzić za 29 Robuxów, a inny gracz może go uratować przy jego ciele: [[Bandaż]].
 
 ## Jak działa
 - `SmiercSerwer` daje postać tylko raz, po wejściu do gry (`Players.CharacterAutoLoads` = false). Po śmierci gracz dostaje atrybut `Zginal`.
@@ -17,10 +17,10 @@ Od 1.01.2027 w „ludzkim ciele” nie ma darmowego odradzania. Kto zginie, widz
 
 ## Odrodzenie za Robuxy
 - Przy pierwszej śmierci pod „YOU DIED” jest timer 20 sekund i zielony przycisk RESPAWN z ceną. Kliknięcie otwiera okno zakupu Robloxa.
-- Po zakupie gracz od razu się odradza, tam gdzie dawniej po śmierci: w płucach, brzuchu, jelitach, nosie, oczach i rękach wraca do levelu, a z krwiobiegu do ust na start.
+- Po zakupie gracz od razu wstaje tam, gdzie zginął, i przez 2 sekundy jest nieśmiertelny (`TARCZA` w `SmiercSerwer`).
 - Gdy czas minie, timer i przycisk znikają i zostaje samo „YOU DIED”. Kto ma wtedy otwarte okno zakupu, może jeszcze dokończyć.
 - Tylko raz na grę. Przy następnej śmierci jest samo „YOU DIED”. Nowa gra daje nową szansę.
-- Zakupu, którego nie da się oddać (np. gracz wyszedł w trakcie), gra nie przyjmuje i Roblox zwraca Robuxy.
+- Zakup, którego nie da się od razu użyć (np. ktoś właśnie uratował gracza bandażem), czeka i przy następnej śmierci nic nie kosztuje. Kto wyjdzie, dostaje go w następnej grze.
 - Produkt „Respawn”, ID 3758351231. Cenę zmienia się w Creator Hub, przycisk sam ją pokaże. Czas: `NA_DECYZJE` w `SmiercSerwer`.
 
 Kopie skryptów: `skrypty/smierc/`.
@@ -30,7 +30,7 @@ Kopie skryptów: `skrypty/smierc/`.
 
 ## Do sprawdzenia
 - [ ] Wejście do gry: postać pojawia się normalnie, także z lobby przez windę
-- [ ] Śmierć od wroga, Reset Character i wypadnięcie poza mapę: ekran jest, odrodzenia nie ma
+- [ ] Śmierć od wroga, Reset Character i wypadnięcie poza mapę: ekran jest
 - [ ] Dwie osoby: jedna ginie, druga gra dalej, także w nosie i w płucach
 - [ ] Zakup: odrodzenie działa, a druga śmierć pokazuje samo YOU DIED (w Studio zakup jest próbny, bez Robuxów)
 - [ ] Brak kliknięcia przez 20 sekund i zamknięcie okna zakupu bez kupowania

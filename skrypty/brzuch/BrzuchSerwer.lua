@@ -482,8 +482,12 @@ local start = { -- raz, na poczatku wydarzenia
 		tabletka = t
 		hum.HealthChanged:Connect(function(hp)
 			if hp > 0 or tabletka ~= t then return end
-			pokaz("Pekla", t:GetPivot().Position)
+			local punkt = t:GetPivot().Position
+			pokaz("Pekla", punkt)
 			usunTabletke()
+			if los:NextNumber() < cfg.Bandaz then -- kladzie go UpuszczanieSerwer
+				ServerStorage:WaitForChild("PolozPrzedmiot"):Fire(ReplicatedStorage.Bandage:Clone(), punkt)
+			end
 			for _, g in gracze do g.hum.Health = math.min(g.hum.Health + cfg.Leczy, g.hum.MaxHealth) end
 			oglos(Dane.TEKST.Tabletka)
 			if wydarzenie and wydarzenie.nazwa == "tabletka" then wydarzenie.doKiedy = 0 end

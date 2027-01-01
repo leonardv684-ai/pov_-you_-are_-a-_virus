@@ -29,7 +29,7 @@ Każda runda ma swoją grupę w losowej kolejności (`Dane.GRUPY`). Czego gracze
 | `chili` | spadają papryczki i zostawiają ogień |
 | `bekniecie` | wiatr rzuca graczem |
 | `czkawka` | wszyscy podskakują |
-| `tabletka` | wielka tabletka w dużej sali truje wirusy, trzeba ją rozwalić pluciem |
+| `tabletka` | wielka tabletka w dużej sali truje wirusy, trzeba ją rozwalić pluciem. 50% szansy, że wypadnie z niej [[Bandaż]] |
 | `rojowisko` | dużo wirusów naraz |
 | `obiad` | dużo jedzenia naraz |
 | `lod` | kostki lodu spowalniają |

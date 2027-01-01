@@ -838,6 +838,10 @@ end
 
 local function poOdrodzeniu(gracz, postac)
 	if not zginal[gracz] then return end
+	if gracz:GetAttribute("WstajeTutaj") then -- uratowany bandazem wstaje przy swoim ciele
+		zginal[gracz] = nil
+		return
+	end
 	local root = postac:WaitForChild("HumanoidRootPart", 10)
 	if root then
 		task.wait(0.2)

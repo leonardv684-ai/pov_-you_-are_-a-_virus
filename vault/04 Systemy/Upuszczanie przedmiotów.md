@@ -19,7 +19,7 @@ Każdy przedmiot trzymany w ręce (hak dentystyczny, miecz, wykałaczka, wszystk
 Skrypty: `UpuszczanieSerwer`, `UpuszczanieKlient`, kopie w `skrypty/upuszczanie/`. Zobacz też [[Narzędzia]] i [[Potki]].
 
 ## Ekwipunek po śmierci
-Od 1.01.2027 wszystkie przedmioty, z plecaka i z ręki, po śmierci wypadają na ziemię tam, gdzie gracz zginął, i leżą wokół tego miejsca. Trzeba tam wrócić i je podnieść. Może to zrobić każdy gracz. Wcześniej Roblox kasował je przy odrodzeniu.
+Od 1.01.2027 wszystkie przedmioty, z plecaka i z ręki, po śmierci wypadają na ziemię tam, gdzie gracz zginął, i leżą wokół ciała ([[Bandaż]]). Trzeba tam wrócić i je podnieść. Może to zrobić każdy gracz. Wcześniej Roblox kasował je przy odrodzeniu.
 - Kto wypadnie poza mapę, tego rzeczy leżą w ostatnim miejscu, gdzie miał podłogę pod sobą.
 - Ulepszony skrobak (poziom 2 i 3) nie wypada, bo gracz i tak dostaje go po odrodzeniu: [[Kamień nazębny]].
 - Wyjście z gry kasuje ekwipunek.

@@ -1,7 +1,7 @@
 -- StarterPlayer.StarterPlayerScripts.SmiercKlient (LocalScript)
 -- Ekran smierci: pokazuje sie, gdy serwer (SmiercSerwer) ustawi graczowi atrybut Zginal, i zostaje do wyjscia z gry.
 -- Przy pierwszej smierci ma tez timer i przycisk odrodzenia za Robuxy (atrybut OdrodzenieDo), przy nastepnych jest samo YOU DIED.
--- Znika tylko wtedy, gdy serwer zabierze atrybut Zginal (kupione odrodzenie albo admin z No Death Screen).
+-- Znika tylko wtedy, gdy serwer zabierze atrybut Zginal (kupione odrodzenie, bandaz innego gracza albo admin z No Death Screen).
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -43,7 +43,7 @@ local function oferta(tlo)
 	przycisk.Size, przycisk.BorderSizePixel = UDim2.fromScale(0.6, 0.13), 0
 	przycisk.BackgroundColor3, przycisk.TextColor3 = Color3.fromRGB(40, 170, 75), Color3.new(1, 1, 1)
 	przycisk.Font, przycisk.TextScaled = Enum.Font.FredokaOne, true
-	przycisk.Text = "RESPAWN  " .. utf8.char(0xE002) .. cena -- znak Robuxa
+	przycisk.Text = if gracz:GetAttribute("MaOdrodzenie") then "RESPAWN (PAID)" else "RESPAWN  " .. utf8.char(0xE002) .. cena -- znak Robuxa
 	przycisk.Modal = true -- zwalnia myszke, gdy kamera jest z oczu
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(360, 80)

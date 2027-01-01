@@ -179,6 +179,7 @@ tags: [plan, aktualne]
 - [x] Po śmierci wszystkie przedmioty wypadają na ziemię tam, gdzie gracz zginął: [[Upuszczanie przedmiotów]], [[Błędy do naprawy]] (czeka na test)
 - [x] Nie ma już odradzania: po śmierci jest ekran „YOU DIED”: [[Ekran śmierci]] (czeka na test i publikację)
 - [x] Odrodzenie za 29 Robuxów, raz na grę, 20 sekund na kliknięcie: [[Ekran śmierci]] (czeka na test i publikację)
+- [x] Bandaż, leczenie innych przy ciele (30 Robuxów bez bandaża) i wstawanie tam, gdzie się zginęło: [[Bandaż]] (czeka na test i publikację)
 
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)

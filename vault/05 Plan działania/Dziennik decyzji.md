@@ -6,6 +6,9 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 1.01.2027
+- Bandaż: przedmiot, którym za darmo odradza się innego gracza, po użyciu znika. 10% szansy na starcie gry, że jeden leży gdzieś w ciele (Tooth Rush tego nie zmienia), i 50%, że wypadnie z rozwalonej tabletki w brzuchu: [[Bandaż]].
+- Bez bandaża można uratować kogoś za 30 Robuxów, raz na grę. Odrodzenie siebie zostaje za 29, też raz: [[Bandaż]], [[Ekran śmierci]].
+- W miejscu śmierci leży ciało wirusa, którego nikt nie ruszy. Odrodzony wstaje dokładnie tam i przez 2 sekundy jest nieśmiertelny: [[Ekran śmierci]].
 - Raz na grę można się odrodzić za 29 Robuxów. Na decyzję jest 20 sekund, potem i przy następnych śmierciach jest samo YOU DIED. Napis „You can't respawn” usunięty: [[Ekran śmierci]].
 - Admin może w panelu (Main, pod God Mode) wyłączyć ekran śmierci tylko sobie. Wtedy się odradza, a inni nadal widzą YOU DIED: [[Panel admina]].
 - Kto zginie w ciele, już się nie odradza, tylko widzi ekran śmierci: [[Ekran śmierci]].
