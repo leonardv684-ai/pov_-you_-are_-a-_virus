@@ -791,9 +791,10 @@ local function build(level, cfg, startOpen)
 			end)
 		end
 		-- CHOOSE PLAYERS: a window with ticks over the whole panel. First the players of this server, then of the other games.
-		-- text = the usernames typed so far, they start ticked. DONE calls onDone(usernames with commas).
-		function choosePlayers(text, onDone)
-			local MAX_PLAYERS = 10 -- same in AdminService
+		-- text = the usernames typed so far, they start ticked. DONE calls onDone(usernames with commas, the same as a list).
+		-- max = how many can be ticked, 10 without it (same in AdminService)
+		function choosePlayers(text, onDone, max)
+			local MAX_PLAYERS = max or 10
 			local chosen = {} -- usernames, in the order they were ticked
 			for name in string.gmatch(text, "[^,%s]+") do
 				table.insert(chosen, name)
@@ -834,13 +835,14 @@ local function build(level, cfg, startOpen)
 				Position = UDim2.fromOffset(18, 14),
 			})
 			local function paintTitle(full)
-				title.Text = full and "Up to " .. MAX_PLAYERS .. " players at once." or "Choose the players: " .. #chosen
+				title.Text = full and "Up to " .. MAX_PLAYERS .. (MAX_PLAYERS == 1 and " player" or " players") .. " at once."
+					or "Choose the players: " .. #chosen .. (max and "/" .. max or "")
 				title.TextColor3 = full and C.warn or C.text
 			end
 			paintTitle()
 			button(box, "DONE", C.good, function()
 				cover:Destroy()
-				onDone(table.concat(chosen, ", "))
+				onDone(table.concat(chosen, ", "), chosen)
 			end, { Size = UDim2.fromOffset(120, 38), Position = UDim2.new(1, -264, 0, 14) }).TextSize = 15
 			button(box, "CANCEL", C.item, function()
 				cover:Destroy()
@@ -1180,10 +1182,11 @@ local function build(level, cfg, startOpen)
 			local MAX_PLAYERS = 5000 -- same in AdminService
 			local NAME_LENGTH = 20
 			local ROW, HEAD = 36, 30
+			local SIDE = 158 -- room for CHOOSE PLAYERS next to the table
 			local LINE = C.accent:Lerp(C.panel, 0.55)
 			local form = newForm(page, 0)
 			form.Size = UDim2.new(1, -8, 1, -12)
-			form:FindFirstChildOfClass("UISizeConstraint").MaxSize = Vector2.new(520, math.huge)
+			form:FindFirstChildOfClass("UISizeConstraint").MaxSize = Vector2.new(520 + SIDE, math.huge)
 			new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = form })
 
 			local top = new("Frame", {
@@ -1382,7 +1385,47 @@ local function build(level, cfg, startOpen)
 			list:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(render)
 			list:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(render)
 
-			local status = label(form, "", UDim2.new(1, 0, 0, 42), {
+			-- CHOOSE PLAYERS writes the ticked players into the table. Those who are in it already keep their rows,
+			-- the unticked ones go out and the new ones take the first empty rows.
+			button(grid, "CHOOSE PLAYERS", C.accent, function()
+				local typed, seen = {}, {}
+				for i = 1, amount do
+					local key = names[i] and string.lower(names[i])
+					if key and not seen[key] then
+						seen[key] = true
+						table.insert(typed, names[i])
+					end
+				end
+				choosePlayers(table.concat(typed, ","), function(_, chosen)
+					local left = {} -- [username in small letters] = true: ticked and not in a row yet
+					for _, name in chosen do
+						left[string.lower(name)] = true
+					end
+					for i = 1, amount do
+						local key = names[i] and string.lower(names[i])
+						if key and left[key] then
+							left[key] = nil
+						else
+							names[i] = nil
+						end
+					end
+					local i = 1
+					for _, name in chosen do
+						if left[string.lower(name)] then
+							while names[i] do
+								i += 1
+							end
+							names[i] = name
+						end
+					end
+					for index, row in rows do
+						row.box.Text = names[index] or ""
+					end
+					refresh()
+				end, amount)
+			end, { Size = UDim2.fromOffset(SIDE - 8, 38), Position = UDim2.new(1, 8, 0, 0) }).TextSize = 15
+
+			local status = label(form, "", UDim2.new(1, -SIDE, 0, 42), {
 				TextSize = 15,
 				Font = Enum.Font.GothamMedium,
 				Align = Enum.TextXAlignment.Center,
@@ -1413,14 +1456,14 @@ local function build(level, cfg, startOpen)
 					refresh()
 				end
 				busy = false
-			end, { Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 3 })
+			end, { Size = UDim2.new(1, -SIDE, 0, 40), LayoutOrder = 3 })
 			createBtn.TextSize = 16
 
 			local function setAmount(number)
 				amount = number
 				grid.Visible = amount > 0
 				createBtn.Visible = amount > 0
-				grid.Size = UDim2.new(1, 0, 0, HEAD + amount * ROW)
+				grid.Size = UDim2.new(1, -SIDE, 0, HEAD + amount * ROW)
 				list.CanvasSize = UDim2.fromOffset(0, amount * ROW)
 				local games = math.ceil(amount / cfg.gameSize)
 				info.Text = amount == 0 and "Type the number and a table for the usernames appears."

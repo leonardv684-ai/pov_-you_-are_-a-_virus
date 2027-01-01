@@ -151,6 +151,7 @@ tags: [plan, aktualne]
 - [x] Event 2, Tooth Rain: ząbki wysypują się w lobby z lecącego worka, wgrany w obu miejscach: [[Panel admina]], [[Zęby i sklep]] (sprawdzony w Play w Studio, czeka na publikację i test na kilku serwerach)
 - [x] Tooth Rain: z worka lecą kopie ząbka z ciała, ze świecącą otoczką, wgrane w Studio w lobby: [[Zęby i sklep]] (sprawdzone w Play w Studio)
 - [x] Tooth Rain: ząbki w lobby mają dźwięk i ruch ząbków z ciała, wgrane w Studio w lobby: [[Zęby i sklep]] (sprawdzone w Play w Studio, czeka na publikację)
+- [x] CHOOSE PLAYERS w Create Game, wgrane w obu miejscach: [[Panel admina]] (sprawdzone w Play w Studio, czeka na publikację)
 - [ ] Szczegóły Tooth Rain: wielkość ząbków, prędkość worka (ustala zespół)
 - [ ] Wygląd eventu z ząbkami (ustala zespół)
 - [x] Atak przy Invisibility rani potwory, ale widzi go tylko admin: [[Panel admina]] (czeka na test w 2 osoby)
