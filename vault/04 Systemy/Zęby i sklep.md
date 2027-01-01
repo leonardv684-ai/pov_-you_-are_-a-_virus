@@ -49,7 +49,7 @@ Event z panelu admina: [[Panel admina]]. Co kilka minut przez środek lobby leci
 - Po upadku ząbek wstaje korzonkami w dół i zachowuje się tak jak ząbek w ciele: unosi się o 1 stud w górę i w dół, kręci się, a przy podniesieniu znika z tym samym dźwiękiem (`TeethCollect.Zebranie`). Nie blokuje gracza.
 - Gracz dojdzie do każdego ząbka: pod trasą jest sama podłoga, a ząbek, który odturla się dalej niż 9 studów od niej, wraca bliżej trasy.
 - Propozycje Claude, do dopracowania: ząbki dwa razy większe niż wzór, najwyżej 500 w jednym worku i 600 leżących naraz, prędkość i wysokość lotu worka.
-- Skrypt: `ServerScriptService.DeszczZabkow`, tylko w lobby (kopia: `skrypty/zeby/DeszczZabkow.lua`). Unoszenie ząbków robi `StarterPlayerScripts.ZabkiUnoszenie`, też tylko w lobby (kopia: `skrypty/zeby/ZabkiUnoszenie.lua`). Wzór ząbka: `ServerStorage.TeethCollect` w lobby, kopia ząbka z ciała razem ze świecącą otoczką (bez jego skryptu i dźwięku, bo ruch i dźwięk robią skrypty lobby). Gdy zmieni się ząbek w ciele, trzeba zmienić też tę kopię. Stary `ToothTemplate` został w `ServerStorage`, ale Tooth Rain już go nie używa. Wzór worka: `ReplicatedStorage.ShopAssets.Sack`.
+- Skrypt: `ServerScriptService.DeszczZabkow`, tylko w lobby (kopia: `skrypty/zeby/DeszczZabkow.lua`). Unoszenie ząbków robi `StarterPlayerScripts.ZabkiUnoszenie`, też tylko w lobby (kopia: `skrypty/zeby/ZabkiUnoszenie.lua`). Wzór ząbka: `ServerStorage.ToothTemplate` w lobby, wzór worka: `ReplicatedStorage.ShopAssets.Sack`.
 
 ## Sklep za Robux (lobby)
 

@@ -19,11 +19,11 @@ local SKALA_WORKA = 2
 local BOK = 9 -- dalej od trasy zabek nie moze zostac
 
 local SKALA = 2 -- ile razy zabek jest wiekszy od wzoru, zeby bylo go widac
-local NAD_ZIEMIA = 0.55 -- tyle studow nad podloga wisza korzonki (otoczka siega 0.4 nizej niz one)
+local NAD_ZIEMIA = 0.4 -- tyle studow nad podloga wisza korzonki
 local NAJWIECEJ = 600 -- tyle moze lezec, potem znikaja najstarsze
 local SPOZNIENIE = 15 -- sekund: tyle moze sie spoznic pierwszy worek (wiadomosc miedzy serwerami idzie chwile)
 
-local wzor = ServerStorage:WaitForChild("TeethCollect") -- kopia zabka z ciala, razem z jego swiecaca otoczka (Outline)
+local wzor = ServerStorage:WaitForChild("ToothTemplate")
 local wzorWorka = ReplicatedStorage:WaitForChild("ShopAssets"):WaitForChild("Sack") -- ten sam co w sklepie
 local los = Random.new()
 local lezace = {} -- zabki po kolei, od najstarszego
@@ -65,14 +65,6 @@ local function postaw(miejsce, rozrzut)
 	zabek.Size = wzor.Size * SKALA
 	zabek.Anchored, zabek.CanCollide, zabek.CanTouch = false, true, true
 	zabek.CustomPhysicalProperties = PhysicalProperties.new(1, 0.8, 0.25)
-	local otoczka = zabek.Outline
-	otoczka.Size *= SKALA
-	otoczka.Anchored, otoczka.Massless = false, true
-	otoczka.CanCollide, otoczka.CanTouch, otoczka.CanQuery = false, false, false
-	local spoina = Instance.new("Weld") -- otoczka rusza sie razem z zabkiem
-	spoina.Part0, spoina.Part1 = zabek, otoczka
-	spoina.C0 = CFrame.new(wzor.CFrame:PointToObjectSpace(wzor.Outline.Position) * SKALA)
-	spoina.Parent = otoczka
 	zabek.CFrame = CFrame.new(miejsce + Vector3.new(losowy(1.2), losowy(0.6), losowy(1.2)) * rozrzut) * CFrame.Angles(losowy(3.1), losowy(3.1), 0)
 	local dzwiek = Instance.new("Sound")
 	-- ten sam dzwiek co zabek w ciele (TeethCollect.Zebranie)
@@ -95,7 +87,6 @@ local function postaw(miejsce, rozrzut)
 		if i then table.remove(lezace, i) end
 		-- znika od razu, a obiekt zostaje, az skonczy sie dzwiek
 		zabek.Anchored, zabek.CanCollide, zabek.CanTouch, zabek.Transparency = true, false, false, 1
-		otoczka.Transparency = 1
 		dzwiek:Play()
 		task.delay(3, zabek.Destroy, zabek)
 	end)
