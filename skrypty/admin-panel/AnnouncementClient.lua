@@ -1,5 +1,5 @@
 --[[
-	FPS + PING, MESSAGES and VOTING FROM ADMINS (runs for every player)
+	FPS + PING, MESSAGES, EVENTS and VOTING FROM ADMINS (runs for every player)
 	Two counters in the top bar. The panel button itself is only created for admins (AdminPanelClient).
 	The old announcements, weather, pranks, sounds and polls are in the repo, commit 4f533c1.
 ]]
@@ -190,6 +190,107 @@ task.spawn(function()
 			task.wait(math.clamp(4 + (utf8.len(message.text) or 0) * 0.06, 6, 15)) -- longer text, more time to read
 			fade(1)
 			task.wait(0.35)
+		end
+		gui.Enabled = false
+		showing = false
+	end)
+end)
+
+-- Events from the admin panel (tab "Events"): the name of the event in big letters when it starts and when it ends, one after another.
+task.spawn(function()
+	local eventBanner = ReplicatedStorage:WaitForChild("AdminEvent")
+	local SECONDS = 6 -- how long it stays
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "AdminEvents"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 108 -- above the admin panel, under the messages
+	gui.Enabled = false
+
+	local box = Instance.new("Frame")
+	box.Name = "Banner"
+	box.AnchorPoint = Vector2.new(0.5, 0)
+	box.Position = UDim2.fromScale(0.5, 0.14)
+	box.Size = UDim2.fromScale(0.9, 0)
+	box.AutomaticSize = Enum.AutomaticSize.Y
+	box.BackgroundTransparency = 1
+	local list = Instance.new("UIListLayout")
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Parent = box
+	local scale = Instance.new("UIScale")
+	scale.Parent = box
+
+	local all = {}
+	local function letters(name, order, color, font)
+		local l = Instance.new("TextLabel")
+		l.Name = name
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.fromScale(1, 0)
+		l.AutomaticSize = Enum.AutomaticSize.Y
+		l.LayoutOrder = order
+		l.Font = font
+		l.TextColor3 = color
+		l.TextWrapped = true
+		l.TextTransparency = 1
+		l.Text = ""
+		local edge = Instance.new("UIStroke") -- a dark edge, readable on every background
+		edge.Color = Color3.new(0, 0, 0)
+		edge.Transparency = 1
+		edge.Parent = l
+		l.Parent = box
+		table.insert(all, { l, edge })
+		return l, edge
+	end
+	local title, titleEdge = letters("EventName", 1, Color3.fromRGB(255, 201, 77), Enum.Font.GothamBlack)
+	local body, bodyEdge = letters("Text", 2, Color3.new(1, 1, 1), Enum.Font.GothamBold)
+	local time, timeEdge = letters("Time", 3, Color3.fromRGB(190, 220, 255), Enum.Font.GothamBold)
+	box.Parent = gui
+
+	local function resize()
+		local size = math.clamp(math.floor(math.min(gui.AbsoluteSize.X * 0.07, gui.AbsoluteSize.Y * 0.1)), 24, 130)
+		title.TextSize, titleEdge.Thickness = size, size / 18
+		body.TextSize, bodyEdge.Thickness = size * 0.45, size / 36
+		time.TextSize, timeEdge.Thickness = size * 0.36, size / 40
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+	gui.Parent = playerGui
+	resize()
+
+	local function fade(transparency)
+		for _, pair in all do
+			TweenService:Create(pair[1], TweenInfo.new(0.35), { TextTransparency = transparency }):Play()
+			TweenService:Create(pair[2], TweenInfo.new(0.35), { Transparency = transparency }):Play()
+		end
+	end
+
+	-- name = the event, on = it started (true) or ended (false), ends = when it will end by itself (server time), or nil
+	local queue, showing = {}, false
+	eventBanner.OnClientEvent:Connect(function(name, on, ends)
+		table.insert(queue, { name = tostring(name), on = on, ends = tonumber(ends) })
+		if showing then
+			return
+		end
+		showing = true
+		if not game:IsLoaded() then
+			game.Loaded:Wait()
+		end
+		while #queue > 0 do
+			local event = table.remove(queue, 1)
+			title.Text = string.upper(event.name)
+			body.Text = event.on and "This event has started!" or "This event has ended!"
+			time.Visible = event.on and event.ends ~= nil
+			if time.Visible then
+				local minutes = math.max(1, math.ceil((event.ends - workspace:GetServerTimeNow()) / 60 - 0.1))
+				time.Text = "This event will end in " .. minutes .. (minutes == 1 and " minute." or " minutes.")
+			end
+			gui.Enabled = true
+			scale.Scale = 0.6
+			TweenService:Create(scale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			fade(0)
+			task.wait(SECONDS)
+			fade(1)
+			task.wait(0.4)
 		end
 		gui.Enabled = false
 		showing = false

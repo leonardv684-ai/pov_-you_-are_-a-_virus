@@ -1638,7 +1638,7 @@ local function build(level, cfg, startOpen)
 		-- In "Some Players" it shows up only after the teams are chosen.
 		function fillEvents(page)
 			local EVENTS = { -- { id in AdminService, name, what it does }
-				{ "teeth", "Teeth", "All teeth in the body appear again, with a 20% chance everywhere." },
+				{ "teeth", "Tooth Rush", "All teeth in the body appear again, with a 20% chance everywhere." },
 			}
 			-- stop: the form that ends events. Its list shows only the events that run in the chosen games now, and many can be ticked.
 			local function eventForm(formPage, someGames, stop)
@@ -1739,6 +1739,21 @@ local function build(level, cfg, startOpen)
 					Align = Enum.TextXAlignment.Center,
 					Position = UDim2.fromOffset(0, y + 88),
 				})
+				-- "Time" next to "Event": after how many minutes the event ends by itself. Without the tick it lasts until it is stopped.
+				local withTime = false
+				local paintTime, minutesBox
+				if not stop then
+					minutesBox = inputBox(form, "Minutes", "Minutes", y)
+					minutesBox.Position = UDim2.new(0.55, 0, 0, y)
+					minutesBox.Size = UDim2.new(0.45, 0, 0, 34)
+					minutesBox.Visible = false
+					paintTime = tickBox(form, "Time", UDim2.new(0.28, 0, 0, y), UDim2.new(0.25, 0, 0, 34), function()
+						withTime = not withTime
+						paintTime(withTime)
+						minutesBox.Visible = withTime
+					end)
+				end
+
 				local busy = false
 				local startBtn = button(form, stop and "STOP EVENTS" or "START EVENT", stop and C.danger or C.good, function()
 					if busy then
@@ -1754,7 +1769,7 @@ local function build(level, cfg, startOpen)
 							table.insert(what, id)
 						end
 					end
-					local ok, success, message = pcall(remote.InvokeServer, remote, stop and "stopevent" or "startevent", getTarget(), what)
+					local ok, success, message = pcall(remote.InvokeServer, remote, stop and "stopevent" or "startevent", getTarget(), what, withTime and minutesBox.Text or nil)
 					status.TextColor3 = ok and success and C.good or C.danger
 					status.Text = ok and tostring(message) or "Request failed. Try again."
 					if stop and ok and success then
@@ -1776,6 +1791,10 @@ local function build(level, cfg, startOpen)
 					paintEvent(on)
 					options.Visible = on
 					startBtn.Visible = on
+					if not stop then
+						form.Time.Visible = on
+						minutesBox.Visible = on and withTime
+					end
 					opened += 1
 					if not (on and stop) then
 						return
@@ -1795,7 +1814,7 @@ local function build(level, cfg, startOpen)
 						end
 					end)
 				end
-				paintEvent = tickBox(form, tickName, UDim2.fromOffset(0, y), UDim2.new(1, 0, 0, 34), function()
+				paintEvent = tickBox(form, tickName, UDim2.fromOffset(0, y), UDim2.new(stop and 1 or 0.26, 0, 0, 34), function()
 					setEvent(not withEvent)
 				end)
 				setEvent(false)

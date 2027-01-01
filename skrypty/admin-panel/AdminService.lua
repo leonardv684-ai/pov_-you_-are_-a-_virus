@@ -173,6 +173,11 @@ local messageEvent = Instance.new("RemoteEvent")
 messageEvent.Name = "AdminMessage"
 messageEvent.Parent = ReplicatedStorage
 
+-- Server -> players: an event started or ended in this game (Events tab). AnnouncementClient shows its name.
+local eventBanner = Instance.new("RemoteEvent")
+eventBanner.Name = "AdminEvent"
+eventBanner.Parent = ReplicatedStorage
+
 -- Saved look of the window (theme, UI size). Read once, when the client of an admin starts.
 local prefStore = DataStoreService:GetDataStore(Config.PrefsDataStoreName or "AdminPanelPrefs_v1")
 
@@ -910,11 +915,14 @@ if not IN_LOBBY then
 	end)
 end
 
--- An event for everyone stays on for the games that start later, until it is stopped for everyone. Saved for the whole game: { [event id] = true }.
+-- An event for everyone stays on for the games that start later, until it is stopped for everyone. Saved for the whole game: { [event id] = true, or the time (os.time) when it ends by itself }.
 -- Studio has its own key, so a test there does not change the real game.
 local eventStore = DataStoreService:GetDataStore("AdminPanelEvents_v1")
 local EVENTS_KEY = RunService:IsStudio() and "studio" or "everyone"
-local function saveEvents(ids, on) -- returns true when it is saved
+local function isOn(saved) -- saved = true, the time when it ends, or nil
+	return saved == true or type(saved) == "number" and saved > os.time()
+end
+local function saveEvents(ids, on) -- on = true, the time when it ends, or false. Returns true when it is saved
 	local ok, problem = pcall(eventStore.UpdateAsync, eventStore, EVENTS_KEY, function(old)
 		old = type(old) == "table" and old or {}
 		for _, id in ids do
@@ -931,8 +939,34 @@ end
 -- "Events" tab, Teeth: all teeth are rolled again, as if the game just started, with the same bigger chance everywhere (ZebySerwer).
 -- on = false ends it: the teeth are rolled again with the normal chances.
 -- Returns true when it started or ended, false when there was nothing to end, or nil in the lobby (no teeth there).
-local runningEvents = {} -- [event id] = true, on this server
+local EVENT_NAMES = { teeth = "Tooth Rush" } -- players see it on the screen. The same names are in AdminPanelClient.
+local runningEvents = {} -- [event id] = true, or the time when it ends by itself, on this server
 local eventsChanged = nil -- tells the shared list of games about it, see the "Games" tab below
+local setEventHere
+
+-- The event is on or off on this server from now on: remembers it, tells the players and ends it by itself when its time is over.
+local function markEvent(event, on)
+	runningEvents[event] = on or nil
+	if eventsChanged then
+		eventsChanged()
+	end
+	local ends = type(on) == "number" and on or nil
+	eventBanner:FireAllClients(EVENT_NAMES[event], on ~= false, ends)
+	if ends then
+		task.delay(ends - os.time(), function()
+			if runningEvents[event] == ends then -- not stopped or started again in the meantime
+				setEventHere(event, false)
+			end
+		end)
+	end
+end
+-- Who joins during an event sees it too
+Players.PlayerAdded:Connect(function(player)
+	for event, on in runningEvents do
+		eventBanner:FireClient(player, EVENT_NAMES[event], true, type(on) == "number" and on or nil)
+	end
+end)
+
 local teethEventHere
 if IN_LOBBY then
 	teethEventHere = function()
@@ -950,30 +984,24 @@ else
 		for try = 1, 3 do
 			local ok, saved = pcall(eventStore.GetAsync, eventStore, EVENTS_KEY)
 			if ok then
-				on = type(saved) == "table" and saved.teeth == true
+				on = type(saved) == "table" and isOn(saved.teeth) and saved.teeth
 				break
 			end
 			warn("[AdminPanel] Could not read the events: " .. tostring(saved))
 			task.wait(try)
 		end
-		teethEvent:SetAttribute("OnAtStart", on)
+		teethEvent:SetAttribute("OnAtStart", on ~= false)
 		if on then
-			runningEvents.teeth = true
-			if eventsChanged then
-				eventsChanged()
-			end
+			markEvent("teeth", on)
 		end
 	end)
 end
 
 local eventsHere = { teeth = teethEventHere } -- [event id] = starts (true) or ends (false) it on this server. The same ids are in AdminPanelClient.
-local function setEventHere(event, on) -- returns what eventsHere returns
-	local done = eventsHere[event](on)
+function setEventHere(event, on) -- on = true, the time when it ends by itself, or false. Returns what eventsHere returns
+	local done = eventsHere[event](on ~= false)
 	if done then
-		runningEvents[event] = on or nil
-		if eventsChanged then
-			eventsChanged()
-		end
+		markEvent(event, on)
 	end
 	return done
 end
@@ -1031,7 +1059,7 @@ do
 					elseif type(data.give) == "table" then
 						giveHere(data.give, ids)
 					elseif eventsHere[data.event] then
-						setEventHere(data.event, true)
+						setEventHere(data.event, type(data.ends) == "number" and data.ends or true)
 					elseif type(data.stopEvents) == "table" then
 						stopEventsHere(data.stopEvents)
 					elseif type(data.text) == "string" then
@@ -1307,17 +1335,27 @@ do
 		return give(admin, target, { teeth = amount }, string.format("%.0f teeth", amount))
 	end)
 
-	-- "Events" tab. target = a list of game ids, or true for all games.
-	define("startevent", "Events", function(admin, target, event)
+	-- "Events" tab. target = a list of game ids, or true for all games. minutes = after how long it ends by itself, nil = only when it is stopped.
+	local MAX_MINUTES = 1440 -- a day
+	define("startevent", "Events", function(admin, target, event, minutes)
 		if not eventsHere[event] then
 			return false, "Choose the event first."
+		end
+		local ends = nil
+		if minutes ~= nil then
+			local digits = str(minutes, 10)
+			local amount = string.match(digits, "^%d+$") and tonumber(digits)
+			if not amount or amount < 1 or amount > MAX_MINUTES then
+				return false, "Type how many minutes: 1 to " .. MAX_MINUTES .. "."
+			end
+			ends = os.time() + amount * 60
 		end
 		return sendOnce(admin, function()
 			local text = "Event started."
 			if target == true then
-				local started = setEventHere(event, true)
-				local saved = saveEvents({ event }, true) -- before the message, so a game that starts right now does not miss it
-				local sent = publish({ event = event })
+				local started = setEventHere(event, ends or true)
+				local saved = saveEvents({ event }, ends or true) -- before the message, so a game that starts right now does not miss it
+				local sent = publish({ event = event, ends = ends })
 				if not sent and not started then
 					return false, "Roblox did not start the event. Try again."
 				end
@@ -1333,10 +1371,10 @@ do
 					return false, here
 				end
 				if here then
-					setEventHere(event, true)
+					setEventHere(event, ends or true)
 				end
 				if #away > 0 then
-					local sent = publishToGames(away, { event = event })
+					local sent = publishToGames(away, { event = event, ends = ends })
 					if sent == 0 and not here then
 						return false, "Roblox did not start the event. Try again."
 					end
@@ -1345,7 +1383,7 @@ do
 					end
 				end
 			end
-			log(admin, "Event " .. event .. " in " .. (target == true and "all games" or #target .. " games"))
+			log(admin, "Event " .. event .. " in " .. (target == true and "all games" or #target .. " games") .. (ends and ", " .. tostring(minutes) .. " min" or ""))
 			return true, text
 		end)
 	end)
@@ -1796,7 +1834,9 @@ do
 		if target == true then
 			local ok, saved = pcall(eventStore.GetAsync, eventStore, EVENTS_KEY)
 			for event, on in ok and type(saved) == "table" and saved or {} do
-				found[event] = on or nil
+				if isOn(on) then
+					found[event] = true
+				end
 			end
 		end
 		local events = {}

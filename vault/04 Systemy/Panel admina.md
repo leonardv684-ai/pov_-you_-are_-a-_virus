@@ -168,8 +168,11 @@ Pod spodem ma dwie zakładki, **Some Players** i **Everyone**, tak jak Messages 
   - Każda gra dopisuje swoje eventy (`events`) do wspólnej listy gier, tej samej co w Games. Lista odświeża się co 5 s, a zmiana w innej grze pokazuje się po kilku, najwyżej kilkunastu sekundach. Pyta o nią akcja `runningevents`.
   - Sprawdzone w Play w Studio 1.01.2027 na jednym evencie i jednym serwerze. Kilka eventów naraz i inne gry czekają na test.
 - Włączony event jest zapisany w DataStore `AdminPanelEvents_v1`, klucz `everyone`. Studio ma osobny klucz `studio`, więc testy nie ruszają prawdziwej gry.
-- **Event 1, Teeth:** wszystkie ząbki losują się od nowa jak na starcie gry, a każda szansa zmienia się na 20%: [[Zęby i sklep]].
-- Nowy event dopisuje się do `EVENTS` w `fillEvents` (`AdminPanelClient`) i do `eventsHere` (`AdminService`).
+- **Time:** tik obok Event. Po zaznaczeniu wpisuje się minuty (1–1440) i event sam się kończy po tym czasie, także w innych grach. Bez tiku trwa, aż ktoś go zatrzyma. W zapisie zamiast `true` jest wtedy czas końca.
+- **Napis na ekranie:** gracze w grze z eventem widzą dużą nazwę i „This event has started!”, przy Time także „This event will end in 10 minutes.”, a na końcu „This event has ended!”. Kto wejdzie w trakcie, też widzi napis o starcie, z pozostałym czasem. W lobby napisu nie ma. Pokazuje go `AnnouncementClient` przez zdarzenie `AdminEvent`.
+- Sprawdzone w Play w Studio 1.01.2027: napisy, koniec po 1 minucie, gra, która rusza w trakcie eventu. Inne serwery czekają na test.
+- **Event 1, Tooth Rush** (nazwę wymyślił Claude na prośbę użytkownika): wszystkie ząbki losują się od nowa jak na starcie gry, a każda szansa zmienia się na 20%: [[Zęby i sklep]].
+- Nowy event dopisuje się do `EVENTS` w `fillEvents` (`AdminPanelClient`) oraz do `EVENT_NAMES` i `eventsHere` (`AdminService`).
 - Działa też z lobby. Po kliknięciu panel pisze „Event started.”, a gdy Roblox nie przekaże eventu do innych gier, dopisuje to.
 - Akcja `startevent` w `AdminService`, inne serwery dostają ją tym samym tematem co wiadomości. Ząbki stawia `ZebySerwer` przez `ServerStorage.PanelZabki`. Czeka na publikację obu miejsc i test.
 
