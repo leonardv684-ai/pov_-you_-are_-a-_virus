@@ -4,6 +4,8 @@
 -- Wzor: ServerStorage.TeethCollect (kreci sie sam, skrypt ANNIMACJA).
 -- Event z panelu admina (zakladka Events): kazda szansa zmienia sie na SZANSA_EVENTU i zostaje taka do zatrzymania eventu,
 -- a wszystkie zabki losuja sie od nowa, tak samo jak na starcie gry. Zebrane zabki zostaja u graczy.
+-- Na starcie i na koncu eventu z wylosowanych odejmujemy tyle, ile gracze podniesli w tej grze. Gdy na starcie eventu
+-- zostaje MALO albo mniej, dokladamy DODATKOWE, zeby event nie byl pusty. Na koncu nic nie dokladamy.
 -- Gdy event jest wlaczony dla wszystkich (Everyone), gra, ktora rusza pozniej, od razu losuje z SZANSA_EVENTU.
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
@@ -50,10 +52,14 @@ local MIEJSCA = {
 }
 
 local SZANSA_EVENTU = 0.2
+local MALO = 2
+local DODATKOWE = 5
 
 local wzor = ServerStorage:WaitForChild("TeethCollect")
 local los = Random.new()
 local lezace = {} -- [zabek] = true, dopoki nikt go nie zebral
+local podniesione = 0 -- ile zabkow gracze podniesli od startu gry
+local trwa = false -- czy w tej grze trwa event
 
 local function postaw(punkt)
 	local zabek = wzor:Clone()
@@ -71,6 +77,7 @@ local function postaw(punkt)
 
 		zebrany = true
 		lezace[zabek] = nil
+		podniesione += 1
 		zeby.Value += 1
 		-- znika od razu, a obiekt zostaje, az skonczy sie dzwiek
 		zabek.Transparency = 1
@@ -85,19 +92,32 @@ local function postaw(punkt)
 end
 
 local function losuj()
+	local wybrane = {}
 	for _, miejsce in MIEJSCA do
 		if miejsce.kazdy then
 			for _, punkt in miejsce.punkty do
-				if los:NextNumber() < miejsce.szansa then postaw(punkt) end
+				if los:NextNumber() < miejsce.szansa then table.insert(wybrane, punkt) end
 			end
 		elseif los:NextNumber() < miejsce.szansa then
-			postaw(miejsce.punkty[los:NextInteger(1, #miejsce.punkty)])
+			table.insert(wybrane, miejsce.punkty[los:NextInteger(1, #miejsce.punkty)])
 		end
 	end
+	los:Shuffle(wybrane)
+	for _ = 1, math.min(podniesione, #wybrane) do table.remove(wybrane) end
+	if trwa and #wybrane <= MALO then
+		local wolne = {} -- punkty, w ktorych nie bedzie zabka
+		for _, miejsce in MIEJSCA do
+			for _, punkt in miejsce.punkty do
+				if not table.find(wybrane, punkt) then table.insert(wolne, punkt) end
+			end
+		end
+		los:Shuffle(wolne)
+		table.move(wolne, 1, DODATKOWE, #wybrane + 1, wybrane)
+	end
+	for _, punkt in wybrane do postaw(punkt) end
 end
 
 ----- start gry
-local trwa = false -- czy w tej grze trwa event
 local function ustawEvent(wlacz)
 	trwa = wlacz
 	for _, miejsce in MIEJSCA do

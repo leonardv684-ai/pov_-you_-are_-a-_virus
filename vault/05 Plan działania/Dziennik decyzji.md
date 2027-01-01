@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 1.01.2027
+- W Tooth Rush ząbki podniesione wcześniej nie wracają: na starcie i na końcu eventu odejmuje się je od wylosowanych. Gdy na starcie zostaje 0, 1 albo 2, gra dokłada 5, żeby była frajda z eventu. Na końcu nic nie dokłada: [[Zęby i sklep]].
 - W Create Game obok tabelki jest CHOOSE PLAYERS: zaznacza się graczy, a panel sam wpisuje ich do tabelki: [[Panel admina]].
 - Na iPadzie napis o trwającym evencie stoi na samym dole ekranu, żeby nie wchodził na przycisk skoku: [[Panel admina]].
 - Przez cały event gracz widzi z boku ekranu jego nazwę i ile jeszcze potrwa: najpierw w minutach, a w ostatniej minucie w sekundach. Dzięki temu wie o evencie także ten, kto dołączył w trakcie: [[Panel admina]].
