@@ -138,7 +138,9 @@ tags: [plan, aktualne]
 - [x] Zakładka Servers (Players, Games, Create Game), wgrana w obu miejscach: [[Panel admina]] (czeka na test w kilka osób)
 - [x] Pod Admin zakładki Give (nadawanie admina) i Take (zabiera panel, rolę i napis), wgrane w obu miejscach: [[Panel admina]] (opublikowane 1.01.2027)
 - [x] Zakładka Give Admin nazywa się teraz Admin, wgrane w obu miejscach: [[Panel admina]] (opublikowane 1.01.2027)
-- [x] Zakładka Events w panelu admina z pustymi Some Players i Everyone: [[Panel admina]] (treść jeszcze nieustalona)
+- [x] Zakładka Events w panelu admina z Some Players i Everyone: [[Panel admina]]
+- [x] Event 1, ząbki: 20% w każdym punkcie, w wybranych albo we wszystkich grach, wgrany w obu miejscach: [[Panel admina]], [[Zęby i sklep]] (czeka na zapisanie, publikację i test)
+- [ ] Wygląd eventu z ząbkami (ustala zespół)
 - [x] Atak przy Invisibility rani potwory, ale widzi go tylko admin: [[Panel admina]] (czeka na test w 2 osoby)
 - [x] Przy Invisibility potwory odlatują, krążą po okolicy i nie patrzą na admina: [[Panel admina]] (czeka na test)
 - [x] Napis roli widać nad wirusem w ciele, a przy Invisibility widzi go tylko sam admin: [[Panel admina]] (czeka na test)

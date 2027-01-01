@@ -22,7 +22,15 @@ Ząbek nie leży już zawsze w tym samym miejscu. Na starcie serwera każde miej
 - Ząbek jest wspólny: dostaje go ten, kto pierwszy go dotknie. Zebrany nie wraca, dopóki działa ten serwer.
 - Szanse i punkty: `ServerScriptService.ZebySerwer`, tabela `MIEJSCA` (kopia: `skrypty/zeby/ZebySerwer.lua`). Wzór ząbka: `ServerStorage.TeethCollect`.
 
+### Event z ząbkami (1.01.2027)
+Admin włącza go w panelu, zakładka Events: [[Panel admina]]. Po kliknięciu **każdy z 75 punktów** z tabeli wyżej losuje osobno i wszędzie ma tę samą szansę, **20%**. Wychodzi średnio około 15 ząbków na grę.
+- To jedno losowanie na jedno kliknięcie, zwykłe szanse z tabeli się nie zmieniają.
+- Gdzie ząbek już leży, drugi się nie pojawi. Kolejne kliknięcie losuje tylko w pustych punktach.
+- Szansa: `SZANSA_EVENTU` w `ZebySerwer`.
+- Gracze nie dostają na razie żadnego napisu ani efektu. Wygląd zespół zrobi później.
+
 ### Do sprawdzenia w grze
+- [ ] Event z panelu: czy ząbki się pojawiają, w tej grze i w innych
 - [ ] Czy ząbek się pojawia, daje +1 i gra dźwięk
 - [ ] Czy do każdego miejsca da się dojść
 - [ ] Czy szanse nie są za małe

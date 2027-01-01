@@ -5,6 +5,9 @@ tags: [plan]
 
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
+## 1.01.2027
+- Event 1 w panelu: każdy punkt, gdzie może pojawić się ząbek, ma 20%. Włącza się go w wybranych grach albo we wszystkich: [[Zęby i sklep]].
+
 ## 31.12.2026
 - W Admin → Give też jest CHOOSE PLAYERS, tak jak w Give i Messages: [[Panel admina]].
 - CHOOSE PLAYERS jest też w Messages, a graczy wyszukuje się po pierwszych literach nicku: [[Panel admina]].

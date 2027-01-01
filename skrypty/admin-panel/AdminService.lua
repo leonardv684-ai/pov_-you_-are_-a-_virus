@@ -910,6 +910,22 @@ if not IN_LOBBY then
 	end)
 end
 
+-- "Events" tab, Teeth Event: every place where a tooth can be gets one with the same chance. ZebySerwer knows the places.
+-- Returns how many teeth appeared on this server, or nil in the lobby (no teeth there).
+local teethEventHere
+if IN_LOBBY then
+	teethEventHere = function()
+		return nil
+	end
+else
+	local teethEvent = Instance.new("BindableFunction")
+	teethEvent.Name = "PanelZabki"
+	teethEvent.Parent = game:GetService("ServerStorage")
+	teethEventHere = function()
+		return teethEvent:Invoke()
+	end
+end
+
 -- "Messages" tab: a text on the screen of chosen players or of everyone, on every server of the game.
 -- Other servers get it through MessagingService. It reaches the body and the lobby, because both have this panel.
 do
@@ -953,6 +969,8 @@ do
 						startVote(data.vote, ids)
 					elseif type(data.give) == "table" then
 						giveHere(data.give, ids)
+					elseif data.event == "teeth" then
+						teethEventHere()
 					elseif type(data.text) == "string" then
 						showHere(data.text, ids, data.by)
 					end
@@ -1224,6 +1242,41 @@ do
 			return false, "Too many at once. Max 12 digits."
 		end
 		return give(admin, target, { teeth = amount }, string.format("%.0f teeth", amount))
+	end)
+
+	-- "Events" tab. target = a list of game ids, or true for all games.
+	define("eventteeth", "Events", function(admin, target)
+		return sendOnce(admin, function()
+			local parts, count = {}, nil
+			if target == true then
+				count = teethEventHere()
+				local sent = publish({ event = "teeth" })
+				if not sent and not count then
+					return false, "Roblox did not start the event. Try again."
+				end
+				table.insert(parts, sent and "Started in all the other games." or string.sub(ONLY_HERE, 2))
+			else
+				local away, here = gamesFrom(target)
+				if not away then
+					return false, here
+				end
+				if here then
+					count = teethEventHere()
+				end
+				if #away > 0 then
+					local sent = publishToGames(away, { event = "teeth" })
+					if sent == 0 and not here then
+						return false, "Roblox did not start the event. Try again."
+					end
+					table.insert(parts, "Started in " .. sent .. " of " .. #away .. (#away == 1 and " other game." or " other games."))
+				end
+			end
+			if count then
+				table.insert(parts, 1, "New teeth in this game: " .. count .. ".")
+			end
+			log(admin, "Teeth Event in " .. (target == true and "all games" or #target .. " games"))
+			return true, table.concat(parts, " ")
+		end)
 	end)
 
 	-- Voting: a question with 2-4 answers at the side of the screen (AnnouncementClient).

@@ -58,7 +58,7 @@ Pomijają to, gdzie admin akurat stoi. Widzi je Admin i Owner. Czeka na test.
 - Robi to `TeleportSerwer` (`ORGANY`, `FAZY`), panel prosi go przez `ServerStorage.PanelSkip`. Nowy level trzeba tam dopisać ([[Teleport do leveli]]).
 
 ## Zakładka Bans
-W oknie jest dziewięć zakładek: **Main** (przełączniki), **Bans**, **Admin**, **Give**, **Messages**, **Voting**, **Servers** (w środku Players, Games i Create Game), **Teleport** i **Events** (na razie pusta). Czeka na test w opublikowanej grze.
+W oknie jest dziewięć zakładek: **Main** (przełączniki), **Bans**, **Admin**, **Give**, **Messages**, **Voting**, **Servers** (w środku Players, Games i Create Game), **Teleport** i **Events** (event z ząbkami). Czeka na test w opublikowanej grze.
 
 - Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
@@ -156,7 +156,13 @@ Przenosi Ciebie na początek levelu: Mouth (zwykły spawn), Bloodstream (za kami
 - Teleport niczego nie zalicza i nie daje nagród.
 
 ## Zakładka Events
-Pod spodem ma dwie zakładki, **Some Players** i **Everyone**, tak jak Messages i Voting. Obie są na razie puste (24.12.2026), w lobby i w ciele. Widzi ją Admin i Owner, a przy własnej roli można ją zaznaczyć w Admin. Treść dodaje się w `addTab("Events")` w `AdminPanelClient`.
+Pod spodem ma dwie zakładki, **Some Players** i **Everyone**, tak jak Messages i Voting. Widzi ją Admin i Owner, a przy własnej roli można ją zaznaczyć w Admin. Treść dodaje się w `addTab("Events")` w `AdminPanelClient`.
+
+**Event 1, ząbki (1.01.2027):** przycisk START TEETH EVENT. Każde miejsce, gdzie może być ząbek, losuje z szansą 20%: [[Zęby i sklep]].
+- **Some Players:** CHOOSE TEAMS otwiera listę Games z tikami i event jest tylko w zaznaczonych grach. Działa na całą grę, nie na pojedynczych graczy.
+- **Everyone:** event we wszystkich trwających grach.
+- Działa też z lobby. Po kliknięciu panel pisze, ile ząbków pojawiło się w tej grze i do ilu innych gier poszedł event.
+- Akcja `eventteeth` w `AdminService`, inne serwery dostają ją tym samym tematem co wiadomości. Ząbki stawia `ZebySerwer` przez `ServerStorage.PanelZabki`. Czeka na publikację obu miejsc i test.
 
 ## Kopia sprzed zmian
 Pełna wersja z 23.12.2026 jest w commicie `4f533c1` („Panel admina: kopia przed zmianami”), folder `skrypty/admin-panel/`. Wszystkie 4 skrypty zgadzały się wtedy z oryginałem ze Studia co do bajta. W samym folderze leży teraz obecna wersja.

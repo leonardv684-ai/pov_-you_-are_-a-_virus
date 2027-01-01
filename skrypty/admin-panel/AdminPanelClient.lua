@@ -22,7 +22,7 @@
 		Add its name to TABS here and in AdminService.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
-	Tab "Events": "Some Players" and "Everyone", both empty for now. Level 2 (Admin) and up.
+	Tab "Events": Teeth Event, in the games ticked in the Games tab ("Some Players") or in all games ("Everyone"). Level 2 (Admin) and up.
 
 	The same script runs in the lobby (cfg.lobby). There is no Teleport tab and no SKIP there, and Give has only teeth.
 ]]
@@ -1890,7 +1890,8 @@ local function build(level, cfg, startOpen)
 					count += 1
 				end
 				summary.TextColor3 = C.accent2
-				summary.Text = (teamPick.tab == "Give" and "Choose the teams: " or "Choose the teams for your message: ") .. count
+				local short = teamPick.tab == "Give" or teamPick.tab == "Events"
+				summary.Text = (short and "Choose the teams: " or "Choose the teams for your message: ") .. count
 			else
 				local players = 0
 				for _, info in last.games do
@@ -2146,8 +2147,84 @@ local function build(level, cfg, startOpen)
 
 	addTab("Events", function(page)
 		local eventTabs = makeTabs(page, 34, C.accent2)
-		eventTabs.add("Some Players") -- empty for now
-		eventTabs.add("Everyone") -- empty for now
+		-- someGames: only in the games ticked in the Games tab. Otherwise in all of them.
+		local function eventForm(formPage, someGames)
+			local form = new("Frame", {
+				Name = "Form",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 0, 8),
+				Size = UDim2.new(1, -8, 0, 190),
+				BackgroundTransparency = 1,
+				Parent = formPage,
+			}, { new("UISizeConstraint", { MaxSize = Vector2.new(520, 190) }) })
+			local title = label(form, "All games, on all servers", UDim2.new(1, 0, 0, 18), {
+				Font = Enum.Font.GothamBold,
+				TextSize = 14,
+				Color = C.text,
+			})
+			local teams = {} -- { [game id] = player names }
+			if someGames then
+				local teamNames = label(form, "", UDim2.new(1, -158, 0, 38), {
+					Font = Enum.Font.GothamMedium,
+					TextSize = 15,
+					Color = C.accent2,
+					Position = UDim2.fromOffset(0, 22),
+					Wrap = false,
+					Truncate = Enum.TextTruncate.AtEnd,
+				})
+				local function changed()
+					local count, names = 0, {}
+					for _, list in teams do
+						count += 1
+						table.move(list, 1, #list, #names + 1, names)
+					end
+					title.Text = count > 0 and "Teams: " .. count .. "    Players: " .. #names or "In which games?"
+					teamNames.Text = count > 0 and table.concat(names, ", ") or can.Games and "No teams chosen" or "You need the Games tab to choose teams."
+				end
+				local chooseBtn = button(form, "CHOOSE TEAMS", C.accent, function()
+					teamPick = { chosen = teams, changed = changed, tab = "Events" }
+					mainTabs.show("Servers")
+					serverTabs.show("Games")
+				end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) })
+				chooseBtn.TextSize = 15
+				chooseBtn.Visible = can.Games == true
+				changed()
+			end
+			local y = someGames and 76 or 30
+			local status = label(form, "", UDim2.new(1, 0, 0, 56), {
+				TextSize = 15,
+				Font = Enum.Font.GothamMedium,
+				Align = Enum.TextXAlignment.Center,
+				Position = UDim2.fromOffset(0, y + 52),
+			})
+			local busy = false
+			button(form, "START TEETH EVENT", C.good, function()
+				if busy then
+					return
+				end
+				busy = true
+				status.TextColor3 = C.sub
+				status.Text = "Please wait..."
+				local target = true -- all games
+				if someGames then
+					target = {}
+					for id in teams do
+						table.insert(target, id)
+					end
+				end
+				local ok, success, message = pcall(remote.InvokeServer, remote, "eventteeth", target)
+				status.TextColor3 = ok and success and C.good or C.danger
+				status.Text = ok and tostring(message) or "Request failed. Try again."
+				busy = false
+			end, { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, y) }).TextSize = 16
+		end
+
+		eventTabs.add("Some Players", function(somePage)
+			eventForm(somePage, true)
+		end)
+		eventTabs.add("Everyone", function(allPage)
+			eventForm(allPage, false)
+		end)
 		eventTabs.show(1)
 	end)
 	mainTabs.show(1)
