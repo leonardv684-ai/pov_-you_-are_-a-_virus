@@ -27,7 +27,7 @@ Admin włącza go w panelu, zakładka Events: [[Panel admina]]. Po kliknięciu z
 - 20% zostaje w tej grze do zatrzymania eventu. Po zatrzymaniu (Events → Stop Event) ząbki z mapy znikają i wszystkie miejsca losują od nowa ze zwykłą szansą z tabeli, a zebrane zostają u graczy.
 - Ząbki leżące na mapie znikają i wszystkie miejsca losują od nowa. To, co gracz już zebrał, zostaje mu.
 - To jedno losowanie na jedno kliknięcie.
-- **Podniesione nie wracają:** na starcie eventu od wylosowanych odejmuje się tyle ząbków, ile gracze podnieśli w tej grze od jej początku. Gdy zostaje 0, 1 albo 2, gra dokłada 5 w losowych wolnych miejscach (wychodzi 5, 6 albo 7), żeby event nie był pusty. Od 3 w górę nic nie dokłada. Liczby: `MALO` i `DODATKOWE` w `ZebySerwer`.
+- **Podniesione nie wracają:** na starcie eventu od wylosowanych odejmuje się tyle ząbków, ile gracze podnieśli w tej grze od jej początku. Gdy zostaje mniej niż 4, gra dopełnia do 4 w losowych wolnych miejscach, żeby event nie był pusty. Od 4 w górę nic nie dokłada. Liczba: `NAJMNIEJ_W_EVENCIE` w `ZebySerwer`.
 - **Koniec eventu:** losowanie ze zwykłymi szansami, też minus wszystkie podniesione (sprzed eventu i z eventu). Tu nic się nie dokłada, więc może nie zostać żaden ząbek.
 - Odejmowanie i dokładanie sprawdzone w Play w Studio 1.01.2027 na setkach losowań.
 - **Everyone działa też na gry, które ruszą później:** od razu losują z 20%, bez losowania ze zwykłą szansą. `ZebySerwer` czeka na starcie na odczyt (najwyżej 15 s). Kończy to Stop Event → Everyone. Przy Some Players nowe gry mają zwykłe szanse.

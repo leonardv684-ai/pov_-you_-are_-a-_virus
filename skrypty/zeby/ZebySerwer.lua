@@ -4,8 +4,8 @@
 -- Wzor: ServerStorage.TeethCollect (kreci sie sam, skrypt ANNIMACJA).
 -- Event z panelu admina (zakladka Events): kazda szansa zmienia sie na SZANSA_EVENTU i zostaje taka do zatrzymania eventu,
 -- a wszystkie zabki losuja sie od nowa, tak samo jak na starcie gry. Zebrane zabki zostaja u graczy.
--- Na starcie i na koncu eventu z wylosowanych odejmujemy tyle, ile gracze podniesli w tej grze. Gdy na starcie eventu
--- zostaje MALO albo mniej, dokladamy DODATKOWE, zeby event nie byl pusty. Na koncu nic nie dokladamy.
+-- Na starcie i na koncu eventu z wylosowanych odejmujemy tyle, ile gracze podniesli w tej grze. Na starcie eventu
+-- dopelniamy do NAJMNIEJ_W_EVENCIE, zeby event nie byl pusty. Na koncu nic nie dokladamy.
 -- Gdy event jest wlaczony dla wszystkich (Everyone), gra, ktora rusza pozniej, od razu losuje z SZANSA_EVENTU.
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
@@ -52,8 +52,7 @@ local MIEJSCA = {
 }
 
 local SZANSA_EVENTU = 0.2
-local MALO = 2
-local DODATKOWE = 5
+local NAJMNIEJ_W_EVENCIE = 4
 
 local wzor = ServerStorage:WaitForChild("TeethCollect")
 local los = Random.new()
@@ -104,7 +103,7 @@ local function losuj()
 	end
 	los:Shuffle(wybrane)
 	for _ = 1, math.min(podniesione, #wybrane) do table.remove(wybrane) end
-	if trwa and #wybrane <= MALO then
+	if trwa and #wybrane < NAJMNIEJ_W_EVENCIE then
 		local wolne = {} -- punkty, w ktorych nie bedzie zabka
 		for _, miejsce in MIEJSCA do
 			for _, punkt in miejsce.punkty do
@@ -112,7 +111,7 @@ local function losuj()
 			end
 		end
 		los:Shuffle(wolne)
-		table.move(wolne, 1, DODATKOWE, #wybrane + 1, wybrane)
+		table.move(wolne, 1, NAJMNIEJ_W_EVENCIE - #wybrane, #wybrane + 1, wybrane)
 	end
 	for _, punkt in wybrane do postaw(punkt) end
 end
