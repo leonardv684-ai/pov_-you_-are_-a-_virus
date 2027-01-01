@@ -17,6 +17,7 @@ Miejsce „ludzkie ciało”, stan z 20.12.2026.
 | `KrwiobiegSerwer`, `KrwiobiegKlient`, `KrwiobiegDane` | serwer, klient, moduł | naczynie, krwinki, zastawki, tratwy, białe krwinki ([[04 Krwiobieg]], [[Krwinki]]) |
 | `leaderstats`, `zapisywanie`, `TeethData` | serwer | licznik i zapis zębów ([[Zęby i sklep]]) |
 | `PotkiSerwer`, `PotkiKlient`, `PotkiAnimacja` | serwer, klient, moduł klienta | podnoszenie i moce potek, animacja picia, licznik ([[Potki]]) |
+| `SmiercSerwer`, `SmiercKlient` | serwer, klient | brak odradzania i ekran śmierci ([[Ekran śmierci]]) |
 | `UpuszczanieSerwer`, `UpuszczanieKlient` | serwer, klient | upuszczanie i ponowne podnoszenie przedmiotów, wypadanie wszystkiego po śmierci ([[Upuszczanie przedmiotów]]) |
 | `PlucaSerwer`, `PlucaKlient`, `PlucaDane` | serwer, klient, moduł | level w płucach ([[Level w płucach]]) |
 | `ObszaryKlient` | StarterPlayerScripts | napisy przy wejściu do nowego obszaru ([[Napisy obszarów]]) |

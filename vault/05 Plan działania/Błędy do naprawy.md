@@ -24,7 +24,7 @@ tags: [plan, błędy]
 ## Naprawione 31.12.2026
 Sprawdzone w Studio w teście na 2 graczy. Opublikowane 1.01.2027, czeka na zwykłą grę.
 - [x] **Oczy zniknęły z mapy** (`Workspace.Oczy`). Zbudowane od nowa skryptami z `skrypty/oczy`, więc ręczne poprawki z ostatnich dni mogły przepaść: [[11 Oczy]].
-- [x] **Wypadnięcie poza mapę** blokowało gracza na zawsze. Teraz ginie i odradza się na starcie: skrypt `WypadanieSerwer`.
+- [x] **Wypadnięcie poza mapę** blokowało gracza na zawsze. Teraz ginie i widzi [[Ekran śmierci]]: skrypt `WypadanieSerwer`.
 - [x] **Przejście pod kamieniami do rąk**: niewidzialna blokada sięga teraz pod podłogę ([[Kamień nazębny]]).
 - [x] **Spóźniony gracz w jelitach i w nosie**: skończony level zaczyna się od nowa dla kogoś, kto go nie przeszedł ([[Level w jelitach]], [[Walka w nosie]]).
 - [x] **Skrobak nie zmieniał koloru** po ulepszeniu.

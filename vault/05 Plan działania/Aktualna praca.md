@@ -177,7 +177,7 @@ tags: [plan, aktualne]
 - [x] Brzuch: wirus nie utyka już w ścianach i podłogach, za cienką kolizją stoją lite niewidzialne klocki: [[06 Żołądek]], [[Błędy do naprawy]] (czeka na test)
 - [x] Naprawione błędy po teście na 1–5 graczy: oczy wróciły na mapę, wypadanie poza mapę, kamienie do rąk, spóźnieni gracze w nosie i jelitach, kolor skrobaka, SKIP w rękach: [[Błędy do naprawy]] (czeka na test)
 - [x] Po śmierci wszystkie przedmioty wypadają na ziemię tam, gdzie gracz zginął: [[Upuszczanie przedmiotów]], [[Błędy do naprawy]] (czeka na test)
-- [ ] Śmierć w krwiobiegu odradza w ustach na starcie. Zapytać zespół, czy tak ma być
+- [x] Nie ma już odradzania: po śmierci jest ekran „YOU DIED”: [[Ekran śmierci]] (czeka na test i publikację)
 
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)

@@ -75,7 +75,7 @@ end
 local function iluWalczy()
 	local n = 0
 	for gracz in wNosie do
-		if not niewidzialny(gracz) then n += 1 end
+		if not niewidzialny(gracz) and not gracz:GetAttribute("Zginal") then n += 1 end -- martwy juz nie wroci
 	end
 	return math.max(n, 1)
 end

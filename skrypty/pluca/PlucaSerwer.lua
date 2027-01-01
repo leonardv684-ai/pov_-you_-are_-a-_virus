@@ -73,8 +73,8 @@ end
 
 local function ileWPlucu(nr)
 	local n = 0
-	for _, g in gracze do
-		if g.nr == nr then n += 1 end
+	for gracz, g in gracze do
+		if g.nr == nr and not gracz:GetAttribute("Zginal") then n += 1 end -- martwy juz nie wroci
 	end
 	return n
 end
