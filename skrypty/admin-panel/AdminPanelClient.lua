@@ -24,6 +24,7 @@
 	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
 	Tab "Events": starts an event in the games ticked in the Games tab ("Some Players") or in all games ("Everyone"). Level 2 (Admin) and up.
 		"Stop Event": the same two tabs, but shows the events that are running there and ends the ticked ones.
+		"Running Event": every event, a click on one shows the games where it is running now.
 		A new event: add it to EVENTS in fillEvents and to eventsHere in AdminService.
 
 	The same script runs in the lobby (cfg.lobby). There is no Teleport tab and no SKIP there, and Give has only teeth.
@@ -1860,6 +1861,155 @@ local function build(level, cfg, startOpen)
 				changed()
 			end
 
+			-- Running Event: the events on the left with the number of games, the games of the clicked one on the right. Only to look at.
+			local function runningList(runPage)
+				heading(runPage, "Events", 8).Position = UDim2.fromOffset(4, 8)
+				local left = new("Frame", {
+					Name = "Events",
+					Position = UDim2.fromOffset(4, 32),
+					Size = UDim2.new(0.34, -8, 1, -32),
+					BackgroundTransparency = 1,
+					Parent = runPage,
+				}, { new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
+				local title = heading(runPage, "", 8)
+				title.Position = UDim2.new(0.34, 8, 0, 8)
+				title.Size = UDim2.new(0.66, -12, 0, title.Size.Y.Offset)
+				local note = label(runPage, "", UDim2.new(0.66, -12, 0, 40), { TextSize = 15, Position = UDim2.new(0.34, 8, 0, 34) })
+				local list = new("ScrollingFrame", {
+					Name = "List",
+					Position = UDim2.new(0.34, 4, 0, 32),
+					Size = UDim2.new(0.66, -4, 1, -32),
+					BackgroundTransparency = 1,
+					BorderSizePixel = 0,
+					ScrollBarThickness = 6,
+					ScrollBarImageColor3 = C.accent,
+					ScrollingDirection = Enum.ScrollingDirection.Y,
+					CanvasSize = UDim2.new(),
+					AutomaticCanvasSize = Enum.AutomaticSize.Y,
+					Parent = runPage,
+				}, {
+					new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+					new("UIPadding", {
+						PaddingTop = UDim.new(0, 2),
+						PaddingBottom = UDim.new(0, 2),
+						PaddingLeft = UDim.new(0, 2),
+						PaddingRight = UDim.new(0, 12),
+					}),
+				})
+
+				local last, chosen = nil, nil -- the newest answer of the server, the clicked event
+				local buttons = {} -- [event id] = button
+
+				local function addGame(order, info)
+					local row = new("Frame", {
+						Name = "Game",
+						Size = UDim2.new(1, 0, 0, 0),
+						AutomaticSize = Enum.AutomaticSize.Y, -- grows when there are many players
+						BackgroundColor3 = C.panel,
+						BorderSizePixel = 0,
+						LayoutOrder = order,
+						Parent = list,
+					}, {
+						corner(10),
+						stroke(info.here and C.accent2 or C.accent, info.here and 2 or 1, info.here and 0.1 or 0.45),
+						new("UIPadding", {
+							PaddingTop = UDim.new(0, 8),
+							PaddingBottom = UDim.new(0, 10),
+							PaddingLeft = UDim.new(0, 14),
+							PaddingRight = UDim.new(0, 14),
+						}),
+					})
+					label(row, "Game " .. info.number .. (info.here and "  •  you are here" or ""), UDim2.new(1, -80, 0, 22), {
+						Font = Enum.Font.GothamBold,
+						TextSize = 16,
+						Color = info.here and C.accent2 or C.text,
+						Wrap = false,
+					})
+					label(row, "👥 " .. #info.names, UDim2.new(0, 80, 0, 22), {
+						Font = Enum.Font.GothamBold,
+						TextSize = 16,
+						Color = C.text,
+						Align = Enum.TextXAlignment.Right,
+						Position = UDim2.new(1, -80, 0, 0),
+						Wrap = false,
+					})
+					label(row, table.concat(info.names, ", "), UDim2.new(1, 0, 0, 18), {
+						TextSize = 15,
+						Position = UDim2.fromOffset(0, 26),
+						AutomaticSize = Enum.AutomaticSize.Y,
+					})
+				end
+
+				local function paint()
+					for _, row in list:GetChildren() do
+						if row.Name == "Game" then
+							row:Destroy()
+						end
+					end
+					title.Text = ""
+					note.Text = chosen and "Loading..." or "Click an event to see its games."
+					for _, event in EVENTS do
+						local id, count = event[1], 0
+						for _, info in last and last.games or {} do
+							if table.find(info.events, id) then
+								count += 1
+								if id == chosen then
+									addGame(info.number, info)
+								end
+							end
+						end
+						buttons[id].Text = event[2] .. (last and "  (" .. count .. ")" or "")
+						buttons[id].BackgroundColor3 = id == chosen and C.accent or C.panel
+						buttons[id].TextColor3 = id == chosen and textOn(C.accent) or C.text
+						if id == chosen and last then
+							title.Text = event[2] .. "    Games: " .. count
+							note.Text = count > 0 and "" or last.complete and "This event is not running in any game." or "Roblox did not give the list of games."
+						end
+					end
+				end
+				for i, event in EVENTS do
+					local id = event[1]
+					buttons[id] = new("TextButton", {
+						Name = id,
+						AutoButtonColor = false,
+						Font = Enum.Font.GothamBold,
+						TextSize = 15,
+						Size = UDim2.new(1, 0, 0, 40),
+						BorderSizePixel = 0,
+						LayoutOrder = i,
+						Parent = left,
+					}, { corner(10), stroke(C.accent, 1, 0.45) })
+					buttons[id].Activated:Connect(function()
+						chosen = id
+						paint()
+					end)
+				end
+				paint()
+
+				local busy = false
+				local function load()
+					if busy or not (main.Visible and page.Visible and runPage.Visible) then
+						return
+					end
+					busy = true
+					local ok, success, data = pcall(remote.InvokeServer, remote, "eventgames")
+					busy = false
+					if ok and success and type(data) == "table" and gui.Parent then
+						last = data
+						paint()
+					end
+				end
+				for _, frame in { main, page, runPage } do
+					track(frame:GetPropertyChangedSignal("Visible"):Connect(load))
+				end
+				task.spawn(function() -- the list stays up to date while it is on the screen
+					while gui.Parent do
+						load()
+						task.wait(5)
+					end
+				end)
+			end
+
 			local eventTabs = makeTabs(page, 34, C.accent2)
 			eventTabs.add("Some Players", function(somePage)
 				eventForm(somePage, true)
@@ -1877,6 +2027,7 @@ local function build(level, cfg, startOpen)
 				end)
 				stopTabs.show(1)
 			end)
+			eventTabs.add("Running Event", runningList)
 			eventTabs.show(1)
 		end
 	end

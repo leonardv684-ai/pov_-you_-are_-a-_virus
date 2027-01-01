@@ -1819,7 +1819,7 @@ do
 	end
 
 	-- Returns { games = { { id, names, minutes, here } }, complete = false when Roblox did not give the other games }
-	define("games", "Games", function()
+	local function listGames()
 		readAll()
 		local games = {}
 		local function add(id, info, here)
@@ -1829,6 +1829,7 @@ do
 				started = info.started,
 				minutes = math.max(0, math.floor((os.time() - info.started) / 60)),
 				here = here,
+				events = type(info.events) == "table" and info.events or {},
 			})
 		end
 		if not IN_LOBBY then
@@ -1843,7 +1844,23 @@ do
 		table.sort(games, function(a, b)
 			return a.started < b.started
 		end)
+		for i, info in games do
+			info.number = i -- "Game 1", "Game 2"... the same in every tab
+		end
 		return true, { games = games, complete = cachedAll }
+	end
+	define("games", "Games", listGames)
+
+	-- "Running Event" tab: the same list, but only the games where an event is running.
+	define("eventgames", "Events", function()
+		local _, data = listGames()
+		local games = {}
+		for _, info in data.games do
+			if #info.events > 0 then
+				table.insert(games, info)
+			end
+		end
+		return true, { games = games, complete = data.complete }
 	end)
 
 	gamesWithEvent = function(event)
