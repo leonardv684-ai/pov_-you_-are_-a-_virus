@@ -39,12 +39,13 @@ Admin włącza go w panelu, zakładka Events: [[Panel admina]]. Po kliknięciu z
 - [ ] Czy szanse nie są za małe
 
 ## Tooth Rain: deszcz ząbków w lobby (1.01.2027)
-Event z panelu admina: [[Panel admina]]. Co kilka minut w lobby spada naraz cała sterta ząbków w losowych miejscach, a gracze ścigają się, kto zbierze więcej.
-- Admin wpisuje, ile ząbków spada za jednym razem, co ile minut i ile razy. Pierwsza sterta leci od razu po starcie.
+Event z panelu admina: [[Panel admina]]. Co kilka minut przez środek lobby leci worek i wysypują się z niego ząbki, a gracze ścigają się, kto zbierze więcej.
+- Worek (ten sam model co w sklepie, dwa razy większy) leci w prostej, płaskiej linii od ściany do ściany, nad zielonym wirusem na środku podłogi. Lot trwa 6 sekund.
+- Admin wpisuje, ile ząbków wysypuje się z jednego worka, co ile minut i ile razy. Pierwszy worek leci od razu po starcie.
 - Ząbek dostaje ten, kto pierwszy go dotknie (+1). Niezebrane leżą do końca eventu i wtedy znikają.
-- Gdy ząbek zatrzyma się na dachu budki albo na szyldzie, spada jeszcze raz gdzie indziej.
-- Propozycje Claude, do dopracowania: ząbki dwa razy większe niż wzór, najwyżej 500 w stercie i 600 leżących naraz, bez spadania na windy.
-- Skrypt: `ServerScriptService.DeszczZabkow`, tylko w lobby (kopia: `skrypty/zeby/DeszczZabkow.lua`). Wzór ząbka: `ServerStorage.ToothTemplate` w lobby.
+- Gracz dojdzie do każdego ząbka: pod trasą jest sama podłoga, a ząbek, który odturla się dalej niż 9 studów od niej, wraca na trasę.
+- Propozycje Claude, do dopracowania: ząbki dwa razy większe niż wzór, najwyżej 500 w jednym worku i 600 leżących naraz, prędkość i wysokość lotu worka.
+- Skrypt: `ServerScriptService.DeszczZabkow`, tylko w lobby (kopia: `skrypty/zeby/DeszczZabkow.lua`). Wzór ząbka: `ServerStorage.ToothTemplate` w lobby, wzór worka: `ReplicatedStorage.ShopAssets.Sack`.
 
 ## Sklep za Robux (lobby)
 

@@ -1,51 +1,43 @@
 -- ServerScriptService.DeszczZabkow (Script). TYLKO W LOBBY.
--- Event "Tooth Rain" z panelu admina (zakladka Events): co kilka minut z sufitu lobby leci naraz sterta zabkow.
+-- Event "Tooth Rain" z panelu admina (zakladka Events): co kilka minut przez lobby leci worek, od sciany do sciany,
+-- w prostej linii nad zielonym wirusem na srodku podlogi, i wysypuja sie z niego zabki.
 -- Zabek dostaje ten, kto pierwszy go dotknie (+1 Teeth). Zapisuje je TeethData, tak jak zabki zebrane w ciele.
 -- AdminService robi ServerStorage.PanelDeszcz i wola ja z ustawieniami { teeth, every, started, ends } albo z nil (koniec eventu).
 -- Czasy sa wspolne dla wszystkich lobby (czas serwera), wiec lobby, ktore ruszy w trakcie, dolacza do reszty.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
--- gdzie spadaja: wolna czesc hali, bez wind (x > -30), zeby zabki nie wciagaly graczy do kolejki
-local X1, X2, Z1, Z2 = -90, -32, -16, 88
-local SUFIT = 21 -- najwyzej stad lataja zabki (sufit jest na 24)
-local NAD = 17 -- od tej wysokosci do podlogi ma byc pusto (nad dachem budki, pod wirusem spod sufitu), wiec nic nie zostaje na dachu
-local SKALA = 2 -- ile razy wieksze od wzoru, zeby bylo je widac
-local NARAZ = 20 -- tyle zabkow na klatke, zeby duza sterta nie zaciela serwera
+-- trasa worka. Pod nia jest sama podloga, wiec gracz dojdzie do kazdego zabka
+local X = -50.8 -- srodek zielonego wirusa
+local Z1, Z2 = -21, 87 -- od sciany do sciany
+local WYSOKOSC = 10.1 -- nad glowami, pod sercem, ktore wisi pod sufitem (jego dol jest na 13.7)
+local PREDKOSC = 18 -- studow na sekunde, caly lot trwa 6 s
+local PRZECHYL = math.rad(-140) -- otworem w dol i do tylu
+local SKALA_WORKA = 2
+local BOK = 9 -- dalej od trasy zabek nie moze zostac
+
+local SKALA = 2 -- ile razy zabek jest wiekszy od wzoru, zeby bylo go widac
 local NAJWIECEJ = 600 -- tyle moze lezec, potem znikaja najstarsze
-local SPOZNIENIE = 15 -- sekund: tyle moze sie spoznic pierwsza sterta (wiadomosc miedzy serwerami idzie chwile)
+local SPOZNIENIE = 15 -- sekund: tyle moze sie spoznic pierwszy worek (wiadomosc miedzy serwerami idzie chwile)
 
 local wzor = ServerStorage:WaitForChild("ToothTemplate")
+local wzorWorka = ReplicatedStorage:WaitForChild("ShopAssets"):WaitForChild("Sack") -- ten sam co w sklepie
 local los = Random.new()
 local lezace = {} -- zabki po kolei, od najstarszego
 local folder = Instance.new("Folder")
 folder.Name = "DeszczZabkow"
 folder.Parent = workspace
 
-local promien = RaycastParams.new()
-promien.FilterDescendantsInstances = { folder }
+local function losowy(ile) return los:NextNumber(-ile, ile) end
 
--- losowe miejsce pod sufitem, z podloga pod spodem
-local function miejsce()
-	for _ = 1, 20 do
-		local punkt = Vector3.new(los:NextNumber(X1, X2), NAD, los:NextNumber(Z1, Z2))
-		local dol = workspace:Spherecast(punkt, 1.5, Vector3.new(0, -NAD - 2, 0), promien)
-		local gora = workspace:Raycast(punkt, Vector3.new(0, 60, 0), promien)
-		if dol and dol.Position.Y < 1.5 and gora and gora.Position.Y > NAD + 1 then
-			local strop = math.min(SUFIT, gora.Position.Y - 1)
-			return Vector3.new(punkt.X, los:NextNumber(strop - 4, strop), punkt.Z)
-		end
-	end
-	return Vector3.new(los:NextNumber(-62, -40), 14, los:NextNumber(50, 80)) -- otwarty srodek hali
-end
-
-local function postaw()
+local function postaw(miejsce)
 	local zabek = wzor:Clone()
 	zabek.Name = "Zabek"
 	zabek.Size = wzor.Size * SKALA
 	zabek.Anchored, zabek.CanCollide, zabek.CanTouch = false, true, true
-	zabek.CustomPhysicalProperties = PhysicalProperties.new(1, 0.6, 0.35)
-	zabek.CFrame = CFrame.new(miejsce()) * CFrame.Angles(los:NextNumber(0, 6.28), los:NextNumber(0, 6.28), 0)
+	zabek.CustomPhysicalProperties = PhysicalProperties.new(1, 0.8, 0.25)
+	zabek.CFrame = CFrame.new(miejsce + Vector3.new(losowy(1.2), losowy(0.6), losowy(1.2))) * CFrame.Angles(losowy(3.1), losowy(3.1), 0)
 	local dzwiek = Instance.new("Sound")
 	dzwiek.SoundId, dzwiek.Volume, dzwiek.RollOffMaxDistance = "rbxassetid://72264591133889", 0.5, 60 -- ten sam co w ciele
 	dzwiek.Parent = zabek
@@ -71,24 +63,79 @@ local function postaw()
 	end)
 	zabek.Parent = folder
 	zabek:SetNetworkOwner(nil) -- liczy serwer, zeby nikt nie sciagal zabkow do siebie
-	zabek.AssemblyAngularVelocity = Vector3.new(los:NextNumber(-8, 8), los:NextNumber(-8, 8), los:NextNumber(-8, 8))
+	zabek.AssemblyLinearVelocity = Vector3.new(losowy(7), -12, los:NextNumber(0, 8))
+	zabek.AssemblyAngularVelocity = Vector3.new(losowy(12), losowy(12), losowy(12))
 	table.insert(lezace, zabek)
+end
+
+-- Worek leci na fizyce (stala predkosc), a nie przestawiany co klatke, zeby u graczy lecial plynnie.
+-- Zwraca worek i punkt na jego otworze.
+local function nowyWorek()
+	local worek = wzorWorka:Clone()
+	worek.Name = "Worek"
+	worek:ScaleTo(SKALA_WORKA)
+	local srodek = worek.Body
+	worek.PrimaryPart = srodek
+	for _, czesc in worek:GetDescendants() do
+		if czesc:IsA("BasePart") then
+			czesc.CanCollide, czesc.CanTouch, czesc.CanQuery = false, false, false
+			if czesc ~= srodek then
+				local spoina = Instance.new("WeldConstraint")
+				spoina.Part0, spoina.Part1, spoina.Parent = srodek, czesc, czesc
+			end
+		end
+	end
+	local otwor = Instance.new("Attachment")
+	otwor.Position = srodek.CFrame:PointToObjectSpace(worek.Opening.Position)
+	otwor.Parent = srodek
+	local chwyt = Instance.new("Attachment")
+	chwyt.Parent = srodek
+	worek:PivotTo(CFrame.new(X, WYSOKOSC, Z1) * CFrame.Angles(PRZECHYL, 0, 0))
+
+	local ped = Instance.new("LinearVelocity")
+	ped.Attachment0, ped.RelativeTo = chwyt, Enum.ActuatorRelativeTo.World
+	ped.MaxForce, ped.VectorVelocity = math.huge, Vector3.new(0, 0, PREDKOSC)
+	ped.Parent = srodek
+	local obrot = Instance.new("AlignOrientation")
+	obrot.Mode, obrot.Attachment0 = Enum.OrientationAlignmentMode.OneAttachment, chwyt
+	obrot.RigidityEnabled, obrot.CFrame = true, chwyt.WorldCFrame.Rotation
+	obrot.Parent = srodek
+
+	for _, czesc in worek:GetDescendants() do
+		if czesc:IsA("BasePart") then czesc.Anchored = false end
+	end
+	worek.Parent = folder
+	srodek:SetNetworkOwner(nil)
+	srodek.AssemblyLinearVelocity = Vector3.new(0, 0, PREDKOSC)
+	return worek, otwor
 end
 
 local trwa = nil -- ustawienia eventu, ktory trwa
 
-local function sterta(ustawienia)
-	for i = 1, ustawienia.teeth do
-		if trwa ~= ustawienia then return end
-		postaw()
-		if i % NARAZ == 0 then task.wait() end
+local function przelot(ustawienia)
+	local worek, otwor = nowyWorek()
+	local wysypane = 0
+	local start = os.clock()
+	while trwa == ustawienia and os.clock() - start < 15 do
+		local droga = (worek.Body.Position.Z - Z1) / (Z2 - Z1)
+		local ile = math.min(ustawienia.teeth, math.ceil(ustawienia.teeth * droga))
+		while wysypane < ile do
+			wysypane += 1
+			postaw(otwor.WorldPosition)
+		end
+		if droga >= 1 then break end
+		task.wait()
 	end
+	worek:Destroy()
+	if trwa ~= ustawienia then return end
+
 	while #lezace > NAJWIECEJ do table.remove(lezace, 1):Destroy() end
-	for _ = 1, 3 do -- zabek, ktory odbil sie na szyld albo dach, spada jeszcze raz gdzie indziej
+	for _ = 1, 3 do -- zabek, ktory odturlal sie tam, gdzie gracz moglby go nie dosiegnac, wraca na trase
 		task.wait(3)
 		for _, zabek in lezace do
-			if zabek.Position.Y > 5 then
-				zabek.CFrame = CFrame.new(miejsce())
+			local p = zabek.Position
+			if p.Y > 6 or p.Y < -1 or math.abs(p.X - X) > BOK or p.Z < Z1 - 4 or p.Z > Z2 + 4 then
+				zabek.CFrame = CFrame.new(X + losowy(4), 6, los:NextNumber(Z1, Z2))
 				zabek.AssemblyLinearVelocity = Vector3.zero
 			end
 		end
@@ -101,7 +148,7 @@ local function pilnuj(ustawienia)
 	while kiedy < ustawienia.ends - 1 do
 		task.wait(math.max(0, kiedy - workspace:GetServerTimeNow()))
 		if trwa ~= ustawienia then return end
-		sterta(ustawienia)
+		przelot(ustawienia)
 		kiedy += ustawienia.every
 	end
 end
