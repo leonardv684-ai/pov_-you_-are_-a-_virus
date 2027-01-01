@@ -43,7 +43,7 @@ Event z panelu admina: [[Panel admina]]. Co kilka minut przez środek lobby leci
 - Worek (ten sam model co w sklepie, dwa razy większy) leci w prostej, płaskiej linii od ściany do ściany, nad zielonym wirusem na środku podłogi. Lot trwa 6 sekund. Ząbki wypadają mniej więcej w równych odstępach na całej trasie, także gdy jest ich tylko kilka. Co do milimetra być nie musi.
 - Admin wpisuje, ile ząbków wysypuje się z jednego worka, co ile minut i ile razy. Pierwszy worek leci od razu po starcie.
 - Ząbek dostaje ten, kto pierwszy go dotknie (+1). Niezebrane leżą do końca eventu i wtedy znikają.
-- Po upadku ząbek wstaje korzonkami w dół i lekko unosi się tuż nad podłogą, żeby było widać, że jest do zebrania. Nie blokuje gracza.
+- Po upadku ząbek wstaje korzonkami w dół i lekko unosi się tuż nad podłogą i powoli obraca w bok, żeby było widać, że jest do zebrania. Nie blokuje gracza. Przy podniesieniu słychać cichutkie „ping”.
 - Gracz dojdzie do każdego ząbka: pod trasą jest sama podłoga, a ząbek, który odturla się dalej niż 9 studów od niej, wraca bliżej trasy.
 - Propozycje Claude, do dopracowania: ząbki dwa razy większe niż wzór, najwyżej 500 w jednym worku i 600 leżących naraz, prędkość i wysokość lotu worka.
 - Skrypt: `ServerScriptService.DeszczZabkow`, tylko w lobby (kopia: `skrypty/zeby/DeszczZabkow.lua`). Unoszenie ząbków robi `StarterPlayerScripts.ZabkiUnoszenie`, też tylko w lobby (kopia: `skrypty/zeby/ZabkiUnoszenie.lua`). Wzór ząbka: `ServerStorage.ToothTemplate` w lobby, wzór worka: `ReplicatedStorage.ShopAssets.Sack`.
