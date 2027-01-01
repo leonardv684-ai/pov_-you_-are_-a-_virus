@@ -19,6 +19,10 @@ Przedmiot do ekwipunku (`Bandage`), którym odradza się innego gracza za darmo.
 - Uratowany wstaje tam, gdzie zginął, i przez 2 sekundy jest nieśmiertelny. Ekran YOU DIED znika.
 - Zakup, którego nie dało się użyć (ktoś inny był szybszy), czeka na gracza i następnym razem nic nie kosztuje.
 
+## Wygląd
+- Rolka z materiału z niebieskim szwem, zwojami i czerwonym krzyżem na bokach. Z przodu i z tyłu ma etykietę z napisem BANDAGE, a luźny koniec zwisa.
+- Podniesiony trafia od razu do łapki: widać go obok wirusa, napisem do kamery. Widzą go też inni gracze.
+
 ## Skrypty
 - `BandazSerwer` (losowanie, `SZANSA`), `BandazKlient` (napis na przycisku), `SmiercSerwer` (ciało, leczenie, zakupy, `TARCZA`). Szansa z tabletki: `BrzuchDane`, `tabletka.Bandaz`.
 - Kopie: `skrypty/bandaz/` i `skrypty/smierc/`. Model stawia `BudowaBandaza`, leży w `ReplicatedStorage.Bandage`.
@@ -26,7 +30,7 @@ Przedmiot do ekwipunku (`Bandage`), którym odradza się innego gracza za darmo.
 - Atrybut gracza `WstajeTutaj` mówi skryptom leveli, żeby nie przenosiły go na start pokoju.
 
 ## Do potwierdzenia (wybrał Claude)
-- Wygląd (biała rolka z czerwonym krzyżem), napisy na przycisku i 1 sekunda trzymania `E`.
+- Szczegóły wyglądu, napisy na przycisku i 1 sekunda trzymania `E`.
 - W plecaku mieści się jeden bandaż, tak jak hak i wykałaczka.
 - Bandaż może leżeć też w rękach, a gdzie dokładnie w każdej części, wybrał Claude.
 
@@ -36,4 +40,5 @@ Przedmiot do ekwipunku (`Bandage`), którym odradza się innego gracza za darmo.
 - [ ] Odrodzenie siebie: wstaje się przy ciele, w każdym levelu
 - [ ] Przycisk `E` przy ciele nie myli się z podnoszeniem rzeczy obok
 - [ ] W jelitach w czasie jazdy gra i tak zaraz sadza uratowanego na kupie
-- [ ] Bandaż z tabletki w brzuchu i wygląd bandaża w ręce
+- [ ] Bandaż z tabletki w brzuchu
+- [ ] Wygląd bandaża na ziemi i w łapce, także u brązowego i rogatego wirusa

@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 1.01.2027
+- Bandaż ma ładnie wyglądać, z teksturą i napisem, i ma być widać, gdy gracz trzyma go w łapce: [[Bandaż]].
 - Bandaż: przedmiot, którym za darmo odradza się innego gracza, po użyciu znika. 10% szansy na starcie gry, że jeden leży gdzieś w ciele (Tooth Rush tego nie zmienia), i 50%, że wypadnie z rozwalonej tabletki w brzuchu: [[Bandaż]].
 - Bez bandaża można uratować kogoś za 30 Robuxów, raz na grę. Odrodzenie siebie zostaje za 29, też raz: [[Bandaż]], [[Ekran śmierci]].
 - W miejscu śmierci leży ciało wirusa, którego nikt nie ruszy. Odrodzony wstaje dokładnie tam i przez 2 sekundy jest nieśmiertelny: [[Ekran śmierci]].
