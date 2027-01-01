@@ -28,13 +28,6 @@ lista.BackgroundTransparency = 1
 lista.AnchorPoint = Vector2.new(1, 1)
 lista.Size = UDim2.fromOffset(300, 110)
 lista.Parent = gui
--- na telefonie w tym rogu jest przycisk skoku, wiec licznik stoi nad nim
-local function ustawRog()
-	local dotyk = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-	lista.Position = UDim2.new(1, -20, 1, dotyk and -190 or -20)
-end
-ustawRog()
-UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(ustawRog)
 local uklad = Instance.new("UIListLayout")
 uklad.VerticalAlignment = Enum.VerticalAlignment.Bottom
 uklad.Padding = UDim.new(0, 4)
@@ -62,6 +55,23 @@ for moc, kolor in KOLORY do napisy[moc] = nowyNapis(moc, kolor) end
 local napisOdmowy = nowyNapis("Odmowa", Color3.fromRGB(255, 45, 60))
 local napisEventu = nowyNapis("Event", Color3.fromRGB(255, 255, 255))
 napisEventu.AutomaticSize = Enum.AutomaticSize.Y -- kazdy event ma swoja linijke
+
+-- Na dotyku w tym rogu jest przycisk skoku: licznik potek stoi nad nim, a napis o evencie pod nim, na samym dole ekranu.
+-- Na iPadzie pod przyciskiem jest 90 pikseli, na telefonie tylko 20, wiec tam napis jest mniejszy.
+local function ustawRog()
+	local dotyk = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local ekran = workspace.CurrentCamera.ViewportSize
+	local telefon = math.min(ekran.X, ekran.Y) <= 500 -- tak samo liczy Roblox, gdy ustawia przycisk skoku
+	lista.Position = UDim2.new(1, -20, 1, if not dotyk then -20 elseif telefon then -95 else -215)
+	napisEventu.Parent = if dotyk then gui else lista
+	napisEventu.AnchorPoint = Vector2.new(1, 1)
+	napisEventu.Position = UDim2.new(1, -20, 1, if telefon then 0 else -4)
+	napisEventu.Size = if dotyk then UDim2.fromOffset(300, telefon and 18 or 30) else UDim2.new(1, 0, 0, 30)
+	napisEventu.TextSize = if dotyk and telefon then 16 else 24
+end
+ustawRog()
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(ustawRog)
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ustawRog)
 
 local function ruchIkony(t, faza, skala)
 	local y = math.sin(t * 2 * math.pi / OKRES + faza) * WYSOKOSC * skala

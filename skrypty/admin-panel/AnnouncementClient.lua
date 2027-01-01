@@ -310,8 +310,12 @@ task.spawn(function()
 			left.Visible = #lines > 0
 			if left.Visible then
 				left.Text = table.concat(lines, "\n")
-				-- on a phone the jump button is in this corner
-				left.Position = UDim2.new(1, -20, 1, input.PreferredInput == Enum.PreferredInput.Touch and -190 or -20)
+				-- with touch the jump button is in this corner: the text goes under it, at the very bottom. On a phone there is less room, so it is smaller
+				local touch = input.PreferredInput == Enum.PreferredInput.Touch
+				local phone = touch and math.min(corner.AbsoluteSize.X, corner.AbsoluteSize.Y) <= 500
+				left.Position = UDim2.new(1, -20, 1, phone and 0 or touch and -4 or -20)
+				left.Size = UDim2.fromOffset(300, phone and 18 or 30)
+				left.TextSize = phone and 16 or 24
 			end
 			task.wait(0.1)
 		end

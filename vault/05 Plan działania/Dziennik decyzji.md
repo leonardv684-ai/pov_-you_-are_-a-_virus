@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 1.01.2027
+- Na iPadzie napis o trwającym evencie stoi na samym dole ekranu, żeby nie wchodził na przycisk skoku: [[Panel admina]].
 - Przez cały event gracz widzi z boku ekranu jego nazwę i ile jeszcze potrwa: najpierw w minutach, a w ostatniej minucie w sekundach. Dzięki temu wie o evencie także ten, kto dołączył w trakcie: [[Panel admina]].
 - Event 2, Tooth Rain, działa tylko w lobby: co kilka minut przez środek sali leci worek, od ściany do ściany nad zielonym wirusem, wysypują się z niego ząbki i gracze o nie walczą. Ząbki leżą tylko tam, gdzie gracz może dojść, mniej więcej w równych odstępach, stoją korzonkami w dół i lekko unoszą się nad ziemią i powoli obracają, żeby gracz wiedział, że warto je zebrać. Przy podniesieniu słychać ciche „ping”. Admin wpisuje, ile ząbków, co ile minut i ile razy, a Time liczy się z tego sam. Włącza się go tylko z lobby i tylko dla wszystkich (Everyone), w ciele panel odmawia: [[Panel admina]], [[Zęby i sklep]].
 - Dziura do brzucha w holu płuca palacza ma być zamknięta, dopóki nie zakazi się tego płuca: [[Przejście do brzucha]].

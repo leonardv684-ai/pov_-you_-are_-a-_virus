@@ -38,7 +38,7 @@ Na zdjęciu poziom 1:
 - Taka sama potka szybkości albo skoku wypita drugi raz odnawia czas, moc się nie sumuje. Różne moce działają razem.
 - Wyższy poziom zastępuje działający niższy. Niższego nie da się wypić, dopóki działa wyższy (napis „Stronger potion active”), potka zostaje.
 - Krótsza potka tego samego poziomu nie skraca dłuższej: nie da się jej wypić, dopóki zostało więcej czasu, niż daje (napis „Longer potion active”), potka zostaje.
-- W prawym dolnym rogu widać, ile sekund zostało (na telefonie nad przyciskiem skoku).
+- W prawym dolnym rogu widać, ile sekund zostało (na telefonie nad przyciskiem skoku, na iPadzie też).
 - Skrypty: `PotkiSerwer` (podnoszenie, picie, moc), `PotkiKlient` (kręcenie ikonki i licznik), `PotkiAnimacja` (animacja picia). Kod: `skrypty/potki/`.
 - Strefa `low 67 puca` w płucach uwzględnia potkę skoku.
 
