@@ -38,6 +38,14 @@ Admin włącza go w panelu, zakładka Events: [[Panel admina]]. Po kliknięciu z
 - [ ] Czy do każdego miejsca da się dojść
 - [ ] Czy szanse nie są za małe
 
+## Tooth Rain: deszcz ząbków w lobby (1.01.2027)
+Event z panelu admina: [[Panel admina]]. Co kilka minut w lobby spada naraz cała sterta ząbków w losowych miejscach, a gracze ścigają się, kto zbierze więcej.
+- Admin wpisuje, ile ząbków spada za jednym razem, co ile minut i ile razy. Pierwsza sterta leci od razu po starcie.
+- Ząbek dostaje ten, kto pierwszy go dotknie (+1). Niezebrane leżą do końca eventu i wtedy znikają.
+- Gdy ząbek zatrzyma się na dachu budki albo na szyldzie, spada jeszcze raz gdzie indziej.
+- Propozycje Claude, do dopracowania: ząbki dwa razy większe niż wzór, najwyżej 500 w stercie i 600 leżących naraz, bez spadania na windy.
+- Skrypt: `ServerScriptService.DeszczZabkow`, tylko w lobby (kopia: `skrypty/zeby/DeszczZabkow.lua`). Wzór ząbka: `ServerStorage.ToothTemplate` w lobby.
+
 ## Sklep za Robux (lobby)
 
 | Pakiet | Zęby | Robux |

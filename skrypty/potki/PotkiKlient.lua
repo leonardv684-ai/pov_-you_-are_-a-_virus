@@ -1,8 +1,9 @@
 -- StarterPlayer.StarterPlayerScripts.PotkiKlient (LocalScript)
 -- Kreci ikonka w srodku potki (na ziemi i w rece) i unosi ja gora-dol.
--- W prawym dolnym rogu pokazuje, ile zostalo mocy.
+-- W prawym dolnym rogu pokazuje, ile zostalo mocy, a w ostatniej minucie eventu z panelu admina takze, ile sekund zostalo do jego konca.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local PotkiAnimacja = require(script.Parent:WaitForChild("PotkiAnimacja"))
@@ -59,6 +60,8 @@ end
 local napisy = {}
 for moc, kolor in KOLORY do napisy[moc] = nowyNapis(moc, kolor) end
 local napisOdmowy = nowyNapis("Odmowa", Color3.fromRGB(255, 45, 60))
+local napisEventu = nowyNapis("Event", Color3.fromRGB(255, 255, 255))
+local ODLICZANIE = 60 -- od ilu sekund widac koniec eventu
 
 local function ruchIkony(t, faza, skala)
 	local y = math.sin(t * 2 * math.pi / OKRES + faza) * WYSOKOSC * skala
@@ -100,6 +103,13 @@ RunService.RenderStepped:Connect(function()
 
 	local postac = gracz.Character
 	local teraz = workspace:GetServerTimeNow()
+	local adminEvent = ReplicatedStorage:FindFirstChild("AdminEvent") -- AdminService wpisuje tu, kiedy konczy sie kazdy event na czas
+	local doKonca = math.huge
+	for _, koniec in adminEvent and adminEvent:GetAttributes() or {} do
+		if koniec > teraz then doKonca = math.min(doKonca, koniec - teraz) end
+	end
+	napisEventu.Visible = doKonca <= ODLICZANIE
+	if napisEventu.Visible then napisEventu.Text = ("Event ends in %ds"):format(math.ceil(doKonca)) end
 	local odmowa = postac and postac:GetAttribute("PotkaOdmowaCzas") -- serwer: tej potki nie da sie teraz wypic
 	napisOdmowy.Visible = odmowa ~= nil and teraz - odmowa < 1.5
 	if napisOdmowy.Visible then napisOdmowy.Text = postac:GetAttribute("PotkaOdmowa") or "" end

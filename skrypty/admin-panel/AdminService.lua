@@ -919,8 +919,25 @@ end
 -- Studio has its own key, so a test there does not change the real game.
 local eventStore = DataStoreService:GetDataStore("AdminPanelEvents_v1")
 local EVENTS_KEY = RunService:IsStudio() and "studio" or "everyone"
-local function isOn(saved) -- saved = true, the time when it ends, or nil
+-- Tooth Rain is saved with its numbers: { teeth = in one pile, every = seconds between piles, started, ends }.
+local function isOn(saved) -- saved = true, the time when it ends, the numbers of Tooth Rain, or nil
+	if type(saved) == "table" then
+		saved = saved.ends
+	end
 	return saved == true or type(saved) == "number" and saved > os.time()
+end
+-- What is saved for this event, or nil when it is off
+local function savedEvent(id)
+	for try = 1, 3 do
+		local ok, saved = pcall(eventStore.GetAsync, eventStore, EVENTS_KEY)
+		if ok then
+			local on = type(saved) == "table" and saved[id]
+			return isOn(on) and on or nil
+		end
+		warn("[AdminPanel] Could not read the events: " .. tostring(saved))
+		task.wait(try)
+	end
+	return nil
 end
 -- on = true, the time when it ends, or false. Returns true when it is saved.
 -- An event that is already on is not saved again: then the second result is true.
@@ -947,22 +964,24 @@ end
 -- "Events" tab, Teeth: all teeth are rolled again, as if the game just started, with the same bigger chance everywhere (ZebySerwer).
 -- on = false ends it: the teeth are rolled again with the normal chances.
 -- Returns true when it started or ended, false when there was nothing to end, or nil in the lobby (no teeth there).
-local EVENT_NAMES = { teeth = "Tooth Rush" } -- players see it on the screen. The same names are in AdminPanelClient.
+local EVENT_NAMES = { teeth = "Tooth Rush", rain = "Tooth Rain" } -- players see it on the screen. The same names are in AdminPanelClient.
 local runningEvents = {} -- [event id] = true, or the time when it ends by itself, on this server
 local eventsChanged = nil -- tells the shared list of games about it, see the "Games" tab below
 local gamesWithEvent = nil -- (event id) -> { [game id] = true }, the other games where it runs, see the "Games" tab below
 local setEventHere
 
 -- The event is on or off on this server from now on: remembers it, tells the players and ends it by itself when its time is over.
-local function markEvent(event, on)
+-- byAdmin = true when an admin turned it off, the players see it
+local function markEvent(event, on, byAdmin)
 	runningEvents[event] = on or nil
 	if eventsChanged then
 		eventsChanged()
 	end
 	local ends = type(on) == "number" and on or nil
-	eventBanner:FireAllClients(EVENT_NAMES[event], on ~= false, ends)
+	eventBanner:SetAttribute(event, ends) -- PotkiKlient counts down the last minute
+	eventBanner:FireAllClients(EVENT_NAMES[event], on ~= false, ends, byAdmin)
 	if ends then
-		task.delay(ends - os.time(), function()
+		task.delay(ends - workspace:GetServerTimeNow(), function()
 			if runningEvents[event] == ends then -- not stopped or started again in the meantime
 				setEventHere(event, false)
 			end
@@ -976,49 +995,60 @@ Players.PlayerAdded:Connect(function(player)
 	end
 end)
 
-local teethEventHere
+-- Tooth Rain: only in the lobby. DeszczZabkow drops the teeth there.
+local teethEventHere, rainEventHere
 if IN_LOBBY then
 	teethEventHere = function()
 		return nil
 	end
+	local rainEvent = Instance.new("BindableFunction")
+	rainEvent.Name = "PanelDeszcz"
+	rainEvent.Parent = game:GetService("ServerStorage")
+	rainEventHere = function(on)
+		if on and type(on) ~= "table" then
+			return nil -- without the numbers it can't start
+		end
+		return rainEvent:Invoke(on or nil)
+	end
+	eventBanner:SetAttribute("Countdown", true) -- there is no PotkiKlient here, so AnnouncementClient counts down the last minute
+	task.defer(function()
+		local on = savedEvent("rain")
+		if on and not runningEvents.rain then
+			setEventHere("rain", on)
+		end
+	end)
 else
+	rainEventHere = function()
+		return nil
+	end
 	local teethEvent = Instance.new("BindableFunction")
 	teethEvent.Name = "PanelZabki"
 	teethEvent.Parent = game:GetService("ServerStorage")
 	teethEventHere = function(on)
-		return teethEvent:Invoke(on)
+		return teethEvent:Invoke(on ~= false)
 	end
 	task.spawn(function() -- ZebySerwer waits for this before it puts the first teeth
-		local on = false
-		for try = 1, 3 do
-			local ok, saved = pcall(eventStore.GetAsync, eventStore, EVENTS_KEY)
-			if ok then
-				on = type(saved) == "table" and isOn(saved.teeth) and saved.teeth
-				break
-			end
-			warn("[AdminPanel] Could not read the events: " .. tostring(saved))
-			task.wait(try)
-		end
-		teethEvent:SetAttribute("OnAtStart", on ~= false)
+		local on = savedEvent("teeth")
+		teethEvent:SetAttribute("OnAtStart", on ~= nil)
 		if on then
 			markEvent("teeth", on)
 		end
 	end)
 end
 
-local eventsHere = { teeth = teethEventHere } -- [event id] = starts (true) or ends (false) it on this server. The same ids are in AdminPanelClient.
-function setEventHere(event, on) -- on = true, the time when it ends by itself, or false. Returns what eventsHere returns
-	local done = eventsHere[event](on ~= false)
+local eventsHere = { teeth = teethEventHere, rain = rainEventHere } -- [event id] = starts (on) or ends (false) it on this server. The same ids are in AdminPanelClient.
+function setEventHere(event, on, byAdmin) -- on = true, the time when it ends by itself, the numbers of Tooth Rain, or false. Returns what eventsHere returns
+	local done = eventsHere[event](on)
 	if done then
-		markEvent(event, on)
+		markEvent(event, type(on) == "table" and on.ends or on, byAdmin)
 	end
 	return done
 end
-local function stopEventsHere(ids) -- returns true when any of them was running
+local function stopEventsHere(ids) -- an admin ends them. Returns true when any of them was running
 	local stopped = false
 	for _, id in ids do
 		if eventsHere[id] then
-			stopped = setEventHere(id, false) or stopped
+			stopped = setEventHere(id, false, true) or stopped
 		end
 	end
 	return stopped
@@ -1069,7 +1099,7 @@ do
 						giveHere(data.give, ids)
 					elseif eventsHere[data.event] then
 						if not runningEvents[data.event] then -- the same event is never started twice
-							setEventHere(data.event, type(data.ends) == "number" and data.ends or true)
+							setEventHere(data.event, (type(data.ends) == "number" or type(data.ends) == "table") and data.ends or true)
 						end
 					elseif type(data.stopEvents) == "table" then
 						stopEventsHere(data.stopEvents)
@@ -1350,28 +1380,52 @@ do
 	-- An event that is already running there is not started again.
 	local MAX_MINUTES = 1440 -- a day
 	local ALREADY = "You can't start it: this event is already running!"
-	define("startevent", "Events", function(admin, target, event, minutes)
+	local MAX_RAIN = 500 -- teeth in one pile, same in AdminPanelClient
+	local function whole(text, max) -- a whole number from 1 to max, or nil
+		local digits = str(text, 10)
+		local amount = string.match(digits, "^%d+$") and tonumber(digits)
+		return amount and amount >= 1 and amount <= max and amount or nil
+	end
+	-- rain = only for Tooth Rain: { teeth = in one pile, every = minutes between piles, times = how many piles }. Its time is every x times.
+	define("startevent", "Events", function(admin, target, event, minutes, rain)
 		if not eventsHere[event] then
 			return false, "Choose the event first."
 		end
-		local ends = nil
-		if minutes ~= nil then
-			local digits = str(minutes, 10)
-			local amount = string.match(digits, "^%d+$") and tonumber(digits)
-			if not amount or amount < 1 or amount > MAX_MINUTES then
+		local on = true -- what is saved and sent to the other servers
+		if event == "rain" then
+			if target ~= true then
+				return false, "Tooth Rain is only in the lobby. Start it in Everyone."
+			end
+			rain = type(rain) == "table" and rain or {}
+			local teeth, every, times = whole(rain.teeth, MAX_RAIN), whole(rain.every, MAX_MINUTES), whole(rain.times, MAX_MINUTES)
+			if not teeth then
+				return false, "Type how many teeth fall: 1 to " .. MAX_RAIN .. "."
+			elseif not every then
+				return false, "Type every how many minutes: 1 to " .. MAX_MINUTES .. "."
+			elseif not times then
+				return false, "Type how many times: 1 or more."
+			elseif every * times > MAX_MINUTES then
+				return false, "Too long. Max " .. MAX_MINUTES .. " minutes in total."
+			end
+			minutes = every * times
+			local now = os.time()
+			on = { teeth = teeth, every = every * 60, started = now, ends = now + minutes * 60 }
+		elseif minutes ~= nil then
+			minutes = whole(minutes, MAX_MINUTES)
+			if not minutes then
 				return false, "Type how many minutes: 1 to " .. MAX_MINUTES .. "."
 			end
-			ends = os.time() + amount * 60
+			on = os.time() + minutes * 60
 		end
 		return sendOnce(admin, function()
 			local text = "Event started."
 			if target == true then
-				local saved, already = saveEvents({ event }, ends or true) -- before the message, so a game that starts right now does not miss it
+				local saved, already = saveEvents({ event }, on) -- before the message, so a game that starts right now does not miss it
 				if already then
 					return false, ALREADY
 				end
-				local started = runningEvents[event] or setEventHere(event, ends or true)
-				local sent = publish({ event = event, ends = ends })
+				local started = runningEvents[event] or setEventHere(event, on)
+				local sent = publish({ event = event, ends = on })
 				if not sent and not started then
 					if saved then
 						saveEvents({ event }, false) -- so it can be tried again
@@ -1406,10 +1460,10 @@ do
 					text = "Event started. It was already running in " .. skipped .. " of the games."
 				end
 				if here then
-					setEventHere(event, ends or true)
+					setEventHere(event, on)
 				end
 				if #away > 0 then
-					local sent = publishToGames(away, { event = event, ends = ends })
+					local sent = publishToGames(away, { event = event, ends = on })
 					if sent == 0 and not here then
 						return false, "Roblox did not start the event. Try again."
 					end
@@ -1418,7 +1472,7 @@ do
 					end
 				end
 			end
-			log(admin, "Event " .. event .. " in " .. (target == true and "all games" or #target .. " games") .. (ends and ", " .. tostring(minutes) .. " min" or ""))
+			log(admin, "Event " .. event .. " in " .. (target == true and "all games" or #target .. " games") .. (minutes and ", " .. minutes .. " min" or "") .. (event == "rain" and ", " .. on.teeth .. " teeth at once" or ""))
 			return true, text
 		end)
 	end)
@@ -1715,6 +1769,7 @@ end
 
 -- "Games" tab: every game (server of this place) that is running now and who plays in it.
 -- Each server writes itself to a shared list in MemoryStore. One that crashed disappears after EXPIRES seconds.
+-- A lobby is there only when an event runs in it, and only the "Running Event" tab shows it.
 do
 	local HEARTBEAT = 30 -- seconds between reports when nobody joins or leaves
 	local EXPIRES = 90
@@ -1738,7 +1793,7 @@ do
 			table.insert(events, id)
 			ends[id] = type(on) == "number" and on or nil -- when it ends by itself
 		end
-		return { names = names, started = started, events = events, ends = ends }
+		return { names = names, started = started, events = events, ends = ends, lobby = IN_LOBBY or nil }
 	end
 
 	local closing, changed = false, false
@@ -1746,7 +1801,7 @@ do
 		changed = false
 		local ok, problem = pcall(function()
 			local info = describe()
-			if closing or #info.names == 0 then
+			if closing or #info.names == 0 or IN_LOBBY and #info.events == 0 then
 				map:RemoveAsync(serverId)
 			else
 				if game.PrivateServerId ~= "" then -- needed to join it ("joingame"), never sent to the clients
@@ -1761,7 +1816,7 @@ do
 		end
 	end
 
-	if gotMap and not IN_LOBBY then -- a lobby is not a game, it only reads the list
+	if gotMap then
 		eventsChanged = function()
 			changed = true
 		end
@@ -1820,12 +1875,14 @@ do
 	end
 
 	-- Returns { games = { { id, names, minutes, here } }, complete = false when Roblox did not give the other games }
-	local function listGames()
+	-- withLobbies = true: also the lobbies where an event is running
+	local function listGames(withLobbies)
 		readAll()
 		local games = {}
 		local function add(id, info, here)
 			table.insert(games, {
 				id = id,
+				lobby = info.lobby == true,
 				names = info.names,
 				started = info.started,
 				minutes = math.max(0, math.floor((os.time() - info.started) / 60)),
@@ -1834,28 +1891,37 @@ do
 				ends = type(info.ends) == "table" and info.ends or {},
 			})
 		end
-		if not IN_LOBBY then
+		if not IN_LOBBY or withLobbies then
 			add(serverId, describe(), true) -- this server is always up to date
 		end
 		for _, item in cached do
 			local info = item.value
-			if item.key ~= serverId and type(info) == "table" and type(info.names) == "table" and type(info.started) == "number" then
+			if item.key ~= serverId and type(info) == "table" and (withLobbies or not info.lobby) and type(info.names) == "table" and type(info.started) == "number" then
 				add(item.key, info, false)
 			end
 		end
 		table.sort(games, function(a, b)
 			return a.started < b.started
 		end)
-		for i, info in games do
-			info.number = i -- "Game 1", "Game 2"... the same in every tab
+		local gameCount, lobbyCount = 0, 0
+		for _, info in games do -- "Game 1", "Game 2"... the same in every tab, and the lobbies on their own: "Lobby 1"...
+			if info.lobby then
+				lobbyCount += 1
+				info.number = lobbyCount
+			else
+				gameCount += 1
+				info.number = gameCount
+			end
 		end
 		return true, { games = games, complete = cachedAll }
 	end
-	define("games", "Games", listGames)
+	define("games", "Games", function()
+		return listGames()
+	end)
 
 	-- "Running Event" tab: the same list, but only the games where an event is running.
 	define("eventgames", "Events", function()
-		local _, data = listGames()
+		local _, data = listGames(true)
 		local games = {}
 		for _, info in data.games do
 			if #info.events > 0 then
@@ -1889,9 +1955,7 @@ do
 				end
 			end
 		end
-		if not IN_LOBBY then
-			add(serverId, describe()) -- this server is always up to date
-		end
+		add(serverId, describe()) -- this server is always up to date
 		for _, item in cached do
 			if item.key ~= serverId and type(item.value) == "table" then
 				add(item.key, item.value)

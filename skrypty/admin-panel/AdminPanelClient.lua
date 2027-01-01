@@ -24,7 +24,8 @@
 	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
 	Tab "Events": starts an event in the games ticked in the Games tab ("Some Players") or in all games ("Everyone"). Level 2 (Admin) and up.
 		"Stop Event": the same two tabs, but shows the events that are running there and ends the ticked ones.
-		"Running Event": every event, a click on one shows the games where it is running now.
+		"Running Event": every event, a click on one shows the games where it is running now. A click on a game asks if the event should end there.
+		"Tooth Rain" runs only in the lobbies, so it is only in "Everyone". It needs three numbers and counts its time itself.
 		A new event: add it to EVENTS in fillEvents and to eventsHere in AdminService.
 
 	The same script runs in the lobby (cfg.lobby). There is no Teleport tab and no SKIP there, and Give has only teeth.
@@ -453,6 +454,7 @@ local function build(level, cfg, startOpen)
 	local serverTabs -- Players, Games and Create Game, inside the "Servers" tab
 	local fillCreateGame
 	local fillEvents
+	local askFirst -- the question in the middle of the panel
 	-- Bans: two tabs inside, Ban and Unban. The player does not have to be online. ----
 	do
 		local function inputBox(form, name, placeholder, y)
@@ -1638,8 +1640,14 @@ local function build(level, cfg, startOpen)
 		-- Events: "Event" opens the list of events on the right, one of them can be ticked. ----
 		-- In "Some Players" it shows up only after the teams are chosen.
 		function fillEvents(page)
-			local EVENTS = { -- { id in AdminService, name, what it does }
+			local EVENTS = { -- { id in AdminService, name, what it does, lobby = true when it runs only in the lobbies }
 				{ "teeth", "Tooth Rush", "All teeth in the body appear again, with a 20% chance everywhere." },
+				{ "rain", "Tooth Rain", "Only in the lobby: every few minutes a pile of teeth falls from above.", lobby = true },
+			}
+			local RAIN = { -- the numbers Tooth Rain needs: { name, text, example }
+				{ "teeth", "How many teeth fall", "1 - 500" }, -- same limit in AdminService
+				{ "every", "Every how many minutes", "Minutes" },
+				{ "times", "How many times", "Times" },
 			}
 			-- stop: the form that ends events. Its list shows only the events that run in the chosen games now, and many can be ticked.
 			local function eventForm(formPage, someGames, stop)
@@ -1668,12 +1676,16 @@ local function build(level, cfg, startOpen)
 				}, { new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }) })
 				local chosen = {} -- { [event id] = true }
 				local rows = {} -- [event id] = { frame, paint }
+				local showRain -- only in the start form: shows or hides the numbers of Tooth Rain
 				local function paintRows()
 					for id, row in rows do
 						row.paint(chosen[id])
 					end
 				end
 				for i, event in EVENTS do
+					if event.lobby and someGames then
+						continue -- the teams are only in the games, not in the lobbies
+					end
 					local id = event[1]
 					local frame = new("Frame", {
 						Name = id,
@@ -1691,6 +1703,9 @@ local function build(level, cfg, startOpen)
 						end
 						chosen[id] = on
 						paintRows()
+						if showRain then
+							showRain()
+						end
 					end)
 					label(frame, event[3], UDim2.new(1, -34, 0, 36), { TextSize = 14, Position = UDim2.fromOffset(34, 34) })
 					rows[id] = { frame = frame, paint = paint }
@@ -1743,12 +1758,16 @@ local function build(level, cfg, startOpen)
 				-- "Time" next to "Event": after how many minutes the event ends by itself. Without the tick it lasts until it is stopped.
 				local withTime = false
 				local paintTime, minutesBox
+				local rainBoxes = {} -- [name in RAIN] = text box
 				if not stop then
 					minutesBox = inputBox(form, "Minutes", "Minutes", y)
 					minutesBox.Position = UDim2.new(0.55, 0, 0, y)
 					minutesBox.Size = UDim2.new(0.45, 0, 0, 34)
 					minutesBox.Visible = false
 					paintTime = tickBox(form, "Time", UDim2.new(0.28, 0, 0, y), UDim2.new(0.25, 0, 0, 34), function()
+						if chosen.rain then
+							return -- always on for Tooth Rain
+						end
 						withTime = not withTime
 						paintTime(withTime)
 						minutesBox.Visible = withTime
@@ -1770,7 +1789,14 @@ local function build(level, cfg, startOpen)
 							table.insert(what, id)
 						end
 					end
-					local ok, success, message = pcall(remote.InvokeServer, remote, stop and "stopevent" or "startevent", getTarget(), what, withTime and minutesBox.Text or nil)
+					local rain = nil
+					if what == "rain" then
+						rain = {}
+						for name, box in rainBoxes do
+							rain[name] = box.Text
+						end
+					end
+					local ok, success, message = pcall(remote.InvokeServer, remote, stop and "stopevent" or "startevent", getTarget(), what, withTime and minutesBox.Text or nil, rain)
 					status.TextColor3 = ok and success and C.good or C.danger
 					status.Text = ok and tostring(message) or "Request failed. Try again."
 					if stop and ok and success then
@@ -1785,6 +1811,61 @@ local function build(level, cfg, startOpen)
 
 				local tickName = stop and "Stop Events" or "Event"
 				local withEvent = false
+				if not stop and not someGames then
+					local ROW = 40
+					local lines = {}
+					for i, field in RAIN do
+						local line = new("Frame", {
+							Name = "Rain" .. i,
+							Position = UDim2.fromOffset(0, y + 2 + i * ROW),
+							Size = UDim2.new(1, 0, 0, 34),
+							BackgroundTransparency = 1,
+							Visible = false,
+							Parent = form,
+						})
+						label(line, field[2], UDim2.new(0.55, -8, 1, 0), {
+							Font = Enum.Font.GothamMedium,
+							TextSize = 15,
+							Color = C.text,
+							YAlign = Enum.TextYAlignment.Center,
+						})
+						local box = inputBox(line, field[1], field[3], 0)
+						box.Position = UDim2.fromScale(0.55, 0)
+						box.Size = UDim2.fromScale(0.45, 1)
+						rainBoxes[field[1]] = box
+						lines[i] = line
+					end
+					-- Time of Tooth Rain = every how many minutes x how many times
+					local function countTime()
+						if chosen.rain then
+							local every = string.match(rainBoxes.every.Text, "^%d+$")
+							local times = string.match(rainBoxes.times.Text, "^%d+$")
+							minutesBox.Text = every and times and string.format("%.0f", every * times) or ""
+						end
+					end
+					rainBoxes.every:GetPropertyChangedSignal("Text"):Connect(countTime)
+					rainBoxes.times:GetPropertyChangedSignal("Text"):Connect(countTime)
+					local wasRain = false
+					function showRain()
+						local rain = chosen.rain == true
+						if rain ~= wasRain then
+							wasRain = rain
+							withTime = rain
+							paintTime(rain)
+							minutesBox.Text = ""
+							minutesBox.TextEditable = not rain
+							countTime()
+						end
+						local shown = rain and withEvent
+						minutesBox.Visible = withEvent and withTime
+						for _, line in lines do
+							line.Visible = shown
+						end
+						local down = shown and #RAIN * ROW or 0
+						startBtn.Position = UDim2.fromOffset(0, y + 44 + down)
+						status.Position = UDim2.fromOffset(0, y + 88 + down)
+					end
+				end
 				local opened = 0
 				local paintEvent
 				local function setEvent(on)
@@ -1795,6 +1876,9 @@ local function build(level, cfg, startOpen)
 					if not stop then
 						form.Time.Visible = on
 						minutesBox.Visible = on and withTime
+						if showRain then
+							showRain()
+						end
 					end
 					opened += 1
 					if not (on and stop) then
@@ -1861,7 +1945,7 @@ local function build(level, cfg, startOpen)
 				changed()
 			end
 
-			-- Running Event: the events on the left with the number of games, the games of the clicked one on the right. Only to look at.
+			-- Running Event: the events on the left with the number of games, the games of the clicked one on the right. A click on a game ends the event there.
 			local function runningList(runPage)
 				heading(runPage, "Events", 8).Position = UDim2.fromOffset(4, 8)
 				local left = new("Frame", {
@@ -1899,11 +1983,17 @@ local function build(level, cfg, startOpen)
 
 				local last, chosen = nil, nil -- the newest answer of the server, the clicked event
 				local buttons = {} -- [event id] = button
+				local ended = {} -- [game id .. event id] = until when it is not listed: another game tells about the end only after a few seconds
+				local paint
 
-				local function addGame(order, info, ends) -- ends = when the event ends by itself there, or nil
+				local function addGame(order, info, event, ends) -- ends = when the event ends by itself there, or nil
+					local where = info.lobby and "lobby" or "game"
+					local name = (info.lobby and "Lobby " or "Game ") .. info.number
 					local left = ends and math.max(1, math.ceil((ends - workspace:GetServerTimeNow()) / 60 - 0.1))
-					local row = new("Frame", {
+					local row = new("TextButton", {
 						Name = "Game",
+						Text = "",
+						AutoButtonColor = false,
 						Size = UDim2.new(1, 0, 0, 0),
 						AutomaticSize = Enum.AutomaticSize.Y, -- grows when there are many players
 						BackgroundColor3 = C.panel,
@@ -1920,7 +2010,7 @@ local function build(level, cfg, startOpen)
 							PaddingRight = UDim.new(0, 14),
 						}),
 					})
-					label(row, "Game " .. info.number .. (info.here and "  •  you are here" or ""), UDim2.new(1, -220, 0, 22), {
+					label(row, name .. (info.here and "  •  you are here" or ""), UDim2.new(1, -220, 0, 22), {
 						Font = Enum.Font.GothamBold,
 						TextSize = 16,
 						Color = info.here and C.accent2 or C.text,
@@ -1939,9 +2029,30 @@ local function build(level, cfg, startOpen)
 						Position = UDim2.fromOffset(0, 26),
 						AutomaticSize = Enum.AutomaticSize.Y,
 					})
+					row.MouseEnter:Connect(function()
+						row.BackgroundColor3 = C.item
+					end)
+					row.MouseLeave:Connect(function()
+						row.BackgroundColor3 = C.panel
+					end)
+					row.Activated:Connect(function()
+						askFirst(
+							"End " .. event[2] .. " in " .. name .. "?",
+							"👥 " .. #info.names .. "   " .. table.concat(info.names, ", "),
+							"The event ends only in this " .. where .. ".",
+							"Please wait...",
+							function()
+								ended[info.id .. event[1]] = os.clock() + 10
+								paint()
+							end,
+							"stopevent",
+							{ info.id },
+							{ event[1] }
+						)
+					end)
 				end
 
-				local function paint()
+				function paint()
 					for _, row in list:GetChildren() do
 						if row.Name == "Game" then
 							row:Destroy()
@@ -1952,10 +2063,10 @@ local function build(level, cfg, startOpen)
 					for _, event in EVENTS do
 						local id, count = event[1], 0
 						for _, info in last and last.games or {} do
-							if table.find(info.events, id) then
+							if table.find(info.events, id) and os.clock() >= (ended[info.id .. id] or 0) then
 								count += 1
 								if id == chosen then
-									addGame(info.number, info, info.ends[id])
+									addGame(info.number, info, event, info.ends[id])
 								end
 							end
 						end
@@ -1963,8 +2074,8 @@ local function build(level, cfg, startOpen)
 						buttons[id].BackgroundColor3 = id == chosen and C.accent or C.panel
 						buttons[id].TextColor3 = id == chosen and textOn(C.accent) or C.text
 						if id == chosen and last then
-							title.Text = event[2] .. "    Games: " .. count
-							note.Text = count > 0 and "" or last.complete and "This event is not running in any game." or "Roblox did not give the list of games."
+							title.Text = event[2] .. (event.lobby and "    Lobbies: " or "    Games: ") .. count
+							note.Text = count > 0 and "" or last.complete and "This event is not running in any " .. (event.lobby and "lobby." or "game.") or "Roblox did not give the list of games."
 						end
 					end
 				end
@@ -2034,7 +2145,8 @@ local function build(level, cfg, startOpen)
 	end
 
 	-- The question in the middle of the panel after a click on a player or on a game. It covers the whole window.
-	-- YES sends action, arg to the server. The question closes when the server says it is done without a message.
+	-- YES sends action and the values after it to the server, busyText is shown in the meantime.
+	-- It closes when the server says it is done without a message, or with any message when there is onDone(), which runs then.
 	local asking -- the open question
 	local function closeQuestion()
 		if asking then
@@ -2047,7 +2159,8 @@ local function build(level, cfg, startOpen)
 			closeQuestion()
 		end
 	end))
-	local function askTeleport(title, who, note, action, arg)
+	function askFirst(title, who, note, busyText, onDone, action, ...)
+		local values = table.pack(...)
 		closeQuestion()
 		local cover = new("TextButton", { -- a button, so clicks don't go through to the panel
 			Name = "JoinQuestion",
@@ -2095,12 +2208,15 @@ local function build(level, cfg, startOpen)
 			end
 			sending = true
 			status.TextColor3 = C.sub
-			status.Text = "Teleporting..."
-			local ok, success, message = pcall(remote.InvokeServer, remote, action, arg)
+			status.Text = busyText
+			local ok, success, message = pcall(remote.InvokeServer, remote, action, table.unpack(values, 1, values.n))
 			sending = false
-			if ok and success and message == nil then
+			if ok and success and (message == nil or onDone) then
 				if asking == cover then
 					closeQuestion()
+				end
+				if onDone then
+					onDone()
 				end
 				return
 			end
@@ -2223,10 +2339,12 @@ local function build(level, cfg, startOpen)
 					row.BackgroundColor3 = C.panel
 				end)
 				hit.Activated:Connect(function()
-					askTeleport(
+					askFirst(
 						"Teleport to " .. p.DisplayName .. "?",
 						"@" .. p.Name,
 						can.Main and "Invisibility and God Mode turn on." or "",
+						"Teleporting...",
+						nil,
 						"tpplayer",
 						p.UserId
 					)
@@ -2380,10 +2498,12 @@ local function build(level, cfg, startOpen)
 						paintSummary()
 						pick.changed()
 					else
-						askTeleport(
+						askFirst(
 							"Teleport to Game " .. index .. "?",
 							"👥 " .. #info.names .. "   " .. table.concat(info.names, ", "),
 							cfg.lobby and "You will leave the lobby." or "You will leave the game you are in now.",
+							"Teleporting...",
+							nil,
 							"joingame",
 							info.id
 						)

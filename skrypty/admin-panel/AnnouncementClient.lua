@@ -264,10 +264,53 @@ task.spawn(function()
 		end
 	end
 
-	-- name = the event, on = it started (true) or ended (false), ends = when it will end by itself (server time), or nil
+	-- The lobby: "Event ends in 45s" in the corner for the last minute, the same as PotkiKlient shows in the body.
+	task.spawn(function()
+		while not eventBanner:GetAttribute("Countdown") do
+			eventBanner.AttributeChanged:Wait()
+		end
+		local corner = Instance.new("ScreenGui")
+		corner.Name = "EventCountdown"
+		corner.ResetOnSpawn = false
+		local left = Instance.new("TextLabel")
+		left.Name = "Left"
+		left.AnchorPoint = Vector2.new(1, 1)
+		left.Size = UDim2.fromOffset(300, 30)
+		left.BackgroundTransparency = 1
+		left.Font = Enum.Font.FredokaOne
+		left.TextSize = 24
+		left.TextXAlignment = Enum.TextXAlignment.Right
+		left.TextColor3 = Color3.new(1, 1, 1)
+		left.Visible = false
+		local edge = Instance.new("UIStroke")
+		edge.Thickness = 2
+		edge.Parent = left
+		left.Parent = corner
+		corner.Parent = playerGui
+		local input = game:GetService("UserInputService")
+		while true do
+			local now = workspace:GetServerTimeNow()
+			local soonest = math.huge
+			for _, ends in eventBanner:GetAttributes() do
+				if type(ends) == "number" and ends > now then
+					soonest = math.min(soonest, ends - now)
+				end
+			end
+			left.Visible = soonest <= 60
+			if left.Visible then
+				left.Text = string.format("Event ends in %ds", math.ceil(soonest))
+				-- on a phone the jump button is in this corner
+				left.Position = UDim2.new(1, -20, 1, input.PreferredInput == Enum.PreferredInput.Touch and -190 or -20)
+			end
+			task.wait(0.1)
+		end
+	end)
+
+	-- name = the event, on = it started (true) or ended (false), ends = when it will end by itself (server time), or nil,
+	-- byAdmin = an admin turned it off
 	local queue, showing = {}, false
-	eventBanner.OnClientEvent:Connect(function(name, on, ends)
-		table.insert(queue, { name = tostring(name), on = on, ends = tonumber(ends) })
+	eventBanner.OnClientEvent:Connect(function(name, on, ends, byAdmin)
+		table.insert(queue, { name = tostring(name), on = on, ends = tonumber(ends), byAdmin = byAdmin })
 		if showing then
 			return
 		end
@@ -278,7 +321,7 @@ task.spawn(function()
 		while #queue > 0 do
 			local event = table.remove(queue, 1)
 			title.Text = string.upper(event.name)
-			body.Text = event.on and "This event has started!" or "This event has ended!"
+			body.Text = event.on and "This event has started!" or event.byAdmin and "Admin has turned off this event." or "This event has ended!"
 			time.Visible = event.on and event.ends ~= nil
 			if time.Visible then
 				local minutes = math.max(1, math.ceil((event.ends - workspace:GetServerTimeNow()) / 60 - 0.1))

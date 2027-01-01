@@ -58,7 +58,7 @@ Pomijają to, gdzie admin akurat stoi. Widzi je Admin i Owner. Czeka na test.
 - Robi to `TeleportSerwer` (`ORGANY`, `FAZY`), panel prosi go przez `ServerStorage.PanelSkip`. Nowy level trzeba tam dopisać ([[Teleport do leveli]]).
 
 ## Zakładka Bans
-W oknie jest dziewięć zakładek: **Main** (przełączniki), **Bans**, **Admin**, **Give**, **Messages**, **Voting**, **Servers** (w środku Players, Games i Create Game), **Teleport** i **Events** (event z ząbkami). Czeka na test w opublikowanej grze.
+W oknie jest dziewięć zakładek: **Main** (przełączniki), **Bans**, **Admin**, **Give**, **Messages**, **Voting**, **Servers** (w środku Players, Games i Create Game), **Teleport** i **Events** (eventy z ząbkami). Czeka na test w opublikowanej grze.
 
 - Po kliknięciu **Bans** pod spodem pokazują się dwie zakładki: **Ban** i **Unban**. W zakładce Main ich nie widać. Każda ma swoje pole na nick i swój przycisk.
 - Wpisuje się nick gracza (nazwę konta, nie wyświetlaną) i klika **BAN** albo **UNBAN**. Gracz nie musi być online.
@@ -167,13 +167,18 @@ Pod spodem ma dwie zakładki, **Some Players** i **Everyone**, tak jak Messages 
   - **Some Players:** najpierw CHOOSE TEAMS, potem pojawia się tik. Lista i zatrzymanie dotyczą tylko wybranych gier. Event włączony dla Everyone działa dalej w pozostałych i w nowych grach.
   - Każda gra dopisuje swoje eventy (`events`) do wspólnej listy gier, tej samej co w Games. Lista odświeża się co 5 s, a zmiana w innej grze pokazuje się po kilku, najwyżej kilkunastu sekundach. Pyta o nią akcja `runningevents`.
   - Sprawdzone w Play w Studio 1.01.2027 na jednym evencie i jednym serwerze. Kilka eventów naraz i inne gry czekają na test.
-- **Running Event** (czwarta zakładka): po lewej każdy event z liczbą gier, w których teraz trwa. Po kliknięciu z prawej widać te gry: numer jak w Games, liczbę graczy i nicki. Gdy event ma ustawiony czas, przy grze jest też, ile minut zostało („5 min left”). Służy tylko do podglądu, odświeża się co 5 s. Akcja `eventgames`.
+- **Running Event** (czwarta zakładka): po lewej każdy event z liczbą gier, w których teraz trwa. Po kliknięciu z prawej widać te gry: numer jak w Games, liczbę graczy i nicki. Gdy event ma ustawiony czas, przy grze jest też, ile minut zostało („5 min left”). Kliknięcie w grę pyta „End Tooth Rush in Game 1?”, a YES kończy event tylko tam (akcja `stopevent`). Event włączony dla Everyone zostaje wtedy zapisany dla nowych gier, więc do końca wyłącza go dopiero Stop Event → Everyone. Lista odświeża się co 5 s. Akcja `eventgames`.
 - Włączony event jest zapisany w DataStore `AdminPanelEvents_v1`, klucz `everyone`. Studio ma osobny klucz `studio`, więc testy nie ruszają prawdziwej gry.
 - **Time:** tik obok Event. Po zaznaczeniu wpisuje się minuty (1–1440) i event sam się kończy po tym czasie, także w innych grach. Bez tiku trwa, aż ktoś go zatrzyma. W zapisie zamiast `true` jest wtedy czas końca.
 - **Nie da się włączyć dwa razy:** gdy event już trwa, panel pisze na czerwono „You can't start it: this event is already running!”. Przy kilku wybranych grach włącza się tylko tam, gdzie jeszcze nie trwa. Everyone jest zablokowane, gdy event dla Everyone już trwa; gry, w których trwa z Some Players, zachowują swój czas. Żeby zmienić czas, trzeba event zatrzymać i włączyć od nowa.
-- **Napis na ekranie:** gracze w grze z eventem widzą dużą nazwę i „This event has started!”, przy Time także „This event will end in 10 minutes.”, a na końcu „This event has ended!”. Kto wejdzie w trakcie, też widzi napis o starcie, z pozostałym czasem. W lobby napisu nie ma. Pokazuje go `AnnouncementClient` przez zdarzenie `AdminEvent`.
+- **Napis na ekranie:** gracze w grze z eventem widzą dużą nazwę i „This event has started!”, przy Time także „This event will end in 10 minutes.”, a na końcu „This event has ended!” albo, gdy zatrzymał go admin, „Admin has turned off this event.” Kto wejdzie w trakcie, też widzi napis o starcie, z pozostałym czasem. W lobby widać tylko napisy o Tooth Rain. Pokazuje je `AnnouncementClient` przez zdarzenie `AdminEvent`.
 - Sprawdzone w Play w Studio 1.01.2027: napisy, koniec po 1 minucie, gra, która rusza w trakcie eventu. Inne serwery czekają na test.
 - **Event 1, Tooth Rush** (nazwę wymyślił Claude na prośbę użytkownika): wszystkie ząbki losują się od nowa jak na starcie gry, a każda szansa zmienia się na 20%: [[Zęby i sklep]].
+- **Odliczanie:** przez ostatnią minutę eventu na czas gracz widzi w prawym dolnym rogu „Event ends in 45s”. W ciele pokazuje to licznik potek (`PotkiKlient`), w lobby `AnnouncementClient`.
+- **Event 2, Tooth Rain** (1.01.2027, pomysł użytkownika): ząbki spadają z góry w lobby: [[Zęby i sklep]]. Działa **tylko w lobby**, więc jest tylko w Everyone i obejmuje wszystkie lobby. W Some Players go nie ma, bo tam wybiera się gry, a nie lobby.
+  - Po wybraniu sam zaznacza się Time i pojawiają się trzy pola, wszystkie obowiązkowe: How many teeth fall (1–500 na jeden raz), Every how many minutes, How many times. Time liczy się sam: co ile minut × ile razy, najwyżej 1440. Nie da się go wpisać ani odznaczyć.
+  - Jest w Stop Event → Everyone i w Running Event, gdzie zamiast gier widać „Lobby 1”, „Lobby 2”. Lobby dopisuje się do wspólnej listy tylko na czas eventu, a zakładka Games go nie pokazuje.
+  - Sprawdzone w Play w lobby w Studio 1.01.2027. Nie sprawdzone: kilka lobby naraz i kilku graczy.
 - Nowy event dopisuje się do `EVENTS` w `fillEvents` (`AdminPanelClient`) oraz do `EVENT_NAMES` i `eventsHere` (`AdminService`).
 - Działa też z lobby. Po kliknięciu panel pisze „Event started.”, a gdy Roblox nie przekaże eventu do innych gier, dopisuje to.
 - Akcja `startevent` w `AdminService`, inne serwery dostają ją tym samym tematem co wiadomości. Ząbki stawia `ZebySerwer` przez `ServerStorage.PanelZabki`. Czeka na publikację obu miejsc i test.
