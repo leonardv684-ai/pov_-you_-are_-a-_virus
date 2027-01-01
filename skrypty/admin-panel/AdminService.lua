@@ -1393,6 +1393,9 @@ do
 		end
 		local on = true -- what is saved and sent to the other servers
 		if event == "rain" then
+			if not IN_LOBBY then
+				return false, "You can't start it here: Tooth Rain is only in the lobby."
+			end
 			if target ~= true then
 				return false, "Tooth Rain is only in the lobby. Start it in Everyone."
 			end
