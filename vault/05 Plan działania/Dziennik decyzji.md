@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 1.01.2027
+- Żeby upuścić przedmiot, trzeba przytrzymać przycisk przez 2 sekundy, a nie tylko kliknąć: [[Upuszczanie przedmiotów]].
 - Event 1 w panelu: każdy punkt, gdzie może pojawić się ząbek, ma 20%. Włącza się go w wybranych grach albo we wszystkich: [[Zęby i sklep]].
 
 ## 31.12.2026

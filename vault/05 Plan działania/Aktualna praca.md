@@ -60,6 +60,7 @@ tags: [plan, aktualne]
 
 - [x] Makrofag w płucach osłabiony (25 → 10 HP, u palacza 35 → 15): [[Level w płucach]] (czeka na test)
 - [x] Każdy przedmiot można upuścić i podnieść jeszcze raz: [[Upuszczanie przedmiotów]] (czeka na test)
+- [x] Upuszczanie dopiero po przytrzymaniu przycisku przez 2 sekundy: [[Upuszczanie przedmiotów]] (czeka na test)
 - [x] Potki poziomów 1–5 w otwartych boksach na zielonej arenie: [[Potki]] (wygląd do obejrzenia)
 - [x] Potki na 20, 30, 40 i 60 s w boksach na arenie, z pierścieniami i napisem z czasem: [[Potki]] (czeka na test)
 

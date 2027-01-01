@@ -1,5 +1,6 @@
 -- StarterPlayer.StarterPlayerScripts.UpuszczanieKlient (LocalScript)
 -- Przycisk DROP: widac go, gdy gracz trzyma przedmiot. Klawisz G albo Backspace, na padzie strzalka w dol.
+-- Trzeba go przytrzymac przez 2 sekundy (PRZYTRZYMANIE), zeby przypadkowe klikniecie niczego nie upuscilo.
 -- Sam przedmiot odklada na ziemie serwer: UpuszczanieSerwer.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -7,6 +8,10 @@ local TextChatService = game:GetService("TextChatService")
 local UserInputService = game:GetService("UserInputService")
 local gracz = Players.LocalPlayer
 local zdarzenie = ReplicatedStorage:WaitForChild("UpuscPrzedmiot")
+
+local PRZYTRZYMANIE = 2 -- sekundy
+local KOLOR_OBWODKI = Color3.fromRGB(255, 215, 140)
+local KOLOR_POSTEPU = Color3.fromRGB(90, 255, 90)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "UpuszczanieGui"
@@ -29,8 +34,13 @@ kolko.Parent = przycisk
 local obwodka = Instance.new("UIStroke")
 obwodka.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 obwodka.Thickness = 4
-obwodka.Color = Color3.fromRGB(255, 215, 140)
+obwodka.Color = KOLOR_OBWODKI
 obwodka.Parent = przycisk
+-- w czasie trzymania obwodka wypelnia sie kolorem od dolu do gory
+local postep = Instance.new("UIGradient")
+postep.Rotation = -90
+postep.Enabled = false
+postep.Parent = obwodka
 
 local napis = Instance.new("TextLabel")
 napis.Name = "Wiadomosc"
@@ -96,16 +106,54 @@ local function pisze()
 	return pasek ~= nil and pasek.IsFocused
 end
 
-akcja.Pressed:Connect(function()
-	if trzyma() and not pisze() then zdarzenie:FireServer() end
-end)
-
 local numer = 0
-zdarzenie.OnClientEvent:Connect(function(tekst)
+local function pokazNapis(tekst)
 	numer += 1
 	local moj = numer
 	napis.Text = tekst
 	napis.Visible = true
 	task.wait(1.8)
 	if moj == numer then napis.Visible = false end
+end
+zdarzenie.OnClientEvent:Connect(pokazNapis)
+
+local function ustawPostep(ile) -- 0..1, nil = nikt nie trzyma
+	postep.Enabled = ile ~= nil
+	obwodka.Thickness = if ile then 8 else 4
+	obwodka.Color = if ile then Color3.new(1, 1, 1) else KOLOR_OBWODKI -- gradient mnozy kolor obwodki
+	if not ile then return end
+	local t = math.clamp(ile, 0.001, 0.998)
+	postep.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, KOLOR_POSTEPU),
+		ColorSequenceKeypoint.new(t, KOLOR_POSTEPU),
+		ColorSequenceKeypoint.new(t + 0.001, KOLOR_OBWODKI),
+		ColorSequenceKeypoint.new(1, KOLOR_OBWODKI),
+	})
+end
+
+local trwa = false
+akcja.Pressed:Connect(function()
+	local tool = trzyma()
+	if trwa or not tool or pisze() then return end
+	trwa = true
+	local start = os.clock()
+	local puszczony = false
+	local minelo = 0
+	-- zmiana przedmiotu, smierc albo czat przerywaja odliczanie
+	while minelo < PRZYTRZYMANIE and trzyma() == tool and not pisze() do
+		ustawPostep(minelo / PRZYTRZYMANIE)
+		task.wait()
+		if not akcja:GetState() then
+			puszczony = true
+			break
+		end
+		minelo = os.clock() - start
+	end
+	ustawPostep(nil)
+	trwa = false
+	if puszczony then
+		pokazNapis("Hold to drop")
+	elseif minelo >= PRZYTRZYMANIE and trzyma() == tool and not pisze() then
+		zdarzenie:FireServer()
+	end
 end)
