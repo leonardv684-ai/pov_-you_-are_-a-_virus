@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 1.01.2027
+- Zwykła szansa na ząbek w ustach: 15% (było 20%). W Tooth Rush dalej 20%: [[Zęby i sklep]].
 - W Tooth Rush ząbki podniesione wcześniej nie wracają: na starcie i na końcu eventu odejmuje się je od wylosowanych. Gdy na starcie zostaje 0, 1 albo 2, gra dokłada 5, żeby była frajda z eventu. Na końcu nic nie dokłada: [[Zęby i sklep]].
 - W Create Game obok tabelki jest CHOOSE PLAYERS: zaznacza się graczy, a panel sam wpisuje ich do tabelki: [[Panel admina]].
 - Na iPadzie napis o trwającym evencie stoi na samym dole ekranu, żeby nie wchodził na przycisk skoku: [[Panel admina]].

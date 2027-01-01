@@ -151,6 +151,7 @@ tags: [plan, aktualne]
 - [x] Event 2, Tooth Rain: ząbki wysypują się w lobby z lecącego worka, wgrany w obu miejscach: [[Panel admina]], [[Zęby i sklep]] (sprawdzony w Play w Studio, czeka na publikację i test na kilku serwerach)
 - [x] Tooth Rain: ząbki w lobby mają dźwięk i ruch ząbków z ciała, wgrane w Studio w lobby: [[Zęby i sklep]] (sprawdzone w Play w Studio, czeka na publikację)
 - [x] CHOOSE PLAYERS w Create Game, wgrane w obu miejscach: [[Panel admina]] (sprawdzone w Play w Studio, czeka na publikację)
+- [x] Zwykła szansa na ząbek w ustach zmieniona z 20% na 15%, wgrane w Studio w ciele: [[Zęby i sklep]] (czeka na zapisanie i publikację)
 - [x] Tooth Rush: odejmowanie podniesionych ząbków i 5 dodatkowych, gdy zostaje ich mało, wgrane w ciele: [[Zęby i sklep]] (sprawdzone w Play w Studio, czeka na publikację)
 - [ ] Szczegóły Tooth Rain: wielkość ząbków, prędkość worka (ustala zespół)
 - [ ] Wygląd eventu z ząbkami (ustala zespół)

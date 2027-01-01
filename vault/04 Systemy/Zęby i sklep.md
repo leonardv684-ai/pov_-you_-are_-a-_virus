@@ -10,7 +10,7 @@ Ząbek nie leży już zawsze w tym samym miejscu. Na starcie serwera każde miej
 
 | Miejsce | Szansa | Punktów |
 | --- | --- | --- |
-| Usta | 20% | 14 (jeden to stare miejsce) |
+| Usta | 15% | 14 (jeden to stare miejsce) |
 | Stare miejsca haka (usta) | 15% **każde osobno** | 11 |
 | Krwiobieg | 15% | 13 |
 | Nos | 15% | 15 |
@@ -18,7 +18,7 @@ Ząbek nie leży już zawsze w tym samym miejscu. Na starcie serwera każde miej
 | Płuco 2 | 10% | 11 |
 
 - W 11 miejscach, gdzie kiedyś leżał [[Kamień nazębny|hak dentystyczny]], każde losuje osobno, więc wychodzi średnio 1–2 ząbki. Użytkownik podał tu najpierw 25%. Punkty z kulek i spod sufitu są lekko przesunięte (do 9 studów).
-- Użytkownik podał najpierw 25% na początku gry, a potem poprosił o trochę mniejsze szanse. **Dokładne liczby to propozycja Claude'a.**
+- Użytkownik podał najpierw 25% na początku gry, a potem poprosił o trochę mniejsze szanse. **Dokładne liczby to propozycja Claude'a.** Usta zmienione z 20% na 15% na prośbę użytkownika (1.01.2027).
 - Ząbek jest wspólny: dostaje go ten, kto pierwszy go dotknie. Zebrany nie wraca, dopóki działa ten serwer.
 - Szanse i punkty: `ServerScriptService.ZebySerwer`, tabela `MIEJSCA` (kopia: `skrypty/zeby/ZebySerwer.lua`). Wzór ząbka: `ServerStorage.TeethCollect`.
 

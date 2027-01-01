@@ -14,7 +14,7 @@ local function p(x, y, z) return Vector3.new(x, y, z) end
 
 -- szansa: 0.25 = 25%. punkty: srodek zabka, 1.7 nad podloga (sprawdzone promieniami w Studio).
 local MIEJSCA = {
-	{ nazwa = "usta", szansa = 0.2, punkty = {
+	{ nazwa = "usta", szansa = 0.15, punkty = {
 		p(-87.4, 17.7, 82.8), -- tu lezal zawsze
 		p(-189.5, 15.5, 47.2), p(-71.8, 15.5, 139.8), p(-162.9, 34.9, 138.6), p(-108.6, 15.5, 62.7),
 		p(-134.0, 15.5, -3.8), p(-119.9, 15.5, 155.7), p(-150.7, 17.2, 68.6), p(-81.0, 18.2, 99.4),
