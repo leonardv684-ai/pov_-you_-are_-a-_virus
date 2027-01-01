@@ -3,7 +3,7 @@
 	Lives in StarterPlayerScripts (so it survives death / respawn).
 	It asks the server for your admin level and only builds the UI if you have one.
 
-	Tab "Main": four switches (bottom right): Fly, Noclip, Invisibility and God Mode. No hotkeys to switch them yet.
+	Tab "Main": five switches (bottom right): Fly, Noclip, Invisibility, God Mode and No Death Screen (not in the lobby). No hotkeys to switch them yet.
 		Under them the Heal button: full health with one click.
 		Bottom left: SKIP PHASE and SKIP ORGAN. Level 2 (Admin) and up.
 	Tab "Bans": two tabs under it, "Ban" and "Unban", by username. Only for level 2 (Admin) and up.
@@ -2749,7 +2749,7 @@ local function build(level, cfg, startOpen)
 		Name = "Switches",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -4, 1, -4),
-		Size = UDim2.fromOffset(250, 252),
+		Size = UDim2.fromOffset(250, cfg.lobby and 252 or 304),
 		BackgroundTransparency = 1,
 		Visible = can.Main == true,
 		Parent = mainPage,
@@ -3185,10 +3185,34 @@ local function build(level, cfg, startOpen)
 		end
 		godBusy = false
 	end)
+	-- No Death Screen: you respawn after death instead of YOU DIED, only you. Done by SmiercSerwer (attribute on the player),
+	-- so it stays on after death. Not in the lobby: everyone respawns there.
+	if not cfg.lobby then
+		local deathBusy = false
+		local paintDeath
+		local function updateDeath()
+			paintDeath(player:GetAttribute("AdminNoDeathScreen") == true)
+		end
+		paintDeath = switch(5, "No Death Screen", function()
+			if deathBusy then
+				return
+			end
+			deathBusy = true
+			local want = not player:GetAttribute("AdminNoDeathScreen")
+			paintDeath(want) -- right away, without waiting for the server
+			local ok, success = pcall(remote.InvokeServer, remote, "selfnodeath", want)
+			if not (ok and success) then
+				updateDeath()
+			end
+			deathBusy = false
+		end)
+		track(player:GetAttributeChangedSignal("AdminNoDeathScreen"):Connect(updateDeath))
+		updateDeath()
+	end
 	-- Heal: not a switch, every click gives full health.
 	button(switchBox, "❤️ Heal", C.good, function()
 		pcall(remote.InvokeServer, remote, "selfheal")
-	end, { Size = UDim2.new(1, 0, 0, 44), LayoutOrder = 5 }).TextSize = 16
+	end, { Size = UDim2.new(1, 0, 0, 44), LayoutOrder = 6 }).TextSize = 16
 	local healthHidden = false
 	local function hideHealth(hide)
 		if hide ~= healthHidden then
@@ -3223,7 +3247,7 @@ local function build(level, cfg, startOpen)
 		watchCharacter(player.Character)
 	end
 
-	-- After death everything starts switched off.
+	-- After death everything starts switched off, only No Death Screen stays.
 	track(player.CharacterAdded:Connect(function(char)
 		stopFly()
 		stopNoclip()

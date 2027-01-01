@@ -635,6 +635,12 @@ local function setGod(admin, on)
 end
 define("selfgod", "Main", setGod)
 
+-- No Death Screen switch in the panel: this admin respawns after death, the others get YOU DIED. SmiercSerwer reads the attribute.
+define("selfnodeath", "Main", function(admin, on)
+	admin:SetAttribute("AdminNoDeathScreen", on == true or nil)
+	return true
+end)
+
 -- "Players" tab: takes the admin to a player on this server. Like joining a game from the "Games" tab:
 -- Invisibility and God Mode turn on first, so nobody sees the admin arrive (only for those who have the Main tab).
 do
@@ -2336,6 +2342,7 @@ do
 				showCharacter(player.Character)
 			end
 			setGod(player, false)
+			player:SetAttribute("AdminNoDeathScreen", nil)
 			player.DevEnableMouseLock = true -- Fly switches it off
 		end
 	end
