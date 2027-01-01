@@ -6,7 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 1.01.2027
-- W Events jest zakładka Stop Event: Everyone kończy wszystkie eventy naraz, Some Players tylko event w wybranych grach. Po zatrzymaniu ząbki losują się od nowa ze zwykłą szansą: [[Panel admina]].
+- W Events jest zakładka Stop Event: tik Stop Events pokazuje eventy, które teraz trwają, i zatrzymuje się tylko zaznaczone, we wszystkich grach (Everyone) albo w wybranych (Some Players). Po zatrzymaniu ząbki losują się od nowa ze zwykłą szansą: [[Panel admina]].
 - Event włączony dla Everyone obejmuje też gry, które ruszą później: od razu losują z 20%. Ząbki leżące na mapie znikają, zebrane zostają u graczy: [[Zęby i sklep]].
 - Żeby upuścić przedmiot, trzeba przytrzymać przycisk przez 2 sekundy, a nie tylko kliknąć: [[Upuszczanie przedmiotów]].
 - W Events najpierw wybiera się drużyny, potem zaznacza Event, a z boku wybiera, który: [[Panel admina]].

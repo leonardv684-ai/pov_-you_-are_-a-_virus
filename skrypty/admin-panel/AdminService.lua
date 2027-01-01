@@ -910,17 +910,16 @@ if not IN_LOBBY then
 	end)
 end
 
--- An event for everyone stays on for the games that start later, until STOP ALL EVENTS. Saved for the whole game: { [event id] = true }.
+-- An event for everyone stays on for the games that start later, until it is stopped for everyone. Saved for the whole game: { [event id] = true }.
 -- Studio has its own key, so a test there does not change the real game.
 local eventStore = DataStoreService:GetDataStore("AdminPanelEvents_v1")
 local EVENTS_KEY = RunService:IsStudio() and "studio" or "everyone"
-local function saveEvent(event) -- nil = turns all of them off. Returns true when it is saved
+local function saveEvents(ids, on) -- returns true when it is saved
 	local ok, problem = pcall(eventStore.UpdateAsync, eventStore, EVENTS_KEY, function(old)
-		if not event then
-			return {}
-		end
 		old = type(old) == "table" and old or {}
-		old[event] = true
+		for _, id in ids do
+			old[id] = on or nil
+		end
 		return old
 	end)
 	if not ok then
@@ -932,6 +931,8 @@ end
 -- "Events" tab, Teeth: all teeth are rolled again, as if the game just started, with the same bigger chance everywhere (ZebySerwer).
 -- on = false ends it: the teeth are rolled again with the normal chances.
 -- Returns true when it started or ended, false when there was nothing to end, or nil in the lobby (no teeth there).
+local runningEvents = {} -- [event id] = true, on this server
+local eventsChanged = nil -- tells the shared list of games about it, see the "Games" tab below
 local teethEventHere
 if IN_LOBBY then
 	teethEventHere = function()
@@ -956,14 +957,32 @@ else
 			task.wait(try)
 		end
 		teethEvent:SetAttribute("OnAtStart", on)
+		if on then
+			runningEvents.teeth = true
+			if eventsChanged then
+				eventsChanged()
+			end
+		end
 	end)
 end
 
 local eventsHere = { teeth = teethEventHere } -- [event id] = starts (true) or ends (false) it on this server. The same ids are in AdminPanelClient.
-local function stopEventsHere() -- returns true when any was running
+local function setEventHere(event, on) -- returns what eventsHere returns
+	local done = eventsHere[event](on)
+	if done then
+		runningEvents[event] = on or nil
+		if eventsChanged then
+			eventsChanged()
+		end
+	end
+	return done
+end
+local function stopEventsHere(ids) -- returns true when any of them was running
 	local stopped = false
-	for _, set in eventsHere do
-		stopped = set(false) or stopped
+	for _, id in ids do
+		if eventsHere[id] then
+			stopped = setEventHere(id, false) or stopped
+		end
 	end
 	return stopped
 end
@@ -1012,9 +1031,9 @@ do
 					elseif type(data.give) == "table" then
 						giveHere(data.give, ids)
 					elseif eventsHere[data.event] then
-						eventsHere[data.event](true)
-					elseif data.stopEvents then
-						stopEventsHere()
+						setEventHere(data.event, true)
+					elseif type(data.stopEvents) == "table" then
+						stopEventsHere(data.stopEvents)
 					elseif type(data.text) == "string" then
 						showHere(data.text, ids, data.by)
 					end
@@ -1290,15 +1309,14 @@ do
 
 	-- "Events" tab. target = a list of game ids, or true for all games.
 	define("startevent", "Events", function(admin, target, event)
-		local startHere = eventsHere[event]
-		if not startHere then
+		if not eventsHere[event] then
 			return false, "Choose the event first."
 		end
 		return sendOnce(admin, function()
 			local text = "Event started."
 			if target == true then
-				local started = startHere(true)
-				local saved = saveEvent(event) -- before the message, so a game that starts right now does not miss it
+				local started = setEventHere(event, true)
+				local saved = saveEvents({ event }, true) -- before the message, so a game that starts right now does not miss it
 				local sent = publish({ event = event })
 				if not sent and not started then
 					return false, "Roblox did not start the event. Try again."
@@ -1315,7 +1333,7 @@ do
 					return false, here
 				end
 				if here then
-					startHere(true)
+					setEventHere(event, true)
 				end
 				if #away > 0 then
 					local sent = publishToGames(away, { event = event })
@@ -1332,29 +1350,37 @@ do
 		end)
 	end)
 
-	-- Ends every event that is running there. target as above. All games: also the games that start later begin without it.
-	define("stopevent", "Events", function(admin, target)
+	-- Ends the chosen events there. target as above, events = a list of event ids. All games: also the games that start later begin without them.
+	define("stopevent", "Events", function(admin, target, events)
+		local ids = {}
+		for id in eventsHere do
+			if type(events) == "table" and table.find(events, id) then
+				table.insert(ids, id)
+			end
+		end
+		if #ids == 0 then
+			return false, "Choose the events first."
+		end
 		return sendOnce(admin, function()
-			local text = "Event stopped."
+			local text = #ids == 1 and "Event stopped." or "Events stopped."
 			if target == true then
-				if not saveEvent(nil) then
+				if not saveEvents(ids, false) then
 					return false, "Roblox did not stop the events. Try again."
 				end
-				stopEventsHere()
-				text = "All events stopped."
-				if not publish({ stopEvents = true }) and not RunService:IsStudio() then
-					text = "New games start without events, but Roblox did not pass it to the other running games. Try again."
+				stopEventsHere(ids)
+				if not publish({ stopEvents = ids }) and not RunService:IsStudio() then
+					text = "New games start without it, but Roblox did not pass it to the other running games. Try again."
 				end
 			else
 				local away, here = gamesFrom(target)
 				if not away then
 					return false, here
 				end
-				local stopped = here and stopEventsHere()
+				local stopped = here and stopEventsHere(ids)
 				if #away == 0 and not stopped then
-					return false, "No event is running in this game."
+					return false, "It is not running in this game anymore."
 				elseif #away > 0 then
-					local sent = publishToGames(away, { stopEvents = true })
+					local sent = publishToGames(away, { stopEvents = ids })
 					if sent == 0 and not stopped then
 						return false, "Roblox did not stop the event. Try again."
 					end
@@ -1363,7 +1389,7 @@ do
 					end
 				end
 			end
-			log(admin, "Events stopped in " .. (target == true and "all games" or #target .. " games"))
+			log(admin, "Stopped " .. table.concat(ids, ", ") .. " in " .. (target == true and "all games" or #target .. " games"))
 			return true, text
 		end)
 	end)
@@ -1634,7 +1660,11 @@ do
 			table.insert(names, p.Name)
 		end
 		table.sort(names)
-		return { names = names, started = started }
+		local events = {}
+		for id in runningEvents do
+			table.insert(events, id)
+		end
+		return { names = names, started = started, events = events }
 	end
 
 	local closing, changed = false, false
@@ -1658,6 +1688,9 @@ do
 	end
 
 	if gotMap and not IN_LOBBY then -- a lobby is not a game, it only reads the list
+		eventsChanged = function()
+			changed = true
+		end
 		Players.PlayerAdded:Connect(function()
 			changed = true
 		end)
@@ -1738,6 +1771,39 @@ do
 			return a.started < b.started
 		end)
 		return true, { games = games, complete = cachedAll }
+	end)
+
+	-- "Stop Event" tab: the events that are running there. target = a list of game ids, or true for all games.
+	-- All games: also the events that are on for the games that start later.
+	define("runningevents", "Events", function(_, target)
+		readAll()
+		local found = {}
+		local function add(id, info)
+			if (target == true or type(target) == "table" and table.find(target, id)) and type(info.events) == "table" then
+				for _, event in info.events do
+					found[event] = true
+				end
+			end
+		end
+		if not IN_LOBBY then
+			add(serverId, describe()) -- this server is always up to date
+		end
+		for _, item in cached do
+			if item.key ~= serverId and type(item.value) == "table" then
+				add(item.key, item.value)
+			end
+		end
+		if target == true then
+			local ok, saved = pcall(eventStore.GetAsync, eventStore, EVENTS_KEY)
+			for event, on in ok and type(saved) == "table" and saved or {} do
+				found[event] = on or nil
+			end
+		end
+		local events = {}
+		for event in found do
+			table.insert(events, event)
+		end
+		return true, { events = events, complete = cachedAll }
 	end)
 
 	-- Takes the admin to another game of the list. Answers only when it failed: when it works, the admin is gone.

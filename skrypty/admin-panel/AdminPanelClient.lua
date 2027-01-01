@@ -23,7 +23,7 @@
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
 	Tab "Events": starts an event in the games ticked in the Games tab ("Some Players") or in all games ("Everyone"). Level 2 (Admin) and up.
-		"Stop Event": the same two tabs, but ends every event that is running there.
+		"Stop Event": the same two tabs, but shows the events that are running there and ends the ticked ones.
 		A new event: add it to EVENTS in fillEvents and to eventsHere in AdminService.
 
 	The same script runs in the lobby (cfg.lobby). There is no Teleport tab and no SKIP there, and Give has only teeth.
@@ -1640,7 +1640,7 @@ local function build(level, cfg, startOpen)
 			local EVENTS = { -- { id in AdminService, name, what it does }
 				{ "teeth", "Teeth", "All teeth in the body appear again, with a 20% chance everywhere." },
 			}
-			-- stop: the form that ends the events. It has no "Event" tick and no list, only the button.
+			-- stop: the form that ends events. Its list shows only the events that run in the chosen games now, and many can be ticked.
 			local function eventForm(formPage, someGames, stop)
 				local form = new("Frame", {
 					Name = "Form",
@@ -1656,73 +1656,155 @@ local function build(level, cfg, startOpen)
 					BackgroundTransparency = 1,
 					Parent = formPage,
 				})
-				heading(options, "Which event?", 0)
-				local chosen -- id of the event
-				local paints = {}
+				heading(options, stop and "Which events? (running now)" or "Which event?", 0)
+				local note = label(options, "", UDim2.new(1, 0, 0, 34), { TextSize = 15, Position = UDim2.fromOffset(0, 22) })
+				local list = new("Frame", {
+					Name = "List",
+					Position = UDim2.fromOffset(0, 22),
+					Size = UDim2.new(1, 0, 1, -22),
+					BackgroundTransparency = 1,
+					Parent = options,
+				}, { new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }) })
+				local chosen = {} -- { [event id] = true }
+				local rows = {} -- [event id] = { frame, paint }
+				local function paintRows()
+					for id, row in rows do
+						row.paint(chosen[id])
+					end
+				end
 				for i, event in EVENTS do
-					local id, top = event[1], 22 + (i - 1) * 74
-					paints[id] = tickBox(options, event[2], UDim2.fromOffset(0, top), UDim2.new(1, 0, 0, 34), function()
-						chosen = id
-						for other, paint in paints do
-							paint(other == id)
+					local id = event[1]
+					local frame = new("Frame", {
+						Name = id,
+						Size = UDim2.new(1, 0, 0, 70),
+						BackgroundTransparency = 1,
+						LayoutOrder = i,
+						Visible = not stop,
+						Parent = list,
+					})
+					local paint = tickBox(frame, event[2], UDim2.new(), UDim2.new(1, 0, 0, 34), function()
+						local on = not chosen[id] or nil
+						if not stop then
+							table.clear(chosen) -- only one can be started at once
+							on = true
 						end
+						chosen[id] = on
+						paintRows()
 					end)
-					label(options, event[3], UDim2.new(1, -34, 0, 36), { TextSize = 14, Position = UDim2.fromOffset(34, top + 34) })
+					label(frame, event[3], UDim2.new(1, -34, 0, 36), { TextSize = 14, Position = UDim2.fromOffset(34, 34) })
+					rows[id] = { frame = frame, paint = paint }
 				end
 
-				local y = someGames and 70 or 26 -- where the "Event" tick is
+				local y = someGames and 70 or 26 -- where the tick is
 				local teams = {} -- { [game id] = player names }
+				local function getTarget()
+					if not someGames then
+						return true -- all games
+					end
+					local ids = {}
+					for id in teams do
+						table.insert(ids, id)
+					end
+					return ids
+				end
+
+				-- Only in the stop form: asks the server what is running in the chosen games.
+				local asked = 0 -- only the newest answer counts
+				local function loadRunning()
+					asked += 1
+					local mine = asked
+					local ok, success, data = pcall(remote.InvokeServer, remote, "runningevents", getTarget())
+					if mine ~= asked or not gui.Parent then
+						return
+					end
+					if not (ok and success and type(data) == "table") then
+						return -- asked again in a moment
+					end
+					local any = false
+					for id, row in rows do
+						local running = table.find(data.events, id) ~= nil
+						row.frame.Visible = running
+						any = any or running
+						if not running then
+							chosen[id] = nil
+						end
+					end
+					paintRows()
+					note.Text = any and "" or data.complete and "No events are running." or "Roblox did not give the list of games."
+				end
+
 				local status = label(form, "", UDim2.new(1, 0, 0, 72), {
 					TextSize = 15,
 					Font = Enum.Font.GothamMedium,
 					Align = Enum.TextXAlignment.Center,
-					Position = UDim2.fromOffset(0, y + (stop and 44 or 88)),
+					Position = UDim2.fromOffset(0, y + 88),
 				})
 				local busy = false
-				local function send(...)
+				local startBtn = button(form, stop and "STOP EVENTS" or "START EVENT", stop and C.danger or C.good, function()
 					if busy then
 						return
 					end
 					busy = true
 					status.TextColor3 = C.sub
 					status.Text = "Please wait..."
-					local ok, success, message = pcall(remote.InvokeServer, remote, ...)
-					status.TextColor3 = ok and success and C.good or C.danger
-					status.Text = ok and tostring(message) or "Request failed. Try again."
-					busy = false
-				end
-				local text = not stop and "START EVENT" or someGames and "STOP EVENT" or "STOP ALL EVENTS"
-				local startBtn = button(form, text, stop and C.danger or C.good, function()
-					local target = true -- all games
-					if someGames then
-						target = {}
-						for id in teams do
-							table.insert(target, id)
+					local what = next(chosen)
+					if stop then
+						what = {}
+						for id in chosen do
+							table.insert(what, id)
 						end
 					end
-					send(stop and "stopevent" or "startevent", target, chosen)
-				end, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, y + (stop and 0 or 44)) })
+					local ok, success, message = pcall(remote.InvokeServer, remote, stop and "stopevent" or "startevent", getTarget(), what)
+					status.TextColor3 = ok and success and C.good or C.danger
+					status.Text = ok and tostring(message) or "Request failed. Try again."
+					if stop and ok and success then
+						table.clear(chosen)
+						paintRows()
+						task.wait(0.1) -- the server refuses requests that come too fast
+						loadRunning()
+					end
+					busy = false
+				end, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, y + 44) })
 				startBtn.TextSize = 16
 
+				local tickName = stop and "Stop Events" or "Event"
 				local withEvent = false
+				local opened = 0
 				local paintEvent
 				local function setEvent(on)
 					withEvent = on
 					paintEvent(on)
-					options.Visible = on and not stop
+					options.Visible = on
 					startBtn.Visible = on
+					opened += 1
+					if not (on and stop) then
+						return
+					end
+					local mine = opened
+					for _, row in rows do
+						row.frame.Visible = false
+					end
+					table.clear(chosen)
+					note.Text = "Loading..."
+					task.spawn(function() -- the list stays up to date while it is on the screen
+						while mine == opened and gui.Parent do
+							if main.Visible and page.Visible and formPage.Visible and formPage.Parent.Visible then
+								loadRunning()
+							end
+							task.wait(5)
+						end
+					end)
 				end
-				paintEvent = tickBox(form, "Event", UDim2.fromOffset(0, y), UDim2.new(1, 0, 0, 34), function()
+				paintEvent = tickBox(form, tickName, UDim2.fromOffset(0, y), UDim2.new(1, 0, 0, 34), function()
 					setEvent(not withEvent)
 				end)
-				setEvent(stop == true)
-				local eventTick = form:FindFirstChild("Event")
-				eventTick.Visible = not stop
+				setEvent(false)
 				if not someGames then
 					heading(form, "All games, on all servers", 0)
 					return
 				end
 
+				local eventTick = form:FindFirstChild(tickName)
 				local title = heading(form, "", 0)
 				local teamNames = label(form, "", UDim2.new(1, -158, 0, 38), {
 					Font = Enum.Font.GothamMedium,
@@ -1734,19 +1816,22 @@ local function build(level, cfg, startOpen)
 				})
 				local function changed()
 					local count, names = 0, {}
-					for _, list in teams do
+					for _, players in teams do
 						count += 1
-						table.move(list, 1, #list, #names + 1, names)
+						table.move(players, 1, #players, #names + 1, names)
 					end
 					title.Text = count > 0 and "Teams: " .. count .. "    Players: " .. #names or "In which games?"
 					teamNames.Text = count > 0 and table.concat(names, ", ") or can.Games and "No teams chosen" or "You need the Games tab."
-					eventTick.Visible = count > 0 and not stop
-					if stop or count == 0 then
-						setEvent(count > 0)
+					eventTick.Visible = count > 0
+					if count == 0 then
+						setEvent(false)
 					end
 				end
 				local chooseBtn = button(form, "CHOOSE TEAMS", C.accent, function()
 					status.Text = ""
+					if stop then
+						setEvent(false) -- other games can have other events
+					end
 					teamPick = { chosen = teams, changed = changed, tab = "Events" }
 					mainTabs.show("Servers")
 					serverTabs.show("Games")

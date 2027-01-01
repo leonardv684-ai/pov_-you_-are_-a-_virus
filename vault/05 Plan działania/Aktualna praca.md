@@ -142,7 +142,7 @@ tags: [plan, aktualne]
 - [x] Zakładka Events w panelu admina z Some Players i Everyone: [[Panel admina]]
 - [x] Event 1, ząbki: losują się od nowa jak na starcie gry, z szansami zmienionymi na 20%, tik Event z listą eventów z boku, w wybranych albo we wszystkich grach, wgrany w obu miejscach: [[Panel admina]], [[Zęby i sklep]] (sprawdzone w Play w Studio, czeka na zapisanie, publikację i test na kilku serwerach)
 - [x] Event dla Everyone działa od razu także w grach, które ruszą później, aż do zatrzymania: [[Panel admina]] (sprawdzone w Play w Studio, czeka na publikację)
-- [x] Zakładka Stop Event z Some Players i Everyone, po zatrzymaniu ząbki losują się od nowa ze zwykłą szansą, wgrana w obu miejscach: [[Panel admina]] (czeka na test)
+- [x] Zakładka Stop Event z Some Players i Everyone: lista trwających eventów do zaznaczenia, po zatrzymaniu ząbki losują się od nowa ze zwykłą szansą, wgrana w obu miejscach: [[Panel admina]] (sprawdzone w Play w Studio, czeka na publikację i test na kilku serwerach)
 - [ ] Wygląd eventu z ząbkami (ustala zespół)
 - [x] Atak przy Invisibility rani potwory, ale widzi go tylko admin: [[Panel admina]] (czeka na test w 2 osoby)
 - [x] Przy Invisibility potwory odlatują, krążą po okolicy i nie patrzą na admina: [[Panel admina]] (czeka na test)
