@@ -1,6 +1,6 @@
 -- StarterPlayer.StarterPlayerScripts.PotkiKlient (LocalScript)
 -- Kreci ikonka w srodku potki (na ziemi i w rece) i unosi ja gora-dol.
--- W prawym dolnym rogu pokazuje, ile zostalo mocy, a w ostatniej minucie eventu z panelu admina takze, ile sekund zostalo do jego konca.
+-- W prawym dolnym rogu pokazuje, ile zostalo mocy, a podczas eventu z panelu admina takze jego nazwe i ile zostalo do konca (minuty, a w ostatniej minucie sekundy).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -61,7 +61,7 @@ local napisy = {}
 for moc, kolor in KOLORY do napisy[moc] = nowyNapis(moc, kolor) end
 local napisOdmowy = nowyNapis("Odmowa", Color3.fromRGB(255, 45, 60))
 local napisEventu = nowyNapis("Event", Color3.fromRGB(255, 255, 255))
-local ODLICZANIE = 60 -- od ilu sekund widac koniec eventu
+napisEventu.AutomaticSize = Enum.AutomaticSize.Y -- kazdy event ma swoja linijke
 
 local function ruchIkony(t, faza, skala)
 	local y = math.sin(t * 2 * math.pi / OKRES + faza) * WYSOKOSC * skala
@@ -103,13 +103,23 @@ RunService.RenderStepped:Connect(function()
 
 	local postac = gracz.Character
 	local teraz = workspace:GetServerTimeNow()
-	local adminEvent = ReplicatedStorage:FindFirstChild("AdminEvent") -- AdminService wpisuje tu, kiedy konczy sie kazdy event na czas
-	local doKonca = math.huge
-	for _, koniec in adminEvent and adminEvent:GetAttributes() or {} do
-		if koniec > teraz then doKonca = math.min(doKonca, koniec - teraz) end
+	local adminEvent = ReplicatedStorage:FindFirstChild("AdminEvent") -- AdminService wpisuje tu nazwe kazdego trwajacego eventu i kiedy sie konczy (0 = az admin go wylaczy)
+	local eventy = {}
+	for nazwa, koniec in adminEvent and adminEvent:GetAttributes() or {} do
+		if type(koniec) ~= "number" then continue end
+		nazwa = nazwa:gsub("_", " ")
+		local sekundy = koniec - teraz
+		if koniec == 0 then
+			table.insert(eventy, nazwa .. " is on")
+		elseif sekundy > 60 then
+			table.insert(eventy, ("%s ends in %dm"):format(nazwa, math.ceil(sekundy / 60 - 0.01)))
+		elseif sekundy > 0 then
+			table.insert(eventy, ("%s ends in %ds"):format(nazwa, math.ceil(sekundy)))
+		end
 	end
-	napisEventu.Visible = doKonca <= ODLICZANIE
-	if napisEventu.Visible then napisEventu.Text = ("Event ends in %ds"):format(math.ceil(doKonca)) end
+	table.sort(eventy)
+	napisEventu.Visible = #eventy > 0
+	if napisEventu.Visible then napisEventu.Text = table.concat(eventy, "\n") end
 	local odmowa = postac and postac:GetAttribute("PotkaOdmowaCzas") -- serwer: tej potki nie da sie teraz wypic
 	napisOdmowy.Visible = odmowa ~= nil and teraz - odmowa < 1.5
 	if napisOdmowy.Visible then napisOdmowy.Text = postac:GetAttribute("PotkaOdmowa") or "" end

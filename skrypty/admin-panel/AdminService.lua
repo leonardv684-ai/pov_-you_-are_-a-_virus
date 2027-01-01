@@ -978,7 +978,9 @@ local function markEvent(event, on, byAdmin)
 		eventsChanged()
 	end
 	local ends = type(on) == "number" and on or nil
-	eventBanner:SetAttribute(event, ends) -- PotkiKlient counts down the last minute
+	-- For the line in the corner of the screen (PotkiKlient in the body, AnnouncementClient in the lobby), also for who joins later:
+	-- name of the event with _ instead of spaces = when it ends, or 0 when it has no end time
+	eventBanner:SetAttribute((string.gsub(EVENT_NAMES[event], " ", "_")), on and (ends or 0) or nil)
 	eventBanner:FireAllClients(EVENT_NAMES[event], on ~= false, ends, byAdmin)
 	if ends then
 		task.delay(ends - workspace:GetServerTimeNow(), function()
@@ -1010,7 +1012,7 @@ if IN_LOBBY then
 		end
 		return rainEvent:Invoke(on or nil)
 	end
-	eventBanner:SetAttribute("Countdown", true) -- there is no PotkiKlient here, so AnnouncementClient counts down the last minute
+	eventBanner:SetAttribute("Countdown", true) -- there is no PotkiKlient here, so AnnouncementClient shows the event in the corner
 	task.defer(function()
 		local on = savedEvent("rain")
 		if on and not runningEvents.rain then

@@ -147,6 +147,7 @@ tags: [plan, aktualne]
 - [x] Ten sam event nie włącza się drugi raz, gdy już trwa (czerwony napis w panelu), wgrane w obu miejscach: [[Panel admina]] (sprawdzone w Play w Studio, czeka na publikację i test na kilku serwerach)
 - [x] Zakładka Running Event: każdy event i gry, w których trwa, wgrana w obu miejscach: [[Panel admina]] (sprawdzona w Play w Studio, czeka na publikację i test na kilku serwerach)
 - [x] Kończenie eventu z Running Event, napis „Admin has turned off this event.” i odliczanie ostatniej minuty, wgrane w obu miejscach: [[Panel admina]] (sprawdzone w Play w lobby, w ciele czeka na test)
+- [x] Nazwa eventu i ile zostało (minuty, potem sekundy) w rogu ekranu przez cały event, także dla dołączających, wgrane w obu miejscach: [[Panel admina]] (czeka na test, zapisanie i publikację)
 - [x] Event 2, Tooth Rain: ząbki wysypują się w lobby z lecącego worka, wgrany w obu miejscach: [[Panel admina]], [[Zęby i sklep]] (sprawdzony w Play w Studio, czeka na publikację i test na kilku serwerach)
 - [ ] Szczegóły Tooth Rain: wielkość ząbków, prędkość worka (ustala zespół)
 - [ ] Wygląd eventu z ząbkami (ustala zespół)

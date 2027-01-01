@@ -264,7 +264,7 @@ task.spawn(function()
 		end
 	end
 
-	-- The lobby: "Event ends in 45s" in the corner for the last minute, the same as PotkiKlient shows in the body.
+	-- The lobby: "Tooth Rain ends in 12m" in the corner during the whole event, in the last minute "45s". The same as PotkiKlient shows in the body.
 	task.spawn(function()
 		while not eventBanner:GetAttribute("Countdown") do
 			eventBanner.AttributeChanged:Wait()
@@ -276,6 +276,7 @@ task.spawn(function()
 		left.Name = "Left"
 		left.AnchorPoint = Vector2.new(1, 1)
 		left.Size = UDim2.fromOffset(300, 30)
+		left.AutomaticSize = Enum.AutomaticSize.Y -- one line for each event
 		left.BackgroundTransparency = 1
 		left.Font = Enum.Font.FredokaOne
 		left.TextSize = 24
@@ -290,15 +291,25 @@ task.spawn(function()
 		local input = game:GetService("UserInputService")
 		while true do
 			local now = workspace:GetServerTimeNow()
-			local soonest = math.huge
-			for _, ends in eventBanner:GetAttributes() do
-				if type(ends) == "number" and ends > now then
-					soonest = math.min(soonest, ends - now)
+			local lines = {}
+			for name, ends in eventBanner:GetAttributes() do -- AdminService writes them in markEvent
+				if type(ends) ~= "number" then
+					continue
+				end
+				name = string.gsub(name, "_", " ")
+				local seconds = ends - now
+				if ends == 0 then -- an admin has to end it
+					table.insert(lines, name .. " is on")
+				elseif seconds > 60 then
+					table.insert(lines, string.format("%s ends in %dm", name, math.ceil(seconds / 60 - 0.01)))
+				elseif seconds > 0 then
+					table.insert(lines, string.format("%s ends in %ds", name, math.ceil(seconds)))
 				end
 			end
-			left.Visible = soonest <= 60
+			table.sort(lines)
+			left.Visible = #lines > 0
 			if left.Visible then
-				left.Text = string.format("Event ends in %ds", math.ceil(soonest))
+				left.Text = table.concat(lines, "\n")
 				-- on a phone the jump button is in this corner
 				left.Position = UDim2.new(1, -20, 1, input.PreferredInput == Enum.PreferredInput.Touch and -190 or -20)
 			end
