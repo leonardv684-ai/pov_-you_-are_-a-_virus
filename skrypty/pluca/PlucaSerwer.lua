@@ -74,7 +74,7 @@ end
 local function ileWPlucu(nr)
 	local n = 0
 	for gracz, g in gracze do
-		if g.nr == nr and not gracz:GetAttribute("Zginal") then n += 1 end -- martwy juz nie wroci
+		if g.nr == nr and (not gracz:GetAttribute("Zginal") or gracz:GetAttribute("OdrodzenieDo")) then n += 1 end -- martwy, ktory juz nie wroci, sie nie liczy
 	end
 	return n
 end

@@ -178,6 +178,7 @@ tags: [plan, aktualne]
 - [x] Naprawione błędy po teście na 1–5 graczy: oczy wróciły na mapę, wypadanie poza mapę, kamienie do rąk, spóźnieni gracze w nosie i jelitach, kolor skrobaka, SKIP w rękach: [[Błędy do naprawy]] (czeka na test)
 - [x] Po śmierci wszystkie przedmioty wypadają na ziemię tam, gdzie gracz zginął: [[Upuszczanie przedmiotów]], [[Błędy do naprawy]] (czeka na test)
 - [x] Nie ma już odradzania: po śmierci jest ekran „YOU DIED”: [[Ekran śmierci]] (czeka na test i publikację)
+- [x] Odrodzenie za 29 Robuxów, raz na grę, 20 sekund na kliknięcie: [[Ekran śmierci]] (czeka na test i publikację)
 
 ## Propozycja najbliższych kroków
 - [x] Dental Scraper poziomu 2 po rozpuszczeniu gumy: [[Kamień nazębny]] (czeka na test)

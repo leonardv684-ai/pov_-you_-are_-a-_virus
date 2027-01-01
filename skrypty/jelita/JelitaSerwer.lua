@@ -1486,7 +1486,11 @@ local function sprawdzGraczy(teraz)
 		end
 	end
 	for gracz, kiedy in zginal do
-		if teraz - kiedy > 20 then zginal[gracz] = nil end
+		if gracz:GetAttribute("OdrodzenieDo") then
+			zginal[gracz] = teraz -- moze sie jeszcze odrodzic za Robuxy
+		elseif teraz - kiedy > 20 then
+			zginal[gracz] = nil
+		end
 	end
 	-- skonczony level zaczyna sie od nowa dla kogos, kto go jeszcze nie przeszedl, takze gdy inni jeszcze tu sa
 	if faza == "koniec" then

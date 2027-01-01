@@ -6,6 +6,8 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 1.01.2027
+- Raz na grę można się odrodzić za 29 Robuxów. Na decyzję jest 20 sekund, potem i przy następnych śmierciach jest samo YOU DIED. Napis „You can't respawn” usunięty: [[Ekran śmierci]].
+- Admin może w panelu (Main, pod God Mode) wyłączyć ekran śmierci tylko sobie. Wtedy się odradza, a inni nadal widzą YOU DIED: [[Panel admina]].
 - Kto zginie w ciele, już się nie odradza, tylko widzi ekran śmierci: [[Ekran śmierci]].
 - Na koniec Tooth Rain ząbki nie znikają same: worek leci jeszcze raz i zbiera te, których nikt nie podniósł: [[Zęby i sklep]].
 - Zwykła szansa na ząbek w ustach: 15% (było 20%). W Tooth Rush dalej 20%: [[Zęby i sklep]].

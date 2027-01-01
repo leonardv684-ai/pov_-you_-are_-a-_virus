@@ -1139,6 +1139,7 @@ local function sprawdzGraczy(teraz)
 			if g and not root then zginal[gracz] = { kiedy = teraz, pokoj = g.pokoj } end
 			gracze[gracz] = nil
 			local z = zginal[gracz]
+			if z and gracz:GetAttribute("OdrodzenieDo") then z.kiedy = teraz end -- moze sie jeszcze odrodzic za Robuxy
 			if not z then
 				oproznij(gracz) -- wyszedl z brzucha
 			elseif teraz - z.kiedy > POWROT then
