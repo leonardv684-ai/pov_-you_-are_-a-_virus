@@ -7,6 +7,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
+local TweenService = game:GetService("TweenService")
 
 -- trasa worka. Pod nia jest sama podloga, wiec gracz dojdzie do kazdego zabka
 local X = -50.8 -- srodek zielonego wirusa
@@ -18,6 +19,7 @@ local SKALA_WORKA = 2
 local BOK = 9 -- dalej od trasy zabek nie moze zostac
 
 local SKALA = 2 -- ile razy zabek jest wiekszy od wzoru, zeby bylo go widac
+local NAD_ZIEMIA = 0.4 -- tyle studow nad podloga wisza korzonki
 local NAJWIECEJ = 600 -- tyle moze lezec, potem znikaja najstarsze
 local SPOZNIENIE = 15 -- sekund: tyle moze sie spoznic pierwszy worek (wiadomosc miedzy serwerami idzie chwile)
 
@@ -31,11 +33,35 @@ folder.Parent = workspace
 
 local function losowy(ile) return los:NextNumber(-ile, ile) end
 
+-- Zabek upadl i sie uspokoil: wstaje korzonkami w dol i zawisa tuz nad podloga, wiec widac, ze jest do zebrania.
+-- Unoszenie w gore i w dol robi u graczy ZabkiUnoszenie. Zabek, ktory odturlal sie tam, gdzie gracz moglby go
+-- nie dosiegnac, wraca blizej trasy.
+local function wstan(zabek, rzad)
+	task.wait(0.7)
+	local koniec = os.clock() + 2
+	while zabek.Parent and zabek.AssemblyLinearVelocity.Magnitude > 1.5 and os.clock() < koniec do task.wait(0.1) end
+	if not zabek.Parent or zabek.Anchored then return end -- zebrany albo koniec eventu
+	local p = zabek.Position
+	local x = math.clamp(p.X, X - BOK, X + BOK)
+	local z = if p.Y < -1 or math.abs(p.Z - rzad) > BOK then rzad else p.Z
+	local pomin = { folder }
+	for _, gracz in Players:GetPlayers() do table.insert(pomin, gracz.Character) end
+	local promien = RaycastParams.new()
+	promien.RespectCanCollide = true
+	promien.FilterDescendantsInstances = pomin
+	local podloga = workspace:Raycast(Vector3.new(x, 5, z), Vector3.new(0, -8, 0), promien)
+	local y = (podloga and podloga.Position.Y or 0) + zabek.Size.Y / 2 + NAD_ZIEMIA
+	local cel = CFrame.new(x, y, z) * CFrame.Angles(0, losowy(math.pi), 0)
+	zabek.Anchored, zabek.CanCollide = true, false
+	local ruch = TweenService:Create(zabek, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = cel })
+	ruch.Completed:Connect(function() zabek:SetAttribute("Stoi", cel) end)
+	ruch:Play()
+end
+
 -- rozrzut: od 0 do 1, jak bardzo zabek leci w bok od miejsca, w ktorym wypadl
 local function postaw(miejsce, rozrzut)
 	local zabek = wzor:Clone()
 	zabek.Name = "Zabek"
-	zabek:SetAttribute("Z", miejsce.Z) -- jego miejsce w rzedzie
 	zabek.Size = wzor.Size * SKALA
 	zabek.Anchored, zabek.CanCollide, zabek.CanTouch = false, true, true
 	zabek.CustomPhysicalProperties = PhysicalProperties.new(1, 0.8, 0.25)
@@ -68,6 +94,7 @@ local function postaw(miejsce, rozrzut)
 	zabek.AssemblyLinearVelocity = Vector3.new(losowy(7) * rozrzut, -12, losowy(3) * rozrzut)
 	zabek.AssemblyAngularVelocity = Vector3.new(losowy(12), losowy(12), losowy(12)) * math.max(rozrzut, 0.3)
 	table.insert(lezace, zabek)
+	task.spawn(wstan, zabek, miejsce.Z)
 end
 
 -- Worek leci na fizyce (stala predkosc), a nie przestawiany co klatke, zeby u graczy lecial plynnie.
@@ -138,17 +165,6 @@ local function przelot(ustawienia)
 	if trwa ~= ustawienia then return end
 
 	while #lezace > NAJWIECEJ do table.remove(lezace, 1):Destroy() end
-	for _ = 1, 3 do -- zabek, ktory odturlal sie tam, gdzie gracz moglby go nie dosiegnac, wraca na swoje miejsce
-		task.wait(3)
-		if trwa ~= ustawienia then return end
-		for _, zabek in lezace do
-			local p = zabek.Position
-			if p.Y > 6 or p.Y < -1 or math.abs(p.X - X) > BOK or p.Z < Z1 - 4 or p.Z > Z2 + 4 then
-				zabek.CFrame = CFrame.new(X + losowy(4) * rozrzut, 4, zabek:GetAttribute("Z"))
-				zabek.AssemblyLinearVelocity = Vector3.zero
-			end
-		end
-	end
 end
 
 local function pilnuj(ustawienia)

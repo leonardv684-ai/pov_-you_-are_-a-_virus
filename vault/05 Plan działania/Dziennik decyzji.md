@@ -6,7 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 1.01.2027
-- Event 2, Tooth Rain, działa tylko w lobby: co kilka minut przez środek sali leci worek, od ściany do ściany nad zielonym wirusem, wysypują się z niego ząbki i gracze o nie walczą. Ząbki leżą tylko tam, gdzie gracz może dojść, mniej więcej w równych odstępach. Admin wpisuje, ile ząbków, co ile minut i ile razy, a Time liczy się z tego sam. Włącza się go tylko z lobby i tylko dla wszystkich (Everyone), w ciele panel odmawia: [[Panel admina]], [[Zęby i sklep]].
+- Event 2, Tooth Rain, działa tylko w lobby: co kilka minut przez środek sali leci worek, od ściany do ściany nad zielonym wirusem, wysypują się z niego ząbki i gracze o nie walczą. Ząbki leżą tylko tam, gdzie gracz może dojść, mniej więcej w równych odstępach, stoją korzonkami w dół i lekko unoszą się nad ziemią, żeby gracz wiedział, że warto je zebrać. Admin wpisuje, ile ząbków, co ile minut i ile razy, a Time liczy się z tego sam. Włącza się go tylko z lobby i tylko dla wszystkich (Everyone), w ciele panel odmawia: [[Panel admina]], [[Zęby i sklep]].
 - Dziura do brzucha w holu płuca palacza ma być zamknięta, dopóki nie zakazi się tego płuca: [[Przejście do brzucha]].
 - Przedmioty po śmierci nie znikają, tylko spadają na ziemię. Ktoś musi tam wrócić i je podnieść: [[Upuszczanie przedmiotów]].
 - Gdy event się zaczyna i kończy, gracze widzą na ekranie napis z jego nazwą. Admin może ustawić Time, czyli po ilu minutach event sam się wyłączy, i wtedy napis to podaje: [[Panel admina]].
