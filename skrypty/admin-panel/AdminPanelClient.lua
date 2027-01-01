@@ -1900,7 +1900,8 @@ local function build(level, cfg, startOpen)
 				local last, chosen = nil, nil -- the newest answer of the server, the clicked event
 				local buttons = {} -- [event id] = button
 
-				local function addGame(order, info)
+				local function addGame(order, info, ends) -- ends = when the event ends by itself there, or nil
+					local left = ends and math.max(1, math.ceil((ends - workspace:GetServerTimeNow()) / 60 - 0.1))
 					local row = new("Frame", {
 						Name = "Game",
 						Size = UDim2.new(1, 0, 0, 0),
@@ -1919,18 +1920,18 @@ local function build(level, cfg, startOpen)
 							PaddingRight = UDim.new(0, 14),
 						}),
 					})
-					label(row, "Game " .. info.number .. (info.here and "  •  you are here" or ""), UDim2.new(1, -80, 0, 22), {
+					label(row, "Game " .. info.number .. (info.here and "  •  you are here" or ""), UDim2.new(1, -220, 0, 22), {
 						Font = Enum.Font.GothamBold,
 						TextSize = 16,
 						Color = info.here and C.accent2 or C.text,
 						Wrap = false,
 					})
-					label(row, "👥 " .. #info.names, UDim2.new(0, 80, 0, 22), {
+					label(row, (left and "⏱️ " .. left .. " min left    " or "") .. "👥 " .. #info.names, UDim2.new(0, 220, 0, 22), {
 						Font = Enum.Font.GothamBold,
 						TextSize = 16,
 						Color = C.text,
 						Align = Enum.TextXAlignment.Right,
-						Position = UDim2.new(1, -80, 0, 0),
+						Position = UDim2.new(1, -220, 0, 0),
 						Wrap = false,
 					})
 					label(row, table.concat(info.names, ", "), UDim2.new(1, 0, 0, 18), {
@@ -1954,7 +1955,7 @@ local function build(level, cfg, startOpen)
 							if table.find(info.events, id) then
 								count += 1
 								if id == chosen then
-									addGame(info.number, info)
+									addGame(info.number, info, info.ends[id])
 								end
 							end
 						end

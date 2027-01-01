@@ -1733,11 +1733,12 @@ do
 			table.insert(names, p.Name)
 		end
 		table.sort(names)
-		local events = {}
-		for id in runningEvents do
+		local events, ends = {}, {}
+		for id, on in runningEvents do
 			table.insert(events, id)
+			ends[id] = type(on) == "number" and on or nil -- when it ends by itself
 		end
-		return { names = names, started = started, events = events }
+		return { names = names, started = started, events = events, ends = ends }
 	end
 
 	local closing, changed = false, false
@@ -1830,6 +1831,7 @@ do
 				minutes = math.max(0, math.floor((os.time() - info.started) / 60)),
 				here = here,
 				events = type(info.events) == "table" and info.events or {},
+				ends = type(info.ends) == "table" and info.ends or {},
 			})
 		end
 		if not IN_LOBBY then
