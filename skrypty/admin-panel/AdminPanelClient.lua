@@ -22,7 +22,8 @@
 		Add its name to TABS here and in AdminService.
 	The old version with all pages is in the repo, commit 4f533c1 (skrypty/admin-panel).
 	Tab "Teleport": takes you to the start of a level. A new level: add it to LEVELS below and to TeleportSerwer.
-	Tab "Events": Teeth Event, in the games ticked in the Games tab ("Some Players") or in all games ("Everyone"). Level 2 (Admin) and up.
+	Tab "Events": starts an event in the games ticked in the Games tab ("Some Players") or in all games ("Everyone"). Level 2 (Admin) and up.
+		A new event: add it to EVENTS in fillEvents and to eventsHere in AdminService.
 
 	The same script runs in the lobby (cfg.lobby). There is no Teleport tab and no SKIP there, and Give has only teeth.
 ]]
@@ -449,6 +450,7 @@ local function build(level, cfg, startOpen)
 	local teamPick
 	local serverTabs -- Players, Games and Create Game, inside the "Servers" tab
 	local fillCreateGame
+	local fillEvents
 	-- Bans: two tabs inside, Ban and Unban. The player does not have to be online. ----
 	do
 		local function inputBox(form, name, placeholder, y)
@@ -1630,6 +1632,132 @@ local function build(level, cfg, startOpen)
 			end)
 			voteTabs.show(1)
 		end)
+
+		-- Events: "Event" opens the list of events on the right, one of them can be ticked. ----
+		-- In "Some Players" it shows up only after the teams are chosen.
+		function fillEvents(page)
+			local EVENTS = { -- { id in AdminService, name, what it does }
+				{ "teeth", "Teeth", "All teeth in the body appear again, with a 20% chance in every spot." },
+			}
+			local function eventForm(formPage, someGames)
+				local form = new("Frame", {
+					Name = "Form",
+					Position = UDim2.fromOffset(4, 8),
+					Size = UDim2.new(0.5, -12, 0, 270),
+					BackgroundTransparency = 1,
+					Parent = formPage,
+				})
+				local options = new("Frame", {
+					Name = "Options",
+					Position = UDim2.new(0.5, 4, 0, 8),
+					Size = UDim2.new(0.5, -8, 0, 270),
+					BackgroundTransparency = 1,
+					Parent = formPage,
+				})
+				heading(options, "Which event?", 0)
+				local chosen -- id of the event
+				local paints = {}
+				for i, event in EVENTS do
+					local id, top = event[1], 22 + (i - 1) * 74
+					paints[id] = tickBox(options, event[2], UDim2.fromOffset(0, top), UDim2.new(1, 0, 0, 34), function()
+						chosen = id
+						for other, paint in paints do
+							paint(other == id)
+						end
+					end)
+					label(options, event[3], UDim2.new(1, -34, 0, 36), { TextSize = 14, Position = UDim2.fromOffset(34, top + 34) })
+				end
+
+				local y = someGames and 70 or 26 -- where the "Event" tick is
+				local teams = {} -- { [game id] = player names }
+				local status = label(form, "", UDim2.new(1, 0, 0, 72), {
+					TextSize = 15,
+					Font = Enum.Font.GothamMedium,
+					Align = Enum.TextXAlignment.Center,
+					Position = UDim2.fromOffset(0, y + 88),
+				})
+				local busy = false
+				local startBtn = button(form, "START EVENT", C.good, function()
+					if busy then
+						return
+					end
+					busy = true
+					status.TextColor3 = C.sub
+					status.Text = "Please wait..."
+					local target = true -- all games
+					if someGames then
+						target = {}
+						for id in teams do
+							table.insert(target, id)
+						end
+					end
+					local ok, success, message = pcall(remote.InvokeServer, remote, "startevent", target, chosen)
+					status.TextColor3 = ok and success and C.good or C.danger
+					status.Text = ok and tostring(message) or "Request failed. Try again."
+					busy = false
+				end, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, y + 44) })
+				startBtn.TextSize = 16
+
+				local withEvent = false
+				local paintEvent
+				local function setEvent(on)
+					withEvent = on
+					paintEvent(on)
+					options.Visible = on
+					startBtn.Visible = on
+				end
+				paintEvent = tickBox(form, "Event", UDim2.fromOffset(0, y), UDim2.new(1, 0, 0, 34), function()
+					setEvent(not withEvent)
+				end)
+				setEvent(false)
+				if not someGames then
+					heading(form, "All games, on all servers", 0)
+					return
+				end
+
+				local eventTick = form:FindFirstChild("Event")
+				local title = heading(form, "", 0)
+				local teamNames = label(form, "", UDim2.new(1, -158, 0, 38), {
+					Font = Enum.Font.GothamMedium,
+					TextSize = 15,
+					Color = C.accent2,
+					Position = UDim2.fromOffset(0, 22),
+					Wrap = false,
+					Truncate = Enum.TextTruncate.AtEnd,
+				})
+				local function changed()
+					local count, names = 0, {}
+					for _, list in teams do
+						count += 1
+						table.move(list, 1, #list, #names + 1, names)
+					end
+					title.Text = count > 0 and "Teams: " .. count .. "    Players: " .. #names or "In which games?"
+					teamNames.Text = count > 0 and table.concat(names, ", ") or can.Games and "No teams chosen" or "You need the Games tab."
+					eventTick.Visible = count > 0
+					if count == 0 then
+						setEvent(false)
+					end
+				end
+				local chooseBtn = button(form, "CHOOSE TEAMS", C.accent, function()
+					status.Text = ""
+					teamPick = { chosen = teams, changed = changed, tab = "Events" }
+					mainTabs.show("Servers")
+					serverTabs.show("Games")
+				end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) })
+				chooseBtn.TextSize = 15
+				chooseBtn.Visible = can.Games == true -- the teams are picked in the Games tab
+				changed()
+			end
+
+			local eventTabs = makeTabs(page, 34, C.accent2)
+			eventTabs.add("Some Players", function(somePage)
+				eventForm(somePage, true)
+			end)
+			eventTabs.add("Everyone", function(allPage)
+				eventForm(allPage, false)
+			end)
+			eventTabs.show(1)
+		end
 	end
 
 	-- The question in the middle of the panel after a click on a player or on a game. It covers the whole window.
@@ -2145,88 +2273,7 @@ local function build(level, cfg, startOpen)
 		end)
 	end
 
-	addTab("Events", function(page)
-		local eventTabs = makeTabs(page, 34, C.accent2)
-		-- someGames: only in the games ticked in the Games tab. Otherwise in all of them.
-		local function eventForm(formPage, someGames)
-			local form = new("Frame", {
-				Name = "Form",
-				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, 8),
-				Size = UDim2.new(1, -8, 0, 190),
-				BackgroundTransparency = 1,
-				Parent = formPage,
-			}, { new("UISizeConstraint", { MaxSize = Vector2.new(520, 190) }) })
-			local title = label(form, "All games, on all servers", UDim2.new(1, 0, 0, 18), {
-				Font = Enum.Font.GothamBold,
-				TextSize = 14,
-				Color = C.text,
-			})
-			local teams = {} -- { [game id] = player names }
-			if someGames then
-				local teamNames = label(form, "", UDim2.new(1, -158, 0, 38), {
-					Font = Enum.Font.GothamMedium,
-					TextSize = 15,
-					Color = C.accent2,
-					Position = UDim2.fromOffset(0, 22),
-					Wrap = false,
-					Truncate = Enum.TextTruncate.AtEnd,
-				})
-				local function changed()
-					local count, names = 0, {}
-					for _, list in teams do
-						count += 1
-						table.move(list, 1, #list, #names + 1, names)
-					end
-					title.Text = count > 0 and "Teams: " .. count .. "    Players: " .. #names or "In which games?"
-					teamNames.Text = count > 0 and table.concat(names, ", ") or can.Games and "No teams chosen" or "You need the Games tab to choose teams."
-				end
-				local chooseBtn = button(form, "CHOOSE TEAMS", C.accent, function()
-					teamPick = { chosen = teams, changed = changed, tab = "Events" }
-					mainTabs.show("Servers")
-					serverTabs.show("Games")
-				end, { Size = UDim2.fromOffset(150, 38), Position = UDim2.new(1, -150, 0, 22) })
-				chooseBtn.TextSize = 15
-				chooseBtn.Visible = can.Games == true
-				changed()
-			end
-			local y = someGames and 76 or 30
-			local status = label(form, "", UDim2.new(1, 0, 0, 56), {
-				TextSize = 15,
-				Font = Enum.Font.GothamMedium,
-				Align = Enum.TextXAlignment.Center,
-				Position = UDim2.fromOffset(0, y + 52),
-			})
-			local busy = false
-			button(form, "START TEETH EVENT", C.good, function()
-				if busy then
-					return
-				end
-				busy = true
-				status.TextColor3 = C.sub
-				status.Text = "Please wait..."
-				local target = true -- all games
-				if someGames then
-					target = {}
-					for id in teams do
-						table.insert(target, id)
-					end
-				end
-				local ok, success, message = pcall(remote.InvokeServer, remote, "eventteeth", target)
-				status.TextColor3 = ok and success and C.good or C.danger
-				status.Text = ok and tostring(message) or "Request failed. Try again."
-				busy = false
-			end, { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, y) }).TextSize = 16
-		end
-
-		eventTabs.add("Some Players", function(somePage)
-			eventForm(somePage, true)
-		end)
-		eventTabs.add("Everyone", function(allPage)
-			eventForm(allPage, false)
-		end)
-		eventTabs.show(1)
-	end)
+	addTab("Events", fillEvents)
 	mainTabs.show(1)
 
 	-- SKIP PHASE and SKIP ORGAN: the server checks where you are. Not in the lobby. ------

@@ -23,9 +23,9 @@ Ząbek nie leży już zawsze w tym samym miejscu. Na starcie serwera każde miej
 - Szanse i punkty: `ServerScriptService.ZebySerwer`, tabela `MIEJSCA` (kopia: `skrypty/zeby/ZebySerwer.lua`). Wzór ząbka: `ServerStorage.TeethCollect`.
 
 ### Event z ząbkami (1.01.2027)
-Admin włącza go w panelu, zakładka Events: [[Panel admina]]. Po kliknięciu **każdy z 75 punktów** z tabeli wyżej losuje osobno i wszędzie ma tę samą szansę, **20%**. Wychodzi średnio około 15 ząbków na grę.
-- To jedno losowanie na jedno kliknięcie, zwykłe szanse z tabeli się nie zmieniają.
-- Gdzie ząbek już leży, drugi się nie pojawi. Kolejne kliknięcie losuje tylko w pustych punktach.
+Admin włącza go w panelu, zakładka Events: [[Panel admina]]. Po kliknięciu ząbki w trwającej grze losują się od nowa, **jakby gra dopiero się zaczęła**, tylko z większą szansą: każdy z 75 punktów z tabeli wyżej losuje osobno i wszędzie ma **20%**. Wychodzi średnio około 15 ząbków na grę.
+- Zebrane ząbki mogą wrócić, a niezebrane znikają i losują się razem z resztą.
+- To jedno losowanie na jedno kliknięcie. Gry, które zaczną się później, mają zwykłe szanse z tabeli.
 - Szansa: `SZANSA_EVENTU` w `ZebySerwer`.
 - Gracze nie dostają na razie żadnego napisu ani efektu. Wygląd zespół zrobi później.
 

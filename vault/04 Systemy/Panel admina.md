@@ -156,13 +156,15 @@ Przenosi Ciebie na początek levelu: Mouth (zwykły spawn), Bloodstream (za kami
 - Teleport niczego nie zalicza i nie daje nagród.
 
 ## Zakładka Events
-Pod spodem ma dwie zakładki, **Some Players** i **Everyone**, tak jak Messages i Voting. Widzi ją Admin i Owner, a przy własnej roli można ją zaznaczyć w Admin. Treść dodaje się w `addTab("Events")` w `AdminPanelClient`.
+Pod spodem ma dwie zakładki, **Some Players** i **Everyone**, tak jak Messages i Voting. Widzi ją Admin i Owner, a przy własnej roli można ją zaznaczyć w Admin. Zakładkę buduje `fillEvents` w `AdminPanelClient`.
 
-**Event 1, ząbki (1.01.2027):** przycisk START TEETH EVENT. Każde miejsce, gdzie może być ząbek, losuje z szansą 20%: [[Zęby i sklep]].
-- **Some Players:** CHOOSE TEAMS otwiera listę Games z tikami i event jest tylko w zaznaczonych grach. Działa na całą grę, nie na pojedynczych graczy.
-- **Everyone:** event we wszystkich trwających grach.
-- Działa też z lobby. Po kliknięciu panel pisze, ile ząbków pojawiło się w tej grze i do ilu innych gier poszedł event.
-- Akcja `eventteeth` w `AdminService`, inne serwery dostają ją tym samym tematem co wiadomości. Ząbki stawia `ZebySerwer` przez `ServerStorage.PanelZabki`. Czeka na publikację obu miejsc i test.
+**Jak się włącza (1.01.2027):** tik **Event** działa jak Role w Admin. Po zaznaczeniu z boku pojawia się lista eventów, wybiera się jeden i klika START EVENT.
+- **Some Players:** najpierw jest tylko CHOOSE TEAMS (lista Games z tikami). Tik Event pojawia się dopiero po wybraniu drużyn. Działa na całą grę, nie na pojedynczych graczy.
+- **Everyone:** event we wszystkich trwających grach, tik Event jest od razu.
+- **Event 1, Teeth:** wszystkie ząbki losują się od nowa, 20% w każdym punkcie: [[Zęby i sklep]].
+- Nowy event dopisuje się do `EVENTS` w `fillEvents` (`AdminPanelClient`) i do `eventsHere` (`AdminService`).
+- Działa też z lobby. Po kliknięciu panel pisze, ile ząbków jest teraz w tej grze i do ilu innych gier poszedł event.
+- Akcja `startevent` w `AdminService`, inne serwery dostają ją tym samym tematem co wiadomości. Ząbki stawia `ZebySerwer` przez `ServerStorage.PanelZabki`. Czeka na publikację obu miejsc i test.
 
 ## Kopia sprzed zmian
 Pełna wersja z 23.12.2026 jest w commicie `4f533c1` („Panel admina: kopia przed zmianami”), folder `skrypty/admin-panel/`. Wszystkie 4 skrypty zgadzały się wtedy z oryginałem ze Studia co do bajta. W samym folderze leży teraz obecna wersja.
