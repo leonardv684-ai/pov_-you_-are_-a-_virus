@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 1.01.2027
+- Dziura do brzucha w holu płuca palacza ma być zamknięta, dopóki nie zakazi się tego płuca: [[Przejście do brzucha]].
 - Przedmioty po śmierci nie znikają, tylko spadają na ziemię. Ktoś musi tam wrócić i je podnieść: [[Upuszczanie przedmiotów]].
 - Gdy event się zaczyna i kończy, gracze widzą na ekranie napis z jego nazwą. Admin może ustawić Time, czyli po ilu minutach event sam się wyłączy, i wtedy napis to podaje: [[Panel admina]].
 - W Events jest zakładka Stop Event: tik Stop Events pokazuje eventy, które teraz trwają, i zatrzymuje się tylko zaznaczone, we wszystkich grach (Everyone) albo w wybranych (Some Players). Po zatrzymaniu ząbki losują się od nowa ze zwykłą szansą: [[Panel admina]].

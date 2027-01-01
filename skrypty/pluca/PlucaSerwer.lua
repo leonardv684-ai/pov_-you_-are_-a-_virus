@@ -125,7 +125,8 @@ local function ustawZamki()
 	local brzuch = stanAll:GetAttribute("DrogaDoBrzucha") == true
 	local drugie = brzuch or stany[1].zaliczone == true
 	ustawZatyczke(level:WaitForChild("rura 2 zamknieta"), not drugie)
-	ustawZatyczke(level:WaitForChild("wyrwa 2").blona, not drugie)
+	-- zejscie do brzucha z holu pluca 2. Kto leci z pluca 1, temu na czas lotu otwiera je PlucaKlient.
+	ustawZatyczke(level:WaitForChild("wyrwa 2").blona, not brzuch)
 	ustawZatyczke(level:WaitForChild("wyrwa 1").blona, true) -- na dol prowadzi jedna droga, przez pluco 2
 	ustawZatyczke(workspace:WaitForChild("Przelyk"):WaitForChild("dno"), not brzuch)
 	ustawZatyczke(level:WaitForChild("zejscie"), true) -- otwiera sie tylko na czas lotu, u lecacego gracza

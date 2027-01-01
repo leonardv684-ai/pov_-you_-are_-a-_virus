@@ -643,17 +643,24 @@ end
 -- Pod jezykiem wiatr czeka, az serwer podniesie jezyk, i wylatuje pod nim do ust.
 local jazda -- { postac, root, hum, punkty, i, doKiedy, kolizje }
 
-local function zatyczkiNaTrasie(wLocie)
-	local przelyk = workspace:FindFirstChild("Przelyk")
-	for _, b in { level:FindFirstChild("zejscie") or false, level:FindFirstChild("rura 2 zamknieta") or false, przelyk and przelyk:FindFirstChild("dno") or false } do
-		if not b then continue end
-		local zamknieta = not wLocie and b:GetAttribute("Zamknieta") == true
+-- punkty = trasa lotu, nil = koniec lotu, wszystko wraca do stanu z serwera
+local function zatyczkiNaTrasie(punkty)
+	local przelyk, wyrwa = workspace:FindFirstChild("Przelyk"), level:FindFirstChild("wyrwa 2")
+	local doPluca2 = punkty == Dane.SMUGI[Dane.PRZELYK][2].punkty -- z szybu do holu pluca 2: tylko przez wyrwe, dno zostaje
+	for b, naTrasie in {
+		[level:FindFirstChild("zejscie") or 1] = not doPluca2,
+		[level:FindFirstChild("rura 2 zamknieta") or 2] = not doPluca2,
+		[przelyk and przelyk:FindFirstChild("dno") or 3] = not doPluca2,
+		[wyrwa and wyrwa:FindFirstChild("blona") or 4] = doPluca2,
+	} do
+		if typeof(b) ~= "Instance" then continue end
+		local zamknieta = not (punkty and naTrasie) and b:GetAttribute("Zamknieta") == true
 		b.CanCollide = zamknieta
 		b.Transparency = if zamknieta then 0 else 1
 		for _, c in b:GetChildren() do
 			if c:IsA("Texture") then
 				c.Transparency = b.Transparency
-			elseif c:IsA("BillboardGui") then
+			elseif c:IsA("BillboardGui") and c.Name ~= "Znak" then -- "TO THE STOMACH" wlacza tylko serwer
 				c.Enabled = zamknieta
 			end
 		end
@@ -663,7 +670,7 @@ end
 local function koniecLotu()
 	local j = jazda
 	jazda = nil
-	zatyczkiNaTrasie(false)
+	zatyczkiNaTrasie(nil)
 	for c, bylo in j.kolizje do c.CanCollide = bylo end
 	if j.root.Parent then
 		j.root.AssemblyLinearVelocity = Vector3.zero
@@ -687,7 +694,7 @@ local function lec(root, hum, punkty, i)
 		doKiedy = os.clock() + droga / Dane.WIATR_PREDKOSC + 3,
 		slad = { workspace.CurrentCamera.CFrame.Position, root.Position }, gora = workspace.CurrentCamera.CFrame.UpVector,
 	}
-	zatyczkiNaTrasie(true)
+	zatyczkiNaTrasie(punkty)
 	pchajDo = 0
 	hum.PlatformStand = true
 	dzwPowietrze(0.6, 1.3)

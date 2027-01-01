@@ -184,6 +184,7 @@ tags: [plan, aktualne]
 - [ ] Wymyślić, co dostaje się w nosie (robi zespół): [[02 Nos]]
 - [ ] Droga z nosa do wątroby, później: [[13 Wątroba]]
 - [ ] Wymyślić zadania do pokoi w brzuchu (robi zespół): [[06 Żołądek]]
+- [x] Dziura do brzucha w holu płuca palacza zamknięta aż do zakażenia tego płuca: [[Przejście do brzucha]] (czeka na test)
 - [ ] Przejść level w płucach i ocenić, co zostaje: [[Level w płucach]]
 - [ ] Przejść całą trasę usta → nos → gardło i spisać, gdzie gracz się blokuje
 - [ ] Zapisać gotowe elementy jako wzorce w jednym folderze
