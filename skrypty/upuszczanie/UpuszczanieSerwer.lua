@@ -1,6 +1,7 @@
 -- ServerScriptService.UpuszczanieSerwer (Script)
 -- Gracz upuszcza przedmiot trzymany w rece (UpuszczanieKlient), a potem kazdy moze go podniesc promptem.
 -- Dziala na kazdym narzedziu (Tool): mlotek, miecz, wykalaczka, potki i nastepne, bez dopisywania.
+-- Po smierci wszystko, co gracz mial w rece i w plecaku, wypada na ziemie tam, gdzie zginal. Trzeba tam wrocic i to podniesc.
 -- Na ziemi lezy tylko wyglad. Prawdziwe narzedzie czeka w pamieci (Parent = nil), wiec zachowuje swoje skrypty.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -12,8 +13,9 @@ local PRZED_GRACZEM = 4
 local NAD_PODLOGA = 0.4
 local GLEBOKO = 12 -- jesli przed graczem jest wieksza dziura, przedmiot zostaje pod graczem
 local NAJGLEBIEJ = 80
-local NA_GRACZA = 15 -- wiecej lezacych od jednego gracza: najstarszy znika
-local RAZEM = 60
+local NA_GRACZA = 40 -- wiecej lezacych od jednego gracza: najstarszy znika
+local RAZEM = 150
+local SKROBAK = "Dental Scraper"
 local PRZECHYL = CFrame.Angles(0, 0, math.rad(35))
 
 local zdarzenie = Instance.new("RemoteEvent")
@@ -26,6 +28,8 @@ folder.Parent = workspace
 
 local lezace = {} -- od najstarszego: { tool, model, kto, podloga, punkt }
 local ostatnio = {} -- [gracz] = kiedy upuscil
+local bezpiecznie = {} -- [gracz] = ostatnie miejsce z podloga pod spodem: tam leza rzeczy, gdy ktos wypadnie poza mape
+local spoiny = {} -- [tool] = opis spoin z chwili wziecia do reki
 
 local function zywy(gracz)
 	local postac = gracz.Character
@@ -49,6 +53,38 @@ local function przyczep(tool, root)
 			end
 		end
 	end
+end
+
+-- Smierc niszczy wszystkie spoiny w postaci, takze w trzymanym narzedziu, wiec zapamietujemy je wczesniej.
+local function zapamietajSpoiny(tool)
+	local opis = {}
+	for _, s in tool:GetDescendants() do
+		if s:IsA("JointInstance") and s.Part0 and s.Part1 then
+			table.insert(opis, {
+				spoina = s, rodzic = s.Parent, klasa = s.ClassName, nazwa = s.Name, atrybuty = s:GetAttributes(),
+				c0 = s.C0, c1 = s.C1, part0 = s.Part0, part1 = s.Part1,
+			})
+		end
+	end
+	if not spoiny[tool] then tool.Destroying:Once(function() spoiny[tool] = nil end) end
+	spoiny[tool] = opis
+end
+
+-- odtwarza zniszczone spoiny; koniec poza narzedziem zostaje pusty, az ktos je podniesie
+local function naprawSpoiny(tool)
+	for _, o in spoiny[tool] or {} do
+		local s = o.spoina
+		if s.Parent ~= o.rodzic then
+			s = Instance.new(o.klasa)
+			s.Name, s.C0, s.C1 = o.nazwa, o.c0, o.c1
+			for nazwa, wartosc in o.atrybuty do s:SetAttribute(nazwa, wartosc) end
+			s.Parent = o.rodzic
+		end
+		s.Part0 = if o.part0:IsDescendantOf(tool) then o.part0 else nil
+		s.Part1 = if o.part1:IsDescendantOf(tool) then o.part1 else nil
+	end
+	spoiny[tool] = nil
+	przyczep(tool, nil)
 end
 
 ----------------------------------------------------------------- miejsce na ziemi
@@ -80,6 +116,18 @@ local function miejsce(root)
 	local przedNim = wDol(root.Position + przod * odleglosc, params)
 	if przedNim and (przedNim.Distance <= GLEBOKO or not podGraczem) then return przedNim end
 	return podGraczem, root.Position
+end
+
+-- Miejsce dla i-tej rzeczy po smierci: coraz dalej wokol srodka, ale nie za sciana i nie w dziurze.
+local function miejsceObok(srodek, pod, i, params)
+	if i == 1 or not pod then return pod end
+	local kat = i * 2.4
+	local kierunek = Vector3.new(math.cos(kat), 0, math.sin(kat))
+	local daleko = 2 * math.sqrt(i - 1)
+	local sciana = workspace:Raycast(srodek, kierunek * (daleko + 1.5), params)
+	if sciana then daleko = math.max(sciana.Distance - 1.5, 0) end
+	local trafienie = wDol(srodek + kierunek * daleko, params)
+	return if trafienie and trafienie.Distance <= pod.Distance + GLEBOKO then trafienie else pod
 end
 
 -- stawia model najnizszym punktem na danej wysokosci
@@ -195,6 +243,61 @@ local function podnies(rzecz, gracz)
 	if not potka then hum:EquipTool(tool) end
 end
 
+local function zostaw(gracz, tool, model, prompt, podloga, zapas)
+	local ile = 0
+	for _, rzecz in lezace do
+		if rzecz.kto == gracz.UserId then ile += 1 end
+	end
+	if ile >= NA_GRACZA then usunNajstarszy(gracz.UserId) end
+	if #lezace >= RAZEM then usunNajstarszy() end
+
+	local rzecz = { tool = tool, model = model, kto = gracz.UserId }
+	poloz(rzecz, podloga, zapas)
+	table.insert(lezace, rzecz)
+	prompt.Triggered:Connect(function(kto) podnies(rzecz, kto) end)
+	model.Parent = folder
+end
+
+-- Ulepszony skrobak KamienSerwer sam oddaje po odrodzeniu, wiec nie wypada, bo po kazdej smierci bylby jeden wiecej.
+local function samWroci(gracz, tool)
+	local poziom = gracz:GetAttribute("PoziomSkrobaka") or 1
+	return tool.Name == SKROBAK and poziom >= 2 and (tool:GetAttribute("Poziom") or 1) <= poziom
+end
+
+-- Smierc: wszystko z reki i z plecaka lezy tam, gdzie gracz zginal. Bez tego Roblox kasuje to przy odrodzeniu.
+local function wysypWszystko(gracz, postac)
+	local rzeczy = {}
+	for _, skad in { postac, gracz:FindFirstChildOfClass("Backpack") } do
+		for _, tool in skad:GetChildren() do
+			-- miecz pozyczony na level 04 (IAV_Loan) zabiera ten level
+			if tool:IsA("Tool") and not tool:GetAttribute("IAV_Loan") and not samWroci(gracz, tool) then
+				table.insert(rzeczy, tool)
+			end
+		end
+	end
+	if #rzeczy == 0 then return end
+	local root = postac:FindFirstChild("HumanoidRootPart")
+	local srodek = root and root.Position
+	for _, tool in rzeczy do
+		tool.Parent = nil
+		tool:SetAttribute("Pije", nil)
+	end
+	task.wait() -- panel admina oddaje w tym czasie wyglad przedmiotom niewidzialnego
+
+	local params = parametry()
+	local pod = srodek and wDol(srodek, params)
+	if not pod and bezpiecznie[gracz] then -- wypadl poza mape
+		srodek = bezpiecznie[gracz]
+		pod = wDol(srodek, params)
+	end
+	if not srodek then return end
+	for i, tool in rzeczy do
+		naprawSpoiny(tool)
+		local model, prompt = zrobWyglad(tool)
+		if model then zostaw(gracz, tool, model, prompt, miejsceObok(srodek, pod, i, params), srodek) end
+	end
+end
+
 local function upusc(gracz)
 	local postac, _, root = zywy(gracz)
 	local tool = postac and postac:FindFirstChildOfClass("Tool")
@@ -208,19 +311,7 @@ local function upusc(gracz)
 	tool.Parent = nil
 	tool:SetAttribute("Pije", nil) -- upuszczona w trakcie picia potka zostaje pelna
 	przyczep(tool, nil)
-
-	local ile = 0
-	for _, rzecz in lezace do
-		if rzecz.kto == gracz.UserId then ile += 1 end
-	end
-	if ile >= NA_GRACZA then usunNajstarszy(gracz.UserId) end
-	if #lezace >= RAZEM then usunNajstarszy() end
-
-	local rzecz = { tool = tool, model = model, kto = gracz.UserId }
-	poloz(rzecz, miejsce(root))
-	table.insert(lezace, rzecz)
-	prompt.Triggered:Connect(function(kto) podnies(rzecz, kto) end)
-	model.Parent = folder
+	zostaw(gracz, tool, model, prompt, miejsce(root))
 end
 
 zdarzenie.OnServerEvent:Connect(upusc)
@@ -254,20 +345,37 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 end)
 
+-- gdzie gracz ostatnio mial podloge pod soba
+task.spawn(function()
+	while true do
+		task.wait(0.5)
+		local params = parametry()
+		for _, gracz in Players:GetPlayers() do
+			local _, _, root = zywy(gracz)
+			local pod = root and wDol(root.Position, params)
+			if pod and pod.Distance <= GLEBOKO then bezpiecznie[gracz] = root.Position end
+		end
+	end
+end)
+
 ----------------------------------------------------------------- gracze
 
 -- Zwykle upuszczanie Robloxa zostawialoby narzedzie przyczepione do gracza, wiec je wylaczamy.
 local function wylaczZwykle(dziecko)
-	if dziecko:IsA("Tool") then dziecko.CanBeDropped = false end
+	if not dziecko:IsA("Tool") then return end
+	dziecko.CanBeDropped = false
+	zapamietajSpoiny(dziecko)
 end
-local function nowaPostac(postac)
+local function nowaPostac(gracz, postac)
 	postac.ChildAdded:Connect(wylaczZwykle)
 	for _, dziecko in postac:GetChildren() do wylaczZwykle(dziecko) end
+	local hum = postac:WaitForChild("Humanoid", 10)
+	if hum then hum.Died:Once(function() wysypWszystko(gracz, postac) end) end
 end
 local function nowyGracz(gracz)
-	gracz.CharacterAdded:Connect(nowaPostac)
-	if gracz.Character then nowaPostac(gracz.Character) end
+	gracz.CharacterAdded:Connect(function(postac) nowaPostac(gracz, postac) end)
+	if gracz.Character then nowaPostac(gracz, gracz.Character) end
 end
 Players.PlayerAdded:Connect(nowyGracz)
-for _, gracz in Players:GetPlayers() do nowyGracz(gracz) end
-Players.PlayerRemoving:Connect(function(gracz) ostatnio[gracz] = nil end)
+for _, gracz in Players:GetPlayers() do task.spawn(nowyGracz, gracz) end
+Players.PlayerRemoving:Connect(function(gracz) ostatnio[gracz], bezpiecznie[gracz] = nil, nil end)

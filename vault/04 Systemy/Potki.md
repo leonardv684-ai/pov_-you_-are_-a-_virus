@@ -33,7 +33,7 @@ Na zdjęciu poziom 1:
 - Klawisz 1 (albo 2, 3, zależnie od miejsca w ekwipunku) wyjmuje potkę, lewy przycisk myszy ją wypija. Na telefonie: dotknięcie.
 - Picie trwa 2,1 s: korek luzuje się i wyskakuje, kula przechyla się do wirusa, woda ubywa, a krople i ikonka są wsysane. Są dźwięki otwierania i siorbania (oficjalne Roblox).
 - Po wygranej [[Walka w nosie|walce w nosie]] stare potki znikają z ekwipunku (zdarzenie `ServerStorage.WymienPotki`), a 2 losowe leżą obok wykałaczki.
-- Moc rusza dopiero po wypiciu. Schowanie potki w trakcie picia przerywa picie i potka zostaje. Po śmierci potki zostają w ekwipunku (od 1.01.2027, skrypt `EkwipunekSerwer`).
+- Moc rusza dopiero po wypiciu. Schowanie potki w trakcie picia przerywa picie i potka zostaje. Po śmierci potki wypadają na ziemię (od 1.01.2027): [[Upuszczanie przedmiotów]].
 - Podniesiona potka znika z ziemi dla wszystkich i wraca po 15 s, a wyższe poziomy później (tabela wyżej).
 - Taka sama potka szybkości albo skoku wypita drugi raz odnawia czas, moc się nie sumuje. Różne moce działają razem.
 - Wyższy poziom zastępuje działający niższy. Niższego nie da się wypić, dopóki działa wyższy (napis „Stronger potion active”), potka zostaje.
