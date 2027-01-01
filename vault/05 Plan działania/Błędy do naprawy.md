@@ -19,7 +19,7 @@ tags: [plan, błędy]
 - [ ] `Config.StudioIsOwner = true` w panelu admina: każdy testujący w Studio ma pełne prawa. Zostawione celowo, dotyczy tylko Studio.
 
 ## Naprawione 1.01.2027
-- [x] **Ekwipunek znikał, gdy gracz stał w miejscu** (zgłoszone na iPadzie, dotyczy każdego urządzenia). Najpewniej gracz ginął, np. od bakterii w ustach, a Roblox przy odrodzeniu kasuje cały plecak. Start jest też w ustach, więc śmierci można było nie zauważyć. Widać to było w Play: wirus stojący na starcie zginął od bakterii po niecałej minucie. Teraz przedmioty wypadają na ziemię w miejscu śmierci: `UpuszczanieSerwer`, czeka na test. God Mode sam niczego nie zabiera, ale gaśnie po śmierci i po ponownym wejściu do gry, a otwarte okno panelu chowa pasek z przedmiotami. Rozłączenie i ponowne wejście do gry dalej kasuje ekwipunek.
+- [x] **Ekwipunek znikał, gdy gracz stał w miejscu** (zgłoszone na iPadzie, dotyczy każdego urządzenia). Najpewniej gracz ginął, np. od bakterii w ustach, a Roblox przy odrodzeniu kasuje cały plecak. Start jest też w ustach, więc śmierci można było nie zauważyć. Widać to było w Play: wirus na starcie w ustach stracił po 44 sekundach 21 HP i niedługo potem zginął, najpewniej od bakterii. Teraz przedmioty wypadają na ziemię w miejscu śmierci: `UpuszczanieSerwer`, czeka na test. God Mode sam niczego nie zabiera, ale gaśnie po śmierci i po ponownym wejściu do gry, a otwarte okno panelu chowa pasek z przedmiotami. Rozłączenie i ponowne wejście do gry dalej kasuje ekwipunek.
 
 ## Naprawione 31.12.2026
 Sprawdzone w Studio w teście na 2 graczy. Opublikowane 1.01.2027, czeka na zwykłą grę.
