@@ -10,7 +10,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 -- trasa worka. Pod nia jest sama podloga, wiec gracz dojdzie do kazdego zabka
 local X = -50.8 -- srodek zielonego wirusa
-local Z1, Z2 = -21, 87 -- od sciany do sciany
+local Z1, Z2 = -21, 90 -- od sciany do sciany
 local WYSOKOSC = 10.1 -- nad glowami, pod sercem, ktore wisi pod sufitem (jego dol jest na 13.7)
 local PREDKOSC = 18 -- studow na sekunde, caly lot trwa 6 s
 local PRZECHYL = math.rad(-140) -- otworem w dol i do tylu
@@ -31,13 +31,15 @@ folder.Parent = workspace
 
 local function losowy(ile) return los:NextNumber(-ile, ile) end
 
-local function postaw(miejsce)
+-- rozrzut: od 0 do 1, jak bardzo zabek leci w bok od miejsca, w ktorym wypadl
+local function postaw(miejsce, rozrzut)
 	local zabek = wzor:Clone()
 	zabek.Name = "Zabek"
+	zabek:SetAttribute("Z", miejsce.Z) -- jego miejsce w rzedzie
 	zabek.Size = wzor.Size * SKALA
 	zabek.Anchored, zabek.CanCollide, zabek.CanTouch = false, true, true
 	zabek.CustomPhysicalProperties = PhysicalProperties.new(1, 0.8, 0.25)
-	zabek.CFrame = CFrame.new(miejsce + Vector3.new(losowy(1.2), losowy(0.6), losowy(1.2))) * CFrame.Angles(losowy(3.1), losowy(3.1), 0)
+	zabek.CFrame = CFrame.new(miejsce + Vector3.new(losowy(1.2), losowy(0.6), losowy(1.2)) * rozrzut) * CFrame.Angles(losowy(3.1), losowy(3.1), 0)
 	local dzwiek = Instance.new("Sound")
 	dzwiek.SoundId, dzwiek.Volume, dzwiek.RollOffMaxDistance = "rbxassetid://72264591133889", 0.5, 60 -- ten sam co w ciele
 	dzwiek.Parent = zabek
@@ -63,8 +65,8 @@ local function postaw(miejsce)
 	end)
 	zabek.Parent = folder
 	zabek:SetNetworkOwner(nil) -- liczy serwer, zeby nikt nie sciagal zabkow do siebie
-	zabek.AssemblyLinearVelocity = Vector3.new(losowy(7), -12, los:NextNumber(0, 8))
-	zabek.AssemblyAngularVelocity = Vector3.new(losowy(12), losowy(12), losowy(12))
+	zabek.AssemblyLinearVelocity = Vector3.new(losowy(7) * rozrzut, -12, losowy(3) * rozrzut)
+	zabek.AssemblyAngularVelocity = Vector3.new(losowy(12), losowy(12), losowy(12)) * math.max(rozrzut, 0.3)
 	table.insert(lezace, zabek)
 end
 
@@ -114,28 +116,35 @@ local trwa = nil -- ustawienia eventu, ktory trwa
 
 local function przelot(ustawienia)
 	local worek, otwor = nowyWorek()
+	-- zabki wypadaja w rownych odstepach na calej trasie: przy 5 kazdy na srodku swojej jednej piatej drogi.
+	-- Im mniej zabkow, tym mniejszy rozrzut, zeby te odstepy bylo widac
 	local wysypane = 0
+	local pierwszy = otwor.WorldPosition.Z
+	local odstep = (Z2 - Z1) / ustawienia.teeth
+	local rozrzut = math.clamp(ustawienia.teeth / 100, 0, 1)
 	local start = os.clock()
 	while trwa == ustawienia and os.clock() - start < 15 do
-		local droga = (worek.Body.Position.Z - Z1) / (Z2 - Z1)
-		local ile = math.min(ustawienia.teeth, math.ceil(ustawienia.teeth * droga))
-		while wysypane < ile do
+		local miejsce = otwor.WorldPosition
+		while wysypane < ustawienia.teeth do
+			local z = pierwszy + (wysypane + 0.5) * odstep
+			if miejsce.Z < z then break end
 			wysypane += 1
-			postaw(otwor.WorldPosition)
+			postaw(Vector3.new(miejsce.X, miejsce.Y, z), rozrzut)
 		end
-		if droga >= 1 then break end
+		if worek.Body.Position.Z >= Z2 then break end
 		task.wait()
 	end
 	worek:Destroy()
 	if trwa ~= ustawienia then return end
 
 	while #lezace > NAJWIECEJ do table.remove(lezace, 1):Destroy() end
-	for _ = 1, 3 do -- zabek, ktory odturlal sie tam, gdzie gracz moglby go nie dosiegnac, wraca na trase
+	for _ = 1, 3 do -- zabek, ktory odturlal sie tam, gdzie gracz moglby go nie dosiegnac, wraca na swoje miejsce
 		task.wait(3)
+		if trwa ~= ustawienia then return end
 		for _, zabek in lezace do
 			local p = zabek.Position
 			if p.Y > 6 or p.Y < -1 or math.abs(p.X - X) > BOK or p.Z < Z1 - 4 or p.Z > Z2 + 4 then
-				zabek.CFrame = CFrame.new(X + losowy(4), 6, los:NextNumber(Z1, Z2))
+				zabek.CFrame = CFrame.new(X + losowy(4) * rozrzut, 4, zabek:GetAttribute("Z"))
 				zabek.AssemblyLinearVelocity = Vector3.zero
 			end
 		end
