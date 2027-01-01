@@ -922,10 +922,18 @@ local EVENTS_KEY = RunService:IsStudio() and "studio" or "everyone"
 local function isOn(saved) -- saved = true, the time when it ends, or nil
 	return saved == true or type(saved) == "number" and saved > os.time()
 end
-local function saveEvents(ids, on) -- on = true, the time when it ends, or false. Returns true when it is saved
+-- on = true, the time when it ends, or false. Returns true when it is saved.
+-- An event that is already on is not saved again: then the second result is true.
+local function saveEvents(ids, on)
+	local already = false
 	local ok, problem = pcall(eventStore.UpdateAsync, eventStore, EVENTS_KEY, function(old)
 		old = type(old) == "table" and old or {}
+		already = false
 		for _, id in ids do
+			if on and isOn(old[id]) then
+				already = true
+				return nil -- changes nothing
+			end
 			old[id] = on or nil
 		end
 		return old
@@ -933,7 +941,7 @@ local function saveEvents(ids, on) -- on = true, the time when it ends, or false
 	if not ok then
 		warn("[AdminPanel] Event not saved: " .. tostring(problem))
 	end
-	return ok
+	return ok, already
 end
 
 -- "Events" tab, Teeth: all teeth are rolled again, as if the game just started, with the same bigger chance everywhere (ZebySerwer).
@@ -942,6 +950,7 @@ end
 local EVENT_NAMES = { teeth = "Tooth Rush" } -- players see it on the screen. The same names are in AdminPanelClient.
 local runningEvents = {} -- [event id] = true, or the time when it ends by itself, on this server
 local eventsChanged = nil -- tells the shared list of games about it, see the "Games" tab below
+local gamesWithEvent = nil -- (event id) -> { [game id] = true }, the other games where it runs, see the "Games" tab below
 local setEventHere
 
 -- The event is on or off on this server from now on: remembers it, tells the players and ends it by itself when its time is over.
@@ -1059,7 +1068,9 @@ do
 					elseif type(data.give) == "table" then
 						giveHere(data.give, ids)
 					elseif eventsHere[data.event] then
-						setEventHere(data.event, type(data.ends) == "number" and data.ends or true)
+						if not runningEvents[data.event] then -- the same event is never started twice
+							setEventHere(data.event, type(data.ends) == "number" and data.ends or true)
+						end
 					elseif type(data.stopEvents) == "table" then
 						stopEventsHere(data.stopEvents)
 					elseif type(data.text) == "string" then
@@ -1336,7 +1347,9 @@ do
 	end)
 
 	-- "Events" tab. target = a list of game ids, or true for all games. minutes = after how long it ends by itself, nil = only when it is stopped.
+	-- An event that is already running there is not started again.
 	local MAX_MINUTES = 1440 -- a day
+	local ALREADY = "You can't start it: this event is already running!"
 	define("startevent", "Events", function(admin, target, event, minutes)
 		if not eventsHere[event] then
 			return false, "Choose the event first."
@@ -1353,10 +1366,16 @@ do
 		return sendOnce(admin, function()
 			local text = "Event started."
 			if target == true then
-				local started = setEventHere(event, ends or true)
-				local saved = saveEvents({ event }, ends or true) -- before the message, so a game that starts right now does not miss it
+				local saved, already = saveEvents({ event }, ends or true) -- before the message, so a game that starts right now does not miss it
+				if already then
+					return false, ALREADY
+				end
+				local started = runningEvents[event] or setEventHere(event, ends or true)
 				local sent = publish({ event = event, ends = ends })
 				if not sent and not started then
+					if saved then
+						saveEvents({ event }, false) -- so it can be tried again
+					end
 					return false, "Roblox did not start the event. Try again."
 				end
 				if not sent and not RunService:IsStudio() then
@@ -1369,6 +1388,22 @@ do
 				local away, here = gamesFrom(target)
 				if not away then
 					return false, here
+				end
+				local all = #away + (here and 1 or 0)
+				here = here and not runningEvents[event]
+				if #away > 0 then
+					local running = gamesWithEvent(event)
+					for i = #away, 1, -1 do
+						if running[away[i]] then
+							table.remove(away, i)
+						end
+					end
+				end
+				local skipped = all - #away - (here and 1 or 0)
+				if skipped == all then
+					return false, ALREADY
+				elseif skipped > 0 then
+					text = "Event started. It was already running in " .. skipped .. " of the games."
 				end
 				if here then
 					setEventHere(event, ends or true)
@@ -1810,6 +1845,18 @@ do
 		end)
 		return true, { games = games, complete = cachedAll }
 	end)
+
+	gamesWithEvent = function(event)
+		readAll()
+		local found = {}
+		for _, item in cached do
+			local events = type(item.value) == "table" and item.value.events
+			if type(events) == "table" and table.find(events, event) then
+				found[item.key] = true
+			end
+		end
+		return found
+	end
 
 	-- "Stop Event" tab: the events that are running there. target = a list of game ids, or true for all games.
 	-- All games: also the events that are on for the games that start later.

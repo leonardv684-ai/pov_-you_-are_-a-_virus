@@ -144,6 +144,7 @@ tags: [plan, aktualne]
 - [x] Event dla Everyone działa od razu także w grach, które ruszą później, aż do zatrzymania: [[Panel admina]] (sprawdzone w Play w Studio, czeka na publikację)
 - [x] Zakładka Stop Event z Some Players i Everyone: lista trwających eventów do zaznaczenia, po zatrzymaniu ząbki losują się od nowa ze zwykłą szansą, wgrana w obu miejscach: [[Panel admina]] (sprawdzone w Play w Studio, czeka na publikację i test na kilku serwerach)
 - [x] Napis na ekranie o starcie i końcu eventu, nazwa Tooth Rush, czas trwania w minutach (Time), wgrane w obu miejscach: [[Panel admina]] (sprawdzone w Play w Studio, czeka na publikację i test na kilku serwerach)
+- [x] Ten sam event nie włącza się drugi raz, gdy już trwa (czerwony napis w panelu), wgrane w obu miejscach: [[Panel admina]] (sprawdzone w Play w Studio, czeka na publikację i test na kilku serwerach)
 - [ ] Wygląd eventu z ząbkami (ustala zespół)
 - [x] Atak przy Invisibility rani potwory, ale widzi go tylko admin: [[Panel admina]] (czeka na test w 2 osoby)
 - [x] Przy Invisibility potwory odlatują, krążą po okolicy i nie patrzą na admina: [[Panel admina]] (czeka na test)

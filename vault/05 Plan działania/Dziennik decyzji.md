@@ -9,6 +9,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 - Dziura do brzucha w holu płuca palacza ma być zamknięta, dopóki nie zakazi się tego płuca: [[Przejście do brzucha]].
 - Przedmioty po śmierci nie znikają, tylko spadają na ziemię. Ktoś musi tam wrócić i je podnieść: [[Upuszczanie przedmiotów]].
 - Gdy event się zaczyna i kończy, gracze widzą na ekranie napis z jego nazwą. Admin może ustawić Time, czyli po ilu minutach event sam się wyłączy, i wtedy napis to podaje: [[Panel admina]].
+- Event, który już trwa w danej grze, nie może być włączony drugi raz. Admin widzi wtedy czerwony napis: [[Panel admina]].
 - W Events jest zakładka Stop Event: tik Stop Events pokazuje eventy, które teraz trwają, i zatrzymuje się tylko zaznaczone, we wszystkich grach (Everyone) albo w wybranych (Some Players). Po zatrzymaniu ząbki losują się od nowa ze zwykłą szansą: [[Panel admina]].
 - Event włączony dla Everyone obejmuje też gry, które ruszą później: od razu losują z 20%. Ząbki leżące na mapie znikają, zebrane zostają u graczy: [[Zęby i sklep]].
 - Żeby upuścić przedmiot, trzeba przytrzymać przycisk przez 2 sekundy, a nie tylko kliknąć: [[Upuszczanie przedmiotów]].
