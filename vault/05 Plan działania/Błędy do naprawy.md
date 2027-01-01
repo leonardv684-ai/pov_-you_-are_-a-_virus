@@ -19,7 +19,7 @@ tags: [plan, błędy]
 - [ ] `Config.StudioIsOwner = true` w panelu admina: każdy testujący w Studio ma pełne prawa. Zostawione celowo, dotyczy tylko Studio.
 
 ## Naprawione 31.12.2026
-Sprawdzone w Studio w teście na 2 graczy. Czeka na zapis, publikację i zwykłą grę.
+Sprawdzone w Studio w teście na 2 graczy. Opublikowane 1.01.2027, czeka na zwykłą grę.
 - [x] **Oczy zniknęły z mapy** (`Workspace.Oczy`). Zbudowane od nowa skryptami z `skrypty/oczy`, więc ręczne poprawki z ostatnich dni mogły przepaść: [[11 Oczy]].
 - [x] **Wypadnięcie poza mapę** blokowało gracza na zawsze. Teraz ginie i odradza się na starcie: skrypt `WypadanieSerwer`.
 - [x] **Przejście pod kamieniami do rąk**: niewidzialna blokada sięga teraz pod podłogę ([[Kamień nazębny]]).

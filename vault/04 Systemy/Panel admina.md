@@ -6,7 +6,7 @@ tags: [system]
 Panel jest w obu miejscach, w lobby i w „ludzkim ciele”: `ServerScriptService.AdminPanel`. Otwiera się klawiszem F2 albo przyciskiem na górnym pasku.
 
 ## Panel w lobby (23.12.2026)
-Czeka na zapisanie i publikację lobby oraz test.
+Czeka na test.
 
 - **Działa:** Main (Fly, Noclip, Invisibility, God Mode, Heal), Bans, Admin, Give (tylko ząbki), Messages, Voting, Players i Games. Z Games można wejść z lobby do trwającej gry.
 - **Nie ma:** SKIP PHASE, SKIP ORGAN i zakładki Teleport oraz narzędzi i potek w Give, bo levele i przedmioty są tylko w ciele.
@@ -121,7 +121,7 @@ Osobna zakładka obok Messages. Pod spodem ma tak samo **Some Players** (nicki a
 Od 29.12.2026 zbiera w jednym miejscu trzy zakładki: **Players**, **Games** (obie bez zmian) i **Create Game**. Nazwy Servers i Create Game wybrał Claude, do oceny. Każdą z trzech można osobno zaznaczyć w roli.
 
 ### Create Game
-Wpisuje się liczbę graczy (1-5000). Wtedy pojawia się tabelka z tyloma wierszami, ilu ma być graczy: jeden nick w jednym okienku. Enter albo spacja przenosi do następnego okienka, a wklejona lista sama rozkłada się na wiersze. Długą tabelkę się przewija. **CREATE GAME** zabiera te osoby z lobby i z trwających gier i tworzy im nową, prywatną grę. Widzi ją Admin i Owner. Czeka na test po publikacji.
+Wpisuje się liczbę graczy (1-5000). Wtedy pojawia się tabelka z tyloma wierszami, ilu ma być graczy: jeden nick w jednym okienku. Enter albo spacja przenosi do następnego okienka, a wklejona lista sama rozkłada się na wiersze. Długą tabelkę się przewija. **CREATE GAME** zabiera te osoby z lobby i z trwających gier i tworzy im nową, prywatną grę. Widzi ją Admin i Owner. Czeka na test.
 
 - **W jednej grze mieści się 60 osób**, bo tyle ma `Max Players` ciała (`GameSize` w `Config`, trzeba zmieniać razem). Większa lista dzieli się po kolei na kilka gier po 60, panel pokazuje ile.
 - Zabiera tylko tych, którzy teraz grają. Panel pisze, ilu znalazł i kogo nie ma.

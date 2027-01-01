@@ -5,6 +5,8 @@ tags: [plan, aktualne]
 
 **Budujemy z dwóch elementów: [[Ściana w nosie]] i [[Kulki]], z [[Tekstura ciała|teksturą ciała]].**
 
+**Publikacja:** użytkownik opublikował lobby i „ludzkie ciało” 1.01.2027 (zapisane wersje: lobby 379, ciało 942).
+
 ## Stan na 21.12.2026
 - [x] Usta wypełnione kulkami (267 sztuk)
 - [x] Wirus lvl 2 w nosie
@@ -73,41 +75,41 @@ tags: [plan, aktualne]
 - [x] Brzuch otwarty od środka: 10 połączonych pokoi zamiast pustego boksu, wejście z płuc i wyjście zostają: [[06 Żołądek]] (czeka na test)
 - [x] Mniej laga po zmianie w lepszego wirusa, w nosie i w brzuchu: [[Postać wirusa]] (czeka na test)
 - [x] Windy w lobby: nowy sposób teleportu do „ludzkiego ciała”, bo gracz wracał do lobby: [[Lobby i windy]] (działa w grze)
-- [x] Windy trzymają gracza w środku aż do teleportu, zamiast wypuszczać go wcześniej do lobby: [[Lobby i windy]] (czeka na publikację lobby i test)
-- [x] Usta: zamknięta przezroczysta dziura w podłodze pod miejscem startu: [[01 Usta]] (czeka na publikację i test)
+- [x] Windy trzymają gracza w środku aż do teleportu, zamiast wypuszczać go wcześniej do lobby: [[Lobby i windy]] (czeka na test)
+- [x] Usta: zamknięta przezroczysta dziura w podłodze pod miejscem startu: [[01 Usta]] (czeka na test)
 
 - [x] Kopia panelu admina przed zmianami, żeby dało się wszystko cofnąć: [[Panel admina]]
-- [x] Panel admina opróżniony: zostaje ikonka i puste okno: [[Panel admina]] (czeka na publikację i test)
-- [x] Panel admina: przełączniki ON/OFF Fly, Noclip i Invisibility w prawym dolnym rogu, lot na WSAD, spację i Shift: [[Panel admina]] (czeka na publikację i test)
-- [x] Panel admina: zakładka Bans, ban i unban po nicku, także offline, w całej grze: [[Panel admina]] (czeka na publikację i test)
-- [x] Panel admina: czas bana do zaznaczenia, Days, Months albo Till unban: [[Panel admina]] (czeka na publikację i test)
-- [x] Panel admina: przy otwartym oknie nie da się wybierać przedmiotów (1, 2, 3): [[Panel admina]] (czeka na publikację i test)
+- [x] Panel admina opróżniony: zostaje ikonka i puste okno: [[Panel admina]] (czeka na test)
+- [x] Panel admina: przełączniki ON/OFF Fly, Noclip i Invisibility w prawym dolnym rogu, lot na WSAD, spację i Shift: [[Panel admina]] (czeka na test)
+- [x] Panel admina: zakładka Bans, ban i unban po nicku, także offline, w całej grze: [[Panel admina]] (czeka na test)
+- [x] Panel admina: czas bana do zaznaczenia, Days, Months albo Till unban: [[Panel admina]] (czeka na test)
+- [x] Panel admina: przy otwartym oknie nie da się wybierać przedmiotów (1, 2, 3): [[Panel admina]] (czeka na test)
 
-- [x] Lobby: usunięte szarpanie obrazu przy ruszaniu kamerą: [[Lobby i windy]] (czeka na publikację lobby i test)
+- [x] Lobby: usunięte szarpanie obrazu przy ruszaniu kamerą: [[Lobby i windy]] (czeka na test)
 
-- [x] Potki animują się do 70 studów od kamery zamiast 150, a budki w lobby obracają się lżej: [[Potki]], [[Lobby i windy]] (czeka na publikację i test)
+- [x] Potki animują się do 70 studów od kamery zamiast 150, a budki w lobby obracają się lżej: [[Potki]], [[Lobby i windy]] (czeka na test)
 
-- [x] Invisibility: admin widzi siebie lekko z obrysem, inni gracze nie widzą nic: [[Panel admina]] (czeka na publikację i test w 2 osoby)
+- [x] Invisibility: admin widzi siebie lekko z obrysem, inni gracze nie widzą nic: [[Panel admina]] (czeka na test w 2 osoby)
 
-- [x] Panel admina: przełącznik God Mode, bez obrażeń i bez paska HP: [[Panel admina]] (czeka na publikację i test)
+- [x] Panel admina: przełącznik God Mode, bez obrażeń i bez paska HP: [[Panel admina]] (czeka na test)
 
-- [x] Panel admina: zakładka Players z graczami i liczbą ich ząbków: [[Panel admina]] (czeka na publikację i test)
+- [x] Panel admina: zakładka Players z graczami i liczbą ich ząbków: [[Panel admina]] (czeka na test)
 
-- [x] Panel admina: zakładka Give Admin, admin po nicku: [[Panel admina]] (czeka na publikację i test)
+- [x] Panel admina: zakładka Give Admin, admin po nicku: [[Panel admina]] (czeka na test)
 
-- [x] Panel admina: zakładka Give, dawanie narzędzi i potek graczom: [[Panel admina]] (czeka na publikację i test)
+- [x] Panel admina: zakładka Give, dawanie narzędzi i potek graczom: [[Panel admina]] (czeka na test)
 
-- [x] Panel admina: zakładka Teleport do wszystkich gotowych leveli: [[Panel admina]] (czeka na publikację i test)
+- [x] Panel admina: zakładka Teleport do wszystkich gotowych leveli: [[Panel admina]] (czeka na test)
 
-- [x] Panel admina: zakładka Messages, wiadomość do wybranych albo do wszystkich graczy: [[Panel admina]] (czeka na publikację i test)
+- [x] Panel admina: zakładka Messages, wiadomość do wybranych albo do wszystkich graczy: [[Panel admina]] (czeka na test)
 
-- [x] Panel admina: zakładka Games, lista wszystkich trwających gier z graczami: [[Panel admina]] (czeka na publikację i test)
+- [x] Panel admina: zakładka Games, lista wszystkich trwających gier z graczami: [[Panel admina]] (czeka na test)
 
-- [x] Panel admina: z listy Games można przenieść się do wybranej gry, po pytaniu na środku panelu: [[Panel admina]] (czeka na publikację i test w 2 grupy)
+- [x] Panel admina: z listy Games można przenieść się do wybranej gry, po pytaniu na środku panelu: [[Panel admina]] (czeka na test w 2 grupy)
 
-- [x] Panel admina: po przejściu do gry z listy Games od razu włączone Invisibility i God Mode: [[Panel admina]] (czeka na publikację i test w 2 grupy)
+- [x] Panel admina: po przejściu do gry z listy Games od razu włączone Invisibility i God Mode: [[Panel admina]] (czeka na test w 2 grupy)
 
-- [x] Panel admina: w Messages można tikami wybrać drużyny z listy Games zamiast wpisywać nicki: [[Panel admina]] (czeka na publikację i test w 2 grupy)
+- [x] Panel admina: w Messages można tikami wybrać drużyny z listy Games zamiast wpisywać nicki: [[Panel admina]] (czeka na test w 2 grupy)
 
 - [x] Panel admina: wiadomość to duże litery na samej górze ekranu, u góry nick nadawcy z dwukropkiem: [[Panel admina]] (czeka na test w grze)
 
@@ -119,44 +121,44 @@ tags: [plan, aktualne]
 - [x] Panel admina: SKIP PHASE działa w jelitach, a Teleport odczepia od kupy: [[Panel admina]] (czeka na test)
 - [x] Teleport i SKIP: gracz nie ląduje już pod podłogą, gdy wcześniej chodził: [[Teleport do leveli]] (sprawdzone w Play)
 - [ ] Sprawdzić teleport, gdy gra sama dociągnęła gracza na kupę w jelitach (ostatnia poprawka, niesprawdzona)
-- [x] Panel admina także w lobby, bez SKIP, Teleport, narzędzi i potek: [[Panel admina]] (czeka na zapisanie i publikację lobby oraz test)
+- [x] Panel admina także w lobby, bez SKIP, Teleport, narzędzi i potek: [[Panel admina]] (czeka na test)
 - [x] Voting: po oddaniu głosu gracz widzi procenty przy odpowiedziach, a liczby głosów tylko admin: [[Panel admina]] (czeka na test)
-- [x] Voting z procentami wgrany też do lobby (czeka na publikację lobby i test)
+- [x] Voting z procentami wgrany też do lobby (czeka na test)
 - [x] Invisibility: potwory wychodzą normalnie, ale nie atakują niewidzialnego: [[Panel admina]] (czeka na test)
 - [x] CHOOSE PLAYERS w Admin → Give, admin albo rola dla kilku graczy naraz, wgrane w obu miejscach: [[Panel admina]] (czeka na test)
-- [x] CHOOSE PLAYERS także w Messages, a w oknie wyboru wyszukiwanie po pierwszych literach, wgrane w obu miejscach: [[Panel admina]] (czeka na publikację i test na kilku serwerach)
-- [x] Give dla wielu graczy: Some Players (nicki, CHOOSE TEAMS albo CHOOSE PLAYERS) i Everyone, wgrane w obu miejscach: [[Panel admina]] (czeka na publikację i test na kilku serwerach)
-- [x] Przy Invisibility nick i napis roli widzą tylko Ownerzy, wgrane w obu miejscach: [[Panel admina]] (czeka na publikację i test w 2 osoby)
-- [x] Teleport do gracza po kliknięciu w Servers → Players, wgrany w obu miejscach: [[Panel admina]] (czeka na publikację i test z drugim graczem)
-- [x] Cały panel admina sprawdzony w Play w obu miejscach, naprawione potki w Give i krzyżyk zamykania: [[Panel admina]] (Create Game, wchodzenie do gier i inne serwery czekają na test po publikacji)
-- [x] Leonard, Aderto267 i Kevinek nie mogą się nawzajem zbanować ani zabrać sobie admina, wgrane w obu miejscach: [[Panel admina]] (czeka na publikację i test)
-- [x] Tabelka na nicki w Create Game, wgrana w obu miejscach: [[Panel admina]] (czeka na publikację i test)
-- [x] Messages i Voting bez minuty czekania, wgrane w obu miejscach: [[Panel admina]] (czeka na publikację i test)
-- [x] Przycisk Heal pod God Mode, wgrany w obu miejscach: [[Panel admina]] (czeka na publikację i test)
-- [x] Zakładka Servers (Players, Games, Create Game), wgrana w obu miejscach: [[Panel admina]] (czeka na publikację i test w kilka osób)
-- [x] Pod Admin zakładki Give (nadawanie admina) i Take (zabiera panel, rolę i napis), wgrane w obu miejscach: [[Panel admina]] (czeka na publikację)
-- [x] Zakładka Give Admin nazywa się teraz Admin, wgrane w obu miejscach: [[Panel admina]] (czeka na publikację)
+- [x] CHOOSE PLAYERS także w Messages, a w oknie wyboru wyszukiwanie po pierwszych literach, wgrane w obu miejscach: [[Panel admina]] (czeka na test na kilku serwerach)
+- [x] Give dla wielu graczy: Some Players (nicki, CHOOSE TEAMS albo CHOOSE PLAYERS) i Everyone, wgrane w obu miejscach: [[Panel admina]] (czeka na test na kilku serwerach)
+- [x] Przy Invisibility nick i napis roli widzą tylko Ownerzy, wgrane w obu miejscach: [[Panel admina]] (czeka na test w 2 osoby)
+- [x] Teleport do gracza po kliknięciu w Servers → Players, wgrany w obu miejscach: [[Panel admina]] (czeka na test z drugim graczem)
+- [x] Cały panel admina sprawdzony w Play w obu miejscach, naprawione potki w Give i krzyżyk zamykania: [[Panel admina]] (Create Game, wchodzenie do gier i inne serwery czekają na test)
+- [x] Leonard, Aderto267 i Kevinek nie mogą się nawzajem zbanować ani zabrać sobie admina, wgrane w obu miejscach: [[Panel admina]] (czeka na test)
+- [x] Tabelka na nicki w Create Game, wgrana w obu miejscach: [[Panel admina]] (czeka na test)
+- [x] Messages i Voting bez minuty czekania, wgrane w obu miejscach: [[Panel admina]] (czeka na test)
+- [x] Przycisk Heal pod God Mode, wgrany w obu miejscach: [[Panel admina]] (czeka na test)
+- [x] Zakładka Servers (Players, Games, Create Game), wgrana w obu miejscach: [[Panel admina]] (czeka na test w kilka osób)
+- [x] Pod Admin zakładki Give (nadawanie admina) i Take (zabiera panel, rolę i napis), wgrane w obu miejscach: [[Panel admina]] (opublikowane 1.01.2027)
+- [x] Zakładka Give Admin nazywa się teraz Admin, wgrane w obu miejscach: [[Panel admina]] (opublikowane 1.01.2027)
 - [x] Zakładka Events w panelu admina z pustymi Some Players i Everyone: [[Panel admina]] (treść jeszcze nieustalona)
 - [x] Atak przy Invisibility rani potwory, ale widzi go tylko admin: [[Panel admina]] (czeka na test w 2 osoby)
 - [x] Przy Invisibility potwory odlatują, krążą po okolicy i nie patrzą na admina: [[Panel admina]] (czeka na test)
 - [x] Napis roli widać nad wirusem w ciele, a przy Invisibility widzi go tylko sam admin: [[Panel admina]] (czeka na test)
-- [x] Nick nad głową każdego gracza, u osób z rolą pod napisem roli, wgrane w obu miejscach: [[Panel admina]] (czeka na publikację i test)
+- [x] Nick nad głową każdego gracza, u osób z rolą pod napisem roli, wgrane w obu miejscach: [[Panel admina]] (czeka na test)
 - [x] Give Admin: własna nazwa roli nad głową i wybór zakładek, wgrane w obu miejscach: [[Panel admina]] (czeka na test)
-- [x] Test banów w opublikowanej grze przeszedł. Banowanie siebie wyłączone, adminów też nie można banować: [[Panel admina]] (trzeba opublikować oba miejsca)
+- [x] Test banów w opublikowanej grze przeszedł. Banowanie siebie wyłączone, adminów też nie można banować: [[Panel admina]] (opublikowane 1.01.2027)
 
-- [x] Usunięte przyciski FLY i TELEPORT TO LEVELS z ekranu twórcy gry: [[Teleport do leveli]] (czeka na publikację i test)
+- [x] Usunięte przyciski FLY i TELEPORT TO LEVELS z ekranu twórcy gry: [[Teleport do leveli]] (czeka na test)
 
-- [x] Język nie zamyka się, gdy pod nim jest gracz: [[Język]] (przetestowane na 2 graczy w Studio, czeka na publikację; zostało: stanie na języku, czubek, płuca)
+- [x] Język nie zamyka się, gdy pod nim jest gracz: [[Język]] (przetestowane na 2 graczy w Studio, opublikowane 1.01.2027; zostało: stanie na języku, czubek, płuca)
 
 - [x] Jelita: nagroda skrobak poziomu 3 i +5% obrażeń, w oczach przejście w górę do uszu: [[Kamień nazębny]] (czeka na test)
 - [x] Usunięty podwójny skok po płucach: [[Level w płucach]] (czeka na test)
-- [x] Brzuch: dwa przejścia do rąk przy Great Hall, na razie same tunele bez zadań: [[06 Żołądek]] (czeka na publikację i test)
+- [x] Brzuch: dwa przejścia do rąk przy Great Hall, na razie same tunele bez zadań: [[06 Żołądek]] (czeka na test)
 
 - [x] Lagi: boksy z potkami znikają z mapy po starcie serwera, mniej cieni (kulki w nosie, kamienie, krwinki), lżejsze kosmki w jelitach, `StreamingTargetRadius` 512 zamiast 1024, wyłączone skrypty nieużywanego `IAV_Level04` (zmierzone w Play: 60 FPS we wszystkich organach na komputerze Leonarda; telefon niesprawdzony)
 - [x] Podpowiedzi: krwiobieg mówi, żeby iść pod prąd do nosa, a po podniesieniu wykałaczki jest zadanie z językiem: [[Napisy obszarów]] (czeka na test)
 - [x] Spokojniejsza muzyka w oczach: [[11 Oczy]] (czeka na odsłuch)
-- [x] Brzuch: wirus nie utyka już w ścianach i podłogach, za cienką kolizją stoją lite niewidzialne klocki: [[06 Żołądek]], [[Błędy do naprawy]] (czeka na publikację i test)
-- [x] Naprawione błędy po teście na 1–5 graczy: oczy wróciły na mapę, wypadanie poza mapę, kamienie do rąk, spóźnieni gracze w nosie i jelitach, kolor skrobaka, SKIP w rękach: [[Błędy do naprawy]] (czeka na publikację i test)
+- [x] Brzuch: wirus nie utyka już w ścianach i podłogach, za cienką kolizją stoją lite niewidzialne klocki: [[06 Żołądek]], [[Błędy do naprawy]] (czeka na test)
+- [x] Naprawione błędy po teście na 1–5 graczy: oczy wróciły na mapę, wypadanie poza mapę, kamienie do rąk, spóźnieni gracze w nosie i jelitach, kolor skrobaka, SKIP w rękach: [[Błędy do naprawy]] (czeka na test)
 - [ ] Śmierć w krwiobiegu odradza w ustach na starcie. Zapytać zespół, czy tak ma być
 
 ## Propozycja najbliższych kroków
