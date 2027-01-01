@@ -8,7 +8,7 @@ Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 ## 1.01.2027
 - Żeby upuścić przedmiot, trzeba przytrzymać przycisk przez 2 sekundy, a nie tylko kliknąć: [[Upuszczanie przedmiotów]].
 - W Events najpierw wybiera się drużyny, potem zaznacza Event, a z boku wybiera, który: [[Panel admina]].
-- Event 1 w panelu: ząbki losują się od nowa, także zebrane, jakby gra się zaczęła, i każdy punkt ma 20%. Włącza się go w wybranych grach albo we wszystkich: [[Zęby i sklep]].
+- Event 1 w panelu: ząbki losują się od nowa, także zebrane, tak samo jak na starcie gry, tylko każda szansa (10%, 15%) zmienia się na 20%. Po kliknięciu admin widzi tylko „Event started.” Włącza się go w wybranych grach albo we wszystkich: [[Zęby i sklep]].
 
 ## 31.12.2026
 - W Admin → Give też jest CHOOSE PLAYERS, tak jak w Give i Messages: [[Panel admina]].

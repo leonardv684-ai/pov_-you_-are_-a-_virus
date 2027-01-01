@@ -2,8 +2,8 @@
 -- Losowe zabki do zebrania (+1 Teeth). Raz, na starcie serwera, kazde miejsce losuje, czy ma zabek i gdzie on lezy.
 -- Zabek jest wspolny: dostaje go ten, kto pierwszy go dotknie.
 -- Wzor: ServerStorage.TeethCollect (kreci sie sam, skrypt ANNIMACJA).
--- Event z panelu admina (zakladka Events): wszystkie zabki losuja sie od nowa, jakby gra dopiero sie zaczela,
--- ale kazdy punkt z kazdego miejsca losuje osobno i wszedzie z ta sama szansa.
+-- Event z panelu admina (zakladka Events): kazda szansa zmienia sie na SZANSA_EVENTU i zostaje taka do konca serwera,
+-- a wszystkie zabki losuja sie od nowa, tak samo jak na starcie gry.
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -83,29 +83,25 @@ local function postaw(punkt)
 	lezace[zabek] = true
 end
 
-for _, miejsce in MIEJSCA do
-	if miejsce.kazdy then
-		for _, punkt in miejsce.punkty do
-			if los:NextNumber() < miejsce.szansa then postaw(punkt) end
+local function losuj()
+	for _, miejsce in MIEJSCA do
+		if miejsce.kazdy then
+			for _, punkt in miejsce.punkty do
+				if los:NextNumber() < miejsce.szansa then postaw(punkt) end
+			end
+		elseif los:NextNumber() < miejsce.szansa then
+			postaw(miejsce.punkty[los:NextInteger(1, #miejsce.punkty)])
 		end
-	elseif los:NextNumber() < miejsce.szansa then
-		postaw(miejsce.punkty[los:NextInteger(1, #miejsce.punkty)])
 	end
 end
+losuj()
 
 ----- event z panelu admina
--- BindableFunction robi AdminService. Zwraca, ile zabkow teraz lezy.
+-- BindableFunction robi AdminService.
 ServerStorage:WaitForChild("PanelZabki").OnInvoke = function()
 	for zabek in lezace do zabek:Destroy() end
 	table.clear(lezace)
-	local ile = 0
-	for _, miejsce in MIEJSCA do
-		for _, punkt in miejsce.punkty do
-			if los:NextNumber() < SZANSA_EVENTU then
-				postaw(punkt)
-				ile += 1
-			end
-		end
-	end
-	return ile
+	for _, miejsce in MIEJSCA do miejsce.szansa = SZANSA_EVENTU end
+	losuj()
+	return true
 end

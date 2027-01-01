@@ -911,7 +911,7 @@ if not IN_LOBBY then
 end
 
 -- "Events" tab, Teeth: all teeth are rolled again, as if the game just started, with the same bigger chance everywhere (ZebySerwer).
--- Returns how many teeth there are now on this server, or nil in the lobby (no teeth there).
+-- Returns true when it started, or nil in the lobby (no teeth there).
 local teethEventHere
 if IN_LOBBY then
 	teethEventHere = function()
@@ -1253,35 +1253,36 @@ do
 			return false, "Choose the event first."
 		end
 		return sendOnce(admin, function()
-			local parts, count = {}, nil
+			local text = "Event started."
 			if target == true then
-				count = startHere()
+				local started = startHere()
 				local sent = publish({ event = event })
-				if not sent and not count then
+				if not sent and not started then
 					return false, "Roblox did not start the event. Try again."
 				end
-				table.insert(parts, sent and "Started in all the other games." or string.sub(ONLY_HERE, 2))
+				if not sent and not RunService:IsStudio() then
+					text ..= ONLY_HERE
+				end
 			else
 				local away, here = gamesFrom(target)
 				if not away then
 					return false, here
 				end
 				if here then
-					count = startHere()
+					startHere()
 				end
 				if #away > 0 then
 					local sent = publishToGames(away, { event = event })
 					if sent == 0 and not here then
 						return false, "Roblox did not start the event. Try again."
 					end
-					table.insert(parts, "Started in " .. sent .. " of " .. #away .. (#away == 1 and " other game." or " other games."))
+					if sent < #away then
+						text = "Event started, but Roblox did not pass it to " .. #away - sent .. " of the games."
+					end
 				end
 			end
-			if count then
-				table.insert(parts, 1, "Teeth in this game now: " .. count .. ".")
-			end
 			log(admin, "Event " .. event .. " in " .. (target == true and "all games" or #target .. " games"))
-			return true, table.concat(parts, " ")
+			return true, text
 		end)
 	end)
 

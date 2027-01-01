@@ -1637,7 +1637,7 @@ local function build(level, cfg, startOpen)
 		-- In "Some Players" it shows up only after the teams are chosen.
 		function fillEvents(page)
 			local EVENTS = { -- { id in AdminService, name, what it does }
-				{ "teeth", "Teeth", "All teeth in the body appear again, with a 20% chance in every spot." },
+				{ "teeth", "Teeth", "All teeth in the body appear again, with a 20% chance everywhere." },
 			}
 			local function eventForm(formPage, someGames)
 				local form = new("Frame", {
