@@ -75,7 +75,8 @@ local function postaw(miejsce, rozrzut)
 	spoina.Parent = otoczka
 	zabek.CFrame = CFrame.new(miejsce + Vector3.new(losowy(1.2), losowy(0.6), losowy(1.2)) * rozrzut) * CFrame.Angles(losowy(3.1), losowy(3.1), 0)
 	local dzwiek = Instance.new("Sound")
-	dzwiek.SoundId, dzwiek.Volume, dzwiek.RollOffMaxDistance = "rbxasset://sounds/electronicpingshort.wav", 0.2, 40 -- cichutkie "ping"
+	-- ten sam dzwiek co zabek w ciele (TeethCollect.Zebranie)
+	dzwiek.SoundId, dzwiek.Volume, dzwiek.RollOffMaxDistance = "rbxassetid://72264591133889", 0.5, 10003
 	dzwiek.Parent = zabek
 
 	local zebrany = false

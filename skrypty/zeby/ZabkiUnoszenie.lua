@@ -1,11 +1,11 @@
 -- StarterPlayer.StarterPlayerScripts.ZabkiUnoszenie (LocalScript). TYLKO W LOBBY.
--- Zabki z eventu "Tooth Rain", ktore juz stoja, leciutko unosza sie w gore i w dol i powoli obracaja sie w bok, zeby bylo widac, ze sa do zebrania.
+-- Zabki z eventu "Tooth Rain", ktore juz stoja, unosza sie w gore i w dol i kreca sie tak samo jak zabki w ciele (TeethCollect.ANNIMACJA).
 -- Tylko wyglad, u kazdego gracza osobno: serwer trzyma je w miejscu (DeszczZabkow wpisuje je w atrybut Stoi).
 local RunService = game:GetService("RunService")
 
-local WYSOKOSC = 0.15 -- ile studow w gore i w dol
-local OKRES = 2 -- sekund na jeden ruch tam i z powrotem
-local OBROT = 5 -- sekund na jeden pelny obrot
+local WYSOKOSC = 1 -- o ile studow w gore
+local OKRES = 3.4 -- sekund na jeden ruch tam i z powrotem
+local OBROT = 6 -- sekund na jeden pelny obrot
 
 local stojace = {} -- [zabek] = { miejsce, od kiedy }
 
@@ -28,11 +28,11 @@ RunService.RenderStepped:Connect(function()
 	local teraz = os.clock()
 	local czesci, miejsca = {}, {}
 	for zabek, s in stojace do
-		-- kazdy zaczyna od srodka ruchu, wiec nie skacze
-		local faza = (teraz - s[2]) * 2 * math.pi
-		local y = math.sin(faza / OKRES) * WYSOKOSC
+		-- rowno w gore i rowno w dol; kazdy zaczyna od dolu, wiec nie skacze
+		local czas = teraz - s[2]
+		local y = (1 - math.abs(czas / OKRES % 1 * 2 - 1)) * WYSOKOSC
 		table.insert(czesci, zabek)
-		table.insert(miejsca, s[1] * CFrame.new(0, y, 0) * CFrame.Angles(0, faza / OBROT, 0))
+		table.insert(miejsca, s[1] * CFrame.new(0, y, 0) * CFrame.Angles(0, czas / OBROT * 2 * math.pi, 0))
 	end
 	workspace:BulkMoveTo(czesci, miejsca, Enum.BulkMoveMode.FireCFrameChanged)
 end)
