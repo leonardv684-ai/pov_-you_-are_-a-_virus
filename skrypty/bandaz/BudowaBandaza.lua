@@ -7,7 +7,7 @@ if stary then stary:Destroy() end
 
 local rgb = Color3.fromRGB
 local BIALY, CIEN, CZERWONY, SZEW = rgb(250, 246, 236), rgb(214, 203, 184), rgb(220, 30, 42), rgb(150, 200, 215)
-local W_LAPCE = CFrame.new(2.8, 0.2, -1.3) * CFrame.Angles(0, math.rad(-20), 0) -- obok gracza, napisem do kamery
+local W_LAPCE = CFrame.new(3.3, 0.2, -1.3) * CFrame.Angles(0, math.rad(-20), 0) -- obok gracza, napisem do kamery
 local R, SZER = 0.9, 1.5 -- promien i szerokosc rolki
 
 local tool = Instance.new("Tool")
