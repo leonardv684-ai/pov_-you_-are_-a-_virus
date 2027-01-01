@@ -2,6 +2,7 @@
 -- Event "Tooth Rain" z panelu admina (zakladka Events): co kilka minut przez lobby leci worek, od sciany do sciany,
 -- w prostej linii nad zielonym wirusem na srodku podlogi, i wysypuja sie z niego zabki.
 -- Zabek dostaje ten, kto pierwszy go dotknie (+1 Teeth). Zapisuje je TeethData, tak jak zabki zebrane w ciele.
+-- Na koniec eventu worek przelatuje jeszcze raz, pusty, i wciaga po kolei zabki, ktorych nikt nie podniosl.
 -- AdminService robi ServerStorage.PanelDeszcz i wola ja z ustawieniami { teeth, every, started, ends } albo z nil (koniec eventu).
 -- Czasy sa wspolne dla wszystkich lobby (czas serwera), wiec lobby, ktore ruszy w trakcie, dolacza do reszty.
 local Players = game:GetService("Players")
@@ -21,6 +22,8 @@ local BOK = 9 -- dalej od trasy zabek nie moze zostac
 local SKALA = 2 -- ile razy zabek jest wiekszy od wzoru, zeby bylo go widac
 local NAD_ZIEMIA = 0.4 -- tyle studow nad podloga wisza korzonki
 local NAJWIECEJ = 600 -- tyle moze lezec, potem znikaja najstarsze
+local WCIAGANIE = 0.5 -- sekund leci zabek z podlogi do worka
+local PRZED_WORKIEM = 4 -- o tyle studow przed otworem worek juz wciaga
 local SPOZNIENIE = 15 -- sekund: tyle moze sie spoznic pierwszy worek (wiadomosc miedzy serwerami idzie chwile)
 
 local wzor = ServerStorage:WaitForChild("ToothTemplate")
@@ -73,7 +76,7 @@ local function postaw(miejsce, rozrzut)
 
 	local zebrany = false
 	zabek.Touched:Connect(function(czesc)
-		if zebrany then return end
+		if zebrany or zabek:GetAttribute("Wciagany") then return end
 		local postac = czesc:FindFirstAncestorOfClass("Model")
 		local gracz = postac and Players:GetPlayerFromCharacter(postac)
 		local hum = gracz and postac:FindFirstChildOfClass("Humanoid")
@@ -179,12 +182,46 @@ local function pilnuj(ustawienia)
 	end
 end
 
+-- Lot zabka do worka rysuje u graczy ZabkiUnoszenie, gdy zobaczy atrybut Wciagany (ile sekund trwa lot).
+local function wciagnij(i)
+	local zabek = table.remove(lezace, i)
+	zabek.Anchored, zabek.CanCollide, zabek.CanTouch = true, false, false
+	zabek:SetAttribute("Wciagany", WCIAGANIE)
+	task.delay(WCIAGANIE + 0.3, zabek.Destroy, zabek)
+end
+
+-- Koniec eventu: pusty worek leci ta sama trasa i zbiera to, co zostalo. Dopoki nie doleci, zabek moze jeszcze wziac gracz.
+-- Nowy event przerywa ten lot.
+local function pozbieraj()
+	if #lezace == 0 then return end
+	local worek, otwor = nowyWorek()
+	local start = os.clock()
+	local doleci = false
+	while not trwa and not doleci and os.clock() - start < 15 do
+		doleci = worek.Body.Position.Z >= Z2
+		local z = if doleci then math.huge else otwor.WorldPosition.Z + PRZED_WORKIEM
+		for i = #lezace, 1, -1 do
+			if lezace[i].Position.Z <= z then wciagnij(i) end
+		end
+		task.wait()
+	end
+	if doleci then -- czeka przy scianie na ostatnie zabki
+		worek.Body.LinearVelocity.VectorVelocity = Vector3.zero
+		task.wait(WCIAGANIE)
+	end
+	worek:Destroy()
+end
+
 -- Zwraca false, gdy nie bylo czego konczyc.
 ServerStorage:WaitForChild("PanelDeszcz").OnInvoke = function(ustawienia)
 	if not ustawienia and not trwa then return false end
 	trwa = ustawienia
-	for _, zabek in lezace do zabek:Destroy() end
-	table.clear(lezace)
-	if ustawienia then task.spawn(pilnuj, ustawienia) end
+	if ustawienia then
+		for _, zabek in lezace do zabek:Destroy() end
+		table.clear(lezace)
+		task.spawn(pilnuj, ustawienia)
+	else
+		task.spawn(pozbieraj)
+	end
 	return true
 end

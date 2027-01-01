@@ -6,6 +6,7 @@ tags: [plan]
 Najnowsze na górze. Zapisujemy tylko to, co zespół naprawdę postanowił.
 
 ## 1.01.2027
+- Na koniec Tooth Rain ząbki nie znikają same: worek leci jeszcze raz i zbiera te, których nikt nie podniósł: [[Zęby i sklep]].
 - Zwykła szansa na ząbek w ustach: 15% (było 20%). W Tooth Rush dalej 20%: [[Zęby i sklep]].
 - W Tooth Rush ząbki podniesione wcześniej nie wracają: na starcie i na końcu eventu odejmuje się je od wylosowanych. Na starcie eventu leżą zawsze co najmniej 4 ząbki: gdy zostaje mniej, gra dopełnia do 4, żeby była frajda z eventu. Na końcu nic nie dokłada: [[Zęby i sklep]].
 - W Create Game obok tabelki jest CHOOSE PLAYERS: zaznacza się graczy, a panel sam wpisuje ich do tabelki: [[Panel admina]].

@@ -153,6 +153,7 @@ tags: [plan, aktualne]
 - [x] CHOOSE PLAYERS w Create Game, wgrane w obu miejscach: [[Panel admina]] (sprawdzone w Play w Studio, czeka na publikację)
 - [x] Zwykła szansa na ząbek w ustach zmieniona z 20% na 15%, wgrane w Studio w ciele: [[Zęby i sklep]] (czeka na zapisanie i publikację)
 - [x] Tooth Rush: odejmowanie podniesionych ząbków i co najmniej 4 na starcie eventu, wgrane w ciele: [[Zęby i sklep]] (sprawdzone w Play w Studio, czeka na publikację)
+- [x] Tooth Rain: na koniec eventu worek zbiera leżące ząbki, wgrane w lobby: [[Zęby i sklep]] (sprawdzone w Play w Studio, czeka na publikację)
 - [ ] Szczegóły Tooth Rain: wielkość ząbków, prędkość worka (ustala zespół)
 - [ ] Wygląd eventu z ząbkami (ustala zespół)
 - [x] Atak przy Invisibility rani potwory, ale widzi go tylko admin: [[Panel admina]] (czeka na test w 2 osoby)
