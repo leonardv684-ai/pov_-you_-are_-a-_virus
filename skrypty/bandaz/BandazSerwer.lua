@@ -1,7 +1,7 @@
 -- ServerScriptService.BandazSerwer (Script)
 -- Bandaz (ReplicatedStorage.Bandage) odradza zmarlego gracza za darmo: SmiercSerwer.
 -- Raz, na starcie gry, jest SZANSA, ze gdzies w ciele lezy jeden. Potem juz sie nie losuje, a eventy tej szansy nie zmieniaja.
--- Drugi sposob na bandaz to tabletka w brzuchu: BrzuchSerwer (szansa: BrzuchDane, tabletka.Bandaz).
+-- Drugi sposob na bandaz to tabletka w brzuchu: BrzuchSerwer (szansa: BrzuchDane, tabletka.Bandaz). Admin moze go tez dac w panelu (Give).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -65,6 +65,20 @@ local function rozrzuc(srodek)
 	end
 	return srodek
 end
+
+-- panel admina, zakladka Give: bandaz od razu do reki
+task.spawn(function()
+	ServerStorage:WaitForChild("PanelDaj"):WaitForChild("Bandage").OnInvoke = function(gracz)
+		local hum = gracz.Character and gracz.Character:FindFirstChildOfClass("Humanoid")
+		local root = gracz.Character and gracz.Character:FindFirstChild("HumanoidRootPart")
+		local plecak = gracz:FindFirstChildOfClass("Backpack")
+		if not (hum and hum.Health > 0 and root and plecak) then return end
+		local bandaz = ReplicatedStorage.Bandage:Clone()
+		bandaz.Handle.Weld.Part1 = root -- wirus nie ma dloni, bez tego bandaz wypada przez podloge
+		bandaz.Parent = plecak
+		hum:EquipTool(bandaz)
+	end
+end)
 
 if los:NextNumber() < SZANSA then
 	local czesc = CZESCI[los:NextInteger(1, #CZESCI)]

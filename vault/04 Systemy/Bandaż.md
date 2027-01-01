@@ -9,6 +9,7 @@ Przedmiot do ekwipunku (`Bandage`), którym odradza się innego gracza za darmo.
 - **Mapa:** raz, na starcie gry, jest 10% szansy, że gdzieś w ciele leży jeden. Potem już się nie losuje. Może leżeć w ustach, krwiobiegu, nosie, płucach, brzuchu, jelitach, oczach i rękach, każda część ma równe szanse.
 - **Tabletka w brzuchu:** gdy gracze ją rozwalą, jest 50% szansy, że wypadnie jeden: [[Level w brzuchu]].
 - Tooth Rush zmienia tylko szanse na ząbki, a na bandaż nie: [[Zęby i sklep]].
+- **Panel admina:** admin może dać bandaż sobie albo innym w zakładce Give: [[Panel admina]].
 
 ## Jak działa
 - W miejscu śmierci leży ciało wirusa. Nikt go nie ruszy i nikogo nie blokuje. Rzeczy zmarłego leżą dookoła i każdy może je zabrać: [[Upuszczanie przedmiotów]].

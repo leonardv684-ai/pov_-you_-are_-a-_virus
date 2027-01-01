@@ -746,18 +746,19 @@ local ITEM_ICONS = {
 	["Dental Scraper"] = "🦷",
 	Sword = "⚔️",
 	Toothpick = "🥢",
+	Bandage = "🩹",
 }
 
 -- "Give" tab: the tools and potions of this game. The client gets the list with "init".
 -- This script is sandboxed, and so is everything it clones: a tool made here could not fire the game's remotes.
 -- So the game's own scripts make the items, with the same code as when a player picks one up. They answer these
--- functions: KamienSerwer (Dental Scraper), WykalaczkaSerwer (Toothpick), SwordService (Sword), PotkiSerwer (Potka).
+-- functions: KamienSerwer (Dental Scraper), WykalaczkaSerwer (Toothpick), SwordService (Sword), BandazSerwer (Bandage), PotkiSerwer (Potka).
 local giveItems, giveList = {}, {} -- [id] = { id, name, label, level, maker }; rows for the client, in order
 do
 	local folder = Instance.new("Folder")
 	folder.Name = "PanelDaj"
 	local makers = {}
-	for _, name in { "Sword", "Toothpick", "Dental Scraper", "Potka" } do
+	for _, name in { "Sword", "Toothpick", "Dental Scraper", "Bandage", "Potka" } do
 		makers[name] = Instance.new("BindableFunction")
 		makers[name].Name = name
 		makers[name].Parent = folder
@@ -786,7 +787,7 @@ do
 	-- Teeth have no levels: the client shows a box for the number and calls "giveteeth".
 	table.insert(giveList, { text = "🦷 Teeth", teeth = true, levels = {} })
 	-- Tools and how many levels each one has.
-	for _, t in { { "Sword", 1 }, { "Toothpick", 1 }, { "Dental Scraper", 3 } } do
+	for _, t in { { "Sword", 1 }, { "Toothpick", 1 }, { "Dental Scraper", 3 }, { "Bandage", 1 } } do
 		local name, items = t[1], {}
 		for level = 1, t[2] do
 			items[level] = { id = name .. " " .. level, name = name, level = level }
